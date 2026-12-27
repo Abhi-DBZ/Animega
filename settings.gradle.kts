@@ -47,8 +47,16 @@ include(":i18n-tail")
 // TAIL <--
 include(":icons:material-symbols")
 include(":icons:simple-icons")
-include(":macrobenchmark")
 include(":presentation-core")
 include(":presentation-widget")
 include(":source-api")
 include(":source-local")
+
+// Everything except the app itself lives in the modules folder
+fun ProjectDescriptor.moveInto(folder: File) {
+    projectDir = folder.resolve(name)
+    children.forEach { it.moveInto(projectDir) }
+}
+rootProject.children
+    .filter { it.name != "app" }
+    .forEach { it.moveInto(rootDir.resolve("modules")) }

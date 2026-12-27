@@ -1,18 +1,111 @@
-# Animega
+<p align="center">
+  <img src="docs/banner.jpg" width="100%" alt="Animega, a manga reader and anime player for Android, with its Home, Anime and manga pages">
+</p>
 
-Manga reader and anime player for Android 8.0 and newer.
+<p align="center">
+  <b>Manga and anime in one Android app.</b><br>
+  One library for each, a Home page that knows where you stopped, and a calendar of what airs next.<br>
+  Free and open source, with a clean Material look and a black theme.
+</p>
 
-Animega is an independent fork of [Animetail](https://github.com/Animetailapp/Animetail), which is based on
-[Aniyomi](https://github.com/aniyomiorg/aniyomi) and [Mihon](https://github.com/mihonapp/mihon). Most of the work here is
-theirs. Please report problems with Animega in this repository, not to them.
+<p align="center">
+  <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-5B8DEF?style=flat-square&labelColor=1f1f1f">
+  <img alt="Kotlin and Jetpack Compose" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-FF5A4F?style=flat-square&labelColor=1f1f1f">
+  <a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Abhi-DBZ/Animega?style=flat-square&labelColor=1f1f1f&color=00ABA9&label=version"></a>
+  <a href="../../releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Abhi-DBZ/Animega/total?style=flat-square&labelColor=1f1f1f&color=8A5BD6&label=downloads"></a>
+</p>
 
-## Download
+<p align="center">
+  <a href="../../releases/latest"><b>Download the latest APK</b></a>
+</p>
 
-Get the APK from [Releases](https://github.com/Abhi-DBZ/Animega/releases). Most phones need the `arm64-v8a` file.
+---
 
-Animega installs next to Aniyomi and Animetail. To move your library, create a backup in the old app and restore it here.
+## What it is
 
-## Release signing
+Animega reads manga and plays anime from the sources you add to it. Anime and Manga each have their own tab,
+library and categories, and Home brings both together: carry on where you stopped, see what is new and what
+airs this week.
+
+The app comes without any content or extensions; you choose what to add.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screens/home.jpg" width="200" alt="Home with a resume button, a week calendar and new episodes"><br><sub>Home: continue and what airs next</sub></td>
+    <td align="center"><img src="docs/screens/anime.jpg" width="200" alt="Anime library as a cover grid with category tabs"><br><sub>Anime library, with categories</sub></td>
+    <td align="center"><img src="docs/screens/anime-page.jpg" width="200" alt="Anime page with resume button and episode list"><br><sub>Anime page</sub></td>
+    <td align="center"><img src="docs/screens/manga-page.jpg" width="200" alt="Manga page with resume button and chapter list"><br><sub>Manga page</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screens/manga.jpg" width="200" alt="Manga library as a cover grid"><br><sub>Manga has its own tab</sub></td>
+    <td align="center"><img src="docs/screens/library-menu.jpg" width="200" alt="Library actions in a sheet"><br><sub>Library actions</sub></td>
+    <td align="center"><img src="docs/screens/appearance.jpg" width="200" alt="Setting to choose the New or Classic page layout"><br><sub>New or Classic page layout</sub></td>
+    <td align="center"><img src="docs/screens/more.jpg" width="200" alt="More page with settings, downloads and history"><br><sub>More: downloads, statistics, settings</sub></td>
+  </tr>
+</table>
+
+<sub>Illustrations of the app's screens, with made-up titles and covers. Details can look slightly different on your phone.</sub>
+
+## Features
+
+| | |
+|---|---|
+| **Home** | Resume button, upcoming episodes for the next 7 days, new episodes and chapters, trending titles from AniList |
+| **Anime player** | Built-in mpv player with gestures, subtitle and audio settings, intro skipping, sleep timer, picture-in-picture and Cast |
+| **Manga reader** | Paged and long-strip (webtoon) reading in either direction |
+| **Library** | Categories, filters, statistics, and separate tabs for anime and manga |
+| **Offline** | Download episodes and chapters, or open files already on your device |
+| **Tracking** | AniList, MyAnimeList, Kitsu, Shikimori, Simkl, MangaUpdates, Trakt and more |
+| **Look** | Material design, black theme, colours taken from the cover, New or Classic page layout |
+| **Private** | Incognito mode and app lock |
+| **Backup** | Back up your whole library and restore it on another phone |
+
+## Install
+
+1. Open the [latest release](../../releases/latest) and download the APK for your phone. Most phones need **`arm64-v8a`**.
+2. Open the file and allow the installation if Android asks.
+3. In the app, add the extension repositories you want to use under **Settings > Browse**, then install
+   extensions from the **Browse** tab.
+
+| File | For |
+|---|---|
+| `arm64-v8a` | Almost every phone from recent years |
+| `armeabi-v7a` | Older 32-bit phones |
+| `x86`, `x86_64` | Emulators and a few tablets |
+| `universal` | Works everywhere, but is much larger |
+
+Newer versions install over the old one, and the app can check for updates under **More > About**.
+
+**New phone?** Create a backup on the old one under **More > Data and storage**, then restore it on the new one.
+
+## Common questions
+
+<details>
+<summary><b>I see no anime or manga after installing</b></summary><br>
+
+That is expected: the app has no content of its own. Add an extension repository
+under **Settings > Browse**, then install an extension from the **Browse** tab.
+</details>
+
+<details>
+<summary><b>A source asks for a Cloudflare check</b></summary><br>
+
+Some websites check visitors before they answer. Animega tries to pass the check by itself. If a source still shows an
+error, open it once with the web button, wait for the page to load, go back and refresh.
+</details>
+
+<details>
+<summary><b>I liked the old anime and manga page more</b></summary><br>
+
+Go to **Settings > Appearance > Entry Info Theme** and choose **Classic**.
+</details>
+
+Something not working? [Open an issue](../../issues) here, with your app version and the name of the source.
+
+<details>
+<summary>For developers: release signing</summary><br>
 
 Releases are made by GitHub Actions when `versionName` in `app/build.gradle.kts` is new and these repository secrets exist:
 
@@ -20,6 +113,7 @@ Releases are made by GitHub Actions when `versionName` in `app/build.gradle.kts`
 - `ANDROID_KEY_PROPERTIES`: lines with `storePassword=`, `keyAlias=` and `keyPassword=`
 
 Without them the build is signed with a throwaway key and no release is made.
+</details>
 
 ## Disclaimer
 
