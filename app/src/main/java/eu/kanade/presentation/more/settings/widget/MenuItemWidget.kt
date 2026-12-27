@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -28,6 +29,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * One row of a menu like More or Settings, drawn as part of a group.
+ *
+ * @param trailing what the row ends with: an arrow unless it does something other than opening a page.
  */
 @Composable
 internal fun MenuItemWidget(
@@ -39,6 +42,8 @@ internal fun MenuItemWidget(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     selected: Boolean = false,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+    trailing: @Composable () -> Unit = { MenuItemArrow(selected) },
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -47,7 +52,7 @@ internal fun MenuItemWidget(
             .groupedRowPadding()
             .fillMaxWidth(),
         shape = groupedRowShape(isFirst, isLast),
-        color = if (selected) colors.secondaryContainer else colors.surfaceContainer,
+        color = if (selected) colors.secondaryContainer else containerColor,
     ) {
         Row(
             modifier = Modifier
@@ -76,13 +81,19 @@ internal fun MenuItemWidget(
                     )
                 }
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                contentDescription = null,
-                tint = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-            )
+            trailing()
         }
     }
+}
+
+@Composable
+private fun MenuItemArrow(selected: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Icon(
+        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+        contentDescription = null,
+        tint = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+    )
 }
 
 /**

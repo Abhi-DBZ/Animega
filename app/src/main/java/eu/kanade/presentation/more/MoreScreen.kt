@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -37,11 +36,9 @@ import androidx.compose.ui.util.fastForEach
 import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.presentation.more.settings.widget.MenuItemWidget
 import eu.kanade.tachiyomi.R
-import eu.kanade.tachiyomi.core.common.Constants
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.automirroredrounded.Label
 import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.Download
@@ -50,7 +47,6 @@ import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.QueryStats
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.Storage
-import mihon.icons.materialsymbols.rounded.VolunteerActivism
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
@@ -83,11 +79,8 @@ fun MoreScreen(
     onClickDataAndStorage: () -> Unit,
     onClickPlayerSettings: () -> Unit,
     onClickSettings: () -> Unit,
-    onClickSupport: () -> Unit,
     onClickAbout: () -> Unit,
 ) {
-    val uriHandler = LocalUriHandler.current
-
     val groups = listOf(
         navStyle.moreTabs.map { tab ->
             MenuEntry(
@@ -96,6 +89,23 @@ fun MoreScreen(
                 onClick = { onClickTab(tab) },
             )
         },
+        listOf(
+            MenuEntry(
+                title = stringResource(MR.strings.label_settings),
+                icon = MaterialSymbols.Rounded.Settings,
+                onClick = onClickSettings,
+            ),
+            MenuEntry(
+                title = stringResource(AYMR.strings.label_player_settings),
+                icon = Icons.Outlined.VideoSettings,
+                onClick = onClickPlayerSettings,
+            ),
+            MenuEntry(
+                title = stringResource(MR.strings.label_data_storage),
+                icon = MaterialSymbols.Rounded.Storage,
+                onClick = onClickDataAndStorage,
+            ),
+        ),
         listOf(
             MenuEntry(
                 title = stringResource(TLMR.strings.downloads_library_title),
@@ -133,36 +143,9 @@ fun MoreScreen(
         ),
         listOf(
             MenuEntry(
-                title = stringResource(MR.strings.label_data_storage),
-                icon = MaterialSymbols.Rounded.Storage,
-                onClick = onClickDataAndStorage,
-            ),
-            MenuEntry(
-                title = stringResource(MR.strings.label_settings),
-                icon = MaterialSymbols.Rounded.Settings,
-                onClick = onClickSettings,
-            ),
-            MenuEntry(
-                title = stringResource(AYMR.strings.label_player_settings),
-                icon = Icons.Outlined.VideoSettings,
-                onClick = onClickPlayerSettings,
-            ),
-        ),
-        listOf(
-            MenuEntry(
-                title = stringResource(MR.strings.label_support_us),
-                icon = MaterialSymbols.Rounded.VolunteerActivism,
-                onClick = onClickSupport,
-            ),
-            MenuEntry(
                 title = stringResource(MR.strings.pref_category_about),
                 icon = MaterialSymbols.Rounded.Info,
                 onClick = onClickAbout,
-            ),
-            MenuEntry(
-                title = stringResource(MR.strings.label_help),
-                icon = MaterialSymbols.AutoMirroredRounded.Help,
-                onClick = { uriHandler.openUri(Constants.URL_HELP) },
             ),
         ),
     )

@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.entries.anime
 
 import android.content.res.Configuration
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,6 +14,7 @@ import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.browse.anime.RelatedAnimesContent
 import eu.kanade.presentation.browse.anime.components.BrowseSourceSimpleToolbar
+import eu.kanade.presentation.components.AppSnackbarHost
 import kotlinx.coroutines.CoroutineScope
 import mihon.app.di.appGraph
 import mihon.core.navigation.AnimeRoute
@@ -53,7 +53,7 @@ fun RelatedAnimesScreen(
                 isRunning = false,
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         RelatedAnimesContent(
             relatedAnimes = successState.relatedAnimesSorted,

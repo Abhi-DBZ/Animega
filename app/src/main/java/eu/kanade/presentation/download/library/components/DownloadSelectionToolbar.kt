@@ -6,7 +6,6 @@ import androidx.compose.material.icons.outlined.Cast
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.SelectAll
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import eu.kanade.presentation.components.AppBar
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.components.material.PopupMenu
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -56,7 +56,7 @@ internal fun DownloadSelectionToolbar(
                 IconButton(onClick = { expanded = true }, enabled = !busy) {
                     Icon(Icons.Outlined.MoreVert, stringResource(TLMR.strings.downloads_more_actions))
                 }
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                PopupMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     val close = { expanded = false }
                     if (onPlayback != null) {
                         DownloadsFilterOption(stringResource(AYMR.strings.action_play_internally), close) {

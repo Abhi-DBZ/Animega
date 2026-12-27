@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.browse.manga.migration.search
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SmallExtendedFloatingActionButton
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.animateFloatingActionButton
@@ -18,8 +17,8 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.manga.BrowseSourceContent
+import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.components.SearchToolbar
-import eu.kanade.tachiyomi.core.common.Constants
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.manga.source.browse.BrowseMangaSourceViewModel
 import eu.kanade.tachiyomi.ui.browse.manga.source.browse.SourceFilterMangaDialog
@@ -84,7 +83,7 @@ fun MangaSourceSearchScreen(
                 ),
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         val openMigrateDialog: (Manga) -> Unit = {
             val migrateListRoute = navigator.routes
@@ -117,7 +116,6 @@ fun MangaSourceSearchScreen(
                     ),
                 )
             },
-            onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
             onLocalSourceHelpClick = { uriHandler.openUri(LocalMangaSource.HELP_URL) },
             onMangaClick = openMigrateDialog,
             onMangaLongClick = { navigator.push(MangaRoute(it.id, true)) },

@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -21,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.download.library.catalog.DeleteDownloadedTitlesDialog
 import eu.kanade.presentation.download.library.catalog.DownloadFeatureCarousel
 import eu.kanade.presentation.download.library.catalog.DownloadMediaTabs
@@ -65,7 +65,7 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
         val openTitle = { id: Long -> navigator.push(DownloadedTitleRoute(anime, id)) }
 
         Scaffold(
-            snackbarHost = { SnackbarHost(controller.batch.snackbar) },
+            snackbarHost = { AppSnackbarHost(controller.batch.snackbar) },
             bottomBar = {
                 controller.batch.castMiniPlayer?.takeUnless {
                     controller.selecting

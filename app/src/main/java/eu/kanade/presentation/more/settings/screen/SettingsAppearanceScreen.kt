@@ -22,6 +22,7 @@ import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
+import eu.kanade.presentation.more.settings.widget.EntryLayoutPreferenceWidget
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.datetime.TimeZone
@@ -159,20 +160,20 @@ data object SettingsAppearanceScreen : SearchableSettings {
         uiPreferences: UiPreferences,
     ): Preference.PreferenceGroup {
         val themeCoverBased by uiPreferences.themeCoverBased.collectAsState()
+        val entryLayout by uiPreferences.entryLayout.collectAsState()
+        val usePanoramaCover by uiPreferences.usePanoramaCoverMangaInfo.collectAsState()
 
         return Preference.PreferenceGroup(
             title = stringResource(TLMR.strings.pref_anime_info),
             preferenceItems = listOf(
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.themeCoverBased,
-                    title = stringResource(TLMR.strings.pref_theme_cover_based),
-                ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = uiPreferences.themeCoverBasedStyle,
-                    entries = paletteStyleEntries(),
-                    title = stringResource(TLMR.strings.pref_theme_cover_based_style),
-                    enabled = themeCoverBased,
-                ),
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(TLMR.strings.pref_entry_layout),
+                ) {
+                    EntryLayoutPreferenceWidget(
+                        value = entryLayout,
+                        onItemClick = { uiPreferences.entryLayout.set(it) },
+                    )
+                },
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.usePanoramaCoverMangaInfo,
                     title = stringResource(TLMR.strings.pref_panorama_cover),
@@ -182,6 +183,17 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.topAlignCover,
                     title = stringResource(TLMR.strings.pref_top_align_cover),
                     subtitle = stringResource(TLMR.strings.pref_top_align_cover_summary),
+                    enabled = !usePanoramaCover,
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.themeCoverBased,
+                    title = stringResource(TLMR.strings.pref_theme_cover_based),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.themeCoverBasedStyle,
+                    entries = paletteStyleEntries(),
+                    title = stringResource(TLMR.strings.pref_theme_cover_based_style),
+                    enabled = themeCoverBased,
                 ),
             ),
         )

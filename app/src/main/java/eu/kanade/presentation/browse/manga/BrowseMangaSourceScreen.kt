@@ -48,7 +48,6 @@ fun BrowseSourceContent(
     snackbarHostState: SnackbarHostState,
     contentPadding: PaddingValues,
     onWebViewClick: () -> Unit,
-    onHelpClick: () -> Unit,
     onLocalSourceHelpClick: () -> Unit,
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
@@ -108,11 +107,6 @@ fun BrowseSourceContent(
                         stringRes = MR.strings.action_open_in_web_view,
                         icon = MaterialSymbols.Rounded.Public,
                         onClick = if (needsCloudflareCheck) openCloudflareCheck else onWebViewClick,
-                    ),
-                    EmptyScreenAction(
-                        stringRes = MR.strings.label_help,
-                        icon = MaterialSymbols.AutoMirroredRounded.Help,
-                        onClick = onHelpClick,
                     ),
                 )
             },

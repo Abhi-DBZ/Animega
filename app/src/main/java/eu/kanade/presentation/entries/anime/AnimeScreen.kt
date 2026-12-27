@@ -33,7 +33,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,7 +65,9 @@ import aniyomi.domain.anime.SeasonDisplayMode
 import eu.kanade.domain.entries.anime.model.episodesFiltered
 import eu.kanade.domain.entries.anime.model.seasonsFiltered
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.domain.ui.model.isModernEntryLayout
 import eu.kanade.presentation.browse.anime.RelatedAnimeTitle
+import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.components.relativeDateTimeText
 import eu.kanade.presentation.entries.DownloadAction
 import eu.kanade.presentation.entries.EntryScreenItem
@@ -81,9 +82,11 @@ import eu.kanade.presentation.entries.anime.components.NextEpisodeAiringListItem
 import eu.kanade.presentation.entries.anime.components.OutlinedButtonWithArrow
 import eu.kanade.presentation.entries.anime.components.RelatedAnimesRow
 import eu.kanade.presentation.entries.components.EntryBottomActionMenu
+import eu.kanade.presentation.entries.components.EntryContinueButton
 import eu.kanade.presentation.entries.components.EntryToolbar
 import eu.kanade.presentation.entries.components.ItemHeader
 import eu.kanade.presentation.entries.components.MissingItemCountListItem
+import eu.kanade.presentation.entries.components.entryCardShape
 import eu.kanade.presentation.util.formatEpisodeNumber
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.ConfigurableAnimeSource
@@ -98,6 +101,7 @@ import eu.kanade.tachiyomi.ui.browse.anime.extension.details.SourceHosterPriorit
 import eu.kanade.tachiyomi.ui.entries.anime.AnimeSeasonItem
 import eu.kanade.tachiyomi.ui.entries.anime.AnimeViewModel
 import eu.kanade.tachiyomi.ui.entries.anime.EpisodeList
+import eu.kanade.tachiyomi.util.episode.getNextUnseen
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import kotlinx.coroutines.delay
 import mihon.app.di.appGraph
@@ -488,6 +492,13 @@ private fun AnimeScreenSmallImpl(
         }
     })
 
+    val modern = isModernEntryLayout()
+    val nextEpisode = remember(state) {
+        state.episodes.getNextUnseen(state.anime, state.downloadedOnly)
+    }
+    val isContinueButtonGone by remember {
+        derivedStateOf { itemListState.firstVisibleItemIndex > 1 }
+    }
     val context = LocalContext.current
     val uiPreferences = remember { context.appGraph.uiPreferences }
     val sourcePreferences = remember { context.appGraph.sourcePreferences }
@@ -580,13 +591,13 @@ private fun AnimeScreenSmallImpl(
                     )
                 }
             },
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
             floatingActionButton = {
                 val isFABVisible = remember(episodes) {
                     episodes.fastAny { !it.episode.seen } && !isAnySelected
                 }
                 AnimatedVisibility(
-                    visible = isFABVisible,
+                    visible = isFABVisible && (!modern || isContinueButtonGone),
                     enter = fadeIn(),
                     exit = fadeOut(),
                 ) {
@@ -638,6 +649,8 @@ private fun AnimeScreenSmallImpl(
                         span = { GridItemSpan(maxLineSpan) },
                     ) {
                         AnimeInfoBox(
+                            modern = modern,
+                            onTagSearch = onTagSearch,
                             isTabletUi = false,
                             appBarPadding = topPadding,
                             anime = state.anime,
@@ -650,12 +663,41 @@ private fun AnimeScreenSmallImpl(
                         // Cast is shown below the genres/tags. Moved to a separate item after DESCRIPTION_WITH_TAG.
                     }
 
+                    if (modern && nextEpisode != null) {
+                        item(
+                            key = "continue_button",
+                            contentType = "continue_button",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            val isStarted = remember(state.episodes) {
+                                state.episodes.fastAny { it.episode.seen }
+                            }
+                            EntryContinueButton(
+                                label = stringResource(
+                                    if (isStarted) MR.strings.action_resume else MR.strings.action_start,
+                                ),
+                                itemName = if (nextEpisode.episodeNumber >= 0) {
+                                    stringResource(
+                                        AYMR.strings.display_mode_episode,
+                                        formatEpisodeNumber(nextEpisode.episodeNumber),
+                                    )
+                                } else {
+                                    null
+                                },
+                                enabled = !isAnySelected,
+                                onClick = onContinueWatching,
+                                modifier = Modifier.ignorePadding(offsetGridPaddingPx),
+                            )
+                        }
+                    }
+
                     item(
                         key = EntryScreenItem.ACTION_ROW,
                         contentType = EntryScreenItem.ACTION_ROW,
                         span = { GridItemSpan(maxLineSpan) },
                     ) {
                         AnimeActionRow(
+                            modern = modern,
                             favorite = state.anime.favorite,
                             trackingCount = state.trackingCount,
                             // AM -->
@@ -679,6 +721,7 @@ private fun AnimeScreenSmallImpl(
                         span = { GridItemSpan(maxLineSpan) },
                     ) {
                         ExpandableAnimeDescription(
+                            hideCollapsedTags = modern,
                             defaultExpandState = false,
                             description = state.anime.description,
                             tagsProvider = { state.anime.genre },
@@ -779,6 +822,7 @@ private fun AnimeScreenSmallImpl(
                             seasons.map { it.seasonAnime.anime.seasonNumber }.missingEntriesCount()
                         }
                         ItemHeader(
+                            modern = modern,
                             enabled = !isAnySelected,
                             itemCount = when (state.anime.fetchType) {
                                 FetchType.Seasons -> seasons.size
@@ -843,6 +887,7 @@ private fun AnimeScreenSmallImpl(
                             }
 
                             sharedEpisodeItems(
+                                modern = modern,
                                 anime = state.anime,
                                 hideMissingChapters = hideMissingChapters,
                                 // AM (FILE_SIZE) -->
@@ -957,6 +1002,7 @@ fun AnimeScreenLargeImpl(
     // KMK <--
     downloadProgressProvider: (Long) -> EpisodeDownloadProgress = { EpisodeDownloadProgress() },
 ) {
+    val modern = isModernEntryLayout()
     val layoutDirection = LocalLayoutDirection.current
     val density = LocalDensity.current
 
@@ -1073,7 +1119,7 @@ fun AnimeScreenLargeImpl(
                     )
                 }
             },
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
             floatingActionButton = {
                 val isFABVisible = remember(episodes) {
                     episodes.fastAny { !it.episode.seen } && !isAnySelected
@@ -1123,6 +1169,7 @@ fun AnimeScreenLargeImpl(
                                 .padding(bottom = contentPadding.calculateBottomPadding()),
                         ) {
                             AnimeInfoBox(
+                                modern = modern,
                                 isTabletUi = true,
                                 appBarPadding = contentPadding.calculateTopPadding(),
                                 anime = state.anime,
@@ -1132,6 +1179,7 @@ fun AnimeScreenLargeImpl(
                                 doSearch = onSearch,
                             )
                             AnimeActionRow(
+                                modern = modern,
                                 favorite = state.anime.favorite,
                                 trackingCount = state.trackingCount,
                                 // AM -->
@@ -1249,6 +1297,7 @@ fun AnimeScreenLargeImpl(
                                     seasons.map { it.seasonAnime.anime.seasonNumber }.missingEntriesCount()
                                 }
                                 ItemHeader(
+                                    modern = modern,
                                     enabled = !isAnySelected,
                                     itemCount = when (state.anime.fetchType) {
                                         FetchType.Seasons -> seasons.size
@@ -1312,6 +1361,7 @@ fun AnimeScreenLargeImpl(
                                     }
 
                                     sharedEpisodeItems(
+                                        modern = modern,
                                         anime = state.anime,
                                         hideMissingChapters = hideMissingChapters,
                                         // AM (FILE_SIZE) -->
@@ -1444,6 +1494,7 @@ private fun LazyGridScope.sharedSeasons(
 }
 
 private fun LazyGridScope.sharedEpisodeItems(
+    modern: Boolean,
     anime: Anime,
     hideMissingChapters: Boolean,
     // AM (FILE_SIZE) -->
@@ -1464,6 +1515,8 @@ private fun LazyGridScope.sharedEpisodeItems(
     onEpisodeSwipe: (EpisodeList.Item, LibraryPreferences.EpisodeSwipeAction) -> Unit,
     itemModifier: Modifier = Modifier,
 ) {
+    val firstItem = episodes.firstOrNull { it is EpisodeList.Item }
+    val lastItem = episodes.lastOrNull { it is EpisodeList.Item }
     items(
         items = episodes,
         key = { episodeItem ->
@@ -1513,6 +1566,14 @@ private fun LazyGridScope.sharedEpisodeItems(
                 }
                 // <-- AM (FILE_SIZE)
                 AnimeEpisodeListItem(
+                    cardShape = if (modern) {
+                        entryCardShape(isFirst = episodeItem === firstItem, isLast = episodeItem === lastItem)
+                    } else {
+                        null
+                    },
+                    progress = episodeItem.episode
+                        .takeIf { !it.seen && it.lastSecondSeen > 0L && it.totalSeconds > 0L }
+                        ?.let { it.lastSecondSeen.toFloat() / it.totalSeconds },
                     title = if (anime.displayMode == Anime.EPISODE_DISPLAY_NUMBER) {
                         stringResource(
                             AYMR.strings.display_mode_episode,

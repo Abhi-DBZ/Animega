@@ -4,7 +4,6 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.offset
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -40,6 +39,6 @@ fun SwipeableSnackbar(data: SnackbarData, modifier: Modifier = Modifier) = key(d
             ),
         onDismiss = { data.dismiss() },
     ) {
-        Snackbar(data)
+        AppSnackbar(data)
     }
 }

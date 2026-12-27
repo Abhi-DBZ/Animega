@@ -13,7 +13,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,8 +39,8 @@ import eu.kanade.presentation.browse.manga.BrowseSourceContent
 import eu.kanade.presentation.browse.manga.MissingSourceScreen
 import eu.kanade.presentation.browse.manga.components.BrowseMangaSourceToolbar
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
+import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.entries.manga.DuplicateMangaDialog
-import eu.kanade.tachiyomi.core.common.Constants
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.manga.migration.search.MigrateMangaDialog
@@ -222,7 +221,7 @@ fun BrowseMangaSourceScreen(
                 HorizontalDivider()
             }
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         BrowseSourceContent(
             source = source,
@@ -235,7 +234,6 @@ fun BrowseMangaSourceScreen(
             contentPadding = paddingValues,
             onWebViewClick = onWebViewClick,
             onCloudflareCheck = { openWebView(true) },
-            onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
             onLocalSourceHelpClick = onHelpClick,
             onMangaClick = { navigator.push(MangaRoute(it.id, true)) },
             onMangaLongClick = { manga ->

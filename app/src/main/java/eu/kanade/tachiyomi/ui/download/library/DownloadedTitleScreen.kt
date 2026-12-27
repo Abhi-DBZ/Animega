@@ -13,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.selected
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.download.library.components.DeleteDownloadSelectionDialog
 import eu.kanade.presentation.download.library.components.DownloadSelectionToolbar
 import eu.kanade.presentation.download.library.components.DownloadsCastMiniPlayer
@@ -82,7 +82,7 @@ fun DownloadedTitleScreen(anime: Boolean, id: Long) {
                 )
             }
         },
-        snackbarHost = { SnackbarHost(batch.snackbar) },
+        snackbarHost = { AppSnackbarHost(batch.snackbar) },
         bottomBar = { batch.castMiniPlayer?.takeUnless { controller.selecting }?.let { DownloadsCastMiniPlayer(it) } },
     ) { padding ->
         val contentPadding = if (details == null) padding else PaddingValues(bottom = padding.calculateBottomPadding())

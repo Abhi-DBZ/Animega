@@ -6,26 +6,23 @@
     <group
         android:pivotX="54"
         android:pivotY="54"
-        android:scaleX=".94"
-        android:scaleY=".94">
+        android:scaleX="1.1"
+        android:scaleY="1.1">
         <path
             android:name="letter"
-            android:pathData="M36,73L54,35L72,73"
-            android:strokeWidth="8.5"
-            android:strokeColor="#D0BCFF"
+            android:pathData="M38.5,68.5L54,39.5L69.5,68.5"
+            android:strokeWidth="9.5"
+            android:strokeColor="#FFFFFF"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
             android:trimPathEnd="1" />
         <group
             android:name="play"
-            android:pivotX="53"
-            android:pivotY="68.5">
+            android:pivotX="54"
+            android:pivotY="66.5">
             <path
-                android:fillColor="#9A6BEA"
-                android:pathData="M50.8,64.5L50.8,72.5L57.55,68.5Z"
-                android:strokeWidth="3"
-                android:strokeColor="#9A6BEA"
-                android:strokeLineJoin="round" />
+                android:fillColor="#FF5A4F"
+                android:pathData="M49.4,66.5a4.6,4.6 0,1 1,9.2 0a4.6,4.6 0,1 1,-9.2 0" />
         </group>
     </group>
 </vector>

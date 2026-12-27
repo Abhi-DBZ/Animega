@@ -4,13 +4,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import eu.kanade.domain.history.HistoryContent
 import eu.kanade.domain.history.HistoryMedia
+import eu.kanade.presentation.components.AppSnackbarHost
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
@@ -28,7 +28,7 @@ fun HistoryScreen(
     // The tabbed parent already sits below the status bar and toolbar; the default insets added a blank band on top.
     // It also paints the hero art behind the pages, which an opaque container would hide.
     Scaffold(
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
     ) { _ ->

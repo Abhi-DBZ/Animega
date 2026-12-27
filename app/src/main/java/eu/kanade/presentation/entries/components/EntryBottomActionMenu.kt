@@ -28,7 +28,6 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Cast
 import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.NewLabel
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +72,7 @@ import mihon.icons.materialsymbols.rounded.SwapCalls
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.components.material.PopupMenu
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Duration.Companion.seconds
 
@@ -423,7 +423,7 @@ fun LibraryBottomActionMenu(
                         onLongClick = {},
                         onClick = { overflowExpanded = !overflowExpanded },
                     ) {
-                        DropdownMenu(
+                        PopupMenu(
                             expanded = overflowExpanded,
                             onDismissRequest = { overflowExpanded = false },
                         ) {

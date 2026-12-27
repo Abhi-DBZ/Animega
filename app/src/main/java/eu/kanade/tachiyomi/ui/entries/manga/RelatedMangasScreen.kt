@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -25,6 +24,7 @@ import eu.kanade.presentation.browse.InLibraryBadge
 import eu.kanade.presentation.browse.anime.RelatedAnimeTitle
 import eu.kanade.presentation.browse.anime.RelatedAnimesLoadingItem
 import eu.kanade.presentation.browse.anime.components.BrowseSourceSimpleToolbar
+import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.library.components.CommonEntryItemDefaults
 import eu.kanade.presentation.library.components.EntryComfortableGridItem
 import kotlinx.coroutines.CoroutineScope
@@ -75,7 +75,7 @@ fun RelatedMangasScreen(
                 isRunning = false,
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         RelatedMangasContent(
             relatedMangas = successState.relatedMangasSorted,

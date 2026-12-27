@@ -26,7 +26,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallExtendedFloatingActionButton
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.animateFloatingActionButton
@@ -49,15 +48,19 @@ import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastMap
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.isModernEntryLayout
 import eu.kanade.presentation.browse.anime.RelatedAnimeTitle
+import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.components.relativeDateTimeText
 import eu.kanade.presentation.entries.DownloadAction
 import eu.kanade.presentation.entries.EntryScreenItem
 import eu.kanade.presentation.entries.anime.components.OutlinedButtonWithArrow
 import eu.kanade.presentation.entries.components.EntryBottomActionMenu
+import eu.kanade.presentation.entries.components.EntryContinueButton
 import eu.kanade.presentation.entries.components.EntryToolbar
 import eu.kanade.presentation.entries.components.ItemHeader
 import eu.kanade.presentation.entries.components.MissingItemCountListItem
+import eu.kanade.presentation.entries.components.entryCardShape
 import eu.kanade.presentation.entries.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.entries.manga.components.ExpandableMangaDescription
 import eu.kanade.presentation.entries.manga.components.MangaActionRow
@@ -70,6 +73,7 @@ import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.manga.getNameForMangaInfo
 import eu.kanade.tachiyomi.ui.entries.manga.ChapterList
 import eu.kanade.tachiyomi.ui.entries.manga.MangaViewModel
+import eu.kanade.tachiyomi.util.chapter.getNextUnread
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import mihon.app.di.appGraph
 import mihon.core.navigation.LocalNavigator
@@ -344,6 +348,13 @@ private fun MangaScreenSmallImpl(
     }
 
     // KMK -->
+    val modern = isModernEntryLayout()
+    val nextChapter = remember(state) {
+        state.chapters.getNextUnread(state.manga, state.downloadedOnly)
+    }
+    val isContinueButtonGone by remember {
+        derivedStateOf { chapterListState.firstVisibleItemIndex > 1 }
+    }
     val context = LocalContext.current
     val uiPreferences = remember { context.appGraph.uiPreferences }
     val sourcePreferences = remember { context.appGraph.sourcePreferences }
@@ -424,7 +435,7 @@ private fun MangaScreenSmallImpl(
                 fillFraction = 1f,
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             val isFABVisible = remember(chapters) {
                 chapters.fastAny { !it.chapter.read } && !isAnySelected
@@ -442,7 +453,7 @@ private fun MangaScreenSmallImpl(
                 onClick = onContinueReading,
                 expanded = chapterListState.shouldExpandFAB(),
                 modifier = Modifier.animateFloatingActionButton(
-                    visible = isFABVisible,
+                    visible = isFABVisible && (!modern || isContinueButtonGone),
                     alignment = Alignment.BottomEnd,
                 ),
             )
@@ -476,6 +487,8 @@ private fun MangaScreenSmallImpl(
                         contentType = EntryScreenItem.INFO_BOX,
                     ) {
                         MangaInfoBox(
+                            modern = modern,
+                            onTagSearch = onTagSearch,
                             isTabletUi = false,
                             appBarPadding = topPadding,
                             manga = state.manga,
@@ -486,11 +499,38 @@ private fun MangaScreenSmallImpl(
                         )
                     }
 
+                    if (modern && nextChapter != null) {
+                        item(
+                            key = "continue_button",
+                            contentType = "continue_button",
+                        ) {
+                            val isStarted = remember(state.chapters) {
+                                state.chapters.fastAny { it.chapter.read }
+                            }
+                            EntryContinueButton(
+                                label = stringResource(
+                                    if (isStarted) MR.strings.action_resume else MR.strings.action_start,
+                                ),
+                                itemName = if (nextChapter.chapterNumber >= 0) {
+                                    stringResource(
+                                        MR.strings.display_mode_chapter,
+                                        formatChapterNumber(nextChapter.chapterNumber),
+                                    )
+                                } else {
+                                    null
+                                },
+                                enabled = !isAnySelected,
+                                onClick = onContinueReading,
+                            )
+                        }
+                    }
+
                     item(
                         key = EntryScreenItem.ACTION_ROW,
                         contentType = EntryScreenItem.ACTION_ROW,
                     ) {
                         MangaActionRow(
+                            modern = modern,
                             favorite = state.manga.favorite,
                             trackingCount = state.trackingCount,
                             nextUpdate = nextUpdate,
@@ -509,6 +549,7 @@ private fun MangaScreenSmallImpl(
                         contentType = EntryScreenItem.DESCRIPTION_WITH_TAG,
                     ) {
                         ExpandableMangaDescription(
+                            hideCollapsedTags = modern,
                             defaultExpandState = false,
                             description = state.manga.description,
                             tagsProvider = { state.manga.genre },
@@ -576,6 +617,7 @@ private fun MangaScreenSmallImpl(
                             chapters.map { it.chapter.chapterNumber }.missingChaptersCount()
                         }
                         ItemHeader(
+                            modern = modern,
                             enabled = !isAnySelected,
                             itemCount = chapters.size,
                             missingItemsCount = missingChaptersCount,
@@ -585,6 +627,7 @@ private fun MangaScreenSmallImpl(
                     }
 
                     sharedChapterItems(
+                        modern = modern,
                         manga = state.manga,
                         showChapterTimestamps = showChapterTimestamps,
                         chapters = listItem,
@@ -668,6 +711,7 @@ fun MangaScreenLargeImpl(
 
     downloadProgressProvider: (Long) -> Int = { 0 },
 ) {
+    val modern = isModernEntryLayout()
     val layoutDirection = LocalLayoutDirection.current
     val density = LocalDensity.current
 
@@ -757,7 +801,7 @@ fun MangaScreenLargeImpl(
                     .wrapContentWidth(Alignment.End),
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             val isFABVisible = remember(chapters) {
                 chapters.fastAny { !it.chapter.read } && !isAnySelected
@@ -805,6 +849,7 @@ fun MangaScreenLargeImpl(
                             .padding(bottom = contentPadding.calculateBottomPadding()),
                     ) {
                         MangaInfoBox(
+                            modern = modern,
                             isTabletUi = true,
                             appBarPadding = contentPadding.calculateTopPadding(),
                             manga = state.manga,
@@ -814,6 +859,7 @@ fun MangaScreenLargeImpl(
                             doSearch = onSearch,
                         )
                         MangaActionRow(
+                            modern = modern,
                             favorite = state.manga.favorite,
                             trackingCount = state.trackingCount,
                             nextUpdate = nextUpdate,
@@ -889,6 +935,7 @@ fun MangaScreenLargeImpl(
                                     chapters.map { it.chapter.chapterNumber }.missingChaptersCount()
                                 }
                                 ItemHeader(
+                                    modern = modern,
                                     enabled = !isAnySelected,
                                     itemCount = chapters.size,
                                     missingItemsCount = missingChaptersCount,
@@ -898,6 +945,7 @@ fun MangaScreenLargeImpl(
                             }
 
                             sharedChapterItems(
+                                modern = modern,
                                 manga = state.manga,
                                 showChapterTimestamps = showChapterTimestamps,
                                 chapters = listItem,
@@ -966,6 +1014,7 @@ private fun SharedMangaBottomActionMenu(
 }
 
 private fun LazyListScope.sharedChapterItems(
+    modern: Boolean,
     manga: Manga,
     showChapterTimestamps: Boolean,
     chapters: List<ChapterList>,
@@ -978,6 +1027,8 @@ private fun LazyListScope.sharedChapterItems(
     onChapterSelected: (ChapterList.Item, Boolean, Boolean) -> Unit,
     onChapterSwipe: (ChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
 ) {
+    val firstItem = chapters.firstOrNull { it is ChapterList.Item }
+    val lastItem = chapters.lastOrNull { it is ChapterList.Item }
     items(
         items = chapters,
         key = { item ->
@@ -997,6 +1048,11 @@ private fun LazyListScope.sharedChapterItems(
 
             is ChapterList.Item -> {
                 MangaChapterListItem(
+                    cardShape = if (modern) {
+                        entryCardShape(isFirst = item === firstItem, isLast = item === lastItem)
+                    } else {
+                        null
+                    },
                     title = if (manga.displayMode == Manga.CHAPTER_DISPLAY_NUMBER) {
                         stringResource(
                             MR.strings.display_mode_chapter,

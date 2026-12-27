@@ -53,9 +53,6 @@ data class NewUpdateRoute(
 @Serializable
 data object OnboardingRoute : NavKey
 
-@Serializable
-data object SupportUsRoute : NavKey
-
 // Manga routes
 
 @Serializable

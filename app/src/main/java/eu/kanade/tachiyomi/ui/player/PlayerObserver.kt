@@ -43,6 +43,9 @@ class PlayerObserver(val activity: PlayerActivity, private val viewModel: Player
 
     var httpError: String? = null
 
+    @Volatile
+    var certificateRefused = false
+
     override fun logMessage(prefix: String, level: Int, text: String) {
         if (level == MPV.mpvLogLevel.MPV_LOG_LEVEL_ERROR) {
             if (text.startsWith(TRACK_LOAD_FAILURE)) {
@@ -58,6 +61,7 @@ class PlayerObserver(val activity: PlayerActivity, private val viewModel: Player
             else -> LogPriority.VERBOSE
         }
         if (text.contains("HTTP error")) httpError = text.removePrefix("http: ")
+        if (text.contains("certificate verif", ignoreCase = true)) certificateRefused = true
         if (prefix == "ffmpeg/demuxer" && text.startsWith("hls: ")) viewModel.onLoadingProgress()
         logcat.logcat("mpv/$prefix", logPriority) { text }
     }

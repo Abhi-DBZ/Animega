@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.outlined.LabelOff
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +53,8 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import eu.kanade.presentation.entries.components.DotSeparatorText
 import eu.kanade.presentation.entries.components.ItemCover
+import eu.kanade.presentation.entries.components.entryCard
+import eu.kanade.presentation.entries.components.entryProgress
 import eu.kanade.tachiyomi.data.download.anime.model.AnimeDownload
 import eu.kanade.tachiyomi.data.download.anime.model.EpisodeDownloadProgress
 import me.saket.swipe.SwipeableActionsBox
@@ -89,6 +93,8 @@ fun AnimeEpisodeListItem(
     fileSize: Long?,
     // <-- AM (FILE_SIZE)
     modifier: Modifier = Modifier,
+    cardShape: Shape? = null,
+    progress: Float? = null,
 ) {
     val start = getSwipeAction(
         action = episodeSwipeStartAction,
@@ -110,7 +116,7 @@ fun AnimeEpisodeListItem(
     )
 
     SwipeableActionsBox(
-        modifier = modifier.clipToBounds(),
+        modifier = if (cardShape != null) modifier.entryCard(cardShape) else modifier.clipToBounds(),
         startActions = listOfNotNull(start),
         endActions = listOfNotNull(end),
         swipeThreshold = swipeActionThreshold,
@@ -124,9 +130,11 @@ fun AnimeEpisodeListItem(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
+                .entryProgress(progress.takeIf { cardShape != null })
                 .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
         ) {
-            if (previewUrl.isNullOrBlank() && summary.isNullOrBlank()) {
+            if (summary.isNullOrBlank() && (previewUrl.isNullOrBlank() || cardShape != null)) {
+                EpisodeThumbnail(previewUrl = previewUrl, isCard = true)
                 SimpleEpisodeListItemImpl(
                     title = title,
                     date = date,
@@ -150,7 +158,7 @@ fun AnimeEpisodeListItem(
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    EpisodeThumbnail(previewUrl = previewUrl)
+                    EpisodeThumbnail(previewUrl = previewUrl, isCard = cardShape != null)
 
                     Column {
                         Row(
@@ -373,6 +381,7 @@ private val swipeActionThreshold = 56.dp
 @Composable
 private fun EpisodeThumbnail(
     previewUrl: String?,
+    isCard: Boolean,
 ) {
     if (previewUrl != null) {
         // Size from the row, not the screen: in the two-pane layout the episode list only gets
@@ -380,8 +389,9 @@ private fun EpisodeThumbnail(
         BoxWithConstraints {
             ItemCover.Thumb(
                 modifier = Modifier
-                    .width(minOf(maxWidth * 0.4f, 250.dp))
-                    .padding(end = 8.dp),
+                    .width(minOf(maxWidth * if (isCard) 0.36f else 0.4f, 250.dp))
+                    .padding(end = if (isCard) 12.dp else 8.dp),
+                shape = if (isCard) RoundedCornerShape(12.dp) else MaterialTheme.shapes.extraSmall,
                 data = ImageRequest.Builder(LocalContext.current)
                     .data(previewUrl)
                     .crossfade(true)

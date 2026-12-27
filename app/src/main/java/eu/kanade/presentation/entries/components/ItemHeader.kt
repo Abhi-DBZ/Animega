@@ -3,15 +3,20 @@ package eu.kanade.presentation.entries.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.animesource.model.FetchType
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.FilterList
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
@@ -28,37 +33,50 @@ fun ItemHeader(
     isManga: Boolean,
     modifier: Modifier = Modifier,
     fetchType: FetchType = FetchType.Episodes,
+    modern: Boolean = false,
 ) {
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(
                 enabled = enabled,
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+            .padding(horizontal = 16.dp, vertical = if (modern) 12.dp else 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = if (itemCount == null) {
-                val count = if (isManga) MR.strings.chapters else AYMR.strings.episodes
-                stringResource(count)
-            } else {
-                val pluralCount = if (isManga) {
-                    MR.plurals.manga_num_chapters
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+        ) {
+            Text(
+                text = if (itemCount == null) {
+                    val count = if (isManga) MR.strings.chapters else AYMR.strings.episodes
+                    stringResource(count)
                 } else {
-                    when (fetchType) {
-                        FetchType.Seasons -> AYMR.plurals.anime_num_seasons
-                        FetchType.Episodes -> AYMR.plurals.anime_num_episodes
+                    val pluralCount = if (isManga) {
+                        MR.plurals.manga_num_chapters
+                    } else {
+                        when (fetchType) {
+                            FetchType.Seasons -> AYMR.plurals.anime_num_seasons
+                            FetchType.Episodes -> AYMR.plurals.anime_num_episodes
+                        }
                     }
-                }
-                pluralStringResource(pluralCount, count = itemCount, itemCount)
-            },
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
+                    pluralStringResource(pluralCount, count = itemCount, itemCount)
+                },
+                style = if (modern) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
 
-        MissingItemsWarning(missingItemsCount)
+            MissingItemsWarning(missingItemsCount)
+        }
+        if (modern) {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.FilterList,
+                contentDescription = stringResource(MR.strings.action_filter),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

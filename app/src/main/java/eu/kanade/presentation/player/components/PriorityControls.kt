@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -35,6 +34,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.presentation.core.components.material.PopupMenu
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -129,7 +129,7 @@ private fun SourceFilterChip(state: PriorityRowsState) {
             },
             trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null) },
         )
-        DropdownMenu(expanded = state.showSources, onDismissRequest = state::closeSources) {
+        PopupMenu(expanded = state.showSources, onDismissRequest = state::closeSources) {
             DropdownMenuItem(
                 text = { Text(stringResource(AYMR.strings.hoster_priority_all_sources)) },
                 onClick = { state.selectSource(null) },

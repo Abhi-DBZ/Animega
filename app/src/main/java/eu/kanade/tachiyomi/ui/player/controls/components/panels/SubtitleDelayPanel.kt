@@ -37,7 +37,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -65,6 +64,7 @@ import `is`.xyz.mpv.MPV
 import kotlinx.coroutines.delay
 import mihon.app.di.appGraph
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.presentation.core.components.material.PopupMenu
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.round
@@ -345,7 +345,7 @@ fun SubtitleDelayTitle(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Icon(Icons.Default.ArrowDropDown, null)
-            DropdownMenu(
+            PopupMenu(
                 expanded = showDropDownMenu,
                 onDismissRequest = { showDropDownMenu = false },
             ) {

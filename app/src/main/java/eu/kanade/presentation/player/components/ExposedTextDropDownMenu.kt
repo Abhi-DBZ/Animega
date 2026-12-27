@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.collections.immutable.ImmutableList
+import tachiyomi.presentation.core.components.material.PopupMenuDefaults
 
 @Composable
 fun ExposedTextDropDownMenu(
@@ -65,7 +66,12 @@ fun ExposedTextDropDownMenu(
                 .fillMaxWidth(),
         )
 
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            shape = PopupMenuDefaults.shape,
+            containerColor = PopupMenuDefaults.containerColor,
+        ) {
             options.forEach { option: String ->
                 DropdownMenuItem(
                     text = { Text(text = option) },

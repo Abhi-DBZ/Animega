@@ -15,11 +15,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Tab
 import androidx.compose.material3.TabIndicatorScope
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.runtime.Composable
@@ -72,7 +68,6 @@ fun TabbedScreen(
     mangaSearchQuery: String? = null,
     onChangeMangaSearchQuery: (String?) -> Unit = {},
     animeSearchQuery: String? = null,
-    scrollable: Boolean = false,
     onChangeAnimeSearchQuery: (String?) -> Unit = {},
     animeExtensionsTabIndex: Int = -1,
     mangaExtensionsTabIndex: Int = -1,
@@ -131,21 +126,6 @@ fun TabbedScreen(
             )
         }
     }
-    val tabItems: @Composable () -> Unit = {
-        tabs.forEachIndexed { index, tab ->
-            Tab(
-                selected = state.currentPage == index,
-                onClick = { scope.launch { state.animateScrollToPage(index) } },
-                text = {
-                    TabText(
-                        text = stringResource(tab.titleRes),
-                        badgeCount = tab.badgeNumber,
-                    )
-                },
-                unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-    }
     val selectedTabIndex = state.currentPage.coerceIn(0, tabs.lastIndex)
     val pager: @Composable (contentPadding: PaddingValues) -> Unit = { pagePadding ->
         HorizontalPager(
@@ -160,7 +140,7 @@ fun TabbedScreen(
 
     Scaffold(
         topBar = { if (topBarOpacity == null) toolbar(null) },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
         val layoutDirection = LocalLayoutDirection.current
         val sidePadding = Modifier.padding(
@@ -187,7 +167,17 @@ fun TabbedScreen(
                         )
                     }
                 } else {
-                    FlexibleTabRow(scrollable, selectedTabIndex) { tabItems() }
+                    PillTabRow(
+                        tabCount = tabs.size,
+                        selectedIndex = selectedTabIndex,
+                        onSelect = { index -> scope.launch { state.animateScrollToPage(index) } },
+                        modifier = Modifier.zIndex(1f),
+                    ) { index ->
+                        TabText(
+                            text = stringResource(tabs[index].titleRes),
+                            badgeCount = tabs[index].badgeNumber,
+                        )
+                    }
                 }
                 pager(PaddingValues(bottom = bottomPadding))
             }
@@ -241,30 +231,6 @@ data class TabContent(
     val icon: ImageVector? = null,
     val subtitle: String? = null,
 )
-
-@Composable
-private fun FlexibleTabRow(
-    scrollable: Boolean,
-    selectedTabIndex: Int,
-    block: @Composable () -> Unit,
-) {
-    return if (scrollable) {
-        PrimaryScrollableTabRow(
-            selectedTabIndex = selectedTabIndex,
-            edgePadding = 13.dp,
-            modifier = Modifier.zIndex(1f),
-        ) {
-            block()
-        }
-    } else {
-        PrimaryTabRow(
-            selectedTabIndex = selectedTabIndex,
-            modifier = Modifier.zIndex(1f),
-        ) {
-            block()
-        }
-    }
-}
 
 // Keeps the first row of a page off the tabs, whether they ride a hero or are pinned under the toolbar.
 val OverlayTabsBottomSpace = 12.dp

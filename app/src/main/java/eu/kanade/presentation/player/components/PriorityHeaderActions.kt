@@ -5,7 +5,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -18,6 +17,7 @@ import androidx.compose.runtime.setValue
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.presentation.core.components.material.PopupMenu
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -32,7 +32,7 @@ internal fun PriorityHeaderActions(state: PriorityRowsState) {
         IconButton(onClick = { menuOpen = true }) {
             Icon(Icons.Outlined.MoreVert, stringResource(MR.strings.label_more))
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        PopupMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             if (state.canFilterSource) {
                 CheckableItem(AYMR.strings.hoster_priority_group_by_source, state.groupBySource) {
                     state.toggleGroupBySource()

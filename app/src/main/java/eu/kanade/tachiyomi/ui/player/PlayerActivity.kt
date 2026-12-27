@@ -129,6 +129,7 @@ import tachiyomi.domain.items.episode.segment.model.EpisodeSegment
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -979,6 +980,7 @@ class PlayerActivity : BaseActivity() {
                 // A seek served from the demuxer cache can finish before "seeking" is observed
                 // as true, so its change never arrives and the spinner from the seek event stayed.
                 viewModel.isLoading.update { false }
+                playerObserver.certificateRefused = false
                 // Read from mpv: the observed position can still be the previous file's
                 viewModel.onPlaybackRestart(
                     playbackId,
@@ -995,6 +997,10 @@ class PlayerActivity : BaseActivity() {
                 if (!httpError.isNullOrEmpty()) {
                     errorMessage += ": $httpError"
                     playerObserver.httpError = null
+                }
+                if (playerObserver.certificateRefused) {
+                    errorMessage += ": ${stringResource(TLMR.strings.player_certificate_refused)}"
+                    playerObserver.certificateRefused = false
                 }
 
                 logcat(LogPriority.ERROR) { errorMessage }

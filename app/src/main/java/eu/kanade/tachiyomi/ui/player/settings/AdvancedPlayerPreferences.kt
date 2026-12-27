@@ -14,6 +14,9 @@ class AdvancedPlayerPreferences(
     fun mpvConf() = preferenceStore.getString("pref_mpv_conf", "")
     fun mpvInput() = preferenceStore.getString("pref_mpv_input", "")
 
+    /** Refuse video servers that can't prove who they are. */
+    fun checkVideoCertificates() = preferenceStore.getBoolean("pref_check_video_certificates", true)
+
     /** Experimental: find openings/endings of downloaded episodes from the audio they share. */
     fun detectOpeningsEndings() = preferenceStore.getBoolean("pref_detect_openings_endings", false)
 

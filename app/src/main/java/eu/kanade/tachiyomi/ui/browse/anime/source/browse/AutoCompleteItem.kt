@@ -39,6 +39,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
+import tachiyomi.presentation.core.components.material.PopupMenuDefaults
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
 
 @Composable
@@ -194,6 +195,8 @@ fun AutoCompleteTextField(
                     .exposedDropdownSize(),
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
+                shape = PopupMenuDefaults.shape,
+                containerColor = PopupMenuDefaults.containerColor,
             ) {
                 filteredValues.fastForEach {
                     DropdownMenuItem(

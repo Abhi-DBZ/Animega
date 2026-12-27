@@ -24,9 +24,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
@@ -54,6 +52,8 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.components.NestedMenuItem
+import eu.kanade.presentation.components.SegmentedTabRow
+import eu.kanade.presentation.components.TabContent
 import eu.kanade.tachiyomi.ui.download.anime.AnimeDownloadQueueViewModel
 import eu.kanade.tachiyomi.ui.download.anime.animeDownloadTab
 import eu.kanade.tachiyomi.ui.download.manga.MangaDownloadQueueViewModel
@@ -67,7 +67,6 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.components.material.TabText
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -221,35 +220,23 @@ fun DownloadsTab() {
                 end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
             ),
         ) {
-            PrimaryTabRow(
-                selectedTabIndex = state.currentPage,
+            SegmentedTabRow(
+                tabs = listOf(
+                    TabContent(
+                        titleRes = AYMR.strings.label_anime,
+                        badgeNumber = animeDownloadCount,
+                        content = { _, _ -> },
+                    ),
+                    TabContent(
+                        titleRes = AYMR.strings.manga,
+                        badgeNumber = mangaDownloadCount,
+                        content = { _, _ -> },
+                    ),
+                ),
+                selectedIndex = state.currentPage,
+                onSelect = { index -> scope.launch { state.animateScrollToPage(index) } },
                 modifier = Modifier.zIndex(1f),
-            ) {
-                listOf(
-                    Tab(
-                        selected = state.currentPage == 0,
-                        onClick = { scope.launch { state.animateScrollToPage(0) } },
-                        text = {
-                            TabText(
-                                text = stringResource(AYMR.strings.label_anime),
-                                badgeCount = animeDownloadCount,
-                            )
-                        },
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    Tab(
-                        selected = state.currentPage == 1,
-                        onClick = { scope.launch { state.animateScrollToPage(1) } },
-                        text = {
-                            TabText(
-                                text = stringResource(AYMR.strings.manga),
-                                badgeCount = mangaDownloadCount,
-                            )
-                        },
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                    ),
-                )
-            }
+            )
 
             HorizontalPager(
                 modifier = Modifier.fillMaxSize(),

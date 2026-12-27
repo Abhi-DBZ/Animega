@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Brush
@@ -81,6 +83,8 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.entries.components.DotSeparatorText
+import eu.kanade.presentation.entries.components.EntryActionTile
+import eu.kanade.presentation.entries.components.EntryArtwork
 import eu.kanade.presentation.entries.components.ItemCover
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.animesource.AnimeSource
@@ -119,36 +123,48 @@ fun AnimeInfoBox(
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    modern: Boolean = false,
+    onTagSearch: ((String) -> Unit)? = null,
 ) {
     Box(modifier = modifier) {
         // Backdrop
-        val backdropGradientColors = listOf(
-            Color.Transparent,
-            MaterialTheme.colorScheme.background,
-        )
-        AsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
-                .data(anime)
-                .crossfade(true)
-                .build(),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .matchParentSize()
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush = Brush.verticalGradient(colors = backdropGradientColors),
-                    )
-                }
-                .blur(4.dp)
-                .alpha(0.2f),
-        )
+        if (modern) {
+            EntryArtwork(
+                data = anime,
+                hasBackground = !anime.backgroundUrl.isNullOrBlank(),
+                modifier = Modifier.matchParentSize(),
+            )
+        } else {
+            val backdropGradientColors = listOf(
+                Color.Transparent,
+                MaterialTheme.colorScheme.background,
+            )
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(anime)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .matchParentSize()
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush = Brush.verticalGradient(colors = backdropGradientColors),
+                        )
+                    }
+                    .blur(4.dp)
+                    .alpha(0.2f),
+            )
+        }
 
         // Anime & source info
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
             if (!isTabletUi) {
                 AnimeAndSourceTitlesSmall(
+                    modern = modern,
+                    onTagSearch = onTagSearch,
                     appBarPadding = appBarPadding,
                     anime = anime,
                     source = source,
@@ -186,8 +202,13 @@ fun AnimeActionRow(
     onEditIntervalClicked: (() -> Unit)?,
     onEditCategory: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    modern: Boolean = false,
 ) {
-    val defaultActionButtonColor = MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
+    val defaultActionButtonColor = if (modern) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
+    }
 
     // TODO: show something better when using custom interval
     val nextUpdateDays = remember(nextUpdate) {
@@ -199,8 +220,14 @@ fun AnimeActionRow(
         }
     }
 
-    Row(modifier = modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp)) {
+    Row(
+        modifier = modifier
+            .padding(start = 16.dp, top = 8.dp, end = 16.dp)
+            .then(if (modern) Modifier.height(IntrinsicSize.Min) else Modifier),
+        horizontalArrangement = if (modern) Arrangement.spacedBy(6.dp) else Arrangement.Start,
+    ) {
         AnimeActionButton(
+            modern = modern,
             title = if (favorite) {
                 stringResource(MR.strings.in_library)
             } else {
@@ -212,6 +239,7 @@ fun AnimeActionRow(
             onLongClick = onEditCategory,
         )
         AnimeActionButton(
+            modern = modern,
             title = when (nextUpdateDays) {
                 null -> stringResource(MR.strings.not_applicable)
 
@@ -230,6 +258,7 @@ fun AnimeActionRow(
         if (onTrackingClicked != null) {
             // AM -->
             AnimeActionButton(
+                modern = modern,
                 title = if (trackingCount == 0) {
                     stringResource(MR.strings.manga_tracking_tab)
                 } else {
@@ -264,6 +293,7 @@ fun AnimeActionRow(
 
         if (onWebViewClicked != null) {
             AnimeActionButton(
+                modern = modern,
                 title = stringResource(MR.strings.action_web_view),
                 icon = Icons.Outlined.Public,
                 color = defaultActionButtonColor,
@@ -288,6 +318,7 @@ fun ExpandableAnimeDescription(
     onRelatedLongClick: (Anime) -> Unit,
     relatedDisplayMode: LibraryDisplayMode,
     modifier: Modifier = Modifier,
+    hideCollapsedTags: Boolean = false,
 ) {
     Column(modifier = modifier) {
         val (expanded, onExpanded) = rememberSaveable {
@@ -318,7 +349,7 @@ fun ExpandableAnimeDescription(
                 .clickableNoIndication { onExpanded(!expanded) },
         )
         val tags = tagsProvider()
-        if (!tags.isNullOrEmpty()) {
+        if (!tags.isNullOrEmpty() && (expanded || !hideCollapsedTags)) {
             Box(
                 modifier = Modifier
                     .padding(top = 8.dp)
@@ -445,6 +476,8 @@ private fun AnimeAndSourceTitlesLarge(
 
 @Composable
 private fun AnimeAndSourceTitlesSmall(
+    modern: Boolean,
+    onTagSearch: ((String) -> Unit)?,
     appBarPadding: Dp,
     anime: Anime,
     source: AnimeSource,
@@ -462,7 +495,11 @@ private fun AnimeAndSourceTitlesSmall(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp),
+            .padding(
+                start = 16.dp,
+                top = appBarPadding + if (modern && !usePanoramaCover) 112.dp else 16.dp,
+                end = 16.dp,
+            ),
     ) {
         // KMK -->
         if (usePanoramaCover) {
@@ -491,13 +528,14 @@ private fun AnimeAndSourceTitlesSmall(
                 // KMK <--
                 ItemCover.Book(
                     modifier = Modifier
-                        .sizeIn(maxWidth = 100.dp)
+                        .sizeIn(maxWidth = if (modern) 116.dp else 100.dp)
                         .align(if (topAlignCover) Alignment.Top else Alignment.CenterVertically),
                     data = ImageRequest.Builder(LocalContext.current)
                         .data(anime)
                         .crossfade(true)
                         .build(),
                     contentDescription = stringResource(MR.strings.manga_cover),
+                    shape = if (modern) RoundedCornerShape(18.dp) else MaterialTheme.shapes.extraSmall,
                     onClick = onCoverClick,
                 )
             }
@@ -513,6 +551,20 @@ private fun AnimeAndSourceTitlesSmall(
                     isStubSource = isStubSource,
                     doSearch = doSearch,
                 )
+                val tags = anime.genre.orEmpty()
+                if (modern && onTagSearch != null && tags.isNotEmpty()) {
+                    LazyRow(
+                        modifier = Modifier.padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+                    ) {
+                        items(items = tags) {
+                            TagsChip(
+                                text = it,
+                                onClick = { onTagSearch(it) },
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -810,6 +862,7 @@ private fun TagsChip(
 
 @Composable
 private fun RowScope.AnimeActionButton(
+    modern: Boolean,
     title: String,
     icon: ImageVector,
     color: Color,
@@ -817,6 +870,7 @@ private fun RowScope.AnimeActionButton(
     onLongClick: (() -> Unit)? = null,
 ) {
     AnimeActionButton(
+        modern = modern,
         title = title,
         color = color,
         onClick = onClick,
@@ -834,6 +888,7 @@ private fun RowScope.AnimeActionButton(
 // AM -->
 @Composable
 private fun RowScope.AnimeActionButton(
+    modern: Boolean,
     title: String,
     color: Color,
     onClick: () -> Unit,
@@ -841,6 +896,10 @@ private fun RowScope.AnimeActionButton(
     content: @Composable () -> Unit,
 ) {
 // <-- AM
+    if (modern) {
+        EntryActionTile(title, color, onClick, onLongClick, content)
+        return
+    }
     TextButton(
         onClick = onClick,
         modifier = Modifier.weight(1f),

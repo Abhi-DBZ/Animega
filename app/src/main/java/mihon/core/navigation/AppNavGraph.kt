@@ -89,7 +89,6 @@ import mihon.feature.migration.config.AnimeMigrationConfigScreen
 import mihon.feature.migration.config.MangaMigrationConfigScreen
 import mihon.feature.migration.list.AnimeMigrationListScreen
 import mihon.feature.migration.list.MangaMigrationListScreen
-import mihon.feature.support.SupportUsScreen
 import mihon.feature.upcoming.anime.UpcomingAnimeScreen
 import mihon.feature.upcoming.manga.UpcomingMangaScreen
 
@@ -304,9 +303,6 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<OnboardingRoute> {
         OnboardingScreen()
-    }
-    entry<SupportUsRoute>(metadata = TwoPaneSettingsScene.fullScreen()) {
-        SupportUsScreen()
     }
 
     // Settings routes

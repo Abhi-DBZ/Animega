@@ -8,7 +8,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SelectAll
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.contentDescription
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.components.material.PopupMenu
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -43,7 +43,7 @@ internal fun DownloadedTitlesOverflowMenu(
         IconButton(onClick = { expanded = true }) {
             Icon(Icons.Outlined.MoreVert, stringResource(TLMR.strings.downloads_more_actions))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        PopupMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             if (castConnected != null) {
                 DropdownMenuItem(
                     text = {

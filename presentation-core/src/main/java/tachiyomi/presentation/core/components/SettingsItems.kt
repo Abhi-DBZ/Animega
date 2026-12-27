@@ -69,6 +69,7 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
+import tachiyomi.presentation.core.components.material.PopupMenuDefaults
 import tachiyomi.presentation.core.components.material.Slider
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -339,6 +340,8 @@ fun SelectItem(
             modifier = Modifier.exposedDropdownSize(),
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            shape = PopupMenuDefaults.shape,
+            containerColor = PopupMenuDefaults.containerColor,
         ) {
             options.forEachIndexed { index, text ->
                 DropdownMenuItem(
@@ -448,6 +451,8 @@ fun <T> SelectItem(
             modifier = Modifier.exposedDropdownSize(),
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            shape = PopupMenuDefaults.shape,
+            containerColor = PopupMenuDefaults.containerColor,
         ) {
             options.forEachIndexed { index, option ->
                 DropdownMenuItem(

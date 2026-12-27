@@ -29,9 +29,15 @@ data object PlayerSettingsAdvancedScreen : SearchableSettings {
         val enableUserFiles = advancedPlayerPreferences.mpvUserFiles()
         val mpvConf = advancedPlayerPreferences.mpvConf()
         val mpvInput = advancedPlayerPreferences.mpvInput()
+        val checkVideoCertificates = advancedPlayerPreferences.checkVideoCertificates()
         val detectOpeningsEndings = advancedPlayerPreferences.detectOpeningsEndings()
 
         return listOf(
+            Preference.PreferenceItem.SwitchPreference(
+                preference = checkVideoCertificates,
+                title = stringResource(TLMR.strings.pref_check_video_certificates),
+                subtitle = stringResource(TLMR.strings.pref_check_video_certificates_summary),
+            ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = enableUserFiles,
                 title = stringResource(AYMR.strings.pref_mpv_user_files),

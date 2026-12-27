@@ -1,11 +1,11 @@
 package eu.kanade.presentation.browse.anime
 
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.components.TabContent
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -26,7 +26,7 @@ fun BrowseTabWrapper(tab: TabContent) {
                 navigateUp = navigator::pop,
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         tab.content(paddingValues, snackbarHostState)
     }

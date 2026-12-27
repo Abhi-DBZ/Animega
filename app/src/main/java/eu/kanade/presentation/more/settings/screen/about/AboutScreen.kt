@@ -3,30 +3,43 @@ package eu.kanade.presentation.more.settings.screen.about
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.paint
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBar
-import eu.kanade.presentation.more.LogoHeader
-import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.MenuItemWidget
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.BuildConfig
-import eu.kanade.tachiyomi.core.common.Constants
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.updater.RELEASE_URL
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
 import eu.kanade.tachiyomi.util.system.copyToClipboard
@@ -44,8 +57,8 @@ import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.NewUpdateRoute
 import mihon.core.navigation.OpenSourceLicensesRoute
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.Public
-import mihon.icons.simpleicons.Discord
+import mihon.icons.materialsymbols.rounded.Info
+import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.simpleicons.Github
 import mihon.icons.simpleicons.SimpleIcons
 import tachiyomi.core.common.util.lang.withIOContext
@@ -53,7 +66,6 @@ import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.LinkIcon
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -85,41 +97,34 @@ fun AboutScreen() {
             )
         },
     ) { contentPadding ->
-        ScrollbarLazyColumn(
-            contentPadding = contentPadding,
-        ) {
-            item {
-                LogoHeader(
-                    iconPadding = PaddingValues(vertical = 56.dp),
-                )
-            }
+        ScrollbarLazyColumn(contentPadding = contentPadding) {
+            item { AboutHeader() }
 
             item {
-                TextPreferenceWidget(
+                MenuItemWidget(
                     title = stringResource(MR.strings.version),
                     subtitle = remember(is24HourSystem) {
                         getVersionName(context, withBuildDate = true, dateFormat = uiPreferences.dateFormat.get())
                     },
-                    onPreferenceClick = {
+                    icon = MaterialSymbols.Rounded.Info,
+                    isFirst = true,
+                    isLast = false,
+                    onClick = {
                         val deviceInfo = crashLogUtil.getDebugInfo()
                         context.copyToClipboard("Debug information", deviceInfo)
                     },
+                    trailing = {},
                 )
             }
 
             if (updaterEnabled) {
                 item {
-                    TextPreferenceWidget(
+                    MenuItemWidget(
                         title = stringResource(MR.strings.check_for_updates),
-                        widget = {
-                            AnimatedVisibility(visible = isCheckingUpdates) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(28.dp),
-                                    strokeWidth = 3.dp,
-                                )
-                            }
-                        },
-                        onPreferenceClick = {
+                        icon = MaterialSymbols.Rounded.Refresh,
+                        isFirst = false,
+                        isLast = false,
+                        onClick = {
                             if (!isCheckingUpdates) {
                                 scope.launch {
                                     isCheckingUpdates = true
@@ -142,69 +147,88 @@ fun AboutScreen() {
                                 }
                             }
                         },
-                    )
-                }
-            }
-
-            if (!BuildConfig.DEBUG) {
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.whats_new),
-                        onPreferenceClick = { uriHandler.openUri(RELEASE_URL) },
+                        trailing = {
+                            AnimatedVisibility(visible = isCheckingUpdates) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(24.dp),
+                                    strokeWidth = 3.dp,
+                                )
+                            }
+                        },
                     )
                 }
             }
 
             item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.help_translate),
-                    onPreferenceClick = {
-                        uriHandler.openUri(
-                            "https://aniyomi.org/docs/contribute#translation",
-                        )
-                    },
+                MenuItemWidget(
+                    title = stringResource(MR.strings.whats_new),
+                    icon = Icons.Outlined.NewReleases,
+                    isFirst = false,
+                    isLast = true,
+                    onClick = { uriHandler.openUri(RELEASE_URL) },
+                    modifier = Modifier.padding(bottom = 12.dp),
                 )
             }
 
             item {
-                TextPreferenceWidget(
+                MenuItemWidget(
+                    title = "GitHub",
+                    subtitle = "Abhi-DBZ/Animega",
+                    icon = SimpleIcons.Github,
+                    isFirst = true,
+                    isLast = false,
+                    onClick = { uriHandler.openUri("https://github.com/Abhi-DBZ/Animega") },
+                )
+            }
+
+            item {
+                MenuItemWidget(
                     title = stringResource(MR.strings.licenses),
-                    onPreferenceClick = { navigator.push(OpenSourceLicensesRoute) },
+                    icon = Icons.Outlined.Description,
+                    isFirst = false,
+                    isLast = true,
+                    onClick = { navigator.push(OpenSourceLicensesRoute) },
+                    modifier = Modifier.padding(bottom = 12.dp),
                 )
-            }
-
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.privacy_policy),
-                    onPreferenceClick = { uriHandler.openUri("https://aniyomi.org/privacy/") },
-                )
-            }
-
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    LinkIcon(
-                        label = stringResource(MR.strings.website),
-                        icon = MaterialSymbols.Rounded.Public,
-                        url = "https://akiled.org",
-                    )
-                    LinkIcon(
-                        label = "Discord",
-                        icon = SimpleIcons.Discord,
-                        url = Constants.URL_DISCORD,
-                    )
-                    LinkIcon(
-                        label = "GitHub",
-                        icon = SimpleIcons.Github,
-                        url = "https://github.com/Abhi-DBZ/Animega",
-                    )
-                }
             }
         }
+    }
+}
+
+@Composable
+private fun AboutHeader() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 24.dp, bottom = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(104.dp)
+                .clip(CircleShape)
+                .paint(painterResource(R.drawable.ic_animega_background), contentScale = ContentScale.Crop)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            // A launcher shows the middle two thirds of the drawing
+            Image(
+                painter = painterResource(R.drawable.ic_animega_foreground),
+                contentDescription = null,
+                modifier = Modifier.requiredSize(156.dp),
+            )
+        }
+        Text(
+            text = stringResource(MR.strings.app_name),
+            modifier = Modifier.padding(top = 16.dp),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = BuildConfig.VERSION_NAME,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

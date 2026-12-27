@@ -121,8 +121,11 @@ class AniyomiMPVView(context: Context, attributes: AttributeSet?) : BaseMPVView(
 
         mpv?.setOptionString("idle", "yes")
         mpv?.setOptionString("ytdl", "no")
-        setSafeOptionString("tls-verify", "no")
-        setSafeOptionString("tls-ca-file", "${context.filesDir.path}/${PlayerActivity.MPV_DIR}/cacert.pem")
+        // Without the list of trusted authorities every secure video would be refused
+        val trustedAuthorities = context.filesDir.resolve(PlayerActivity.MPV_DIR).resolve("cacert.pem")
+        val checkCertificates = advancedPreferences.checkVideoCertificates().get() && trustedAuthorities.length() > 0
+        setSafeOptionString("tls-ca-file", trustedAuthorities.path)
+        setSafeOptionString("tls-verify", if (checkCertificates) "yes" else "no")
 
         // Select audio during initial preload to avoid demux_lavf refresh seeks on HLS streams
         resetTrackSelection()

@@ -19,7 +19,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,10 +48,10 @@ import eu.kanade.presentation.browse.anime.BrowseAnimeSourceContent
 import eu.kanade.presentation.browse.anime.MissingSourceScreen
 import eu.kanade.presentation.browse.anime.components.BrowseAnimeSourceToolbar
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
+import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.components.fadeTrailingEdge
 import eu.kanade.presentation.entries.anime.DuplicateAnimeDialog
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
-import eu.kanade.tachiyomi.core.common.Constants
 import eu.kanade.tachiyomi.ui.browse.anime.migration.search.MigrateAnimeDialog
 import eu.kanade.tachiyomi.ui.browse.anime.migration.search.MigrateAnimeDialogScreenModel
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSourceViewModel.Listing
@@ -289,7 +288,7 @@ fun BrowseAnimeSourceScreen(
                 HorizontalDivider()
             }
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         BrowseAnimeSourceContent(
             source = viewModel.source,
@@ -302,7 +301,6 @@ fun BrowseAnimeSourceScreen(
             contentPadding = paddingValues,
             onWebViewClick = onWebViewClick,
             onCloudflareCheck = { openWebView(true) },
-            onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
             onLocalAnimeSourceHelpClick = onHelpClick,
             onAnimeClick = { navigator.push(AnimeRoute(it.id, true)) },
             onAnimeLongClick = { anime ->

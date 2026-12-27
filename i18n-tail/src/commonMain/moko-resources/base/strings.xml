@@ -1033,4 +1033,10 @@
     <string name="home_new_chapters">New chapters</string>
     <string name="home_new_count">%1$d new</string>
     <string name="home_empty">What you watch and read shows up here, together with new episodes and chapters from your library</string>
+    <string name="pref_check_video_certificates">Check video server security</string>
+    <string name="pref_check_video_certificates_summary">Only play videos from servers with a valid security certificate. Turn this off if a source you trust stops playing.</string>
+    <string name="player_certificate_refused">the video server\'s security certificate isn\'t valid. You can turn this check off in Player settings, Advanced</string>
+    <string name="pref_entry_layout">Page layout</string>
+    <string name="entry_layout_new">New</string>
+    <string name="entry_layout_classic">Classic</string>
 </resources>

@@ -13,7 +13,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +32,7 @@ import eu.kanade.tachiyomi.ui.download.library.model.DownloadedItem
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.components.material.PopupMenu
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -62,7 +62,7 @@ internal fun DownloadedItemMenu(
                 modifier = Modifier.size(if (compactArtwork) 22.dp else 24.dp),
             )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        PopupMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             val close = { expanded = false }
             DownloadItemAction(
                 stringResource(TLMR.strings.downloads_item_details),

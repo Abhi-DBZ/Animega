@@ -122,7 +122,6 @@ fun BrowseTab() {
         // KMK -->
         feedScreenModel = feedScreenModel,
         // KMK <--
-        scrollable = true,
     )
 
     ResultEffect<BrowseShowExtensionsEvent> { event ->
