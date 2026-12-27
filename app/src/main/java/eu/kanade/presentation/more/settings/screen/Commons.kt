@@ -54,4 +54,3 @@ fun getCategoriesLabel(
         "\n" +
         stringResource(MR.strings.exclude, excludedItemsText)
 }
-
