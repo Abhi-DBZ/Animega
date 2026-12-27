@@ -127,9 +127,11 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
             val id = screenModel.findInLibrary(media, item)
             when {
                 id != null -> openTitle(media, id)
+
                 media == HistoryMedia.Anime -> {
                     navigator.push(GlobalAnimeSearchRoute(item.title, titles = item.allTitles))
                 }
+
                 else -> navigator.push(GlobalMangaSearchRoute(item.title, titles = item.allTitles))
             }
         }
