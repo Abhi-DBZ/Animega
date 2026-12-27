@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import mihon.app.di.appGraph
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
@@ -20,17 +21,19 @@ fun currentNavigationStyle(): NavStyle = LocalContext.current.appGraph.uiPrefere
 
 enum class NavStyle(
     val titleRes: StringResource,
-    val moreTab: TopLevelRoute,
+    val moreTab: TopLevelRoute?,
 ) {
+    SHOW_ALL_TABS(titleRes = TLMR.strings.pref_bottom_nav_all_tabs, moreTab = null),
     MOVE_MANGA_TO_MORE(titleRes = AYMR.strings.pref_bottom_nav_no_manga, moreTab = TopLevelRoute.MangaLibrary),
     MOVE_UPDATES_TO_MORE(titleRes = AYMR.strings.pref_bottom_nav_no_updates, moreTab = TopLevelRoute.Updates),
     MOVE_HISTORY_TO_MORE(titleRes = AYMR.strings.pref_bottom_nav_no_history, moreTab = TopLevelRoute.History),
     MOVE_BROWSE_TO_MORE(titleRes = AYMR.strings.pref_bottom_nav_no_browse, moreTab = TopLevelRoute.Browse),
     ;
 
-    val moreIcon: ImageVector
+    val moreIcon: ImageVector?
         @Composable
         get() = when (this) {
+            SHOW_ALL_TABS -> null
             MOVE_MANGA_TO_MORE -> Icons.Outlined.CollectionsBookmark
             MOVE_UPDATES_TO_MORE -> ImageVector.vectorResource(id = R.drawable.ic_updates_outline_24dp)
             MOVE_HISTORY_TO_MORE -> Icons.Outlined.History
@@ -39,7 +42,7 @@ enum class NavStyle(
 
     val tabs: List<TopLevelRoute>
         get() {
-            return mutableListOf(
+            return listOf(
                 TopLevelRoute.Home,
                 TopLevelRoute.AnimeLibrary,
                 TopLevelRoute.MangaLibrary,
@@ -47,6 +50,6 @@ enum class NavStyle(
                 TopLevelRoute.History,
                 TopLevelRoute.Browse,
                 TopLevelRoute.More,
-            ).apply { remove(this@NavStyle.moreTab) }
+            ).filterNot { it == moreTab }
         }
 }

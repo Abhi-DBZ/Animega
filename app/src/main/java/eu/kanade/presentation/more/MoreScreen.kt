@@ -85,12 +85,16 @@ fun MoreScreen(
     val uriHandler = LocalUriHandler.current
 
     val groups = listOf(
-        listOf(
-            MenuEntry(
-                title = navStyle.moreTab.options(isSelected = false).title,
-                icon = navStyle.moreIcon,
-                onClick = onClickAlt,
-            ),
+        listOfNotNull(
+            navStyle.moreTab?.let { tab ->
+                navStyle.moreIcon?.let { icon ->
+                    MenuEntry(
+                        title = tab.options(isSelected = false).title,
+                        icon = icon,
+                        onClick = onClickAlt,
+                    )
+                }
+            },
             MenuEntry(
                 title = stringResource(TLMR.strings.downloads_library_title),
                 subtitle = stringResource(TLMR.strings.downloads_more_summary),

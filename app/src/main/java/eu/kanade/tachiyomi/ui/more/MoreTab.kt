@@ -65,7 +65,7 @@ fun MoreTab() {
         showNavHistory = viewModel.showNavHistory,
         // SY <--
         navStyle = navStyle,
-        onClickAlt = { navigator.push(navStyle.moreTab) },
+        onClickAlt = { navStyle.moreTab?.let { navigator.push(it) } },
         onClickDownloads = { navigator.push(DownloadedTitlesRoute(anime = true)) },
         onClickDownloadQueue = { navigator.push(DownloadQueueRoute) },
         onClickCategories = { navigator.push(CategoryRoute) },

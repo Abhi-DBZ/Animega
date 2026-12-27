@@ -15,14 +15,11 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.Badge
@@ -30,13 +27,8 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -55,12 +46,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.TextUnitType
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFilter
 import androidx.compose.ui.util.fastForEach
-import androidx.compose.ui.util.fastForEachIndexed
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -271,19 +258,15 @@ fun HomeScreen() {
         bottomNavVisible = it.visible
     }
 
-    // Both libraries share one tab, unless manga was moved to the More screen
-    val mergeLibraries = TopLevelRoute.AnimeLibrary in navStyle.tabs && TopLevelRoute.MangaLibrary in navStyle.tabs
-    val tabs = navStyle.tabs
-        .fastFilter { it.isEnabled() && !(mergeLibraries && it == TopLevelRoute.MangaLibrary) }
-    var lastLibraryIsManga by rememberSaveable { mutableStateOf(false) }
-
     val tabletUi = isTabletUi()
     Row(modifier = Modifier.fillMaxSize()) {
         if (tabletUi) {
             NavigationRail {
-                tabs.fastForEach {
-                    NavigationRailItem(it, tabNavigator, alwaysShowLabel, mergeLibraries, lastLibraryIsManga)
-                }
+                navStyle.tabs
+                    .fastFilter { it.isEnabled() }
+                    .fastForEach {
+                        NavigationRailItem(it, tabNavigator, alwaysShowLabel)
+                    }
             }
         }
         Scaffold(
@@ -314,17 +297,10 @@ fun HomeScreen() {
                             enter = expandVertically(),
                             exit = shrinkVertically(),
                         ) {
-                            NavigationBar {
-                                tabs.fastForEach {
-                                    NavigationBarItem(
-                                        it,
-                                        tabNavigator,
-                                        alwaysShowLabel,
-                                        mergeLibraries,
-                                        lastLibraryIsManga,
-                                    )
-                                }
-                            }
+                            HomeBottomBar(
+                                tabs = navStyle.tabs.fastFilter { it.isEnabled() },
+                                tabNavigator = tabNavigator,
+                            )
                         }
                     }
                 }
@@ -354,22 +330,10 @@ fun HomeScreen() {
                             HomeTab()
                         }
                         entry<TopLevelRoute.AnimeLibrary> {
-                            LibraryWithSwitch(
-                                isManga = false,
-                                showSwitch = mergeLibraries && bottomNavVisible,
-                                onSwitch = { tabNavigator.replaceAll(TopLevelRoute.MangaLibrary) },
-                            ) {
-                                AnimeLibraryTab()
-                            }
+                            AnimeLibraryTab()
                         }
                         entry<TopLevelRoute.MangaLibrary> {
-                            LibraryWithSwitch(
-                                isManga = true,
-                                showSwitch = mergeLibraries && bottomNavVisible,
-                                onSwitch = { tabNavigator.replaceAll(TopLevelRoute.AnimeLibrary) },
-                            ) {
-                                MangaLibraryTab()
-                            }
+                            MangaLibraryTab()
                         }
                         entry<TopLevelRoute.Updates> {
                             UpdatesTab()
@@ -392,11 +356,6 @@ fun HomeScreen() {
     // Leaving the library for another tab locks its secret categories again
     LaunchedEffect(tabNavigator.current) {
         SecretCategoryLock.onHomeTabShown(tabNavigator.current)
-        when (tabNavigator.current) {
-            TopLevelRoute.AnimeLibrary -> lastLibraryIsManga = false
-            TopLevelRoute.MangaLibrary -> lastLibraryIsManga = true
-            else -> {}
-        }
     }
 
     ResultEffect<TabEvent> {
@@ -440,77 +399,14 @@ fun HomeScreen() {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RowScope.NavigationBarItem(
-    item: TopLevelRoute,
-    tabNavigator: Navigator,
-    alwaysShowLabel: Boolean,
-    mergeLibraries: Boolean,
-    lastLibraryIsManga: Boolean,
-) {
-    val resultEventBus = LocalResultEventBus.current
-    val isLibrary = mergeLibraries && item == TopLevelRoute.AnimeLibrary
-    // The shared tab opens the library that was used last
-    val tab = if (isLibrary && lastLibraryIsManga) TopLevelRoute.MangaLibrary else item
-    val selected = tabNavigator.current == item || (isLibrary && tabNavigator.current == TopLevelRoute.MangaLibrary)
-    val options = item.options(selected).let {
-        if (isLibrary) it.copy(title = stringResource(MR.strings.label_library)) else it
-    }
-    val onClick = {
-        if (!selected) {
-            tabNavigator.replaceAll(tab)
-        } else {
-            resultEventBus.sendResult(
-                resultKey = tab.reselectEventKey,
-                result = Unit,
-            )
-        }
-    }
-    NavigationBarItem(
-        selected = selected,
-        onClick = onClick,
-        modifier = Modifier.combinedClickable(
-            onClick = onClick,
-            onLongClick = {
-                if (!selected) {
-                    tabNavigator.replaceAll(tab)
-                }
-                resultEventBus.sendResult(
-                    resultKey = tab.reselectEventKey,
-                    result = Unit,
-                )
-            },
-        ),
-        icon = { NavigationIconItem(tab, options) },
-        label = {
-            Text(
-                text = options.title,
-                style = MaterialTheme.typography.labelMedium,
-                fontSize = TextUnit(11f, TextUnitType.Sp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        alwaysShowLabel = alwaysShowLabel,
-    )
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
 private fun NavigationRailItem(
-    item: TopLevelRoute,
+    tab: TopLevelRoute,
     tabNavigator: Navigator,
     alwaysShowLabel: Boolean,
-    mergeLibraries: Boolean,
-    lastLibraryIsManga: Boolean,
 ) {
     val resultEventBus = LocalResultEventBus.current
-    val isLibrary = mergeLibraries && item == TopLevelRoute.AnimeLibrary
-    // The shared tab opens the library that was used last
-    val tab = if (isLibrary && lastLibraryIsManga) TopLevelRoute.MangaLibrary else item
-    val selected = tabNavigator.current == item || (isLibrary && tabNavigator.current == TopLevelRoute.MangaLibrary)
-    val options = item.options(selected).let {
-        if (isLibrary) it.copy(title = stringResource(MR.strings.label_library)) else it
-    }
+    val selected = tabNavigator.current == tab
+    val options = tab.options(selected)
     val onClick = {
         if (!selected) {
             tabNavigator.replaceAll(tab)
@@ -550,7 +446,7 @@ private fun NavigationRailItem(
 }
 
 @Composable
-private fun NavigationIconItem(
+internal fun NavigationIconItem(
     tab: TopLevelRoute,
     options: TabOptions,
 ) {
@@ -616,46 +512,6 @@ private fun NavigationIconItem(
             // TODO: https://issuetracker.google.com/u/0/issues/316327367
             tint = LocalContentColor.current,
         )
-    }
-}
-
-/**
- * A library with the switch between anime and manga above it. The switch takes over the status bar's space, and
- * gives it back to the library's own toolbar while it's hidden.
- */
-@Composable
-private fun LibraryWithSwitch(
-    isManga: Boolean,
-    showSwitch: Boolean,
-    onSwitch: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        if (showSwitch) {
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp),
-            ) {
-                listOf(false to MR.strings.label_anime, true to MR.strings.label_manga)
-                    .fastForEachIndexed { index, (manga, label) ->
-                        SegmentedButton(
-                            selected = isManga == manga,
-                            onClick = { if (isManga != manga) onSwitch() },
-                            shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
-                            label = { Text(text = stringResource(label)) },
-                        )
-                    }
-            }
-        }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .then(if (showSwitch) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier),
-        ) {
-            content()
-        }
     }
 }
 

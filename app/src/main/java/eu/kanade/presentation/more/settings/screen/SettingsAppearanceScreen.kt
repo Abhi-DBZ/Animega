@@ -32,6 +32,7 @@ import mihon.app.di.appGraph
 import mihon.core.navigation.AppCustomThemeColorPickerRoute
 import mihon.core.navigation.AppLanguageRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
@@ -393,6 +394,8 @@ data object SettingsAppearanceScreen : SearchableSettings {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.bottomBarLabels,
                     title = stringResource(TLMR.strings.pref_show_bottom_bar_labels),
+                    // The bottom bar only has room for the label of the open tab
+                    enabled = isTabletUi(),
                 ),
             ),
         )

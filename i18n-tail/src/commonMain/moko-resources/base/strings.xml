@@ -1019,4 +1019,9 @@
     <string name="home_greeting_morning">Good morning</string>
     <string name="home_greeting_afternoon">Good afternoon</string>
     <string name="home_greeting_evening">Good evening</string>
+    <string name="pref_bottom_nav_all_tabs">Show all tabs</string>
+    <string name="home_new_episodes">New episodes</string>
+    <string name="home_new_chapters">New chapters</string>
+    <string name="home_new_count">%1$d new</string>
+    <string name="home_empty">What you watch and read shows up here, together with new episodes and chapters from your library</string>
 </resources>
