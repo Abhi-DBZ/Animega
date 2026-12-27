@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, 'draft/**']
   workflow_dispatch:
 
 concurrency:
@@ -128,7 +128,7 @@ jobs:
   release:
     name: Publish release
     needs: [check, build]
-    if: needs.build.outputs.signed == 'true'
+    if: needs.build.outputs.signed == 'true' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: write

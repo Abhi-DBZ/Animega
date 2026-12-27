@@ -68,12 +68,10 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
-import eu.kanade.domain.connections.service.ConnectionsPreferences
 import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.presentation.reader.OrientationSelectDialog
 import eu.kanade.presentation.reader.PageIndicatorText
@@ -87,11 +85,8 @@ import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.presentation.reader.settings.ReaderSettingsDialog
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.common.Constants
-import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
-import eu.kanade.tachiyomi.data.connections.discord.ReaderData
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
-import eu.kanade.tachiyomi.source.manga.isNsfw
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
@@ -114,7 +109,6 @@ import eu.kanade.tachiyomi.ui.reader.viewer.collectChanges
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer
-import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonViewer
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
@@ -146,7 +140,6 @@ import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
-import tachiyomi.core.common.util.lang.launchUI
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
@@ -181,11 +174,10 @@ class ReaderActivity : BaseActivity() {
 
     @Inject private lateinit var preferences: BasePreferences
 
-    @Inject private lateinit var connectionsPreferences: ConnectionsPreferences
     val viewModel by viewModels<ReaderViewModel> { graph.viewModelFactory }
     val settingsViewModel by viewModels<ReaderSettingsViewModel> {
         viewModelFactory {
-            initializer { ReaderSettingsViewModel(viewModel, readerPreferences, preferences, hasCutout) }
+            initializer { ReaderSettingsViewModel(viewModel, readerPreferences, hasCutout) }
         }
     }
     private var assistUrl: String? = null
@@ -391,12 +383,6 @@ class ReaderActivity : BaseActivity() {
                 }
             }
             .launchIn(lifecycleScope)
-
-        lifecycleScope.launchUI {
-            // AM (DISCORD) -->
-            updateDiscordRPC(exitingReader = false)
-            // <-- AM (DISCORD)
-        }
     }
 
     /**
@@ -407,9 +393,6 @@ class ReaderActivity : BaseActivity() {
         viewer?.destroy()
         menuToggleToast?.cancel()
         readingModeToast?.cancel()
-        // AM (DISCORD) -->
-        updateDiscordRPC(exitingReader = true)
-        // <-- AM (DISCORD)
     }
 
     override fun onPause() {
@@ -606,7 +589,7 @@ class ReaderActivity : BaseActivity() {
             onShare = ::shareChapter.takeIf { isHttpSource },
 
             chapterNavigatorType = if (!verticalNavigator) {
-                if (currentViewer is R2LPagerViewer || (currentViewer as? WebGpuViewer)?.isReversed ?: false) {
+                if (currentViewer is R2LPagerViewer) {
                     ChapterNavigatorType.HORIZONTAL_RTL
                 } else {
                     ChapterNavigatorType.HORIZONTAL_LTR
@@ -888,9 +871,6 @@ class ReaderActivity : BaseActivity() {
         viewModel.state.value.viewerChapters?.let {
             viewer.setChaptersDoubleShift(it)
         }
-        // AM (DISCORD) -->
-        updateDiscordRPC(exitingReader = false)
-        // <-- AM (DISCORD)
     }
 
     private fun setDoublePageMode(viewer: PagerViewer) {
@@ -954,9 +934,6 @@ class ReaderActivity : BaseActivity() {
         }
 
         isLoadingViewer = true
-        // AM (DISCORD) -->
-        updateDiscordRPC(exitingReader = false)
-        // <-- AM (DISCORD)
     }
 
     private fun openMangaScreen() {
@@ -1038,9 +1015,6 @@ class ReaderActivity : BaseActivity() {
                 assistUrl = url
             }
         }
-        // AM (DISCORD) -->
-        updateDiscordRPC(exitingReader = false)
-        // <-- AM (DISCORD)
     }
 
     /**
@@ -1072,9 +1046,6 @@ class ReaderActivity : BaseActivity() {
         lifecycleScope.launch {
             viewModel.loadNextChapter()
             moveToPageIndex(0)
-            // AM (DISCORD) -->
-            updateDiscordRPC(exitingReader = false)
-            // <-- AM (DISCORD)
         }
     }
 
@@ -1086,9 +1057,6 @@ class ReaderActivity : BaseActivity() {
         lifecycleScope.launch {
             viewModel.loadPreviousChapter()
             moveToPageIndex(0)
-            // AM (DISCORD) -->
-            updateDiscordRPC(exitingReader = false)
-            // <-- AM (DISCORD)
         }
     }
 
@@ -1111,10 +1079,6 @@ class ReaderActivity : BaseActivity() {
         }
         viewModel.onPageSelected(page, currentPageText, hasExtraPage)
         // SY <--
-
-        // AM (DISCORD) -->
-        updateDiscordRPC(exitingReader = false)
-        // <-- AM (DISCORD)
     }
 
     /**
@@ -1252,39 +1216,6 @@ class ReaderActivity : BaseActivity() {
             }
         }
     }
-
-    // AM (DISCORD) -->
-    private fun updateDiscordRPC(exitingReader: Boolean) {
-        if (connectionsPreferences.enableDiscordRPC().get()) {
-            viewModel.viewModelScope.launchIO {
-                if (!exitingReader) {
-                    DiscordRPCService.setReaderActivity(
-                        context = this@ReaderActivity,
-                        ReaderData(
-                            incognitoMode = viewModel.currentSource?.isNsfw(graph.mangaExtensionManager) == true ||
-                                viewModel.incognitoMode,
-                            mangaId = viewModel.manga?.id,
-                            // AM (CU)>
-                            mangaTitle = viewModel.manga?.ogTitle,
-                            thumbnailUrl = viewModel.manga?.thumbnailUrl,
-                            chapterProgress = Pair(viewModel.state.value.currentPage, viewModel.state.value.totalPages),
-                            chapterNumber =
-                            if (connectionsPreferences.useChapterTitles().get()) {
-                                viewModel.state.value.currentChapter?.chapter?.name
-                            } else {
-                                viewModel.state.value.currentChapter?.chapter?.chapter_number.toString()
-                            },
-                        ),
-                    )
-                } else {
-                    val lastUsedScreen = DiscordRPCService.lastUsedScreen
-                    DiscordRPCService.setMangaScreen(this@ReaderActivity, lastUsedScreen)
-                }
-            }
-        }
-    }
-
-    // <-- AM (DISCORD)
 
     /**
      * Sets the brightness of the screen. Range is [-75, 100].

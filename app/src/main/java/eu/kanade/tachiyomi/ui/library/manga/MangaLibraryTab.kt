@@ -38,8 +38,6 @@ import eu.kanade.presentation.library.components.NothingDueSnackbarEffect
 import eu.kanade.presentation.library.manga.MangaLibraryContent
 import eu.kanade.presentation.library.manga.MangaLibrarySettingsDialog
 import eu.kanade.presentation.more.onboarding.GETTING_STARTED_URL
-import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
-import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
 import eu.kanade.tachiyomi.data.library.LibraryUpdateKind
 import eu.kanade.tachiyomi.data.library.manga.MangaLibraryUpdateJob
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
@@ -397,9 +395,6 @@ fun MangaLibraryTab() {
     LaunchedEffect(state.isLoading) {
         if (!state.isLoading) {
             (context as? MainActivity)?.ready = true
-            // AM (DISCORD) -->
-            DiscordRPCService.setScreen(context, DiscordScreen.LIBRARY)
-            // <-- AM (DISCORD)
         }
     }
 

@@ -274,9 +274,6 @@ data object SyncSettingsSelectorRoute : NavKey
 data object SyncTriggerOptionsRoute : NavKey
 
 @Serializable
-data object SettingsDiscordAccountsRoute : NavKey
-
-@Serializable
 data object PlayerSettingsCustomButtonRoute : NavKey
 
 @Serializable

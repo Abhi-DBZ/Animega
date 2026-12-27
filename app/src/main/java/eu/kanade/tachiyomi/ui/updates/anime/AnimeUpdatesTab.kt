@@ -25,8 +25,6 @@ import eu.kanade.presentation.updates.UpdatesDeleteConfirmationDialog
 import eu.kanade.presentation.updates.anime.AnimeUpdateScreen
 import eu.kanade.presentation.updates.components.UpdatesDisplaySheet
 import eu.kanade.presentation.updates.components.updatesSubtitle
-import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
-import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
 import eu.kanade.tachiyomi.ui.entries.anime.cast.AnimeCastDialogs
 import eu.kanade.tachiyomi.ui.entries.anime.cast.rememberAnimeCastController
 import eu.kanade.tachiyomi.ui.home.ShowBottomNavEvent
@@ -151,9 +149,6 @@ fun animeUpdatesTab(
             }
 
             LaunchedEffect(Unit) {
-                // AM (DISCORD) -->
-                DiscordRPCService.setScreen(context, DiscordScreen.UPDATES)
-                // <-- AM (DISCORD)
                 viewModel.events.collectLatest { event ->
                     when (event) {
                         AnimeUpdatesViewModel.Event.InternalError -> viewModel.snackbarHostState.showSnackbar(

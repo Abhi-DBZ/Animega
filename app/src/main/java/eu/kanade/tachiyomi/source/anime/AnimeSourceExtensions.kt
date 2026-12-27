@@ -4,7 +4,6 @@ import android.graphics.drawable.Drawable
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.extension.anime.AnimeExtensionManager
-import mihon.domain.extension.model.ContentWarning
 import tachiyomi.domain.source.anime.model.StubAnimeSource
 import tachiyomi.source.local.entries.anime.isLocal
 
@@ -32,19 +31,3 @@ fun AnimeSource.getNameForAnimeInfo(preferences: SourcePreferences): String {
 }
 
 fun AnimeSource.isLocalOrStub(): Boolean = isLocal() || this is StubAnimeSource
-
-// AM (DISCORD) -->
-fun AnimeSource?.isNsfw(extensionManager: AnimeExtensionManager): Boolean {
-    if (this == null || this.isLocalOrStub()) return false
-    val sourceUsed = extensionManager.loadedExtensions
-        .find { ext -> ext.sources.any { it.id == this.id } }
-    return sourceUsed?.contentWarning == ContentWarning.NSFW
-}
-
-// <-- AM (DISCORD)
-fun AnimeSource?.isSourceForTorrents(extensionManager: AnimeExtensionManager): Boolean {
-    if (this == null || this.isLocalOrStub()) return false
-    val sourceUsed = extensionManager.loadedExtensions
-        .find { ext -> ext.sources.any { it.id == this.id } }
-    return sourceUsed?.isTorrent ?: false
-}

@@ -69,8 +69,6 @@ dependencies {
     implementation(libs.zip4j)
     implementation(libs.exifinterface)
     // SY <--
-    // TorrServer
-    implementation(aniyomilibs.torrserver)
 
     // Tests
     testImplementation(libs.bundles.test)

@@ -6,10 +6,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.core.net.toUri
-import aniyomi.core.common.torrent.TorrentFileIndex
-import aniyomi.core.common.torrent.TorrentPreferences
-import aniyomi.core.common.torrent.TorrentServerApi
-import aniyomi.core.common.torrent.TorrentServerUtils
 import com.arthenica.ffmpegkit.FFmpegKit
 import com.arthenica.ffmpegkit.FFmpegKitConfig
 import com.arthenica.ffmpegkit.FFmpegSession
@@ -32,7 +28,6 @@ import eu.kanade.tachiyomi.data.library.anime.AnimeLibraryUpdateNotifier
 import eu.kanade.tachiyomi.data.notification.NotificationHandler
 import eu.kanade.tachiyomi.data.opdetect.OpeningEndingDetectionJob
 import eu.kanade.tachiyomi.data.player.service.SourceServerLeases
-import eu.kanade.tachiyomi.data.torrent.service.TorrentServerService
 import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.player.cache.VideoCacheProxy
@@ -111,9 +106,6 @@ class AnimeDownloader(
     private val provider: AnimeDownloadProvider,
     private val cache: AnimeDownloadCache,
     private val sourceManager: AnimeSourceManager,
-    private val torrentServerApi: TorrentServerApi,
-    private val torrentServerUtils: TorrentServerUtils,
-    private val torrentPreferences: TorrentPreferences,
     private val store: AnimeDownloadStore,
     private val notifier: AnimeDownloadNotifier,
     private val preferences: DownloadPreferences,
@@ -959,11 +951,7 @@ class AnimeDownloader(
             tmpDir.findFile("$filename.tmp")?.delete()
             val videoFile = tmpDir.createFile("$filename.tmp")!!
             try {
-                if (torrentPreferences.torrServerEnable().get() && isTorrent(download.video)) {
-                    torrentDownload(download, tmpDir, videoFile, filename)
-                } else {
-                    ffmpegDownload(download, tmpDir, videoFile, filename)
-                }
+                ffmpegDownload(download, tmpDir, videoFile, filename)
             } catch (e: HttpException) {
                 if (e.code == 416) {
                     videoFile.delete()
@@ -984,46 +972,6 @@ class AnimeDownloader(
             }
             .flowOn(Dispatchers.IO)
             .first()
-    }
-
-    private fun isTorrent(video: Video?): Boolean {
-        val url = video?.videoUrl ?: return false
-        return url.startsWith("magnet") || url.endsWith(".torrent") || url.startsWith(torrentServerApi.hostUrl)
-    }
-
-    private suspend fun torrentDownload(
-        download: AnimeDownload,
-        tmpDir: UniFile,
-        videoFile: UniFile,
-        filename: String,
-    ) {
-        val video = download.video!!
-        TorrentServerService.start(context)
-        val isServerLink = video.videoUrl.startsWith(torrentServerApi.hostUrl)
-        if (isServerLink) {
-            val hash = video.videoUrl.substringAfter("link=").substringBefore("&")
-            val index = video.videoUrl.substringAfter("index=").substringBefore("&").toInt()
-            val magnet = "magnet:?xt=urn:btih:$hash&index=$index"
-            video.videoUrl = magnet
-        }
-        val currentTorrent = torrentServerApi.addTorrent(video.videoUrl, video.videoTitle, "", "", false)
-        var index = 0
-        if (video.videoUrl.contains("index=")) {
-            index = try {
-                video.videoUrl.substringAfter("index=")
-                    .substringBefore("&").toInt()
-            } catch (_: Exception) {
-                0
-            }
-        }
-        val fileIndex = if (isServerLink) {
-            TorrentFileIndex.ServerId(index)
-        } else {
-            TorrentFileIndex.OriginalOrder(index)
-        }
-        val torrentUrl = torrentServerUtils.getTorrentPlayLink(currentTorrent, fileIndex, video.videoTitle)
-        video.videoUrl = torrentUrl
-        ffmpegDownload(download, tmpDir, videoFile, filename)
     }
 
     // ffmpeg is always on safe mode

@@ -27,8 +27,6 @@ import eu.kanade.presentation.updates.UpdatesFilterDialog
 import eu.kanade.presentation.updates.components.UpdatesDisplaySheet
 import eu.kanade.presentation.updates.components.updatesSubtitle
 import eu.kanade.presentation.updates.manga.MangaUpdateScreen
-import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
-import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
 import eu.kanade.tachiyomi.ui.home.ShowBottomNavEvent
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
@@ -116,9 +114,6 @@ fun mangaUpdatesTab(
             }
 
             LaunchedEffect(Unit) {
-                // AM (DISCORD) -->
-                DiscordRPCService.setMangaScreen(context, DiscordScreen.UPDATES)
-                // <-- AM (DISCORD)
                 viewModel.events.collectLatest { event ->
                     when (event) {
                         MangaUpdatesViewModel.Event.InternalError -> viewModel.snackbarHostState.showSnackbar(

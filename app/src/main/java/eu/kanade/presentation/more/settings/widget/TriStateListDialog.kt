@@ -50,8 +50,6 @@ fun <T> TriStateListDialog(
     itemLabel: @Composable (T) -> String,
     onDismissRequest: () -> Unit,
     onValueChanged: (newIncluded: List<T>, newExcluded: List<T>) -> Unit,
-    // AM (DISCORD)>
-    onlyChecked: Boolean = false,
 ) {
     val selected = remember {
         items
@@ -88,8 +86,7 @@ fun <T> TriStateListDialog(
                                         selected[index] = when (state) {
                                             State.UNCHECKED -> State.CHECKED
 
-                                            // AM (DISCORD)>
-                                            State.CHECKED -> if (onlyChecked) State.UNCHECKED else State.INVERSED
+                                            State.CHECKED -> State.INVERSED
 
                                             State.INVERSED -> State.UNCHECKED
                                         }

@@ -1014,4 +1014,9 @@
     <string name="long_press_screenshot">Screenshot options</string>
     <string name="long_press_speed_2x">Hold to play at 2x speed</string>
     <string name="player_sheets_more_screenshot">Screenshot</string>
+    <string name="torrents_not_supported">Torrent sources are not supported in this app</string>
+    <!-- Home screen -->
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
 </resources>

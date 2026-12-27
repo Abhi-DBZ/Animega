@@ -54,9 +54,7 @@ import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.data.opdetect.OpeningEndingDetectionJob
-import eu.kanade.tachiyomi.data.torrent.service.TorrentServerService
 import eu.kanade.tachiyomi.source.anime.isLocalOrStub
-import eu.kanade.tachiyomi.source.anime.isSourceForTorrents
 import eu.kanade.tachiyomi.ui.browse.anime.migration.search.MigrateAnimeDialog
 import eu.kanade.tachiyomi.ui.browse.anime.migration.search.MigrateAnimeDialogScreenModel
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSearchEvent
@@ -223,11 +221,6 @@ private fun AnimeDetailContent(
                 cast.send(successState.anime, listOf(episode))
             } else {
                 scope.launchIO {
-                    if (viewModel.isTorrentEnabled() &&
-                        successState.source.isSourceForTorrents(context.appGraph.animeExtensionManager)
-                    ) {
-                        TorrentServerService.start(context)
-                    }
                     val extPlayer = viewModel.alwaysUseExternalPlayer != alt
                     openEpisode(context, episode, extPlayer)
                 }

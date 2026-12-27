@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
-import aniyomi.core.common.torrent.TorrentFileIndex
 import com.google.android.gms.cast.MediaInfo
 import com.google.android.gms.cast.MediaMetadata
 import com.google.android.gms.cast.MediaTrack
@@ -34,15 +33,13 @@ data class CastEpisodeInfo(
     val artwork: CastArtwork?,
 )
 
-/** Builds the media sent to cast devices, serving downloads and torrents over the LAN. */
+/** Builds the media sent to cast devices, serving downloads over the LAN. */
 class CastMediaBuilder(context: Context) {
 
     private val context = context.applicationContext
     private val appGraph by lazy { this.context.appGraph }
     private val prefserver get() = appGraph.localHttpServerHolder
     private val port by lazy { prefserver.port().get() }
-    private val torrentServerApi get() = appGraph.torrentServerApi
-    private val torrentServerUtils get() = appGraph.torrentServerUtils
     private val hlsFormatProbe by lazy { HlsFormatProbe(appGraph.networkHelper.client) }
 
     suspend fun buildMediaInfo(video: Video, episode: CastEpisodeInfo): MediaInfo = withContext(Dispatchers.IO) {
@@ -53,11 +50,6 @@ class CastMediaBuilder(context: Context) {
             // Downloads are content:// or file:// URIs, which the receiver cannot open.
             videoUrl.startsWith("content://") || videoUrl.startsWith("file:") ->
                 formatUrlForCast(getLocalServerUrl(videoUrl))
-
-            videoUrl.startsWith(
-                "magnet",
-            ) ||
-                videoUrl.endsWith(".torrent") -> formatUrlForCast(torrentLinkHandler(videoUrl, video.videoTitle))
 
             else -> {
                 CastVideoUrl.proxied(context, video, episode.source as? AnimeHttpSource) ?: formatUrlForCast(videoUrl)
@@ -95,29 +87,6 @@ class CastMediaBuilder(context: Context) {
             .replace("://127.0.0.1:", "://$ip:")
             .replace("://localhost/", "://$ip/")
             .replace("://127.0.0.1/", "://$ip/")
-    }
-
-    private suspend fun torrentLinkHandler(videoUrl: String, quality: String): String {
-        var index = 0
-
-        if (videoUrl.startsWith("content://")) {
-            val videoInputStream = context.contentResolver.openInputStream(Uri.parse(videoUrl))
-                ?: throw IllegalStateException("Unable to open InputStream for content: $videoUrl")
-            val torrent = torrentServerApi.uploadTorrent(videoInputStream, quality, false)
-            return torrentServerUtils.getTorrentPlayLink(torrent, 0)
-        }
-
-        if (videoUrl.startsWith("magnet") && videoUrl.contains("index=")) {
-            index = try {
-                videoUrl.substringAfter("index=").substringBefore("&").toInt()
-            } catch (e: NumberFormatException) {
-                0
-            }
-        }
-
-        val currentTorrent = torrentServerApi.addTorrent(videoUrl, quality, "", "", false)
-        logcat(LogPriority.DEBUG) { "Torrent URL: $videoUrl" }
-        return torrentServerUtils.getTorrentPlayLink(currentTorrent, TorrentFileIndex.OriginalOrder(index), quality)
     }
 
     private fun MediaInfo.Builder.addMetadata(episode: CastEpisodeInfo, artworkUrl: String?): MediaInfo.Builder {

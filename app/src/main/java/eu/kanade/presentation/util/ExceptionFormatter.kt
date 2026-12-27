@@ -10,14 +10,14 @@ import tachiyomi.domain.items.episode.model.NoEpisodesException
 import tachiyomi.domain.source.anime.model.AnimeSourceNotInstalledException
 import tachiyomi.domain.source.manga.model.SourceNotInstalledException
 import tachiyomi.i18n.MR
-import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import java.net.UnknownHostException
 
 context(context: Context)
 val Throwable.formattedMessage: String
     get() {
         when (this) {
-            is DisabledTorrServerException -> return context.stringResource(AYMR.strings.torrserver_disabled)
+            is DisabledTorrServerException -> return context.stringResource(TLMR.strings.torrents_not_supported)
 
             is HttpException -> return context.stringResource(MR.strings.exception_http, code)
 

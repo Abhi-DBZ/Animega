@@ -17,12 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Encabezado de sección reutilizable.
@@ -34,10 +30,8 @@ fun SectionHeader(
 ) {
     Text(
         text = title,
-        style = MaterialTheme.typography.titleMedium.copy(
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-        ),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
         modifier = modifier.padding(horizontal = 16.dp, vertical = 12.dp),
     )
 }
@@ -72,16 +66,17 @@ fun MediaFormatFilterChips(
                     Icon(
                         imageVector = mediaType.icon,
                         contentDescription = label,
-                        modifier = Modifier.size(16.dp),
-                        tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else mediaType.color,
+                        modifier = Modifier.size(18.dp),
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = mediaType.color,
-                    selectedLabelColor = Color.White,
-                    selectedLeadingIconColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
                 ),
-                shape = RoundedCornerShape(20.dp),
+                border = null,
+                shape = RoundedCornerShape(if (isSelected) 20.dp else 12.dp),
             )
         }
     }

@@ -116,13 +116,6 @@
 # Apache Commons Compress
 -keep class * extends org.apache.commons.compress.archivers.zip.ZipExtraField { <init>(); }
 
-# Discord RPC Manager JNI Calls
--keep class eu.kanade.tachiyomi.data.connections.discord.DiscordRpcManager { *; }
--keep class com.discord.socialsdk.** { *; }
-
-# TorrServer JNI Calls
--keep class xyz.secozzi.torrserver.** { *; }
-
 # KotlinX Datetime
 -keep,allowoptimization class kotlinx.datetime.** { public protected *; }
 

@@ -18,8 +18,6 @@ import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import eu.kanade.domain.connections.service.ConnectionsPreferences
-import eu.kanade.presentation.more.settings.widget.ConnectionsPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.EditTextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.InfoWidget
 import eu.kanade.presentation.more.settings.widget.ListPreferenceWidget
@@ -33,7 +31,6 @@ import eu.kanade.presentation.more.settings.widget.TrackingPreferenceWidget
 import eu.kanade.tachiyomi.data.track.RefreshResult
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.launch
-import mihon.app.di.appGraph
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.BaseSliderItem
@@ -267,21 +264,6 @@ internal fun PreferenceItem(
                 )
             }
 
-            // AM (CONNECTIONS) -->
-            is Preference.PreferenceItem.ConnectionsPreference -> {
-                val uName by LocalContext.current.appGraph.preferenceStore
-                    .getString(ConnectionsPreferences.connectionsUsername(item.service.id))
-                    .collectAsState()
-                item.service.run {
-                    ConnectionsPreferenceWidget(
-                        service = this,
-                        checked = uName.isNotEmpty(),
-                        onClick = { if (isLogged) item.openSettings() else item.login() },
-                    )
-                }
-            }
-
-            // <-- AM (CONNECTIONS)
             is Preference.PreferenceItem.InfoPreference -> {
                 InfoWidget(text = item.title)
             }

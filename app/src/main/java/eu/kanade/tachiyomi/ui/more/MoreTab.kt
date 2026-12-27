@@ -23,8 +23,6 @@ import eu.kanade.presentation.more.MoreScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.presentation.more.settings.screen.player.openPlayerSettings
-import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
-import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
 import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadManager
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloadManager
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
@@ -88,9 +86,6 @@ fun MoreTab() {
 
     LaunchedEffect(Unit) {
         (context as? MainActivity)?.ready = true
-        // AM (DISCORD) -->
-        DiscordRPCService.setScreen(context, DiscordScreen.MORE)
-        // <-- AM (DISCORD)
     }
 }
 

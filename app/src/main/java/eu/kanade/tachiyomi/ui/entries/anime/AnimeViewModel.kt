@@ -17,8 +17,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import aniyomi.core.common.torrent.TorrentPreferences
-import aniyomi.core.common.torrent.TorrentServerUtils
 import aniyomi.domain.anime.SeasonAnime
 import aniyomi.domain.anime.SeasonDisplayMode
 import aniyomi.util.nullIfEmpty
@@ -69,13 +67,11 @@ import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadManager
 import eu.kanade.tachiyomi.data.download.anime.model.AnimeDownload
 import eu.kanade.tachiyomi.data.download.anime.model.EpisodeDownloadProgress
 import eu.kanade.tachiyomi.data.download.anime.model.episodeProgress
-import eu.kanade.tachiyomi.data.torrent.service.TorrentServerService
 import eu.kanade.tachiyomi.data.track.EnhancedAnimeTracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.canTrack
 import eu.kanade.tachiyomi.extension.anime.AnimeExtensionManager
 import eu.kanade.tachiyomi.network.HttpException
-import eu.kanade.tachiyomi.source.anime.isSourceForTorrents
 import eu.kanade.tachiyomi.ui.entries.anime.RelatedAnime.Companion.isLoading
 import eu.kanade.tachiyomi.ui.entries.anime.RelatedAnime.Companion.removeDuplicates
 import eu.kanade.tachiyomi.ui.entries.anime.RelatedAnime.Companion.sorted
@@ -174,7 +170,6 @@ class AnimeViewModel(
     private val trackPreferences: TrackPreferences,
     internal val playerPreferences: PlayerPreferences,
     internal val gesturePreferences: GesturePreferences,
-    private val torrentPreferences: TorrentPreferences,
     private val trackerManager: TrackerManager,
     private val trackEpisode: TrackEpisode,
     private val downloadManager: AnimeDownloadManager,
@@ -211,7 +206,6 @@ class AnimeViewModel(
     private val getEpisodesByAnimeId: GetEpisodesByAnimeId,
     private val filterEpisodesForDownload: FilterEpisodesForDownload,
     private val updateAnimeFromRemote: UpdateAnimeFromRemote,
-    private val torrentServerUtils: TorrentServerUtils,
     internal val setAnimeViewerFlags: SetAnimeViewerFlags,
     private val getAnimeAudioLanguage: GetAnimeAudioLanguage,
     private val setAnimeAudioLanguage: SetAnimeAudioLanguage,
@@ -351,14 +345,6 @@ class AnimeViewModel(
             val needRefreshSeason = seasons.isEmpty() && anime.fetchType == FetchType.Seasons
 
             val animeSource = sourceManager.getOrStub(anime.source)
-            // --> (Torrent)
-            if (animeSource.isSourceForTorrents(extensionManager)) {
-                TorrentServerService.start(context)
-                TorrentServerService.wait(context, 10)
-                torrentServerUtils.setTrackersList()
-            }
-            // <-- (Torrent)
-
             // Show what we have earlier. Inject cast from in-memory cache if available.
             val animeWithCast = anime.copy(
                 cast = anime.cast ?: castCache[anime.id],
@@ -436,8 +422,6 @@ class AnimeViewModel(
         fetchSeasons: Boolean,
     ) {
         val state = successState ?: return
-        startTorrentServer(state.source)
-
         if (fetchDetails) {
             syncRelatedAnime(forceRefresh = true)
         }
@@ -875,18 +859,6 @@ class AnimeViewModel(
                 sourceLanguage = sourceManager.getOrStub(seasonAnime.anime.source).lang,
                 showContinueOverlay = false,
             )
-        }
-    }
-
-    fun isTorrentEnabled(): Boolean {
-        return torrentPreferences.torrServerEnable().get()
-    }
-
-    private suspend fun startTorrentServer(source: AnimeSource?) {
-        if (isTorrentEnabled() && source.isSourceForTorrents(extensionManager)) {
-            TorrentServerService.start(context)
-            TorrentServerService.wait(context, 10)
-            torrentServerUtils.setTrackersList()
         }
     }
 

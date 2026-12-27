@@ -62,28 +62,19 @@ import androidx.media.AudioAttributesCompat
 import androidx.media.AudioFocusRequestCompat
 import androidx.media.AudioManagerCompat
 import androidx.window.layout.WindowMetricsCalculator
-import aniyomi.core.common.torrent.TorrentFileIndex
-import aniyomi.core.common.torrent.TorrentPreferences
-import aniyomi.core.common.torrent.TorrentServerApi
-import aniyomi.core.common.torrent.TorrentServerUtils
 import com.hippo.unifile.UniFile
 import dev.zacsweers.metro.Inject
-import eu.kanade.domain.connections.service.ConnectionsPreferences
 import eu.kanade.presentation.theme.TachiyomiTheme
 import eu.kanade.tachiyomi.animesource.model.ChapterType
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.SerializableHoster.Companion.serialize
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
-import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
-import eu.kanade.tachiyomi.data.connections.discord.PlayerData
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.data.player.service.SourceServerLeases
-import eu.kanade.tachiyomi.data.torrent.service.TorrentServerService
 import eu.kanade.tachiyomi.databinding.PlayerLayoutBinding
 import eu.kanade.tachiyomi.network.NetworkPreferences
-import eu.kanade.tachiyomi.source.anime.isNsfw
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.player.cache.VideoCacheProxy
 import eu.kanade.tachiyomi.ui.player.controls.PlayerControls
@@ -126,7 +117,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import mihon.app.di.AppGraph
-import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.PreferenceStore
@@ -142,7 +132,6 @@ import tachiyomi.i18n.aniyomi.AYMR
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import java.util.Calendar
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.time.Duration.Companion.seconds
@@ -186,12 +175,6 @@ class PlayerActivity : BaseActivity() {
     val castManager: CastManager get() = castManagerState.value
 
     @Inject private lateinit var storageManager: StorageManager
-
-    @Inject private lateinit var torrentServerApi: TorrentServerApi
-
-    @Inject private lateinit var torrentServerUtils: TorrentServerUtils
-
-    @Inject private lateinit var torrentPreferences: TorrentPreferences
 
     private var audioFocusRequest: AudioFocusRequestCompat? = null
     private var restoreAudioFocus: () -> Unit = {}
@@ -253,10 +236,6 @@ class PlayerActivity : BaseActivity() {
         internal const val MPV_DIR = "mpv"
         private const val MPV_FONTS_DIR = "fonts"
     }
-
-    // AM (CONNECTIONS) -->
-    @Inject private lateinit var connectionsPreferences: ConnectionsPreferences
-    // <-- AM (CONNECTIONS)
 
     @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent) {
@@ -474,12 +453,6 @@ class PlayerActivity : BaseActivity() {
             .onEach { setupPlayerOrientation() }
             .launchIn(lifecycleScope)
 
-        viewModel.viewModelScope.launchIO {
-            // AM (DISCORD) -->
-            updateDiscordRPC(exitingPlayer = false)
-
-            // <-- AM (DISCORD)
-        }
         // Cast -->
         // The settings can be opened while the player floats in picture-in-picture.
         playerPreferences.castBackend().changes()
@@ -568,10 +541,6 @@ class PlayerActivity : BaseActivity() {
             closeMpvOnceUnused()
         }
         castManager.cleanup()
-
-        // AM (DISCORD) -->
-        updateDiscordRPC(exitingPlayer = true)
-        // <-- AM (DISCORD)
         super.onDestroy()
     }
 
@@ -598,8 +567,6 @@ class PlayerActivity : BaseActivity() {
         // The cast device keeps its state when the player leaves the screen: pausing it here
         // stopped the TV every time the cast controls opened.
         viewModel.saveCurrentEpisodeWatchingProgress()
-
-        updateDiscordRPC(exitingPlayer = false)
 
         if (isInPictureInPictureMode) {
             super.onPause()
@@ -698,8 +665,6 @@ class PlayerActivity : BaseActivity() {
                 if (it != -1f) viewModel.changeBrightnessTo(it)
             }
         }
-        updateDiscordRPC(exitingPlayer = false)
-
         castManager.apply {
             registerSessionListener()
             if (castState.value == CastManager.CastState.CONNECTED) {
@@ -826,8 +791,6 @@ class PlayerActivity : BaseActivity() {
             registerSessionListener()
         }
 
-        updateDiscordRPC(exitingPlayer = false)
-
         if (!player.isExiting) {
             super.onResume()
             return
@@ -934,7 +897,6 @@ class PlayerActivity : BaseActivity() {
                 runCatching {
                     setPictureInPictureParams(createPipParams())
                 }
-                updateDiscordRPC(exitingPlayer = false)
             }
 
             "paused-for-cache" -> {
@@ -1461,59 +1423,44 @@ class PlayerActivity : BaseActivity() {
             "$option=\"$value\""
         }
 
-        if (torrentPreferences.torrServerEnable().get() &&
-            (
-                video.videoUrl.startsWith(torrentServerApi.hostUrl) ||
-                    video.videoUrl.startsWith("magnet") ||
-                    video.videoUrl.endsWith("torrent")
-                )
-        ) {
-            lifecycleScope.launchIO {
-                TorrentServerService.start(this@PlayerActivity)
-                torrentLinkHandler(video.videoUrl, video.videoTitle, videoOptions)
-            }
-        } else {
-            lifecycleScope.launchIO {
-                val httpSource = viewModel.currentSource.value as? AnimeHttpSource
-                var videoUrl: String = video.videoUrl
-                if (video.usesHttpServer() && httpSource != null) {
-                    val server = httpSource.createHttpServer()
-                    val port = server?.let { SourceServerLeases.acquire(viewModel, it) }
-                    if (server != null && port == null) {
-                        logcat(LogPriority.ERROR) { "Failed to start http server" }
-                        launchUI {
-                            toast(AYMR.strings.http_server_start_failure)
-                        }
-                        return@launchIO
+        lifecycleScope.launchIO {
+            val httpSource = viewModel.currentSource.value as? AnimeHttpSource
+            var videoUrl: String = video.videoUrl
+            if (video.usesHttpServer() && httpSource != null) {
+                val server = httpSource.createHttpServer()
+                val port = server?.let { SourceServerLeases.acquire(viewModel, it) }
+                if (server != null && port == null) {
+                    logcat(LogPriority.ERROR) { "Failed to start http server" }
+                    launchUI {
+                        toast(AYMR.strings.http_server_start_failure)
                     }
-
-                    val newVideo = video.copyHttpServer(port ?: 0)
-                    videoUrl = newVideo.videoUrl
-                    viewModel.updateVideo(newVideo)
-                }
-                // The extension's server is cached too: its HLS is slow to produce, so cached and prefetched
-                // segments are what keep it from stalling
-                if (useVideoCache && videoUrl.startsWith("http")) {
-                    val cacheKey = viewModel.videoCacheKey(video)
-                    VideoCacheProxy.shared(applicationContext)?.proxyUrl(videoUrl, cacheKey)?.let {
-                        videoUrl = it
-                        viewModel.videoCachePlaybackId = viewModel.playbackId
-                        cacheKey?.let(viewModel::preferEvictingOtherVideos)
-                    }
+                    return@launchIO
                 }
 
-                mpv.command(
-                    "loadfile",
-                    parseVideoUrl(videoUrl) ?: return@launchIO,
-                    "replace",
-                    "0",
-                    videoOptions,
-                )
-                // Not for torrents above: they can buffer for longer than the stall timeout
-                viewModel.startStallWatchdog(playbackId)
+                val newVideo = video.copyHttpServer(port ?: 0)
+                videoUrl = newVideo.videoUrl
+                viewModel.updateVideo(newVideo)
             }
+            // The extension's server is cached too: its HLS is slow to produce, so cached and prefetched
+            // segments are what keep it from stalling
+            if (useVideoCache && videoUrl.startsWith("http")) {
+                val cacheKey = viewModel.videoCacheKey(video)
+                VideoCacheProxy.shared(applicationContext)?.proxyUrl(videoUrl, cacheKey)?.let {
+                    videoUrl = it
+                    viewModel.videoCachePlaybackId = viewModel.playbackId
+                    cacheKey?.let(viewModel::preferEvictingOtherVideos)
+                }
+            }
+
+            mpv.command(
+                "loadfile",
+                parseVideoUrl(videoUrl) ?: return@launchIO,
+                "replace",
+                "0",
+                videoOptions,
+            )
+            viewModel.startStallWatchdog(playbackId)
         }
-        updateDiscordRPC(exitingPlayer = false)
     }
 
     // An extension's own server fetches (and often decrypts) every part before answering, so its
@@ -1540,62 +1487,6 @@ class PlayerActivity : BaseActivity() {
         lifecycleScope.launchNonCancellable {
             viewModel.prepareNetworkStream(request)
         }
-    }
-
-    private suspend fun torrentLinkHandler(videoUrl: String, title: String, videoOptions: String) {
-        var index = 0
-
-        // Wait for torrent server to be ready
-        if (!TorrentServerService.wait(this@PlayerActivity, 20)) {
-            withUIContext<Unit> { toast(MR.strings.unknown_error) }
-            return
-        }
-
-        if (torrentServerApi.getPort() == 0) {
-            val preferredPort = torrentPreferences.torrServerPort().get().toIntOrNull() ?: 8090
-            torrentServerApi.setPort(preferredPort)
-        }
-        // check if link is from localSource
-        if (videoUrl.startsWith("content://")) {
-            val videoInputStream = applicationContext.contentResolver.openInputStream(videoUrl.toUri())
-            val torrent = torrentServerApi.uploadTorrent(videoInputStream!!, title, false)
-            val torrentUrl = torrentServerUtils.getTorrentPlayLink(torrent, 0)
-
-            mpv.command(
-                "loadfile",
-                torrentUrl,
-                "replace",
-                "0",
-                videoOptions,
-            )
-            return
-        }
-
-        // check if link is from magnet, in that check if index is present
-        if (videoUrl.startsWith("magnet")) {
-            if (videoUrl.contains("index=")) {
-                index = try {
-                    videoUrl.substringAfter("index=").substringBefore("&").toInt()
-                } catch (_: NumberFormatException) {
-                    0
-                }
-            }
-        }
-
-        val currentTorrent = torrentServerApi.addTorrent(videoUrl, title, "", "", false)
-        val videoTorrentUrl = torrentServerUtils.getTorrentPlayLink(
-            currentTorrent,
-            TorrentFileIndex.OriginalOrder(index),
-            title,
-        )
-
-        mpv.command(
-            "loadfile",
-            videoTorrentUrl,
-            "replace",
-            "0",
-            videoOptions,
-        )
     }
 
     fun parseVideoUrl(videoUrl: String?): String? {
@@ -1862,63 +1753,6 @@ class PlayerActivity : BaseActivity() {
         if (eofReached && viewModel.onEndOfFile(viewModel.playbackId)) return
         if (eofReached && playerPreferences.autoplayEnabled().get()) {
             viewModel.changeEpisode(previous = false, autoPlay = true)
-        }
-    }
-
-    // AM (DISCORD) -->
-    private fun updateDiscordRPC(exitingPlayer: Boolean) {
-        if (!connectionsPreferences.enableDiscordRPC().get()) return
-
-        viewModel.viewModelScope.launchIO {
-            try {
-                if (!exitingPlayer) {
-                    val timePos = mpv.getPropertyInt("time-pos") ?: return@launchIO
-                    val duration = mpv.getPropertyInt("duration") ?: 1440
-
-                    val currentPosition = timePos.toLong() * 1000
-                    val startTimestamp = Calendar.getInstance().apply {
-                        timeInMillis = System.currentTimeMillis() - currentPosition
-                    }
-                    val endTimestamp = Calendar.getInstance().apply {
-                        timeInMillis = startTimestamp.timeInMillis
-                        add(Calendar.SECOND, duration)
-                    }
-
-                    val anime = viewModel.currentAnime.value ?: return@launchIO
-                    val episode = viewModel.currentEpisode.value ?: return@launchIO
-
-                    DiscordRPCService.setPlayerActivity(
-                        context = this@PlayerActivity,
-                        PlayerData(
-                            incognitoMode =
-                            viewModel.currentSource.value?.isNsfw(
-                                this@PlayerActivity.appGraph.animeExtensionManager,
-                            ) ==
-                                true ||
-                                viewModel.incognitoMode,
-                            animeId = anime.id,
-                            animeTitle = anime.ogTitle,
-                            thumbnailUrl = anime.thumbnailUrl ?: "",
-                            episodeNumber = if (connectionsPreferences.useChapterTitles().get()) {
-                                episode.name
-                            } else {
-                                episode.episode_number.toString()
-                            },
-                            episodeProgress = Pair(
-                                viewModel.getCurrentEpisodeIndex() + 1,
-                                viewModel.currentPlaylist.value.size,
-                            ),
-                            startTimestamp = startTimestamp.timeInMillis,
-                            endTimestamp = endTimestamp.timeInMillis,
-                        ),
-                    )
-                } else {
-                    val lastUsedScreen = DiscordRPCService.lastUsedScreen
-                    DiscordRPCService.setAnimeScreen(this@PlayerActivity, lastUsedScreen)
-                }
-            } catch (e: Exception) {
-                logcat(LogPriority.ERROR) { "Error updating Discord RPC: ${e.message}" }
-            }
         }
     }
 }

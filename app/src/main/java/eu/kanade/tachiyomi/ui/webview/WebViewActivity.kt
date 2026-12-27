@@ -6,13 +6,9 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.core.net.toUri
-import androidx.lifecycle.lifecycleScope
 import eu.kanade.tachiyomi.R
-import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
-import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.util.view.setComposeContent
-import tachiyomi.core.common.util.lang.launchIO
 
 class WebViewActivity : BaseActivity() {
 
@@ -45,23 +41,7 @@ class WebViewActivity : BaseActivity() {
                 onUrlChange = { assistUrl = it },
             )
         }
-        // AM (DISCORD) -->
-        lifecycleScope.launchIO {
-            DiscordRPCService.setAnimeScreen(this@WebViewActivity, DiscordScreen.WEBVIEW)
-            DiscordRPCService.setMangaScreen(this@WebViewActivity, DiscordScreen.WEBVIEW)
-        }
-        // <-- AM (DISCORD)
     }
-
-    // AM (DISCORD) -->
-    override fun onDestroy() {
-        lifecycleScope.launchIO {
-            DiscordRPCService.setAnimeScreen(this@WebViewActivity, DiscordRPCService.lastUsedScreen)
-            DiscordRPCService.setMangaScreen(this@WebViewActivity, DiscordRPCService.lastUsedScreen)
-        }
-        super.onDestroy()
-    }
-    // <-- AM (DISCORD)
 
     override fun onProvideAssistContent(outContent: AssistContent) {
         super.onProvideAssistContent(outContent)

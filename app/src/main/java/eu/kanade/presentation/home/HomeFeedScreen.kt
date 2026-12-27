@@ -1,33 +1,21 @@
 package eu.kanade.presentation.home
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -39,18 +27,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation3.runtime.result.LocalResultEventBus
-import coil3.compose.AsyncImage
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel
 import eu.kanade.tachiyomi.ui.home.HomeTab
@@ -68,9 +49,11 @@ import mihon.core.navigation.MangaRoute
 import tachiyomi.domain.entries.anime.model.Anime
 import tachiyomi.domain.entries.manga.model.Manga
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
+import java.time.LocalTime
 
 /**
  * Pantalla completa de Inicio (Home Feed) conectada a datos reales de la base de datos.
@@ -144,20 +127,31 @@ fun HomeFeedScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = stringResource(MR.strings.label_home),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Column {
+                        Text(
+                            text = homeGreeting(),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = stringResource(MR.strings.app_name),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 },
                 actions = {
-                    IconButton(onClick = { resultEventBus.sendResult(result = TabEvent.Browse()) }) {
+                    FilledTonalIconButton(onClick = { resultEventBus.sendResult(result = TabEvent.Browse()) }) {
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = stringResource(MR.strings.action_search),
                         )
                     }
-                    IconButton(onClick = { resultEventBus.sendResult(result = TabEvent.Updates) }) {
+                    FilledIconButton(
+                        onClick = { resultEventBus.sendResult(result = TabEvent.Updates) },
+                        modifier = Modifier.padding(end = 8.dp),
+                        shape = RoundedCornerShape(14.dp),
+                    ) {
                         Icon(
                             imageVector = Icons.Default.Notifications,
                             contentDescription = stringResource(MR.strings.label_notifications),
@@ -208,27 +202,23 @@ fun HomeFeedScreen(
                             HeroMediaCarousel(
                                 heroList = filteredHeroList,
                                 onItemClick = onContinueItemClick,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                                 autoScrollHero = state.autoScrollHero,
                             )
                         }
                     }
 
-                    // 3. Sección "Continuar viendo y leyendo"
-                    if (state.showContinue && state.continueList.isNotEmpty()) {
+                    // 3. Entries to continue with, the most recent first
+                    val continueItems = state.continueList
+                        .filter { selectedMediaType == MediaType.ALL || it.mediaType == selectedMediaType }
+                        .take(CONTINUE_ITEMS)
+                    if (state.showContinue && continueItems.isNotEmpty()) {
                         item {
                             SectionHeader(title = stringResource(MR.strings.label_continue_watching_reading))
-                            LazyRow(
-                                contentPadding = PaddingValues(horizontal = 16.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                val filteredContinue = if (selectedMediaType == MediaType.ALL) {
-                                    state.continueList
-                                } else {
-                                    state.continueList.filter { it.mediaType == selectedMediaType }
-                                }
-
-                                items(filteredContinue) { item ->
+                                continueItems.forEach { item ->
                                     ContinueWatchingReadingCard(
                                         title = item.title,
                                         subtitle = item.subtitle,
@@ -330,4 +320,17 @@ fun HomeFeedScreen(
             } // end else (not loading)
         }
     }
+}
+
+private const val CONTINUE_ITEMS = 3
+
+@Composable
+private fun homeGreeting(): String {
+    return stringResource(
+        when (LocalTime.now().hour) {
+            in 5..11 -> TLMR.strings.home_greeting_morning
+            in 12..16 -> TLMR.strings.home_greeting_afternoon
+            else -> TLMR.strings.home_greeting_evening
+        },
+    )
 }

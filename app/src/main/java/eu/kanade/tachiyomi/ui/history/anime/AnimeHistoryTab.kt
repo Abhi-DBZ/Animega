@@ -19,8 +19,6 @@ import eu.kanade.presentation.entries.anime.DuplicateAnimeDialog
 import eu.kanade.presentation.history.HistoryActions
 import eu.kanade.presentation.history.HistoryDeleteAllDialog
 import eu.kanade.presentation.history.HistoryScreen
-import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
-import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
 import eu.kanade.tachiyomi.ui.browse.anime.migration.search.MigrateAnimeDialog
 import eu.kanade.tachiyomi.ui.browse.anime.migration.search.MigrateAnimeDialogScreenModel
 import eu.kanade.tachiyomi.ui.entries.anime.cast.AnimeCastDialogs
@@ -174,9 +172,6 @@ fun animeHistoryTab(
             }
 
             LaunchedEffect(Unit) {
-                // AM (DISCORD) -->
-                DiscordRPCService.setScreen(context, DiscordScreen.HISTORY)
-                // <-- AM (DISCORD)
                 var removalSnackbar: Job? = null
                 viewModel.events.collect { e ->
                     when (e) {

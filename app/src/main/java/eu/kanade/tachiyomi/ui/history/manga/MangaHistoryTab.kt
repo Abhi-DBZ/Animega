@@ -19,8 +19,6 @@ import eu.kanade.presentation.entries.manga.DuplicateMangaDialog
 import eu.kanade.presentation.history.HistoryActions
 import eu.kanade.presentation.history.HistoryDeleteAllDialog
 import eu.kanade.presentation.history.HistoryScreen
-import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
-import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
 import eu.kanade.tachiyomi.ui.browse.manga.migration.search.MigrateMangaDialog
 import eu.kanade.tachiyomi.ui.browse.manga.migration.search.MigrateMangaDialogScreenModel
 import eu.kanade.tachiyomi.ui.category.CategoriesShowMangaEvent
@@ -150,9 +148,6 @@ fun mangaHistoryTab(
             }
 
             LaunchedEffect(Unit) {
-                // AM (DISCORD) -->
-                DiscordRPCService.setMangaScreen(context, DiscordScreen.HISTORY)
-                // <-- AM (DISCORD)
                 var removalSnackbar: Job? = null
                 viewModel.events.collect { e ->
                     when (e) {

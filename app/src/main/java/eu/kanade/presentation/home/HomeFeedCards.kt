@@ -1,11 +1,9 @@
 package eu.kanade.presentation.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,8 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -31,54 +27,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import eu.kanade.presentation.util.rememberResourceBitmapPainter
+import eu.kanade.tachiyomi.R
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
-
-/**
- * Insignia visual (Badge) que identifica el tipo de formato en las portadas.
- */
-@Composable
-fun MediaFormatBadge(
-    mediaType: MediaType,
-    modifier: Modifier = Modifier,
-    extraText: String? = null,
-) {
-    val badgeLabel = extraText ?: mediaType.getLabel().uppercase()
-    Surface(
-        modifier = modifier.clip(RoundedCornerShape(8.dp)),
-        color = mediaType.color.copy(alpha = 0.95f),
-        contentColor = Color.White,
-        shadowElevation = 2.dp,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Icon(
-                imageVector = mediaType.icon,
-                contentDescription = null,
-                modifier = Modifier.size(12.dp),
-                tint = Color.White,
-            )
-            Text(
-                text = badgeLabel,
-                color = Color.White,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.5.sp,
-                ),
-            )
-        }
-    }
-}
 
 /**
  * Insignia de calificación de estrellas.
@@ -125,31 +85,22 @@ fun MediaPosterCard(
 ) {
     Column(
         modifier = modifier
-            .width(110.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .width(116.dp)
+            .clip(RoundedCornerShape(22.dp))
             .clickable(onClick = onClick)
             .padding(bottom = 4.dp),
     ) {
         Surface(
             modifier = Modifier
-                .width(110.dp)
-                .height(160.dp)
-                .clip(RoundedCornerShape(12.dp)),
-            shadowElevation = 4.dp,
+                .width(116.dp)
+                .height(164.dp)
+                .clip(RoundedCornerShape(22.dp)),
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 eu.kanade.presentation.entries.components.ItemCover.Book(
                     data = item.coverData ?: item.coverUrl,
                     contentDescription = item.title,
                     modifier = Modifier.fillMaxSize(),
-                )
-
-                // Badge de tipo de medio en la esquina superior izquierda
-                MediaFormatBadge(
-                    mediaType = item.mediaType,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(6.dp),
                 )
 
                 // Badge de calificación en la esquina inferior derecha
@@ -170,7 +121,7 @@ fun MediaPosterCard(
             text = item.title,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -185,7 +136,7 @@ fun MediaPosterCard(
 }
 
 /**
- * Tarjeta mejorada para "Continuar viendo y leyendo" con progreso e información del episodio/capítulo.
+ * One entry to continue with: its cover, how far it is, and a button that resumes it.
  */
 @Composable
 fun ContinueWatchingReadingCard(
@@ -199,122 +150,61 @@ fun ContinueWatchingReadingCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        modifier = modifier
-            .width(220.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+    val isManga = mediaType == MediaType.MANGA
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(26.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        Column {
-            Box(
+        Row(
+            modifier = Modifier.padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            AsyncImage(
+                model = coverData ?: coverUrl,
+                contentDescription = null,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(124.dp)
-                    .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
-            ) {
-                eu.kanade.presentation.entries.components.ItemCover.Book(
-                    data = coverData ?: coverUrl,
-                    contentDescription = title,
-                    modifier = Modifier.fillMaxSize(),
-                )
-
-                // Overlay gradiente en la parte inferior de la imagen
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)),
-                                startY = 50f,
-                            ),
-                        ),
-                )
-
-                // Badge de formato de contenido
-                MediaFormatBadge(
-                    mediaType = mediaType,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp),
-                )
-
-                // Botón de reproducción flotante
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(40.dp)
-                        .clip(CircleShape),
-                    color = Color.Black.copy(alpha = 0.65f),
-                    contentColor = Color.White,
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = if (mediaType == MediaType.MANGA) {
-                                Icons.Default.Book
-                            } else {
-                                Icons.Default.PlayArrow
-                            },
-                            contentDescription = stringResource(MR.strings.action_resume),
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                }
-
-                // Texto de tiempo restante / páginas
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(8.dp)
-                        .clip(RoundedCornerShape(4.dp)),
-                    color = Color.Black.copy(alpha = 0.85f),
-                ) {
-                    Text(
-                        text = remainingInfo,
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                }
-
-                // Barra de progreso visual en el borde inferior del thumbnail
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .align(Alignment.BottomCenter),
-                    color = mediaType.color,
-                    trackColor = Color.White.copy(alpha = 0.3f),
-                )
-            }
-
-            // Título y subtítulo con alto contraste y fondo sólido
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-            ) {
+                    .size(68.dp)
+                    .clip(RoundedCornerShape(18.dp)),
+                contentScale = ContentScale.Crop,
+                placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceContainerHighest),
+                error = rememberResourceBitmapPainter(id = R.drawable.cover_error),
+            )
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = subtitle,
+                    text = listOf(subtitle, remainingInfo).filter { it.isNotBlank() }.joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth(),
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    drawStopIndicator = {},
+                )
+            }
+            Surface(
+                modifier = Modifier.padding(end = 6.dp),
+                shape = if (isManga) CircleShape else RoundedCornerShape(15.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+            ) {
+                Icon(
+                    imageVector = if (isManga) Icons.Default.Book else Icons.Default.PlayArrow,
+                    contentDescription = stringResource(MR.strings.action_resume),
+                    modifier = Modifier
+                        .padding(10.dp)
+                        .size(24.dp),
                 )
             }
         }

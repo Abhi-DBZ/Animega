@@ -28,6 +28,7 @@ abstract class GenerateLocalesConfigTask : DefaultTask() {
                     .replace("-r", "-")
                     .replace("+", "-")
             }
+            .filter { it in includedLocales }
             .distinct()
             .sorted()
             .joinToString("\n") { "|   <locale android:name=\"$it\"/>" }
@@ -46,6 +47,8 @@ abstract class GenerateLocalesConfigTask : DefaultTask() {
     }
 
     companion object {
+        // Keep in sync with localeFilters of the app module
+        private val includedLocales = setOf("en", "hi")
         private val emptyResourcesElement = "<resources>\\s*</resources>|<resources\\s*/>".toRegex()
     }
 }

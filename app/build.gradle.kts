@@ -32,7 +32,6 @@ android {
         versionName = "0.21.2.1"
 
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
-        buildConfigField("Long", "DISCORD_APP_ID", "1173423931865170070L")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -110,8 +109,15 @@ android {
         }
     }
 
+    androidResources {
+        // Keep in sync with GenerateLocalesConfigTask
+        localeFilters += listOf("en", "hi")
+    }
+
     packaging {
         jniLibs {
+            // Compressed native libraries more than halve the download
+            useLegacyPackaging = true
             keepDebugSymbols += listOf(
                 "libandroidx.graphics.path",
                 "libarchive-jni",
@@ -122,7 +128,6 @@ android {
                 "libavutil",
                 "libconscrypt_jni",
                 "libc++_shared",
-                "libdiscord_partner_sdk",
                 "libffmpegkit_abidetect",
                 "libffmpegkit",
                 "libimagedecoder",
@@ -134,7 +139,6 @@ android {
                 "libsqlite3x",
                 "libswresample",
                 "libswscale",
-                "libtorrserver",
                 "libxml2",
             )
                 .map { "**/$it.so" }
@@ -305,8 +309,6 @@ dependencies {
     }
     implementation(libs.image.decoder)
 
-    implementation(libs.webgpuviewer)
-
     // UI libraries
     implementation(libs.material)
     implementation(libs.photoView)
@@ -349,8 +351,6 @@ dependencies {
     // FFmpeg-kit
     implementation(aniyomilibs.ffmpeg.kit)
     implementation(aniyomilibs.arthenica.smartexceptions)
-    // TorrServer
-    implementation(aniyomilibs.torrserver)
     // seeker seek bar
     implementation(aniyomilibs.seeker)
     // true type parser
@@ -359,10 +359,6 @@ dependencies {
     implementation(libs.bundles.cast)
     // nanohttpd server
     implementation(libs.nanohttpd)
-    // Discord Partner SDK
-    implementation(files("libs/discord_partner_sdk.aar"))
-    // The SDK opens the login in a browser tab when the Discord app isn't installed
-    implementation(libs.androidx.browser)
 
     // GraphQL generation
     implementation(libs.apollo)
