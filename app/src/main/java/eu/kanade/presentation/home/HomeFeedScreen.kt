@@ -179,7 +179,7 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
                             onOpenTitle = { openTitle(it.media, it.entry.titleId) },
                         )
                     }
-                    val openUpdates = { resultEventBus.sendResult<TabEvent>(TabEvent.Updates) }
+                    val openUpdates: () -> Unit = { resultEventBus.sendResult<TabEvent>(TabEvent.Updates) }
                     section(TLMR.strings.home_new_episodes, content.newEpisodes, openUpdates) { items ->
                         PosterRow(posters = items.map { it.toPoster { openTitle(HistoryMedia.Anime, it.titleId) } })
                     }

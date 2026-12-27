@@ -799,9 +799,15 @@ class MainActivity : BaseActivity() {
                 TabEvent.AnimeLibrary(idToOpen)
             }
 
-            Constants.SHORTCUT_UPDATES -> TabEvent.Updates
+            Constants.SHORTCUT_UPDATES -> {
+                navigator.popToRoot()
+                TabEvent.Updates
+            }
 
-            Constants.SHORTCUT_HISTORY -> TabEvent.History
+            Constants.SHORTCUT_HISTORY -> {
+                navigator.popToRoot()
+                TabEvent.History
+            }
 
             Constants.SHORTCUT_SOURCES -> TabEvent.Browse(false)
 
