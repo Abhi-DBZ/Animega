@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import aniyomi.util.nullIfBlank
@@ -76,6 +77,15 @@ fun SourceFeedScreen(sourceId: Long) {
         screenModel.resetFilters()
     }
 
+    // The website is mostly opened to pass its check, so failed rows are loaded again on the way back
+    var openedWebView by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (openedWebView) {
+            openedWebView = false
+            if (screenModel.state.value.errors.isNotEmpty()) screenModel.refresh()
+        }
+    }
+
     val showingFeedOrderScreen = rememberSaveable { mutableStateOf(false) }
 
     val haptic = LocalHapticFeedback.current
@@ -137,6 +147,7 @@ fun SourceFeedScreen(sourceId: Long) {
                 navigateUp = { navigator.pop() },
                 onWebViewClick = {
                     val source = screenModel.source as AnimeHttpSource
+                    openedWebView = true
                     navigator.push(
                         WebViewRoute(
                             url = source.baseUrl,

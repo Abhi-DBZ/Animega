@@ -1,37 +1,36 @@
 package eu.kanade.presentation.more.settings.screen
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.VideoSettings
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.navigation3.runtime.NavKey
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.components.AppBar
-import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.UpIcon
 import eu.kanade.presentation.more.settings.screen.about.getVersionName
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsMainScreen
 import eu.kanade.presentation.more.settings.screen.player.openPlayerSettings
-import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.MenuItemWidget
+import eu.kanade.presentation.more.settings.widget.SettingsSearchButton
 import kotlinx.serialization.Serializable
 import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.LocalNavigator
@@ -45,7 +44,6 @@ import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Palette
-import mihon.icons.materialsymbols.rounded.Search
 import mihon.icons.materialsymbols.rounded.Security
 import mihon.icons.materialsymbols.rounded.Storage
 import mihon.icons.materialsymbols.rounded.Sync
@@ -82,25 +80,26 @@ data object SettingsMainScreen : NavKey {
         val topBarState = rememberTopAppBarState()
 
         Scaffold(
-            topBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topBarState),
+            topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topBarState),
             topBar = { scrollBehavior ->
-                AppBar(
-                    title = stringResource(MR.strings.label_settings),
-                    navigateUp = {
-                        navigator.popTo { it == SettingsMainScreen }
-                        navigator.pop()
-                    },
-                    actions = {
-                        AppBarActions(
-                            listOf(
-                                AppBar.Action(
-                                    title = stringResource(MR.strings.action_search),
-                                    icon = MaterialSymbols.Rounded.Search,
-                                    onClick = { navigator.navigate(SettingsSearchRoute(), twoPane) },
-                                ),
-                            ),
+                LargeTopAppBar(
+                    title = {
+                        Text(
+                            text = stringResource(MR.strings.label_settings),
+                            fontWeight = FontWeight.Bold,
                         )
                     },
+                    navigationIcon = {
+                        IconButton(
+                            onClick = {
+                                navigator.popTo { it == SettingsMainScreen }
+                                navigator.pop()
+                            },
+                        ) {
+                            UpIcon()
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = containerColor),
                     scrollBehavior = scrollBehavior,
                 )
             },
@@ -113,7 +112,8 @@ data object SettingsMainScreen : NavKey {
                         .takeIf { it > -1 }
                         ?.also {
                             LaunchedEffect(Unit) {
-                                state.animateScrollToItem(it)
+                                // After the search field
+                                state.animateScrollToItem(it + 1)
                                 if (it > 0) {
                                     // Lift scroll
                                     topBarState.contentOffset = topBarState.heightOffsetLimit
@@ -128,39 +128,25 @@ data object SettingsMainScreen : NavKey {
                     state = state,
                     contentPadding = contentPadding,
                 ) {
+                    item {
+                        SettingsSearchButton(onClick = { navigator.navigate(SettingsSearchRoute(), twoPane) })
+                    }
                     itemsIndexed(
                         items = items,
                         key = { _, item -> item.hashCode() },
                     ) { index, item ->
-                        val selected = indexSelected == index
-                        var modifier: Modifier = Modifier
-                        var contentColor = LocalContentColor.current
-                        if (twoPane) {
-                            modifier = Modifier
-                                .padding(horizontal = 8.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .then(
-                                    if (selected) {
-                                        Modifier.background(
-                                            MaterialTheme.colorScheme.surfaceVariant,
-                                        )
-                                    } else {
-                                        Modifier
-                                    },
-                                )
-                            if (selected) {
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        }
-                        CompositionLocalProvider(LocalContentColor provides contentColor) {
-                            TextPreferenceWidget(
-                                modifier = modifier,
-                                title = stringResource(item.titleRes),
-                                subtitle = item.formatSubtitle(),
-                                icon = item.icon,
-                                onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
-                            )
-                        }
+                        val isLast = items.getOrNull(index + 1)?.startsGroup ?: true
+                        MenuItemWidget(
+                            title = stringResource(item.titleRes),
+                            subtitle = item.formatSubtitle(),
+                            icon = item.icon,
+                            index = index,
+                            isFirst = index == 0 || item.startsGroup,
+                            isLast = isLast,
+                            selected = indexSelected == index,
+                            onClick = { navigator.navigate(item.screen, twoPane) },
+                            modifier = Modifier.padding(bottom = if (isLast) 12.dp else 0.dp),
+                        )
                     }
                 }
             },
@@ -182,6 +168,7 @@ data object SettingsMainScreen : NavKey {
         val formatSubtitle: @Composable () -> String? = { subtitleRes?.let { stringResource(it) } },
         val icon: ImageVector,
         val screen: NavKey,
+        val startsGroup: Boolean = false,
     )
 
     private val items = listOf(
@@ -214,6 +201,7 @@ data object SettingsMainScreen : NavKey {
             subtitleRes = MR.strings.pref_downloads_summary,
             icon = MaterialSymbols.Rounded.Download,
             screen = SettingsDownloadScreen,
+            startsGroup = true,
         ),
         Item(
             titleRes = MR.strings.pref_category_tracking,
@@ -232,6 +220,7 @@ data object SettingsMainScreen : NavKey {
             subtitleRes = MR.strings.pref_backup_summary,
             icon = MaterialSymbols.Rounded.Storage,
             screen = SettingsDataScreen,
+            startsGroup = true,
         ),
         Item(
             titleRes = MR.strings.pref_category_security,
@@ -256,6 +245,7 @@ data object SettingsMainScreen : NavKey {
             },
             icon = MaterialSymbols.Rounded.Info,
             screen = AboutRoute,
+            startsGroup = true,
         ),
     )
 }

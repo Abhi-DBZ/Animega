@@ -275,6 +275,8 @@ class CloudflareInterceptor(
             throw CloudflareBypassException(context.stringResource(TLMR.strings.flare_solver_error_webview))
             // <-- TLMR
         }
+
+        cookieManager.flush()
     }
 }
 

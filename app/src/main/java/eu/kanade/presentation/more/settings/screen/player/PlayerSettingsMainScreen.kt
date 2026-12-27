@@ -1,12 +1,10 @@
 package eu.kanade.presentation.more.settings.screen.player
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Audiotrack
 import androidx.compose.material.icons.outlined.Code
@@ -14,30 +12,29 @@ import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.outlined.Terminal
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.navigation3.runtime.NavKey
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.components.AppBar
-import eu.kanade.presentation.components.AppBarActions
-import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
-import kotlinx.collections.immutable.persistentListOf
+import eu.kanade.presentation.components.UpIcon
+import eu.kanade.presentation.more.settings.widget.MenuItemWidget
+import eu.kanade.presentation.more.settings.widget.SettingsSearchButton
 import kotlinx.serialization.Serializable
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.Navigator
@@ -45,7 +42,6 @@ import mihon.core.navigation.PlayerSettingsCustomButtonRoute
 import mihon.core.navigation.PlayerSettingsEditorRoute
 import mihon.core.navigation.SettingsSearchRoute
 import mihon.presentation.core.util.isTabletUi
-import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -77,31 +73,32 @@ data class PlayerSettingsMainScreen(val mainSettings: Boolean) : NavKey {
         val topBarState = rememberTopAppBarState()
 
         Scaffold(
-            topBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topBarState),
+            topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topBarState),
             topBar = { scrollBehavior ->
-                AppBar(
-                    title = stringResource(
-                        if (mainSettings) {
-                            AYMR.strings.label_player
-                        } else {
-                            AYMR.strings.label_player_settings
-                        },
-                    ),
-                    navigateUp = {
-                        navigator.popTo { it == this }
-                        navigator.pop()
-                    },
-                    actions = {
-                        AppBarActions(
-                            persistentListOf(
-                                AppBar.Action(
-                                    title = stringResource(MR.strings.action_search),
-                                    icon = Icons.Outlined.Search,
-                                    onClick = { navigator.navigate(SettingsSearchRoute(isPlayer = true), twoPane) },
-                                ),
+                LargeTopAppBar(
+                    title = {
+                        Text(
+                            text = stringResource(
+                                if (mainSettings) {
+                                    AYMR.strings.label_player
+                                } else {
+                                    AYMR.strings.label_player_settings
+                                },
                             ),
+                            fontWeight = FontWeight.Bold,
                         )
                     },
+                    navigationIcon = {
+                        IconButton(
+                            onClick = {
+                                navigator.popTo { it == this }
+                                navigator.pop()
+                            },
+                        ) {
+                            UpIcon()
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = containerColor),
                     scrollBehavior = scrollBehavior,
                 )
             },
@@ -114,7 +111,8 @@ data class PlayerSettingsMainScreen(val mainSettings: Boolean) : NavKey {
                         .takeIf { it > -1 }
                         ?.also {
                             LaunchedEffect(Unit) {
-                                state.animateScrollToItem(it)
+                                // After the search field
+                                state.animateScrollToItem(it + 1)
                                 if (it > 0) {
                                     // Lift scroll
                                     topBarState.contentOffset = topBarState.heightOffsetLimit
@@ -129,39 +127,27 @@ data class PlayerSettingsMainScreen(val mainSettings: Boolean) : NavKey {
                     state = state,
                     contentPadding = contentPadding,
                 ) {
+                    item {
+                        SettingsSearchButton(
+                            onClick = { navigator.navigate(SettingsSearchRoute(isPlayer = true), twoPane) },
+                        )
+                    }
                     itemsIndexed(
                         items = items,
                         key = { _, item -> item.hashCode() },
                     ) { index, item ->
-                        val selected = indexSelected == index
-                        var modifier: Modifier = Modifier
-                        var contentColor = LocalContentColor.current
-                        if (twoPane) {
-                            modifier = Modifier
-                                .padding(horizontal = 8.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .then(
-                                    if (selected) {
-                                        Modifier.background(
-                                            MaterialTheme.colorScheme.surfaceVariant,
-                                        )
-                                    } else {
-                                        Modifier
-                                    },
-                                )
-                            if (selected) {
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        }
-                        CompositionLocalProvider(LocalContentColor provides contentColor) {
-                            TextPreferenceWidget(
-                                modifier = modifier,
-                                title = stringResource(item.titleRes),
-                                subtitle = item.formatSubtitle(),
-                                icon = item.icon,
-                                onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
-                            )
-                        }
+                        val isLast = items.getOrNull(index + 1)?.startsGroup ?: true
+                        MenuItemWidget(
+                            title = stringResource(item.titleRes),
+                            subtitle = item.formatSubtitle(),
+                            icon = item.icon,
+                            index = index,
+                            isFirst = index == 0 || item.startsGroup,
+                            isLast = isLast,
+                            selected = indexSelected == index,
+                            onClick = { navigator.navigate(item.screen, twoPane) },
+                            modifier = Modifier.padding(bottom = if (isLast) 12.dp else 0.dp),
+                        )
                     }
                 }
             },
@@ -180,6 +166,7 @@ data class PlayerSettingsMainScreen(val mainSettings: Boolean) : NavKey {
             val formatSubtitle: @Composable () -> String? = { subtitleRes?.let { stringResource(it) } },
             val icon: ImageVector,
             val screen: NavKey,
+            val startsGroup: Boolean = false,
         )
 
         val items = listOf(
@@ -206,6 +193,7 @@ data class PlayerSettingsMainScreen(val mainSettings: Boolean) : NavKey {
                 subtitleRes = AYMR.strings.pref_player_subtitle_summary,
                 icon = Icons.Outlined.Subtitles,
                 screen = PlayerSettingsSubtitleScreen,
+                startsGroup = true,
             ),
             Item(
                 titleRes = AYMR.strings.pref_player_audio,
@@ -218,6 +206,7 @@ data class PlayerSettingsMainScreen(val mainSettings: Boolean) : NavKey {
                 subtitleRes = AYMR.strings.pref_player_custom_button_summary,
                 icon = Icons.Outlined.Terminal,
                 screen = PlayerSettingsCustomButtonRoute,
+                startsGroup = true,
             ),
             Item(
                 titleRes = AYMR.strings.pref_player_editor,

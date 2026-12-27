@@ -4,15 +4,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import kotlinx.coroutines.delay
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import kotlin.time.Duration.Companion.seconds
@@ -57,10 +59,11 @@ fun PreferenceScreen(
                             PreferenceGroupHeader(title = preference.title)
                         }
                     }
-                    items(preference.preferenceItems) { item ->
+                    itemsIndexed(preference.preferenceItems) { index, item ->
                         PreferenceItem(
                             item = item,
                             highlightKey = highlightKey,
+                            shape = preference.preferenceItems.cardShape(index),
                         )
                     }
                     item {
@@ -75,11 +78,26 @@ fun PreferenceScreen(
                     PreferenceItem(
                         item = preference,
                         highlightKey = highlightKey,
+                        shape = items.cardShape(i),
                     )
                 }
             }
         }
     }
+}
+
+/**
+ * Neighbouring items share one outline. Hidden items don't count, and plain texts stay off the cards.
+ */
+private fun List<Preference>.cardShape(index: Int): Shape? {
+    fun Preference?.isOnCard() =
+        this is Preference.PreferenceItem<*> && this !is Preference.PreferenceItem.InfoPreference
+
+    if (!this[index].isOnCard()) return null
+    return groupedRowShape(
+        isFirst = !subList(0, index).lastOrNull { it.enabled }.isOnCard(),
+        isLast = !subList(index + 1, size).firstOrNull { it.enabled }.isOnCard(),
+    )
 }
 
 private fun List<Preference>.findHighlightedIndex(highlightKey: String): Int {

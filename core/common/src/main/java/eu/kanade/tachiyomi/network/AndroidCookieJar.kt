@@ -48,6 +48,14 @@ class AndroidCookieJar : CookieJar {
             .count()
     }
 
+    /**
+     * Writes the cookies to storage now. WebView only does so once in a while, so a clearance earned just before the
+     * app is closed would be lost.
+     */
+    fun flush() {
+        manager.flush()
+    }
+
     fun removeAll() {
         manager.removeAllCookies {}
     }

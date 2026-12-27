@@ -16,12 +16,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.EditTextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.InfoWidget
 import eu.kanade.presentation.more.settings.widget.ListPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.MultiSelectListPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.PreferenceCard
 import eu.kanade.presentation.more.settings.widget.PrefsHorizontalPadding
 import eu.kanade.presentation.more.settings.widget.PrefsVerticalPadding
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
@@ -43,6 +45,7 @@ val LocalPreferenceMinHeight = compositionLocalOf(structuralEqualityPolicy()) { 
 fun StatusWrapper(
     item: Preference.PreferenceItem<*>,
     highlightKey: String?,
+    shape: Shape? = null,
     content: @Composable () -> Unit,
 ) {
     val enabled = item.enabled
@@ -54,21 +57,27 @@ fun StatusWrapper(
         content = {
             CompositionLocalProvider(
                 LocalPreferenceHighlighted provides highlighted,
-                content = content,
-            )
+            ) {
+                if (shape != null) PreferenceCard(shape = shape, content = content) else content()
+            }
         },
     )
 }
 
+/**
+ * @param shape outline of the card the item is drawn on, or null for none.
+ */
 @Composable
 internal fun PreferenceItem(
     item: Preference.PreferenceItem<*>,
     highlightKey: String?,
+    shape: Shape? = null,
 ) {
     val scope = rememberCoroutineScope()
     StatusWrapper(
         item = item,
         highlightKey = highlightKey,
+        shape = shape,
     ) {
         when (item) {
             is Preference.PreferenceItem.SwitchPreference -> {
