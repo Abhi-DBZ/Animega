@@ -1,6 +1,7 @@
 package eu.kanade.presentation.home
 
 import android.text.format.DateUtils
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -21,12 +22,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -34,7 +42,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -42,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -58,131 +69,254 @@ import eu.kanade.presentation.history.itemLabel
 import eu.kanade.presentation.history.progressLabel
 import eu.kanade.tachiyomi.data.home.AniListMedia
 import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel.ContinueEntry
+import kotlinx.coroutines.launch
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import kotlin.math.absoluteValue
 
 /**
- * What was watched or read last: its artwork behind the cover, with a button to go on.
+ * What was watched and what was read last, each on its own page with its artwork behind the cover and a button to go
+ * on. The icons next to the buttons show which page it is and change between them.
  */
 @Composable
 internal fun HomeHero(
-    item: ContinueEntry,
-    onResume: () -> Unit,
-    onOpenTitle: () -> Unit,
+    items: List<ContinueEntry>,
+    onResume: (ContinueEntry) -> Unit,
+    onOpenTitle: (ContinueEntry) -> Unit,
     topBar: @Composable () -> Unit,
 ) {
-    val (media, entry) = item
-    val surface = MaterialTheme.colorScheme.surface
+    val pagerState = rememberPagerState { items.size }
+    val scope = rememberCoroutineScope()
     Box {
-        AsyncImage(
-            model = entry.backdropData ?: entry.coverData,
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(HERO_ARTWORK_HEIGHT)
-                .blur(HERO_ARTWORK_BLUR),
-            contentScale = ContentScale.Crop,
-        )
+        items.forEachIndexed { index, item ->
+            HeroArtwork(
+                item = item,
+                // The first one stays below, the other one fades in over it
+                modifier = Modifier.graphicsLayer {
+                    alpha = if (index == 0) 1f else 1f - pagerState.distanceTo(index)
+                },
+            )
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(HERO_ARTWORK_HEIGHT)
-                .background(
-                    Brush.verticalGradient(
-                        0f to surface.copy(alpha = 0.6f),
-                        0.35f to surface.copy(alpha = 0.3f),
-                        1f to surface,
-                    ),
-                ),
+                .background(heroScrim()),
         )
         Column {
             topBar()
             Spacer(modifier = Modifier.height(24.dp))
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
+            HorizontalPager(
+                state = pagerState,
+                // Both are measured, so the height is the same on either page
+                beyondViewportPageCount = 1,
                 verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                ItemCover.Book(
-                    data = entry.coverData,
-                    modifier = Modifier
-                        .width(124.dp)
-                        .shadow(elevation = 16.dp, shape = HeroCoverShape),
-                    contentDescription = entry.title,
-                    shape = HeroCoverShape,
-                    onClick = onOpenTitle,
+                key = { items.getOrNull(it)?.media?.name ?: it },
+            ) { page ->
+                val item = items.getOrNull(page) ?: return@HorizontalPager
+                HeroPage(
+                    item = item,
+                    hasSwitch = items.size > 1,
+                    onResume = { onResume(item) },
+                    onOpenTitle = { onOpenTitle(item) },
                 )
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(bottom = 12.dp),
-                ) {
-                    Text(
-                        text = media.continueTitle(),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = entry.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = progressLine(item),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
             }
-            val progress = entry.progress?.takeIf { it.position > 0 && it.total > 0 }
-            if (progress != null) HeroTimeline(progress = progress, onResume = onResume)
-            Row(
-                modifier = Modifier.padding(start = 16.dp, top = if (progress != null) 4.dp else 16.dp, end = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+        }
+        if (items.size > 1) {
+            HeroSwitch(
+                media = items.map { it.media },
+                selected = pagerState.targetPage,
+                onSelect = { scope.launch { pagerState.animateScrollToPage(it) } },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 12.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeroArtwork(item: ContinueEntry, modifier: Modifier = Modifier) {
+    AsyncImage(
+        model = item.entry.backdropData ?: item.entry.coverData,
+        contentDescription = null,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(HERO_ARTWORK_HEIGHT)
+            .blur(HERO_ARTWORK_BLUR),
+        contentScale = ContentScale.Crop,
+    )
+}
+
+@Composable
+private fun heroScrim(): Brush {
+    val surface = MaterialTheme.colorScheme.surface
+    return remember(surface) {
+        Brush.verticalGradient(
+            0f to surface.copy(alpha = 0.6f),
+            0.35f to surface.copy(alpha = 0.3f),
+            1f to surface,
+        )
+    }
+}
+
+@Composable
+private fun HeroPage(
+    item: ContinueEntry,
+    hasSwitch: Boolean,
+    onResume: () -> Unit,
+    onOpenTitle: () -> Unit,
+) {
+    val (media, entry) = item
+    Column {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            ItemCover.Book(
+                data = entry.coverData,
+                modifier = Modifier
+                    .width(124.dp)
+                    .shadow(elevation = 16.dp, shape = HeroCoverShape),
+                contentDescription = entry.title,
+                shape = HeroCoverShape,
+                onClick = onOpenTitle,
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(bottom = 12.dp),
             ) {
-                Button(
-                    onClick = onResume,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 56.dp),
-                ) {
-                    Icon(imageVector = media.icon, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(
-                            if (entry.progress != null) MR.strings.action_resume else MR.strings.action_start,
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                FilledTonalButton(
-                    onClick = onOpenTitle,
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) {
-                    Text(
-                        text = when (media) {
-                            HistoryMedia.Anime -> stringResource(AYMR.strings.episodes)
-                            HistoryMedia.Manga -> stringResource(MR.strings.chapters)
-                        },
-                    )
-                }
+                Text(
+                    text = media.continueTitle(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = entry.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = progressLine(item),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        val progress = entry.progress?.takeIf { it.position > 0 && it.total > 0 }
+        if (progress != null) {
+            HeroTimeline(media = media, progress = progress, onResume = onResume)
+        } else {
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = if (hasSwitch) HERO_SWITCH_ROOM else 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Button(
+                onClick = onResume,
+                modifier = Modifier.weight(1f, fill = false),
+                contentPadding = PaddingValues(start = 16.dp, end = 20.dp),
+            ) {
+                Icon(imageVector = media.icon, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                HeroButtonText(
+                    stringResource(if (entry.progress != null) MR.strings.action_resume else MR.strings.action_start),
+                )
+            }
+            FilledTonalButton(
+                onClick = onOpenTitle,
+                modifier = Modifier.weight(1f, fill = false),
+                contentPadding = PaddingValues(horizontal = 18.dp),
+            ) {
+                HeroButtonText(
+                    when (media) {
+                        HistoryMedia.Anime -> stringResource(AYMR.strings.episodes)
+                        HistoryMedia.Manga -> stringResource(MR.strings.chapters)
+                    },
+                )
             }
         }
     }
 }
 
-/** Where the episode was left, like in the player. Tapping it goes on from there. */
 @Composable
-private fun HeroTimeline(progress: HistoryProgress, onResume: () -> Unit) {
+private fun HeroButtonText(text: String) {
+    Text(text = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+/** A small round icon for each page, the shown one filled. */
+@Composable
+private fun HeroSwitch(
+    media: List<HistoryMedia>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier.selectableGroup()) {
+        media.forEachIndexed { index, item ->
+            val isSelected = index == selected
+            val container by animateColorAsState(
+                targetValue = if (isSelected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.secondaryContainer
+                },
+                label = "heroSwitchContainer",
+            )
+            // The room around the circle belongs to it, so it's easy to hit
+            Box(
+                modifier = Modifier
+                    .size(width = 36.dp, height = 48.dp)
+                    .clip(CircleShape)
+                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(index) }),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = when (item) {
+                        HistoryMedia.Anime -> Icons.Outlined.SmartDisplay
+                        HistoryMedia.Manga -> Icons.AutoMirrored.Outlined.MenuBook
+                    },
+                    contentDescription = stringResource(
+                        when (item) {
+                            HistoryMedia.Anime -> AYMR.strings.label_anime
+                            HistoryMedia.Manga -> AYMR.strings.label_manga
+                        },
+                    ),
+                    modifier = Modifier
+                        .background(container, CircleShape)
+                        .padding(6.dp)
+                        .size(16.dp),
+                    tint = if (isSelected) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** How far the pager is from [page], from 0 when it's shown to 1 when it's not. */
+private fun PagerState.distanceTo(page: Int): Float {
+    return (currentPage + currentPageOffsetFraction - page).absoluteValue.coerceAtMost(1f)
+}
+
+/** Where the episode or chapter was left, like in the player. Tapping it goes on from there. */
+@Composable
+private fun HeroTimeline(media: HistoryMedia, progress: HistoryProgress, onResume: () -> Unit) {
     Row(
         modifier = Modifier
             .padding(start = 8.dp, top = 8.dp, end = 8.dp)
@@ -199,7 +333,10 @@ private fun HeroTimeline(progress: HistoryProgress, onResume: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = DateUtils.formatElapsedTime(progress.position / 1000),
+            text = when (media) {
+                HistoryMedia.Anime -> DateUtils.formatElapsedTime(progress.position / 1000)
+                HistoryMedia.Manga -> media.progressLabel(progress).orEmpty()
+            },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -210,7 +347,10 @@ private fun HeroTimeline(progress: HistoryProgress, onResume: () -> Unit) {
             drawStopIndicator = {},
         )
         Text(
-            text = DateUtils.formatElapsedTime(progress.total / 1000),
+            text = when (media) {
+                HistoryMedia.Anime -> DateUtils.formatElapsedTime(progress.total / 1000)
+                HistoryMedia.Manga -> progress.total.toString()
+            },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -475,15 +615,23 @@ private fun progressLine(item: ContinueEntry): String {
 /** "Episode 8 • In 2 days" */
 @Composable
 private fun airingLabel(airing: AniListMedia.AiringEpisode): String {
-    val time = remember(airing.airingAt) {
+    return "${stringResource(AYMR.strings.display_mode_episode, airing.episode.toString())} • ${airingIn(airing)}"
+}
+
+/** "In 2 days" */
+@Composable
+internal fun airingIn(airing: AniListMedia.AiringEpisode): String {
+    return remember(airing.airingAt) {
         val now = System.currentTimeMillis()
         DateUtils.getRelativeTimeSpanString(airing.airingAt * 1000, now, DateUtils.MINUTE_IN_MILLIS).toString()
     }
-    return "${stringResource(AYMR.strings.display_mode_episode, airing.episode.toString())} • $time"
 }
 
 private val HERO_ARTWORK_HEIGHT = 300.dp
 
 /** A little, so the cover in front stands out. Only drawn from Android 12 on. */
 private val HERO_ARTWORK_BLUR = 4.dp
+
+/** What the buttons leave free for the two icons to change the page. */
+private val HERO_SWITCH_ROOM = 92.dp
 private val HeroCoverShape = RoundedCornerShape(22.dp)

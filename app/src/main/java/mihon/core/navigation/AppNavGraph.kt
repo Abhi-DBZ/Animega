@@ -2,7 +2,10 @@ package mihon.core.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.presentation.entries.anime.EpisodeOptionsDialogScreen
+import eu.kanade.presentation.home.AiringWeekScreen
+import eu.kanade.presentation.home.TitleInfoScreen
 import eu.kanade.presentation.home.TitleSearchScreen
 import eu.kanade.presentation.more.profile.LinkLibraryScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAdvancedScreen
@@ -43,6 +46,8 @@ import eu.kanade.presentation.more.settings.screen.player.custombutton.PlayerSet
 import eu.kanade.presentation.more.settings.screen.player.editor.PlayerSettingsEditorScreen
 import eu.kanade.presentation.more.settings.screen.player.editor.codeeditor.CodeEditScreen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
+import eu.kanade.tachiyomi.ui.browse.ExtensionsScreen
+import eu.kanade.tachiyomi.ui.browse.MigrationSourcesScreen
 import eu.kanade.tachiyomi.ui.browse.anime.extension.AnimeExtensionFilterScreen
 import eu.kanade.tachiyomi.ui.browse.anime.extension.details.AnimeExtensionDetailsScreen
 import eu.kanade.tachiyomi.ui.browse.anime.extension.details.AnimeSourcePreferencesScreen
@@ -275,6 +280,12 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<DownloadQueueRoute> {
         DownloadsTab()
     }
+    entry<ExtensionsRoute> { route ->
+        ExtensionsScreen(route.anime)
+    }
+    entry<MigrationSourcesRoute> { route ->
+        MigrationSourcesScreen(route.anime)
+    }
     entry<DownloadedTitlesRoute> { route ->
         DownloadedTitlesScreen(route.anime)
     }
@@ -292,6 +303,12 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<TitleSearchRoute> {
         TitleSearchScreen()
+    }
+    entry<TitleInfoRoute> { route ->
+        TitleInfoScreen(id = route.id, media = if (route.anime) HistoryMedia.Anime else HistoryMedia.Manga)
+    }
+    entry<AiringWeekRoute> {
+        AiringWeekScreen()
     }
     entry<LibraryUpdateErrorsRoute> {
         LibraryUpdateErrorsScreen()

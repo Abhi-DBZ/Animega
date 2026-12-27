@@ -12,12 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.TabIndicatorScope
-import androidx.compose.material3.TabRowDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -29,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -54,9 +49,11 @@ import tachiyomi.presentation.core.i18n.stringResource
  * page gets their height as top padding to reach under them on purpose. Scrolling the pages then slides the toolbar
  * away, and the tabs too on short screens.
  * @param overlayBackground drawn behind the pages in that mode, given the chrome height.
- * @param overlayTabsDrop how far below the toolbar the tabs sit in that mode, so a page can carry them under its header.
+ * @param overlayTabsDrop how far below the toolbar the tabs sit in that mode, so a page can carry them under its
+ * header.
  * @param scrollPageToTop sends a page back to its top when its already selected tab is tapped again in that mode;
  * switching to another tab keeps that page where it was.
+ * @param aboveTabs drawn between the toolbar and the tabs, without [topBarOpacity].
  * @param pageScrollState the list a vertical drag on the tabs scrolls in that mode, since they sit above the pager.
  */
 @Composable
@@ -82,6 +79,7 @@ fun TabbedScreen(
     overlayTabsDrop: () -> Float = { 0f },
     scrollPageToTop: suspend (page: Int) -> Unit = {},
     pageScrollState: (page: Int) -> ScrollableState? = { null },
+    aboveTabs: @Composable () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -149,7 +147,8 @@ fun TabbedScreen(
         )
         val bottomPadding = contentPadding.calculateBottomPadding()
         if (topBarOpacity == null) {
-            // In landscape the bars leave little room for the list, so the segmented tabs make way while scrolling down.
+            // In landscape the bars leave little room for the list, so the segmented tabs make way while
+            // scrolling down.
             val hideTabsOnScroll = segmentedTabs &&
                 LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
             val tabsOnScroll = remember { TabsScrollVisibility() }
@@ -158,6 +157,7 @@ fun TabbedScreen(
                     .padding(top = contentPadding.calculateTopPadding())
                     .then(if (hideTabsOnScroll) Modifier.nestedScroll(tabsOnScroll) else Modifier),
             ) {
+                aboveTabs()
                 if (segmentedTabs) {
                     AnimatedVisibility(visible = !hideTabsOnScroll || tabsOnScroll.visible) {
                         SegmentedTabRow(
@@ -235,7 +235,9 @@ data class TabContent(
 // Keeps the first row of a page off the tabs, whether they ride a hero or are pinned under the toolbar.
 val OverlayTabsBottomSpace = 12.dp
 
-/** Segments for [TabChromeOverlay]: a dark see-through panel over the art that turns into the theme's as the bar fills. */
+/**
+ * Segments for [TabChromeOverlay]: a dark see-through panel over the art that turns into the theme's as the bar fills.
+ */
 @Composable
 private fun OverlaySegmentTabs(
     modifier: Modifier,

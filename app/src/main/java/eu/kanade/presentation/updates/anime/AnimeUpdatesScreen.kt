@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -94,6 +96,7 @@ fun AnimeUpdateScreen(
                 state.activeFilterCount == 0 -> EmptyScreen(
                 stringRes = MR.strings.information_no_recent,
                 modifier = Modifier.padding(contentPadding),
+                icon = Icons.Outlined.NewReleases,
             )
 
             state.items.isEmpty() -> Column(Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
@@ -105,7 +108,7 @@ fun AnimeUpdateScreen(
                     onSelect = onQuickFilterSelected,
                     modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
                 )
-                EmptyScreen(stringRes = MR.strings.information_no_recent)
+                EmptyScreen(stringRes = MR.strings.information_no_recent, icon = Icons.Outlined.NewReleases)
             }
 
             else -> {

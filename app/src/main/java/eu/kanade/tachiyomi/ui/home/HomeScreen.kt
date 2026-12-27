@@ -60,7 +60,6 @@ import androidx.navigation3.runtime.result.ResultEffect
 import androidx.navigation3.scene.Scene
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
-import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.history.HistoriesTab
 import eu.kanade.tachiyomi.ui.library.SecretCategoryLock
@@ -83,6 +82,7 @@ import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.core.navigation.AnimeRoute
 import mihon.core.navigation.DownloadQueueRoute
+import mihon.core.navigation.ExtensionsRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.Navigator
@@ -383,10 +383,7 @@ fun HomeScreen() {
 
             TabEvent.History -> TopLevelRoute.History
 
-            is TabEvent.Browse -> {
-                if (it.toExtensions) resultEventBus.sendResult(BrowseShowExtensionsEvent(isAnime = it.anime))
-                TopLevelRoute.Browse
-            }
+            is TabEvent.Browse -> TopLevelRoute.Browse
 
             is TabEvent.More -> TopLevelRoute.More
         }
@@ -400,6 +397,9 @@ fun HomeScreen() {
         }
         if (it is TabEvent.MangaLibrary && it.mangaIdToOpen != null) {
             navigator.push(MangaRoute(it.mangaIdToOpen))
+        }
+        if (it is TabEvent.Browse && it.toExtensions) {
+            navigator.push(ExtensionsRoute(anime = it.anime))
         }
         if (it is TabEvent.More && it.toDownloads) {
             navigator.push(DownloadQueueRoute)

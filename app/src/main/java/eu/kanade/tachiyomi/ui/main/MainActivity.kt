@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.main
 
 import android.animation.ValueAnimator
 import android.app.Activity
-import android.app.Application
 import android.app.SearchManager
 import android.app.assist.AssistContent
 import android.content.Context
@@ -89,7 +88,6 @@ import eu.kanade.tachiyomi.data.library.LibraryJobCanceller
 import eu.kanade.tachiyomi.data.library.LibraryJobProgress
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.player.service.HttpServerService
-import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
 import eu.kanade.tachiyomi.extension.anime.AnimeExtensionManager
 import eu.kanade.tachiyomi.extension.manga.MangaExtensionManager
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
@@ -147,6 +145,7 @@ import mihon.core.navigation.NewUpdateRoute
 import mihon.core.navigation.OnboardingRoute
 import mihon.core.navigation.RestoreBackupRoute
 import mihon.core.navigation.StorageRoute
+import mihon.core.navigation.TitleInfoRoute
 import mihon.core.navigation.WhatsNewRoute
 import mihon.core.navigation.appEntries
 import mihon.core.navigation.rememberNavigator
@@ -161,10 +160,8 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.entries.anime.interactor.GetAnime
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.release.interactor.GetApplicationRelease
-import tachiyomi.domain.source.anime.service.AnimeSourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
@@ -702,6 +699,16 @@ class MainActivity : BaseActivity() {
             Constants.SHORTCUT_ANIME_STORAGE -> {
                 navigator.popToRoot()
                 navigator.push(StorageRoute)
+                null
+            }
+
+            Constants.SHOW_TITLE_INFO -> {
+                val id = intent.getLongExtra(Constants.TITLE_INFO_ID_EXTRA, -1)
+                if (id < 0) return false
+                navigator.popToRoot()
+                navigator.push(
+                    TitleInfoRoute(id, anime = intent.getBooleanExtra(Constants.TITLE_INFO_ANIME_EXTRA, true)),
+                )
                 null
             }
 

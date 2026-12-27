@@ -3,6 +3,9 @@ package eu.kanade.presentation.browse.manga
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -27,9 +30,11 @@ import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Refresh
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.entries.manga.model.Manga
+import tachiyomi.domain.items.chapter.model.NoChaptersException
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.source.manga.model.StubMangaSource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
@@ -85,6 +90,7 @@ fun BrowseSourceContent(
     }
 
     if (mangaList.itemCount <= 0 && errorState != null && errorState is LoadState.Error) {
+        val isEmptyResult = source is LocalMangaSource || errorState.error is NoChaptersException
         EmptyScreen(
             modifier = Modifier.padding(contentPadding),
             message = getErrorMessage(errorState),
@@ -110,6 +116,8 @@ fun BrowseSourceContent(
                     ),
                 )
             },
+            icon = if (isEmptyResult) Icons.Outlined.SearchOff else Icons.Outlined.CloudOff,
+            heading = TLMR.strings.source_load_failed.takeUnless { isEmptyResult },
         )
 
         return

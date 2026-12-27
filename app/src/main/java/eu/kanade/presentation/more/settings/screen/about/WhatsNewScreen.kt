@@ -41,7 +41,10 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.plus
 
-/** What changed in this version and the ones before. It comes with the app, so it also opens without a connection. */
+/**
+ * What changed in the last versions, older ones are on GitHub. It comes with the app, so it also opens without a
+ * connection.
+ */
 @Composable
 fun WhatsNewScreen() {
     val context = LocalContext.current
@@ -49,6 +52,7 @@ fun WhatsNewScreen() {
     val navigator = LocalNavigator.current
     val entries = remember {
         parseChangelog(context.resources.openRawResource(R.raw.changelog).bufferedReader().use { it.readText() })
+            .take(SHOWN_VERSIONS)
     }
     Scaffold(
         topBar = { scrollBehavior ->
@@ -126,3 +130,6 @@ internal fun GithubButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         Text(text = stringResource(MR.strings.update_check_open))
     }
 }
+
+/** How many versions the page is about. */
+private const val SHOWN_VERSIONS = 4

@@ -23,6 +23,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FilledTonalIconButton
@@ -49,10 +52,12 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.history.HistoryMedia
+import eu.kanade.presentation.components.LinkRow
 import eu.kanade.presentation.more.profile.ProfileAvatar
 import eu.kanade.presentation.more.profile.rememberAniListAccount
 import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
 import eu.kanade.presentation.more.settings.screen.openSettings
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import eu.kanade.tachiyomi.data.home.AniListMedia
 import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel
 import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel.ContinueEntry
@@ -66,11 +71,11 @@ import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
+import mihon.core.navigation.AiringWeekRoute
 import mihon.core.navigation.AnimeRoute
-import mihon.core.navigation.GlobalAnimeSearchRoute
-import mihon.core.navigation.GlobalMangaSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
+import mihon.core.navigation.TitleInfoRoute
 import mihon.core.navigation.TitleSearchRoute
 import mihon.core.navigation.UpcomingAnimeRoute
 import mihon.presentation.core.util.isTabletUi
@@ -79,6 +84,7 @@ import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
 import java.time.LocalTime
 import kotlin.time.Duration.Companion.seconds
@@ -121,18 +127,14 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
         navigator.push(if (media == HistoryMedia.Anime) AnimeRoute(id) else MangaRoute(id))
     }
 
-    // Something from AniList opens from the library, or else is searched in the installed sources
+    // Something from AniList opens from the library, or else gets a page about it
     fun openChartItem(media: HistoryMedia, item: AniListMedia) {
         scope.launch {
             val id = screenModel.findInLibrary(media, item)
-            when {
-                id != null -> openTitle(media, id)
-
-                media == HistoryMedia.Anime -> {
-                    navigator.push(GlobalAnimeSearchRoute(item.title, titles = item.allTitles))
-                }
-
-                else -> navigator.push(GlobalMangaSearchRoute(item.title, titles = item.allTitles))
+            if (id != null) {
+                openTitle(media, id)
+            } else {
+                navigator.push(TitleInfoRoute(item.id, anime = media == HistoryMedia.Anime))
             }
         }
     }
@@ -167,7 +169,17 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
 
                 content.isEmpty -> Column {
                     topBar()
-                    EmptyScreen(stringRes = TLMR.strings.home_empty)
+                    EmptyScreen(
+                        stringRes = TLMR.strings.home_empty,
+                        actions = listOf(
+                            EmptyScreenAction(
+                                stringRes = TLMR.strings.empty_library_action,
+                                icon = Icons.Outlined.Search,
+                                onClick = { navigator.push(TitleSearchRoute) },
+                            ),
+                        ),
+                        icon = Icons.Outlined.Home,
+                    )
                 }
 
                 else -> LazyColumn(
@@ -176,21 +188,20 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
                     contentPadding = PaddingValues(bottom = 16.dp),
                 ) {
                     item(key = "hero") {
-                        val hero = content.continueEntries.firstOrNull()
-                        if (hero == null) {
+                        if (content.heroes.isEmpty()) {
                             topBar()
                         } else {
                             HomeHero(
-                                item = hero,
-                                onResume = { resume(hero) },
-                                onOpenTitle = { openTitle(hero.media, hero.entry.titleId) },
+                                items = content.heroes,
+                                onResume = ::resume,
+                                onOpenTitle = { openTitle(it.media, it.entry.titleId) },
                                 topBar = topBar,
                             )
                         }
                     }
                     section(
                         titleRes = TLMR.strings.home_keep_going,
-                        items = content.continueEntries.drop(1),
+                        items = content.otherEntries,
                     ) { items ->
                         ContinueRow(
                             items = items,
@@ -207,6 +218,16 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
                     }
                     section(TLMR.strings.home_trending_anime, content.charts?.trendingAnime.orEmpty()) { items ->
                         TrendingRow(items = items, onClick = { openChartItem(HistoryMedia.Anime, it) })
+                    }
+                    item(key = "airingWeek") {
+                        LinkRow(
+                            icon = Icons.Outlined.CalendarMonth,
+                            title = stringResource(TLMR.strings.airing_week_title),
+                            subtitle = stringResource(TLMR.strings.airing_week_summary),
+                            shape = groupedRowShape(isFirst = true, isLast = true),
+                            onClick = { navigator.push(AiringWeekRoute) },
+                            modifier = Modifier.padding(top = 20.dp),
+                        )
                     }
                     section(
                         titleRes = TLMR.strings.home_upcoming_episodes,

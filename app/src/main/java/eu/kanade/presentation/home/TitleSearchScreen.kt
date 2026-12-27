@@ -41,6 +41,7 @@ import mihon.core.navigation.GlobalAnimeSearchRoute
 import mihon.core.navigation.GlobalMangaSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
+import mihon.core.navigation.TitleInfoRoute
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
@@ -48,7 +49,7 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 
-/** Finds anime and manga on AniList. A result opens from the library, or else is searched in the extensions. */
+/** Finds anime and manga on AniList. A result opens from the library, or else gets a page about it. */
 @Composable
 fun TitleSearchScreen() {
     val screenModel = metroViewModel<TitleSearchScreenModel>()
@@ -57,11 +58,11 @@ fun TitleSearchScreen() {
     val state by screenModel.state.collectAsState()
     var shownMedia by rememberSaveable { mutableStateOf<HistoryMedia?>(null) }
 
-    fun searchExtensions(media: HistoryMedia, title: String, titles: List<String> = emptyList()) {
+    fun searchExtensions(media: HistoryMedia, text: String) {
         navigator.push(
             when (media) {
-                HistoryMedia.Anime -> GlobalAnimeSearchRoute(title, titles = titles)
-                HistoryMedia.Manga -> GlobalMangaSearchRoute(title, titles = titles)
+                HistoryMedia.Anime -> GlobalAnimeSearchRoute(text)
+                HistoryMedia.Manga -> GlobalMangaSearchRoute(text)
             },
         )
     }
@@ -69,7 +70,7 @@ fun TitleSearchScreen() {
     fun open(result: Result) {
         val id = result.libraryId
         when {
-            id == null -> searchExtensions(result.media, result.item.title, result.item.allTitles)
+            id == null -> navigator.push(TitleInfoRoute(result.item.id, anime = result.media == HistoryMedia.Anime))
             result.media == HistoryMedia.Anime -> navigator.push(AnimeRoute(id))
             else -> navigator.push(MangaRoute(id))
         }

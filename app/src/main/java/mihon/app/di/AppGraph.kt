@@ -91,6 +91,8 @@ import eu.kanade.tachiyomi.data.library.manga.MangaLibraryUpdateJob
 import eu.kanade.tachiyomi.data.library.manga.MangaMetadataUpdateJob
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.opdetect.OpeningEndingDetectionJob
+import eu.kanade.tachiyomi.data.reminder.AiringReminderJob
+import eu.kanade.tachiyomi.data.reminder.AiringReminders
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.sync.SyncManager
@@ -268,6 +270,7 @@ interface AppGraph : ViewModelGraph {
     fun inject(mangaExtensionInstallActivity: MangaExtensionInstallActivity)
     fun inject(animeExtensionInstallActivity: AnimeExtensionInstallActivity)
     fun inject(syncDataJob: SyncDataJob)
+    fun inject(airingReminderJob: AiringReminderJob)
     fun inject(openingEndingDetectionJob: OpeningEndingDetectionJob)
 
     val context: Context
@@ -289,6 +292,7 @@ interface AppGraph : ViewModelGraph {
     val libraryPreferences: LibraryPreferences
     val updatesPreferences: UpdatesPreferences
 
+    val airingReminders: AiringReminders
     val libraryJobProgress: LibraryJobProgress
     val sourcePreferences: SourcePreferences
     val trackPreferences: TrackPreferences

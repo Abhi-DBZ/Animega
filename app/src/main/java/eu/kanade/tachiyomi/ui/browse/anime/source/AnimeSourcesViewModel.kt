@@ -149,8 +149,6 @@ class AnimeSourcesViewModel(
         val items: ImmutableList<AnimeSourceUiModel> = persistentListOf(),
         // SY -->
         val categories: ImmutableList<String> = persistentListOf(),
-        val showPin: Boolean = true,
-        val showLatest: Boolean = false,
         val dataSaverEnabled: Boolean = false,
         // SY <--
         // KMK -->

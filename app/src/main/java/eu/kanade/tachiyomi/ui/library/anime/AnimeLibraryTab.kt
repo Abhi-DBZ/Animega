@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.ui.library.anime
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CollectionsBookmark
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -52,6 +55,7 @@ import mihon.core.navigation.AnimeRoute
 import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.GlobalAnimeSearchRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.TitleSearchRoute
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withUIContext
@@ -67,6 +71,7 @@ import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.source.local.entries.anime.isLocal
@@ -271,8 +276,17 @@ fun AnimeLibraryTab() {
 
             state.searchQuery.isNullOrEmpty() && !state.hasActiveFilters && state.isLibraryEmpty -> {
                 EmptyScreen(
-                    stringRes = MR.strings.information_empty_library,
+                    stringRes = TLMR.strings.empty_library_message,
                     modifier = Modifier.padding(contentPadding),
+                    actions = listOf(
+                        EmptyScreenAction(
+                            stringRes = TLMR.strings.empty_library_action,
+                            icon = Icons.Outlined.Search,
+                            onClick = { navigator.push(TitleSearchRoute) },
+                        ),
+                    ),
+                    icon = Icons.Outlined.CollectionsBookmark,
+                    heading = MR.strings.information_empty_library,
                 )
             }
 

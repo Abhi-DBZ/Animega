@@ -10,8 +10,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import eu.kanade.presentation.download.DownloadQueueList
 import eu.kanade.tachiyomi.ui.download.DownloadQueueEntry
 import eu.kanade.tachiyomi.ui.download.DownloadQueueSection
-import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.screens.EmptyScreen
+import eu.kanade.tachiyomi.ui.download.NoDownloadsScreen
 
 @Composable
 fun DownloadQueueScreen(
@@ -21,10 +20,7 @@ fun DownloadQueueScreen(
     nestedScrollConnection: NestedScrollConnection,
 ) {
     if (downloadList.isEmpty()) {
-        EmptyScreen(
-            stringRes = MR.strings.information_no_downloads,
-            modifier = Modifier.padding(contentPadding),
-        )
+        NoDownloadsScreen(isAnime = false, modifier = Modifier.padding(contentPadding))
     } else {
         DownloadQueueList(
             sections = downloadList,

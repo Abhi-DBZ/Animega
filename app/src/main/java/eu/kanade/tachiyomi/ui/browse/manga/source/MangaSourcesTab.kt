@@ -3,54 +3,70 @@ package eu.kanade.tachiyomi.ui.browse.manga.source
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.browse.SourceListLinks
 import eu.kanade.presentation.browse.manga.MangaSourceOptionsDialog
 import eu.kanade.presentation.browse.manga.MangaSourcesScreen
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import mihon.app.di.appGraph
 import mihon.core.navigation.BrowseMangaSourceRoute
 import mihon.core.navigation.DownloadedTitlesRoute
-import mihon.core.navigation.GlobalMangaSearchRoute
+import mihon.core.navigation.ExtensionsRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaSourcesFilterRoute
-import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.FilterList
-import mihon.icons.materialsymbols.rounded.TravelExplore
+import mihon.core.navigation.MigrationSourcesRoute
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
 fun mangaSourcesTab(): TabContent {
+    val context = LocalContext.current
     val navigator = LocalNavigator.current
     val viewModel = metroViewModel<MangaSourcesViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    val updatesCount = remember { context.appGraph.sourcePreferences.extensionUpdatesCount }
+    val extensionUpdates by updatesCount.collectAsState()
+    val links = SourceListLinks(
+        extensionUpdates = extensionUpdates,
+        onClickDownloads = { navigator.push(DownloadedTitlesRoute(anime = false)) },
+        onClickExtensions = { navigator.push(ExtensionsRoute(anime = false)) },
+        onClickMigrate = { navigator.push(MigrationSourcesRoute(anime = false)) },
+    )
+
     return TabContent(
-        titleRes = AYMR.strings.label_manga_sources,
+        titleRes = AYMR.strings.label_manga,
         actions = listOf(
-            AppBar.Action(
-                title = stringResource(MR.strings.action_global_search),
-                icon = MaterialSymbols.Rounded.TravelExplore,
-                onClick = { navigator.push(GlobalMangaSearchRoute()) },
-            ),
-            AppBar.Action(
-                title = stringResource(MR.strings.action_filter),
-                icon = MaterialSymbols.Rounded.FilterList,
+            AppBar.OverflowAction(
+                title = stringResource(TLMR.strings.browse_choose_sources),
                 onClick = { navigator.push(MangaSourcesFilterRoute) },
+            ),
+            AppBar.OverflowAction(
+                title = stringResource(MR.strings.label_extensions),
+                onClick = links.onClickExtensions,
+            ),
+            AppBar.OverflowAction(
+                title = stringResource(MR.strings.label_migration),
+                onClick = links.onClickMigrate,
             ),
         ),
         content = { contentPadding, snackbarHostState ->
             MangaSourcesScreen(
                 state = state,
+                links = links,
                 contentPadding = contentPadding,
                 onClickItem = { source, listing ->
                     navigator.push(BrowseMangaSourceRoute(source.id, listing.query))
                 },
-                onClickDownloads = { navigator.push(DownloadedTitlesRoute(anime = false)) },
                 onClickPin = viewModel::togglePin,
                 onLongClickItem = viewModel::showSourceDialog,
             )

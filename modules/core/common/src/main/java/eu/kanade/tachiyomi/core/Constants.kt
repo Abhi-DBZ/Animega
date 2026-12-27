@@ -7,6 +7,11 @@ object Constants {
 
     const val MAIN_ACTIVITY = "eu.kanade.tachiyomi.ui.main.MainActivity"
 
+    // A title of AniList
+    const val SHOW_TITLE_INFO = "eu.kanade.tachiyomi.SHOW_TITLE_INFO"
+    const val TITLE_INFO_ID_EXTRA = "title_info_id"
+    const val TITLE_INFO_ANIME_EXTRA = "title_info_anime"
+
     // Shortcut actions
     const val SHORTCUT_ANIMELIB = "eu.kanade.tachiyomi.SHOW_ANIMELIB"
     const val SHORTCUT_LIBRARY = "eu.kanade.tachiyomi.SHOW_LIBRARY"

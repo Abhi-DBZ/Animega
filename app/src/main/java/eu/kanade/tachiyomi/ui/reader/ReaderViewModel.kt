@@ -23,6 +23,7 @@ import eu.kanade.domain.entries.manga.interactor.UpdateManga
 import eu.kanade.domain.entries.manga.model.readerOrientation
 import eu.kanade.domain.entries.manga.model.readingMode
 import eu.kanade.domain.entries.manga.model.webtoonVerdict
+import eu.kanade.domain.history.ChapterPageCounts
 import eu.kanade.domain.items.chapter.model.toDbChapter
 import eu.kanade.domain.source.manga.interactor.GetMangaIncognitoState
 import eu.kanade.domain.source.service.SourcePreferences
@@ -140,6 +141,7 @@ class ReaderViewModel(
     private val chapterCache: ChapterCache,
     private val downloadCache: MangaDownloadCache,
     private val networkHelper: NetworkHelper,
+    private val chapterPageCounts: ChapterPageCounts,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -724,6 +726,7 @@ class ReaderViewModel(
                         lastPageRead = readerChapter.chapter.last_page_read.toLong()
                     },
                 )
+                readerChapter.pages?.let { chapterPageCounts.put(readerChapter.chapter.id!!, it.size) }
             }
         }
     }

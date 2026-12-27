@@ -8,6 +8,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import eu.kanade.domain.history.ChapterPageCounts
 import eu.kanade.domain.history.HistoryEntry
 import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.domain.history.HistoryProgress
@@ -82,6 +83,7 @@ class HomeFeedScreenModel(
     private val getNextChapters: GetNextChapters,
     private val aniListCharts: AniListCharts,
     private val airingTimes: AiringTimes,
+    chapterPageCounts: ChapterPageCounts,
     private val getUpcomingAnime: GetUpcomingAnime,
     upcomingPreferences: UpcomingPreferences,
 ) : ViewModel() {
@@ -120,6 +122,7 @@ class HomeFeedScreenModel(
             .map { it.toHistoryEntry(sourceName = "") }
             .toContinueRows(::nextChapter)
     }
+        .combine(chapterPageCounts.changes()) { rows, pageCounts -> rows.map { it.withPageCount(pageCounts) } }
 
     private val newEpisodes: Flow<List<NewEntry>> = combine(animeUpdates, secretAnime) { updates, secret ->
         updates.filterNot { it.animeId in secret }
@@ -242,6 +245,12 @@ class HomeFeedScreenModel(
         )
     }
 
+    /** The database doesn't know how many pages a chapter has, only the reader does. */
+    private fun HistoryEntry.withPageCount(pageCounts: Map<Long, Int>): HistoryEntry {
+        val count = pageCounts[itemId] ?: return this
+        return copy(progress = progress?.copy(total = count.toLong()))
+    }
+
     private fun <T> secretIds(
         categories: List<Category>,
         rows: List<T>,
@@ -260,6 +269,13 @@ class HomeFeedScreenModel(
         val charts: AniListChartsData?,
         val upcomingEpisodes: List<UpcomingAnime> = emptyList(),
     ) {
+        /** The last anime and the last manga, in this order whichever is newer. */
+        val heroes: List<ContinueEntry> = HistoryMedia.entries.mapNotNull { media ->
+            continueEntries.firstOrNull { it.media == media }
+        }
+
+        val otherEntries: List<ContinueEntry> = continueEntries - heroes.toSet()
+
         val isEmpty: Boolean
             get() = continueEntries.isEmpty() &&
                 newEpisodes.isEmpty() &&

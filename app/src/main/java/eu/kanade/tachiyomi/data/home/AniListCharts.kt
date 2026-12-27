@@ -95,6 +95,8 @@ data class AniListMedia(
     val nextAiringEpisode: AiringEpisode? = null,
     val format: String? = null,
     val averageScore: Int? = null,
+    val type: String? = null,
+    val isAdult: Boolean? = null,
 ) {
     val title: String get() = titles.english ?: titles.romaji.orEmpty()
 
@@ -110,7 +112,7 @@ data class AniListMedia(
     data class Cover(val extraLarge: String? = null)
 
     @Serializable
-    data class StartDate(val year: Int? = null, val month: Int? = null)
+    data class StartDate(val year: Int? = null, val month: Int? = null, val day: Int? = null)
 
     /** @property airingAt in seconds since 1970. */
     @Serializable

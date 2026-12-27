@@ -22,6 +22,12 @@ data object CategoryRoute : NavKey
 data object DownloadQueueRoute : NavKey
 
 @Serializable
+data class ExtensionsRoute(val anime: Boolean) : NavKey
+
+@Serializable
+data class MigrationSourcesRoute(val anime: Boolean) : NavKey
+
+@Serializable
 data class DownloadedTitlesRoute(val anime: Boolean) : NavKey
 
 @Serializable
@@ -38,6 +44,13 @@ data object LinkLibraryRoute : NavKey
 
 @Serializable
 data object TitleSearchRoute : NavKey
+
+/** @param id of the anime or manga on AniList. */
+@Serializable
+data class TitleInfoRoute(val id: Long, val anime: Boolean) : NavKey
+
+@Serializable
+data object AiringWeekRoute : NavKey
 
 @Serializable
 data object StatsRoute : NavKey

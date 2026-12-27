@@ -51,49 +51,22 @@ internal fun HomeCalendar(
     onClick: (UpcomingAnime) -> Unit,
 ) {
     val today = rememberToday()
-    val days = remember(today) { List(DAYS_PER_WEEK) { today.plus(it, DateTimeUnit.DAY) } }
     val events = remember(items) { items.groupingBy { it.releaseDate }.eachCount() }
     var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(24.dp))
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            days.forEach { date ->
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = weekdayInitialText(date),
-                        modifier = Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                    WeekDayCell(
-                        date = date,
-                        isToday = date == today,
-                        isPast = false,
-                        isSelected = date == selectedDay,
-                        releaseCount = events[date] ?: 0,
-                        onClick = {
-                            selectedDay = date
-                            val index = items.indexOfFirst { it.releaseDate == date }
-                            if (index >= 0) scope.launch { listState.animateScrollToItem(index) }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        }
+        WeekCard(
+            today = today,
+            selectedDay = selectedDay,
+            counts = events,
+            onClickDay = { date ->
+                selectedDay = date
+                val index = items.indexOfFirst { it.releaseDate == date }
+                if (index >= 0) scope.launch { listState.animateScrollToItem(index) }
+            },
+        )
         LazyRow(
             state = listState,
             contentPadding = PaddingValues(horizontal = 16.dp),
@@ -107,6 +80,50 @@ internal fun HomeCalendar(
                     onClick = { onClick(item) },
                     modifier = Modifier.size(width = 220.dp, height = 124.dp),
                     badge = {},
+                )
+            }
+        }
+    }
+}
+
+/** The seven days from [today] on, each with how many episodes air on it. */
+@Composable
+internal fun WeekCard(
+    today: LocalDate,
+    selectedDay: LocalDate?,
+    counts: Map<LocalDate, Int>,
+    onClickDay: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val days = remember(today) { List(DAYS_PER_WEEK) { today.plus(it, DateTimeUnit.DAY) } }
+    Row(
+        modifier = modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(24.dp))
+            .padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        days.forEach { date ->
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = weekdayInitialText(date),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                WeekDayCell(
+                    date = date,
+                    isToday = date == today,
+                    isPast = false,
+                    isSelected = date == selectedDay,
+                    releaseCount = counts[date] ?: 0,
+                    onClick = { onClickDay(date) },
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

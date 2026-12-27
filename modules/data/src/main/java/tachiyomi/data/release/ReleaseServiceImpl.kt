@@ -9,7 +9,10 @@ import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.parseAs
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.domain.release.model.Release
 import tachiyomi.domain.release.service.ReleaseService
@@ -33,12 +36,36 @@ class ReleaseServiceImpl(
 
         return Release(
             version = release.version,
-            info = release.info.replace(gitHubUsernameMentionRegex) { mention ->
+            info = notesSinceInstalled(release, arguments).replace(gitHubUsernameMentionRegex) { mention ->
                 "[${mention.value}](https://github.com/${mention.value.substring(1)})"
             },
             releaseLink = release.releaseLink,
             downloadLink = downloadLink,
         )
+    }
+
+    /** Who skipped some versions reads about those too. Without them, the notes of [latest] have to do. */
+    private suspend fun notesSinceInstalled(
+        latest: GithubRelease,
+        arguments: GetApplicationRelease.Arguments,
+    ): String {
+        if (latest.version.removePrefix("v") == arguments.versionName.removePrefix("v")) return latest.info
+        return try {
+            val releases = with(json) {
+                networkService.client
+                    .newCall(
+                        GET("https://api.github.com/repos/${arguments.repository}/releases?per_page=$SHOWN_VERSIONS"),
+                    )
+                    .awaitSuccess()
+                    .parseAs<List<GithubRelease>>()
+            }
+            releases.notesSince(arguments.versionName, limit = SHOWN_VERSIONS).ifBlank { latest.info }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logcat(LogPriority.WARN, e) { "Failed to load the notes of the skipped versions" }
+            latest.info
+        }
     }
 
     private fun getDownloadLink(release: GithubRelease): String? {
@@ -50,6 +77,8 @@ class ReleaseServiceImpl(
     }
 
     companion object {
+        private const val SHOWN_VERSIONS = 4
+
         private val BUILD_TYPES = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
 
         /**

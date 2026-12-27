@@ -5,17 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,8 +16,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.browse.DownloadsSourceItem
-import eu.kanade.presentation.browse.anime.components.BaseAnimeSourceItem
+import eu.kanade.presentation.browse.SourceEntry
+import eu.kanade.presentation.browse.SourceList
+import eu.kanade.presentation.browse.SourceListLinks
+import eu.kanade.presentation.browse.anime.components.AnimeSourceIcon
 import eu.kanade.tachiyomi.ui.browse.anime.source.AnimeSourcesViewModel
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSourceViewModel.Listing
 import eu.kanade.tachiyomi.util.system.LocaleHelper
@@ -34,178 +28,45 @@ import tachiyomi.domain.source.anime.model.AnimeSource
 import tachiyomi.domain.source.anime.model.Pin
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.LabeledCheckbox
-import tachiyomi.presentation.core.components.ScrollbarLazyColumn
-import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
-import tachiyomi.presentation.core.components.material.padding
-import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
-import tachiyomi.presentation.core.theme.header
-import tachiyomi.presentation.core.util.plus
 import tachiyomi.source.local.entries.anime.LocalAnimeSource
 
 @Composable
 fun AnimeSourcesScreen(
     state: AnimeSourcesViewModel.State,
+    links: SourceListLinks,
     contentPadding: PaddingValues,
     onClickItem: (AnimeSource, Listing) -> Unit,
-    onClickDownloads: () -> Unit,
     onClickPin: (AnimeSource) -> Unit,
     onLongClickItem: (AnimeSource) -> Unit,
 ) {
-    when {
-        state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
-
-        // The downloads stay reachable without any source installed.
-        state.isEmpty -> Column(Modifier.padding(contentPadding + topSmallPaddingValues)) {
-            DownloadsSourceItem(onClick = onClickDownloads)
-            EmptyScreen(stringRes = MR.strings.source_empty_screen, modifier = Modifier.weight(1f))
-        }
-
-        else -> {
-            ScrollbarLazyColumn(
-                contentPadding = contentPadding + topSmallPaddingValues,
-            ) {
-                items(
-                    items = state.items,
-                    contentType = {
-                        when (it) {
-                            AnimeSourceUiModel.Downloads -> "downloads"
-                            is AnimeSourceUiModel.Header -> "header"
-                            is AnimeSourceUiModel.Item -> "item"
-                        }
-                    },
-                    key = {
-                        when (it) {
-                            AnimeSourceUiModel.Downloads -> "downloads"
-                            is AnimeSourceUiModel.Header -> "header-${it.hashCode()}"
-                            is AnimeSourceUiModel.Item -> "source-${it.source.key()}"
-                        }
-                    },
-                ) { model ->
-                    when (model) {
-                        is AnimeSourceUiModel.Header -> {
-                            AnimeSourceHeader(
-                                modifier = Modifier.animateItem(),
-                                language = model.language,
-                                // SY -->
-                                isCategory = model.isCategory,
-                                // SY <--
-
-                            )
-                        }
-
-                        AnimeSourceUiModel.Downloads -> DownloadsSourceItem(
-                            onClick = onClickDownloads,
-                            modifier = Modifier.animateItem(),
-                        )
-
-                        is AnimeSourceUiModel.Item -> AnimeSourceItem(
-                            modifier = Modifier.animateItem(),
-                            source = model.source,
-                            // SY -->
-                            showLatest = state.showLatest,
-                            showPin = state.showPin,
-                            // SY <--
-                            onClickItem = onClickItem,
-                            onLongClickItem = onLongClickItem,
-                            onClickPin = onClickPin,
-                        )
-                    }
-                }
-            }
-        }
+    if (state.isLoading) {
+        LoadingScreen(Modifier.padding(contentPadding))
+        return
     }
-}
-
-@Composable
-private fun AnimeSourceHeader(
-    language: String,
-    // SY -->
-    isCategory: Boolean,
-    // SY <--
-    modifier: Modifier = Modifier,
-) {
     val context = LocalContext.current
-    Text(
-        // SY -->
-        text = if (!isCategory) {
-            LocaleHelper.getSourceDisplayName(language, context)
-        } else {
-            language
-        },
-        // SY <--
-        modifier = modifier
-            .padding(
-                horizontal = MaterialTheme.padding.medium,
-                vertical = MaterialTheme.padding.small,
-            ),
-        style = MaterialTheme.typography.header,
-    )
-}
-
-@Composable
-private fun AnimeSourceItem(
-    source: AnimeSource,
-    // SY -->
-    showLatest: Boolean,
-    showPin: Boolean,
-    // SY <--
-    onClickItem: (AnimeSource, Listing) -> Unit,
-    onLongClickItem: (AnimeSource) -> Unit,
-    onClickPin: (AnimeSource) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    BaseAnimeSourceItem(
-        modifier = modifier,
-        source = source,
-        onClickItem = { onClickItem(source, Listing.Popular) },
-        onLongClickItem = { onLongClickItem(source) },
-        action = {
-            if (source.supportsLatest && showLatest) {
-                TextButton(onClick = { onClickItem(source, Listing.Latest) }) {
-                    Text(
-                        text = stringResource(MR.strings.latest),
-                        style = LocalTextStyle.current.copy(
-                            color = MaterialTheme.colorScheme.primary,
-                        ),
-                    )
-                }
-            }
-            // SY -->
-            if (showPin) {
-                AnimeSourcePinButton(
+    val sources = remember(state.items) {
+        state.items
+            .filterIsInstance<AnimeSourceUiModel.Item>()
+            .map { it.source }
+            // It's in the list a second time at its usual place
+            .filterNot { it.isUsedLast }
+            .map { source ->
+                SourceEntry(
+                    key = source.key(),
+                    name = source.name,
+                    language = LocaleHelper.getSourceDisplayName(source.lang, context),
                     isPinned = Pin.Pinned in source.pin,
-                    onClick = { onClickPin(source) },
+                    icon = { modifier -> AnimeSourceIcon(source = source, modifier = modifier) },
+                    onClick = { onClickItem(source, Listing.Popular) },
+                    onLongClick = { onLongClickItem(source) },
+                    onClickLatest = { onClickItem(source, Listing.Latest) }.takeIf { source.supportsLatest },
+                    onClickPin = { onClickPin(source) },
                 )
             }
-            // SY <--
-        },
-    )
-}
-
-@Composable
-private fun AnimeSourcePinButton(
-    isPinned: Boolean,
-    onClick: () -> Unit,
-) {
-    val icon = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin
-    val tint = if (isPinned) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onBackground.copy(
-            alpha = SECONDARY_ALPHA,
-        )
     }
-    val description = if (isPinned) MR.strings.action_unpin else MR.strings.action_pin
-    IconButton(onClick = onClick) {
-        Icon(
-            imageVector = icon,
-            tint = tint,
-            contentDescription = stringResource(description),
-        )
-    }
+    SourceList(sources = sources, links = links, contentPadding = contentPadding)
 }
 
 @Composable

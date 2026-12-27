@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -36,7 +38,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tachiyomi.domain.updates.model.UpdatesQuickFilter
 import tachiyomi.i18n.MR
-import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -88,6 +89,7 @@ fun MangaUpdateScreen(
                 state.activeFilterCount == 0 -> EmptyScreen(
                 stringRes = MR.strings.information_no_recent,
                 modifier = Modifier.padding(contentPadding),
+                icon = Icons.Outlined.NewReleases,
             )
 
             state.items.isEmpty() -> Column(Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
@@ -99,7 +101,7 @@ fun MangaUpdateScreen(
                     onSelect = onQuickFilterSelected,
                     modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
                 )
-                EmptyScreen(stringRes = MR.strings.information_no_recent)
+                EmptyScreen(stringRes = MR.strings.information_no_recent, icon = Icons.Outlined.NewReleases)
             }
 
             else -> {

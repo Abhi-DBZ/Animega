@@ -1,0 +1,284 @@
+package eu.kanade.presentation.browse
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import dev.icerock.moko.resources.StringResource
+import eu.kanade.presentation.components.LinkRow
+import eu.kanade.presentation.components.TitleAndSubtitle
+import eu.kanade.presentation.more.settings.widget.PreferenceCard
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
+import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.material.topSmallPaddingValues
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.screens.EmptyScreenAction
+import tachiyomi.presentation.core.util.plus
+
+/**
+ * An anime or manga source, reduced to what the list draws.
+ *
+ * @property language the name of the source's language.
+ * @property onClickLatest null if the source has no list of the latest titles.
+ */
+internal class SourceEntry(
+    val key: String,
+    val name: String,
+    val language: String,
+    val isPinned: Boolean,
+    val icon: @Composable (Modifier) -> Unit,
+    val onClick: () -> Unit,
+    val onLongClick: () -> Unit,
+    val onClickLatest: (() -> Unit)?,
+    val onClickPin: () -> Unit,
+)
+
+/** Where the rows below the sources lead to. */
+class SourceListLinks(
+    val extensionUpdates: Int,
+    val onClickDownloads: () -> Unit,
+    val onClickExtensions: () -> Unit,
+    val onClickMigrate: () -> Unit,
+)
+
+/** The pinned sources as cards, all others as rows, and what else there is to do with sources below them. */
+@Composable
+internal fun SourceList(
+    sources: List<SourceEntry>,
+    links: SourceListLinks,
+    contentPadding: PaddingValues,
+) {
+    if (sources.isEmpty()) {
+        NoSourcesScreen(links = links, modifier = Modifier.padding(contentPadding))
+        return
+    }
+    val (pinned, others) = sources.partition { it.isPinned }
+    ScrollbarLazyColumn(contentPadding = contentPadding + topSmallPaddingValues) {
+        if (pinned.isNotEmpty()) {
+            sectionTitle(MR.strings.pinned_sources)
+            items(
+                items = pinned.chunked(PINNED_COLUMNS),
+                key = { row -> "pinned-${row.first().key}" },
+                contentType = { "pinned" },
+            ) { row ->
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    row.forEach { PinnedSourceCard(source = it, modifier = Modifier.weight(1f)) }
+                    repeat(PINNED_COLUMNS - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+                }
+            }
+        }
+        if (others.isNotEmpty()) {
+            sectionTitle(TLMR.strings.browse_all_sources)
+            itemsIndexed(
+                items = others,
+                key = { _, source -> "source-${source.key}" },
+                contentType = { _, _ -> "source" },
+            ) { index, source ->
+                PreferenceCard(
+                    shape = groupedRowShape(isFirst = index == 0, isLast = index == others.lastIndex),
+                    modifier = Modifier.animateItem(),
+                ) {
+                    SourceRow(source)
+                }
+            }
+        }
+        sectionTitle(TLMR.strings.browse_manage)
+        manageRows(links)
+    }
+}
+
+/** Looks like a field, but opens the page to search in all sources. */
+@Composable
+internal fun SourceSearchField(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .fillMaxWidth()
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Search,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(TLMR.strings.browse_search_sources),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun NoSourcesScreen(links: SourceListLinks, modifier: Modifier = Modifier) {
+    EmptyScreen(
+        stringRes = TLMR.strings.empty_sources_message,
+        modifier = modifier,
+        actions = listOf(
+            EmptyScreenAction(
+                stringRes = MR.strings.label_extensions,
+                icon = Icons.Outlined.Extension,
+                onClick = links.onClickExtensions,
+            ),
+            // They stay reachable without any source installed
+            EmptyScreenAction(
+                stringRes = TLMR.strings.downloads_library_title,
+                icon = Icons.Outlined.Download,
+                onClick = links.onClickDownloads,
+            ),
+        ),
+        icon = Icons.Outlined.Extension,
+        heading = MR.strings.source_empty_screen,
+    )
+}
+
+private fun LazyListScope.sectionTitle(titleRes: StringResource) {
+    item(key = "title-${titleRes.resourceId}", contentType = "title") {
+        Text(
+            text = stringResource(titleRes),
+            modifier = Modifier.padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 8.dp),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun PinnedSourceCard(source: SourceEntry, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(
+            modifier = Modifier
+                .combinedClickable(onLongClick = source.onLongClick, onClick = source.onClick)
+                .padding(start = 14.dp, top = 6.dp, end = 4.dp, bottom = 12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                source.icon(Modifier.size(36.dp))
+                Spacer(modifier = Modifier.weight(1f))
+                PinButton(source)
+            }
+            Text(
+                text = source.name,
+                modifier = Modifier.padding(top = 4.dp, end = 10.dp),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SourceRow(source: SourceEntry) {
+    Row(
+        modifier = Modifier
+            .combinedClickable(onLongClick = source.onLongClick, onClick = source.onClick)
+            .padding(start = 12.dp, top = 6.dp, end = 4.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        source.icon(Modifier.size(40.dp))
+        TitleAndSubtitle(title = source.name, subtitle = source.language, modifier = Modifier.weight(1f))
+        if (source.onClickLatest != null) {
+            TextButton(onClick = source.onClickLatest) {
+                Text(text = stringResource(MR.strings.latest))
+            }
+        }
+        PinButton(source)
+    }
+}
+
+@Composable
+private fun PinButton(source: SourceEntry) {
+    IconButton(onClick = source.onClickPin) {
+        Icon(
+            imageVector = if (source.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+            contentDescription = stringResource(
+                if (source.isPinned) MR.strings.action_unpin else MR.strings.action_pin,
+            ),
+            modifier = Modifier.size(20.dp),
+            tint = if (source.isPinned) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        )
+    }
+}
+
+private fun LazyListScope.manageRows(links: SourceListLinks) {
+    item(key = "manage", contentType = "manage") {
+        LinkRow(
+            icon = Icons.Outlined.Extension,
+            title = stringResource(MR.strings.label_extensions),
+            subtitle = stringResource(TLMR.strings.browse_extensions_summary),
+            shape = groupedRowShape(isFirst = true, isLast = false),
+            onClick = links.onClickExtensions,
+            badgeCount = links.extensionUpdates,
+        )
+        LinkRow(
+            icon = Icons.Outlined.SwapHoriz,
+            title = stringResource(MR.strings.label_migration),
+            subtitle = stringResource(TLMR.strings.browse_migrate_summary),
+            shape = groupedRowShape(isFirst = false, isLast = false),
+            onClick = links.onClickMigrate,
+        )
+        LinkRow(
+            icon = Icons.Outlined.Download,
+            title = stringResource(TLMR.strings.downloads_library_title),
+            subtitle = stringResource(TLMR.strings.browse_downloads_summary),
+            shape = groupedRowShape(isFirst = false, isLast = true),
+            onClick = links.onClickDownloads,
+        )
+    }
+}
+
+private const val PINNED_COLUMNS = 2

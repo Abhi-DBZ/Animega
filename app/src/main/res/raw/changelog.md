@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.21.9.0
+
+- The top of Home has a page for anime and one for manga, swipe or tap the small icons to change
+- Manga on Home shows the page you are on and how many there are
+- A page for titles that are not in your library, with story, trailer, related titles and a reminder
+- Airing this week: what comes out each day, with a bell to be reminded of an episode
+- Browse has one search, an anime and manga switch and your pinned sources as cards
+- Extensions and Migrate have their own pages, opened from the end of the Browse lists
+- New empty pages that offer what to do next
+- What's new shows the last four versions, and the update page also lists the ones you skipped
+
 ## 0.21.8.0
 
 - Sites like AnimePahe load through their own web page when your network or Cloudflare refuses the app

@@ -26,11 +26,11 @@ import eu.kanade.presentation.download.AnimeDownloadQueueSummaryCard
 import eu.kanade.presentation.download.DownloadQueueList
 import eu.kanade.tachiyomi.ui.download.DownloadQueueEntry
 import eu.kanade.tachiyomi.ui.download.DownloadQueueSection
+import eu.kanade.tachiyomi.ui.download.NoDownloadsScreen
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.screens.EmptyScreen
 
 @Composable
 fun AnimeDownloadQueueScreen(
@@ -40,10 +40,7 @@ fun AnimeDownloadQueueScreen(
     nestedScrollConnection: NestedScrollConnection,
 ) {
     if (downloadList.isEmpty()) {
-        EmptyScreen(
-            stringRes = MR.strings.information_no_downloads,
-            modifier = Modifier.padding(contentPadding),
-        )
+        NoDownloadsScreen(isAnime = true, modifier = Modifier.padding(contentPadding))
     } else {
         val queueProgress by viewModel.queueProgress.collectAsStateWithLifecycle()
         Column {

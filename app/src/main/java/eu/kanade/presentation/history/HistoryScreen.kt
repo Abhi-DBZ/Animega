@@ -3,6 +3,9 @@ package eu.kanade.presentation.history
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -38,6 +41,7 @@ fun HistoryScreen(
             content.isEmpty -> EmptyScreen(
                 stringRes = if (searchQuery.isNullOrEmpty()) media.emptyStateText else MR.strings.no_results_found,
                 modifier = Modifier.padding(contentPadding),
+                icon = if (searchQuery.isNullOrEmpty()) Icons.Outlined.History else Icons.Outlined.SearchOff,
             )
 
             else -> HistoryList(

@@ -5,177 +5,63 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.browse.DownloadsSourceItem
-import eu.kanade.presentation.browse.manga.components.BaseMangaSourceItem
+import eu.kanade.presentation.browse.SourceEntry
+import eu.kanade.presentation.browse.SourceList
+import eu.kanade.presentation.browse.SourceListLinks
+import eu.kanade.presentation.browse.manga.components.MangaSourceIcon
 import eu.kanade.tachiyomi.ui.browse.manga.source.MangaSourcesViewModel
 import eu.kanade.tachiyomi.ui.browse.manga.source.browse.BrowseMangaSourceViewModel.Listing
 import eu.kanade.tachiyomi.util.system.LocaleHelper
-import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.PushPin
-import mihon.icons.materialsymbols.roundedfilled.PushPin
 import tachiyomi.domain.source.manga.model.Pin
 import tachiyomi.domain.source.manga.model.Source
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
-import tachiyomi.presentation.core.components.ScrollbarLazyColumn
-import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
-import tachiyomi.presentation.core.components.material.padding
-import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
-import tachiyomi.presentation.core.theme.header
-import tachiyomi.presentation.core.util.plus
 import tachiyomi.source.local.entries.manga.LocalMangaSource
 
 @Composable
 fun MangaSourcesScreen(
     state: MangaSourcesViewModel.State,
+    links: SourceListLinks,
     contentPadding: PaddingValues,
     onClickItem: (Source, Listing) -> Unit,
-    onClickDownloads: () -> Unit,
     onClickPin: (Source) -> Unit,
     onLongClickItem: (Source) -> Unit,
 ) {
-    when {
-        state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
-
-        // The downloads stay reachable without any source installed.
-        state.isEmpty -> Column(Modifier.padding(contentPadding + topSmallPaddingValues)) {
-            DownloadsSourceItem(onClick = onClickDownloads)
-            EmptyScreen(stringRes = MR.strings.source_empty_screen, modifier = Modifier.weight(1f))
-        }
-
-        else -> {
-            ScrollbarLazyColumn(
-                contentPadding = contentPadding + topSmallPaddingValues,
-            ) {
-                items(
-                    items = state.items,
-                    contentType = {
-                        when (it) {
-                            MangaSourceUiModel.Downloads -> "downloads"
-                            is MangaSourceUiModel.Header -> "header"
-                            is MangaSourceUiModel.Item -> "item"
-                        }
-                    },
-                    key = {
-                        when (it) {
-                            MangaSourceUiModel.Downloads -> "downloads"
-                            is MangaSourceUiModel.Header -> it.hashCode()
-                            is MangaSourceUiModel.Item -> "source-${it.source.key()}"
-                        }
-                    },
-                ) { model ->
-                    when (model) {
-                        is MangaSourceUiModel.Header -> {
-                            SourceHeader(
-                                modifier = Modifier.animateItem(),
-                                language = model.language,
-                            )
-                        }
-
-                        MangaSourceUiModel.Downloads -> DownloadsSourceItem(
-                            onClick = onClickDownloads,
-                            modifier = Modifier.animateItem(),
-                        )
-
-                        is MangaSourceUiModel.Item -> SourceItem(
-                            modifier = Modifier.animateItem(),
-                            source = model.source,
-                            onClickItem = onClickItem,
-                            onLongClickItem = onLongClickItem,
-                            onClickPin = onClickPin,
-                        )
-                    }
-                }
-            }
-        }
+    if (state.isLoading) {
+        LoadingScreen(Modifier.padding(contentPadding))
+        return
     }
-}
-
-@Composable
-private fun SourceHeader(
-    language: String,
-    modifier: Modifier = Modifier,
-) {
     val context = LocalContext.current
-    Text(
-        text = LocaleHelper.getSourceDisplayName(language, context),
-        modifier = modifier
-            .padding(
-                horizontal = MaterialTheme.padding.medium,
-                vertical = MaterialTheme.padding.small,
-            ),
-        style = MaterialTheme.typography.header,
-    )
-}
-
-@Composable
-private fun SourceItem(
-    source: Source,
-    onClickItem: (Source, Listing) -> Unit,
-    onLongClickItem: (Source) -> Unit,
-    onClickPin: (Source) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    BaseMangaSourceItem(
-        modifier = modifier,
-        source = source,
-        onClickItem = { onClickItem(source, Listing.Popular) },
-        onLongClickItem = { onLongClickItem(source) },
-        action = {
-            if (source.supportsLatest) {
-                TextButton(onClick = { onClickItem(source, Listing.Latest) }) {
-                    Text(
-                        text = stringResource(MR.strings.latest),
-                        style = LocalTextStyle.current.copy(
-                            color = MaterialTheme.colorScheme.primary,
-                        ),
-                    )
-                }
+    val sources = remember(state.items) {
+        state.items
+            .filterIsInstance<MangaSourceUiModel.Item>()
+            .map { it.source }
+            // It's in the list a second time at its usual place
+            .filterNot { it.isUsedLast }
+            .map { source ->
+                SourceEntry(
+                    key = source.key(),
+                    name = source.name,
+                    language = LocaleHelper.getSourceDisplayName(source.lang, context),
+                    isPinned = Pin.Pinned in source.pin,
+                    icon = { modifier -> MangaSourceIcon(source = source, modifier = modifier) },
+                    onClick = { onClickItem(source, Listing.Popular) },
+                    onLongClick = { onLongClickItem(source) },
+                    onClickLatest = { onClickItem(source, Listing.Latest) }.takeIf { source.supportsLatest },
+                    onClickPin = { onClickPin(source) },
+                )
             }
-            SourcePinButton(
-                isPinned = Pin.Pinned in source.pin,
-                onClick = { onClickPin(source) },
-            )
-        },
-    )
-}
-
-@Composable
-private fun SourcePinButton(
-    isPinned: Boolean,
-    onClick: () -> Unit,
-) {
-    val icon = if (isPinned) MaterialSymbols.RoundedFilled.PushPin else MaterialSymbols.Rounded.PushPin
-    val tint = if (isPinned) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onBackground.copy(
-            alpha = SECONDARY_ALPHA,
-        )
     }
-    val description = if (isPinned) MR.strings.action_unpin else MR.strings.action_pin
-    IconButton(onClick = onClick) {
-        Icon(
-            imageVector = icon,
-            tint = tint,
-            contentDescription = stringResource(description),
-        )
-    }
+    SourceList(sources = sources, links = links, contentPadding = contentPadding)
 }
 
 @Composable
