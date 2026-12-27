@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.browse.manga.source
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,8 +11,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.SourceListLinks
 import eu.kanade.presentation.browse.manga.MangaSourceOptionsDialog
+import eu.kanade.presentation.browse.manga.MangaSourceUiModel
 import eu.kanade.presentation.browse.manga.MangaSourcesScreen
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.MediaIcons
 import eu.kanade.presentation.components.TabContent
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -18,12 +22,14 @@ import mihon.app.di.appGraph
 import mihon.core.navigation.BrowseMangaSourceRoute
 import mihon.core.navigation.DownloadedTitlesRoute
 import mihon.core.navigation.ExtensionsRoute
+import mihon.core.navigation.GlobalMangaSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaSourcesFilterRoute
 import mihon.core.navigation.MigrationSourcesRoute
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -43,9 +49,25 @@ fun mangaSourcesTab(): TabContent {
         onClickMigrate = { navigator.push(MigrationSourcesRoute(anime = false)) },
     )
 
+    val sourceCount = remember(state.items) {
+        // The one used last is in the list a second time at its usual place
+        state.items.count { it is MangaSourceUiModel.Item && !it.source.isUsedLast }
+    }
+
     return TabContent(
         titleRes = AYMR.strings.label_manga,
+        icon = MediaIcons.Manga,
+        summary = if (state.isLoading) {
+            ""
+        } else {
+            pluralStringResource(TLMR.plurals.browse_source_count, sourceCount, sourceCount)
+        },
         actions = listOf(
+            AppBar.Action(
+                title = stringResource(TLMR.strings.browse_search_sources),
+                icon = Icons.Outlined.Search,
+                onClick = { navigator.push(GlobalMangaSearchRoute()) },
+            ),
             AppBar.OverflowAction(
                 title = stringResource(TLMR.strings.browse_choose_sources),
                 onClick = { navigator.push(MangaSourcesFilterRoute) },

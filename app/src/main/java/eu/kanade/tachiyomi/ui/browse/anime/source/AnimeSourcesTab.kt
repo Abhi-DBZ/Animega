@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.browse.anime.source
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,8 +11,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.SourceListLinks
 import eu.kanade.presentation.browse.anime.AnimeSourceOptionsDialog
+import eu.kanade.presentation.browse.anime.AnimeSourceUiModel
 import eu.kanade.presentation.browse.anime.AnimeSourcesScreen
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.MediaIcons
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSourceViewModel
 import kotlinx.collections.immutable.persistentListOf
@@ -21,12 +25,14 @@ import mihon.core.navigation.AnimeSourcesFilterRoute
 import mihon.core.navigation.BrowseAnimeSourceRoute
 import mihon.core.navigation.DownloadedTitlesRoute
 import mihon.core.navigation.ExtensionsRoute
+import mihon.core.navigation.GlobalAnimeSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MigrationSourcesRoute
 import mihon.core.navigation.SourceFeedRoute
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -46,9 +52,25 @@ fun animeSourcesTab(): TabContent {
         onClickMigrate = { navigator.push(MigrationSourcesRoute(anime = true)) },
     )
 
+    val sourceCount = remember(state.items) {
+        // The one used last is in the list a second time at its usual place
+        state.items.count { it is AnimeSourceUiModel.Item && !it.source.isUsedLast }
+    }
+
     return TabContent(
         titleRes = AYMR.strings.label_anime,
+        icon = MediaIcons.Anime,
+        summary = if (state.isLoading) {
+            ""
+        } else {
+            pluralStringResource(TLMR.plurals.browse_source_count, sourceCount, sourceCount)
+        },
         actions = persistentListOf(
+            AppBar.Action(
+                title = stringResource(TLMR.strings.browse_search_sources),
+                icon = Icons.Outlined.Search,
+                onClick = { navigator.push(GlobalAnimeSearchRoute()) },
+            ),
             AppBar.OverflowAction(
                 title = stringResource(TLMR.strings.browse_choose_sources),
                 onClick = { navigator.push(AnimeSourcesFilterRoute) },

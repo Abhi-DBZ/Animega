@@ -2,7 +2,6 @@ package eu.kanade.presentation.download.library.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -32,30 +31,6 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import eu.kanade.tachiyomi.data.coil.useBackground
 import eu.kanade.tachiyomi.ui.download.library.model.DownloadedTitle
-
-/** Cover artwork with the shade that makes the text drawn over it readable. */
-@Composable
-internal fun DownloadArtwork(
-    cover: Any,
-    anime: Boolean,
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    val base = DownloadLibraryColors.ink(anime)
-    val shading = remember(base) {
-        Brush.verticalGradient(
-            0f to base.copy(alpha = 0.12f),
-            0.40f to Color.Transparent,
-            0.68f to base.copy(alpha = 0.73f),
-            1f to base,
-        )
-    }
-    Box(modifier.background(base)) {
-        DownloadCover(cover, Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(shading))
-        content()
-    }
-}
 
 @Composable
 internal fun DownloadCover(cover: Any, modifier: Modifier = Modifier) {

@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cast
 import androidx.compose.material.icons.outlined.CastConnected
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SelectAll
@@ -17,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.contentDescription
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.PopupMenu
@@ -29,6 +29,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 internal fun DownloadedTitlesOverflowMenu(
+    queued: Int,
+    onOpenQueue: () -> Unit,
     castConnected: Boolean?,
     onCast: () -> Unit,
     refreshEnabled: Boolean,
@@ -44,6 +46,19 @@ internal fun DownloadedTitlesOverflowMenu(
             Icon(Icons.Outlined.MoreVert, stringResource(TLMR.strings.downloads_more_actions))
         }
         PopupMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = {
+                    val label = stringResource(MR.strings.label_download_queue)
+                    Text(
+                        if (queued > 0) stringResource(TLMR.strings.downloads_queue_count, label, queued) else label,
+                    )
+                },
+                leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onOpenQueue()
+                },
+            )
             if (castConnected != null) {
                 DropdownMenuItem(
                     text = {

@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import logcat.LogPriority
-import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.manga.model.Source
 import kotlin.time.Duration.Companion.seconds
@@ -57,22 +56,9 @@ class MigrateMangaSourceViewModel(
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), State())
 
-    fun toggleSortingMode() {
-        preferences.migrationSortingMode.getAndSet { mode ->
-            when (mode) {
-                SetMigrateSorting.Mode.ALPHABETICAL -> SetMigrateSorting.Mode.TOTAL
-                SetMigrateSorting.Mode.TOTAL -> SetMigrateSorting.Mode.ALPHABETICAL
-            }
-        }
-    }
-
-    fun toggleSortingDirection() {
-        preferences.migrationSortingDirection.getAndSet { direction ->
-            when (direction) {
-                SetMigrateSorting.Direction.ASCENDING -> SetMigrateSorting.Direction.DESCENDING
-                SetMigrateSorting.Direction.DESCENDING -> SetMigrateSorting.Direction.ASCENDING
-            }
-        }
+    fun sort(mode: SetMigrateSorting.Mode, direction: SetMigrateSorting.Direction) {
+        preferences.migrationSortingMode.set(mode)
+        preferences.migrationSortingDirection.set(direction)
     }
 
     @Immutable

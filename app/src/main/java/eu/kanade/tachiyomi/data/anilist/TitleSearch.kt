@@ -3,34 +3,21 @@ package eu.kanade.tachiyomi.data.anilist
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.home.AniListMedia
 import eu.kanade.tachiyomi.data.home.AniListPage
-import eu.kanade.tachiyomi.network.NetworkHelper
-import eu.kanade.tachiyomi.network.POST
-import eu.kanade.tachiyomi.network.awaitSuccess
-import eu.kanade.tachiyomi.network.jsonMime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonObject
-import okhttp3.RequestBody.Companion.toRequestBody
-import tachiyomi.core.common.util.lang.withIOContext
 
-/** Finds anime and manga by name on AniList, which needs no account. Doesn't wait behind [AniListLookup]. */
+/** Finds anime and manga by name on AniList, which needs no account. */
 @Inject
 class TitleSearch(
-    private val network: NetworkHelper,
+    private val requests: AniListRequests,
     private val json: Json,
 ) {
 
-    suspend fun find(text: String): TitleSearchResults = withIOContext {
-        val body = buildJsonObject {
-            put("query", QUERY)
-            putJsonObject("variables") { put("text", text) }
-        }.toString().toRequestBody(jsonMime)
-        val answer = network.client.newCall(POST("https://graphql.anilist.co", body = body))
-            .awaitSuccess()
-            .use { it.body.string() }
-        json.decodeFromString<TitleSearchAnswer>(answer).results(text)
+    suspend fun find(text: String): TitleSearchResults {
+        val answer = requests.post(QUERY, buildJsonObject { put("text", text) }, cost = 2)
+        return json.decodeFromString<TitleSearchAnswer>(answer).results(text)
     }
 }
 

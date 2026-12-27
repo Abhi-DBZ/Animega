@@ -57,4 +57,16 @@
         <item quantity="one">+%1$d chapter</item>
         <item quantity="other">+%1$d chapters</item>
     </plurals>
+    <plurals name="browse_source_count">
+        <item quantity="one">%d source</item>
+        <item quantity="other">%d sources</item>
+    </plurals>
+    <plurals name="extensions_installed_count">
+        <item quantity="one">%d installed</item>
+        <item quantity="other">%d installed</item>
+    </plurals>
+    <plurals name="extensions_update_count">
+        <item quantity="one">%d update</item>
+        <item quantity="other">%d updates</item>
+    </plurals>
 </resources>

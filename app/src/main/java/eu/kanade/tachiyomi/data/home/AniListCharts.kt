@@ -4,22 +4,18 @@ import android.content.Context
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import eu.kanade.tachiyomi.network.NetworkHelper
-import eu.kanade.tachiyomi.network.POST
-import eu.kanade.tachiyomi.network.awaitSuccess
-import eu.kanade.tachiyomi.network.jsonMime
+import eu.kanade.tachiyomi.data.anilist.AniListRequests
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import logcat.LogPriority
-import okhttp3.RequestBody.Companion.toRequestBody
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import java.io.File
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * What's trending and coming soon on AniList, which needs no account. The last answer is kept, so Home isn't empty
@@ -29,7 +25,7 @@ import kotlin.time.Duration.Companion.hours
 @SingleIn(AppScope::class)
 class AniListCharts(
     context: Context,
-    private val network: NetworkHelper,
+    private val requests: AniListRequests,
     private val json: Json,
 ) {
 
@@ -39,21 +35,20 @@ class AniListCharts(
     suspend fun get(forceRefresh: Boolean = false): AniListChartsData? = withIOContext {
         val isRecent = System.currentTimeMillis() - cacheFile.lastModified() < CACHE_DURATION.inWholeMilliseconds
         if (isRecent && !forceRefresh) readCache()?.let { return@withIOContext it }
+        val known = readCache()
         try {
-            fetch()
+            // When AniList is busy, the earlier answer is better than a long wait
+            if (known == null) fetch() else withTimeoutOrNull(MAX_WAIT) { fetch() } ?: known
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             logcat(LogPriority.WARN, e) { "Failed to load the AniList charts" }
-            readCache()
+            known
         }
     }
 
     private suspend fun fetch(): AniListChartsData {
-        val body = buildJsonObject { put("query", QUERY) }.toString().toRequestBody(jsonMime)
-        val answer = network.client.newCall(POST("https://graphql.anilist.co", body = body))
-            .awaitSuccess()
-            .use { it.body.string() }
+        val answer = requests.post(QUERY, cost = 3)
         val charts = parseAniListCharts(json, answer)
         cacheFile.writeText(answer)
         return charts
@@ -120,6 +115,7 @@ data class AniListMedia(
 }
 
 private val CACHE_DURATION = 6.hours
+private val MAX_WAIT = 10.seconds
 
 private val QUERY = """
     query {

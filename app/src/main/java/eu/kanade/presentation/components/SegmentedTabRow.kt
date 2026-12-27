@@ -25,7 +25,8 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Pill-shaped tab switcher: the selected tab fills with the primary colour.
+ * Pill-shaped tab switcher: the selected tab fills with the primary colour. Two tabs that both have an icon and a
+ * summary are drawn as [MediaCardTabs] instead.
  *
  * @param tabs the tabs to show, each with an optional icon.
  * @param selectedIndex index of the selected tab.
@@ -38,6 +39,15 @@ fun SegmentedTabRow(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cards = tabs.mapNotNull { tab ->
+        val icon = tab.icon ?: return@mapNotNull null
+        val summary = tab.summary ?: return@mapNotNull null
+        MediaCard(icon = icon, label = stringResource(tab.titleRes), summary = summary)
+    }
+    if (tabs.size == 2 && cards.size == 2) {
+        MediaCardTabs(cards = cards, selectedIndex = selectedIndex, onSelect = onSelect, modifier = modifier)
+        return
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()

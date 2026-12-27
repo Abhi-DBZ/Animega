@@ -67,12 +67,14 @@ class AiringTimes(
             .filter { it.trackerId == TrackerManager.ANILIST }
             .associate { it.animeId to it.remoteId }
         val (linked, others) = ongoing.partition { it.id in aniListIds }
+        val now = System.currentTimeMillis() / 1000
 
         linked.chunked(AniListLookup.MAX_IDS).forEach { chunk ->
             val next = lookup.nextEpisodes(chunk.map { aniListIds.getValue(it.id) }.distinct())
             chunk.forEach { anime -> next[aniListIds.getValue(anime.id)]?.let { store(anime, it) } }
         }
-        others.chunked(AniListLookup.MAX_TITLES).forEach { chunk ->
+        // This takes minutes in a big library, so those without a known time come first
+        others.sortedBy { it.nextEpisodeAiringAt > now }.chunked(AniListLookup.MAX_TITLES).forEach { chunk ->
             val results = lookup.search(chunk.map { it.title }, isAnime = true, airingOnly = true)
             chunk.zip(results).forEach { (anime, found) ->
                 found.clearMatch(anime.title)?.nextAiringEpisode?.let { store(anime, it) }

@@ -35,7 +35,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.download.library.components.DownloadCover
-import eu.kanade.presentation.download.library.components.DownloadLibraryColors
 import eu.kanade.presentation.download.library.components.downloadSizeText
 import eu.kanade.tachiyomi.ui.download.library.domain.DownloadStorageUsage
 import eu.kanade.tachiyomi.ui.download.library.domain.largestDownloads
@@ -153,43 +152,49 @@ private fun StorageBreakdown(
     occupied: Long?,
     measuring: Boolean,
 ) {
-    val accent = DownloadLibraryColors.storageAccent(anime)
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = DownloadLibraryColors.storageInk,
-        contentColor = DownloadLibraryColors.foreground,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.large,
     ) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            BannerValue(
-                label = stringResource(TLMR.strings.downloads_volume_total),
-                value = downloadSizeText(volume?.totalBytes),
-                color = DownloadLibraryColors.foreground,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            usage?.let { StorageBar(it, accent) }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    stringResource(TLMR.strings.downloads_volume_total),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                Text(
+                    downloadSizeText(volume?.totalBytes),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            usage?.let { StorageBar(it) }
             LegendRow(
-                storageCategoryLabel(anime),
+                stringResource(
+                    if (anime) TLMR.strings.downloads_storage_anime else TLMR.strings.downloads_storage_manga,
+                ),
                 if (measuring) stringResource(TLMR.strings.downloads_measuring_size) else downloadSizeText(occupied),
-                accent,
+                StorageColors.downloads,
             )
             if (usage?.downloads == null) {
                 LegendRow(
                     stringResource(TLMR.strings.downloads_volume_used),
                     downloadSizeText(usage?.used),
-                    DownloadLibraryColors.storageNeutral,
+                    StorageColors.otherUsed,
                 )
             } else {
                 LegendRow(
                     stringResource(TLMR.strings.downloads_other_used),
                     downloadSizeText(usage.otherUsed),
-                    DownloadLibraryColors.storageNeutral,
+                    StorageColors.otherUsed,
                 )
             }
             LegendRow(
                 stringResource(TLMR.strings.downloads_volume_free),
                 downloadSizeText(volume?.availableBytes),
-                DownloadLibraryColors.storageFree,
+                StorageColors.free,
             )
         }
     }
@@ -207,7 +212,7 @@ private fun LegendRow(label: String, value: String, color: Color) {
             label,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
-            color = DownloadLibraryColors.storageMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(value, style = MaterialTheme.typography.labelLarge)
     }

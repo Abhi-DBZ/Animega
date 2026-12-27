@@ -102,6 +102,9 @@ class UiPreferences(
     val usePanoramaCoverMangaInfo: Preference<Boolean> =
         preferenceStore.getBoolean("use_panorama_cover_manga_info", false)
 
+    val showDownloadsAsList: Preference<Boolean> =
+        preferenceStore.getBoolean("pref_downloads_as_list", false)
+
     val topAlignCover: Preference<Boolean> =
         preferenceStore.getBoolean("top_align_cover", false)
     // KMK <--

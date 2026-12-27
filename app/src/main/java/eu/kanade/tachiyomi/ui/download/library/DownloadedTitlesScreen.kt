@@ -1,42 +1,50 @@
 package eu.kanade.tachiyomi.ui.download.library
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.AppSnackbarHost
+import eu.kanade.presentation.components.MediaCard
+import eu.kanade.presentation.components.MediaCardTabs
+import eu.kanade.presentation.components.MediaIcons
 import eu.kanade.presentation.download.library.catalog.DeleteDownloadedTitlesDialog
-import eu.kanade.presentation.download.library.catalog.DownloadFeatureCarousel
-import eu.kanade.presentation.download.library.catalog.DownloadMediaTabs
 import eu.kanade.presentation.download.library.catalog.DownloadedTitlesGrid
 import eu.kanade.presentation.download.library.catalog.DownloadedTitlesOverflowMenu
 import eu.kanade.presentation.download.library.catalog.DownloadedTitlesSearchBar
 import eu.kanade.presentation.download.library.components.DownloadSelectionToolbar
 import eu.kanade.presentation.download.library.components.DownloadsCastMiniPlayer
 import eu.kanade.presentation.download.library.components.DownloadsLoadError
-import eu.kanade.presentation.download.library.components.downloadArtworkToolbar
+import eu.kanade.presentation.download.library.components.downloadTitleCountText
 import eu.kanade.presentation.download.library.components.downloadedItemTexts
+import eu.kanade.tachiyomi.ui.download.library.model.DownloadCatalog
 import eu.kanade.tachiyomi.ui.download.library.model.DownloadsState
+import eu.kanade.tachiyomi.ui.download.openLibraryAction
+import mihon.app.di.appGraph
 import mihon.core.navigation.DownloadQueueRoute
 import mihon.core.navigation.DownloadedTitleRoute
 import mihon.core.navigation.LocalNavigator
+import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
 fun DownloadedTitlesScreen(initialAnime: Boolean) {
@@ -45,23 +53,15 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
     val controller = rememberDownloadedTitlesController(viewModel, initialAnime)
     val anime = controller.anime
     val tabState = rememberSaveableStateHolder()
+    val context = LocalContext.current
+    val uiPreferences = remember { context.appGraph.uiPreferences }
+    val showAsList by uiPreferences.showDownloadsAsList.collectAsState()
 
     tabState.SaveableStateProvider(anime) {
         val state by viewModel.titles(anime).collectAsStateWithLifecycle()
-        val titles = (state as? DownloadsState.Ready)?.data?.titles
-        val featured = remember(titles) { titles.orEmpty().sortedByDescending { it.count }.take(5) }
-        val showArtwork = featured.isNotEmpty() && controller.query == null
+        val otherState by viewModel.titles(!anime).collectAsStateWithLifecycle()
         val gridState = rememberLazyGridState()
-        val surface = MaterialTheme.colorScheme.surface
-        val tabs: @Composable () -> Unit = {
-            DownloadMediaTabs(
-                anime = anime,
-                enabled = controller.tabsEnabled,
-                followsCarousel = showArtwork,
-                onSelect = controller::selectMedia,
-            )
-            if (controller.loadingIndicator) LinearProgressIndicator(Modifier.fillMaxWidth())
-        }
+        val openQueue = { navigator.push(DownloadQueueRoute) }
         val openTitle = { id: Long -> navigator.push(DownloadedTitleRoute(anime, id)) }
 
         Scaffold(
@@ -91,13 +91,11 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
                             if ((controller.query == null) != (it == null)) gridState.requestScrollToItem(0)
                             controller.changeQuery(it)
                         },
-                        queued = controller.queued,
-                        overArtwork = showArtwork,
-                        modifier = if (showArtwork) Modifier.downloadArtworkToolbar(gridState, surface) else Modifier,
                         onNavigateUp = { navigator.pop() },
-                        onOpenQueue = { navigator.push(DownloadQueueRoute) },
                     ) {
                         DownloadedTitlesOverflowMenu(
+                            queued = controller.queued,
+                            onOpenQueue = openQueue,
                             castConnected = controller.batch.castConnected,
                             onCast = controller.batch::openCast,
                             refreshEnabled = controller.canRefresh,
@@ -111,9 +109,31 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
                 }
             },
         ) { padding ->
-            val contentPadding = if (showArtwork) PaddingValues(bottom = padding.calculateBottomPadding()) else padding
-            Column(Modifier.fillMaxSize().padding(contentPadding).consumeWindowInsets(contentPadding)) {
-                if (!showArtwork) tabs()
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .consumeWindowInsets(padding)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            ) {
+                MediaCardTabs(
+                    cards = listOf(
+                        MediaCard(
+                            icon = MediaIcons.Anime,
+                            label = stringResource(AYMR.strings.label_anime),
+                            summary = titleCountText(if (anime) state else otherState),
+                        ),
+                        MediaCard(
+                            icon = MediaIcons.Manga,
+                            label = stringResource(AYMR.strings.label_manga),
+                            summary = titleCountText(if (anime) otherState else state),
+                        ),
+                    ),
+                    selectedIndex = if (anime) 0 else 1,
+                    onSelect = { controller.selectMedia(anime = it == 0) },
+                    enabled = controller.tabsEnabled,
+                )
+                if (controller.loadingIndicator) LinearProgressIndicator(Modifier.fillMaxWidth())
                 when (val result = state) {
                     DownloadsState.Loading -> LoadingScreen()
 
@@ -128,27 +148,21 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
                             if (controller.query != null) gridState.requestScrollToItem(0)
                             controller.changeQuery(null)
                         },
-                        onOpenQueue = { navigator.push(DownloadQueueRoute) },
+                        showAsList = showAsList,
+                        onShowAsList = { uiPreferences.showDownloadsAsList.set(it) },
+                        onOpenLibrary = openLibraryAction(isAnime = anime),
                         onTitle = openTitle,
                         selected = controller.selected,
                         onToggle = controller::toggle,
                         onCatalog = controller::onCatalog,
-                        carousel = if (showArtwork) {
-                            {
-                                DownloadFeatureCarousel(
-                                    titles = featured,
-                                    anime = anime,
-                                    selected = controller.selected,
-                                    onTitle = { id ->
-                                        if (controller.selecting) controller.toggle(id) else openTitle(id)
-                                    },
-                                    onSelect = controller::toggle,
-                                )
-                            }
-                        } else {
-                            null
+                        downloading = { modifier ->
+                            DownloadingNow(
+                                anime = anime,
+                                viewModel = viewModel,
+                                onOpenQueue = openQueue,
+                                modifier = modifier,
+                            )
                         },
-                        mediaTabs = tabs,
                     )
                 }
             }
@@ -163,4 +177,10 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
             onDelete = controller::confirmDelete,
         )
     }
+}
+
+/** Empty until the titles are known. */
+@Composable
+private fun titleCountText(state: DownloadsState<DownloadCatalog>): String {
+    return if (state is DownloadsState.Ready) downloadTitleCountText(state.data.titles.size) else ""
 }

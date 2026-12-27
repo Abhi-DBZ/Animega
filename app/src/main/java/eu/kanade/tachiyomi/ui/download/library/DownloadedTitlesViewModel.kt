@@ -28,6 +28,8 @@ import eu.kanade.tachiyomi.ui.download.library.data.DownloadedVideoMetadata
 import eu.kanade.tachiyomi.ui.download.library.data.IndexedTitle
 import eu.kanade.tachiyomi.ui.download.library.data.readVideoDuration
 import eu.kanade.tachiyomi.ui.download.library.data.readVideoMetadata
+import eu.kanade.tachiyomi.ui.download.library.data.secretAnimeIds
+import eu.kanade.tachiyomi.ui.download.library.data.secretMangaIds
 import eu.kanade.tachiyomi.ui.download.library.model.DownloadCatalog
 import eu.kanade.tachiyomi.ui.download.library.model.DownloadVolume
 import eu.kanade.tachiyomi.ui.download.library.model.DownloadedFile
@@ -128,6 +130,12 @@ internal class DownloadedTitlesViewModel(
     val queueSize = combine(animeDownloads.queueState, mangaDownloads.queueState) { anime, manga ->
         anime.size + manga.size
     }
+
+    private val secretAnimeIds = animeDb.secretAnimeIds()
+    private val secretMangaIds = mangaDb.secretMangaIds()
+
+    /** Titles whose downloads must not show up here. */
+    fun secretIds(anime: Boolean): Flow<Set<Long>> = if (anime) secretAnimeIds else secretMangaIds
 
     private val videoDurations = LruCache<Pair<Uri, Long>, Long>(256)
     private val videoMetadataCache = LruCache<Pair<Uri, Long>, DownloadedVideoMetadata>(128)

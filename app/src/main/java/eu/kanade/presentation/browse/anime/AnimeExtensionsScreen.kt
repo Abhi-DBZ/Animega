@@ -12,15 +12,15 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,12 +42,15 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.browse.BaseBrowseItem
 import eu.kanade.presentation.browse.anime.components.AnimeExtensionIcon
 import eu.kanade.presentation.browse.components.ExtensionPill
+import eu.kanade.presentation.browse.components.extensionDisplayName
 import eu.kanade.presentation.browse.components.label
 import eu.kanade.presentation.browse.manga.ExtensionHeader
 import eu.kanade.presentation.browse.manga.ExtensionInstallErrorDialog
 import eu.kanade.presentation.browse.manga.ExtensionSplitButton
 import eu.kanade.presentation.browse.manga.ExtensionTrustDialog
 import eu.kanade.presentation.components.WarningBanner
+import eu.kanade.presentation.more.settings.widget.PreferenceCard
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import eu.kanade.presentation.util.rememberRequestPackageInstallsPermissionState
 import eu.kanade.tachiyomi.extension.InstallStep
 import eu.kanade.tachiyomi.extension.anime.model.AnimeExtension
@@ -57,6 +61,7 @@ import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.launchRequestPackageInstallsPermission
 import mihon.core.navigation.ExtensionStoresRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.domain.extension.model.ContentWarning
 import mihon.domain.extension.model.ExtensionStore
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Close
@@ -159,6 +164,10 @@ private fun AnimeExtensionContent(
     var notLoadedState by remember { mutableStateOf<AnimeExtension.NotLoaded?>(null) }
     var installErrorState by remember { mutableStateOf<InstallStep.Error?>(null) }
     val installGranted = rememberRequestPackageInstallsPermissionState(initialValue = true)
+    // Every extension being from the same store isn't worth a line in each row
+    val showStore = remember(state.items) {
+        state.items.values.flatten().mapNotNull { it.extension.listedStore?.indexUrl }.distinct().size > 1
+    }
 
     FastScrollLazyColumn(
         contentPadding = contentPadding + topSmallPaddingValues,
@@ -184,13 +193,8 @@ private fun AnimeExtensionContent(
                         val action: @Composable RowScope.() -> Unit =
                             if (header.textRes == MR.strings.ext_updates_pending) {
                                 {
-                                    Button(onClick = { onClickUpdateAll() }) {
-                                        Text(
-                                            text = stringResource(MR.strings.ext_update_all),
-                                            style = LocalTextStyle.current.copy(
-                                                color = MaterialTheme.colorScheme.onPrimary,
-                                            ),
-                                        )
+                                    Button(onClick = onClickUpdateAll) {
+                                        Text(text = stringResource(MR.strings.ext_update_all))
                                     }
                                 }
                             } else {
@@ -212,18 +216,20 @@ private fun AnimeExtensionContent(
                 }
             }
 
-            items(
+            itemsIndexed(
                 items = items,
-                contentType = { "item" },
-                key = { item ->
+                contentType = { _, _ -> "item" },
+                key = { _, item ->
                     when (item.extension) {
                         is AnimeExtension.NotLoaded -> "extension-not-loaded-${item.hashCode()}"
                         is AnimeExtension.Loaded -> "extension-loaded-${item.hashCode()}"
                         is AnimeExtension.Available -> "extension-available-${item.hashCode()}"
                     }
                 },
-            ) { item ->
+            ) { index, item ->
                 AnimeExtensionItem(
+                    shape = groupedRowShape(isFirst = index == 0, isLast = index == items.lastIndex),
+                    showStore = showStore,
                     item = item,
                     modifier = Modifier.animateItem(),
                     onClickItem = {
@@ -312,6 +318,8 @@ private fun AnimeExtensionContent(
 @Composable
 private fun AnimeExtensionItem(
     item: AnimeExtensionUiModel.Item,
+    shape: Shape,
+    showStore: Boolean,
     onClickItem: (AnimeExtension) -> Unit,
     onLongClickItem: (AnimeExtension) -> Unit,
     onClickItemCancel: (AnimeExtension) -> Unit,
@@ -321,37 +329,40 @@ private fun AnimeExtensionItem(
     modifier: Modifier = Modifier,
 ) {
     val (extension, installStep) = item
-    val store = when (extension) {
-        is AnimeExtension.Available -> extension.store
-        is AnimeExtension.Installed -> extension.store
-    }
 
-    BaseBrowseItem(
-        modifier = modifier,
-        onClickItem = { onClickItem(extension) },
-        onLongClickItem = { onLongClickItem(extension) },
-        icon = {
-            AnimeExtensionItemIcon(extension = extension, installStep = installStep)
-        },
-        action = {
-            AnimeExtensionItemActions(
+    PreferenceCard(shape = shape, modifier = modifier) {
+        BaseBrowseItem(
+            onClickItem = { onClickItem(extension) },
+            onLongClickItem = { onLongClickItem(extension) },
+            icon = {
+                AnimeExtensionItemIcon(extension = extension, installStep = installStep)
+            },
+            action = {
+                AnimeExtensionItemActions(
+                    extension = extension,
+                    installStep = installStep,
+                    onClickItemCancel = onClickItemCancel,
+                    onClickItemError = onClickItemError,
+                    onClickItemAction = onClickItemAction,
+                    onClickItemSecondaryAction = onClickItemSecondaryAction,
+                )
+            },
+        ) {
+            AnimeExtensionItemContent(
                 extension = extension,
                 installStep = installStep,
-                onClickItemCancel = onClickItemCancel,
-                onClickItemError = onClickItemError,
-                onClickItemAction = onClickItemAction,
-                onClickItemSecondaryAction = onClickItemSecondaryAction,
+                store = extension.listedStore.takeIf { showStore },
+                modifier = Modifier.weight(1f),
             )
-        },
-    ) {
-        AnimeExtensionItemContent(
-            extension = extension,
-            installStep = installStep,
-            store = store,
-            modifier = Modifier.weight(1f),
-        )
+        }
     }
 }
+
+private val AnimeExtension.listedStore: ExtensionStore?
+    get() = when (this) {
+        is AnimeExtension.Available -> store
+        is AnimeExtension.Installed -> store
+    }
 
 @Composable
 private fun AnimeExtensionItemContent(
@@ -361,13 +372,13 @@ private fun AnimeExtensionItemContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.padding(start = MaterialTheme.padding.medium),
+        modifier = modifier.padding(horizontal = MaterialTheme.padding.medium),
     ) {
         Text(
-            text = extension.name,
+            text = extensionDisplayName(extension.name),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.titleSmall,
         )
 
         if (store != null) {
@@ -391,13 +402,13 @@ private fun AnimeExtensionItemIcon(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier.size(48.dp),
+        modifier = modifier.size(40.dp),
         contentAlignment = Alignment.Center,
     ) {
         val idle = installStep.isCompleted()
         if (!idle) {
             CircularProgressIndicator(
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier.size(40.dp),
                 strokeWidth = 2.dp,
             )
         }
@@ -437,6 +448,9 @@ private fun AnimeExtensionItemMetadata(
                 ?.takeIf { it.isNotEmpty() }
                 ?.let { LocaleHelper.getSourceDisplayName(it, LocalContext.current) },
             extension.versionName.takeIf { it.isNotEmpty() },
+            extension.contentWarning.label
+                ?.takeIf { extension.contentWarning == ContentWarning.MIXED }
+                ?.let { stringResource(it.title) },
         )
         if (facts.isNotEmpty()) {
             Text(
@@ -464,7 +478,9 @@ private fun AnimeExtensionItemMetadata(
 
                 else -> null
             },
-            extension.contentWarning.label?.let { it.title to it.color },
+            extension.contentWarning.label
+                ?.takeIf { extension.contentWarning != ContentWarning.MIXED }
+                ?.let { it.title to it.color },
             (extension as? AnimeExtension.Loaded)
                 ?.takeIf { !it.isShared }
                 ?.let { MR.strings.ext_installer_private to MaterialTheme.colorScheme.onSurfaceVariant },
@@ -528,21 +544,21 @@ private fun AnimeExtensionItemActions(
             }
 
             extension is AnimeExtension.Available -> {
-                ExtensionSplitButton(
-                    icon = MaterialSymbols.Rounded.Download,
-                    contentDescription = stringResource(MR.strings.ext_install),
-                    onClick = { onClickItemAction(extension) },
-                    menuItems = listOfNotNull(secondaryAction),
-                )
+                FilledTonalIconButton(onClick = { onClickItemAction(extension) }) {
+                    Icon(
+                        imageVector = MaterialSymbols.Rounded.Download,
+                        contentDescription = stringResource(MR.strings.ext_install),
+                    )
+                }
             }
 
             extension is AnimeExtension.Installed && extension.hasUpdate -> {
-                ExtensionSplitButton(
-                    icon = MaterialSymbols.Rounded.Download,
-                    contentDescription = stringResource(MR.strings.ext_update),
-                    onClick = { onClickItemAction(extension) },
-                    menuItems = listOfNotNull(secondaryAction),
-                )
+                FilledIconButton(onClick = { onClickItemAction(extension) }) {
+                    Icon(
+                        imageVector = MaterialSymbols.Rounded.Download,
+                        contentDescription = stringResource(MR.strings.ext_update),
+                    )
+                }
             }
 
             extension is AnimeExtension.Loaded -> {

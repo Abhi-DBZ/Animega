@@ -29,4 +29,9 @@ internal fun ExtensionPill(
     )
 }
 
+/** The name without the app it was made for, which some extensions put in front of it. */
+internal fun extensionDisplayName(name: String): String =
+    EXTENSION_NAME_PREFIXES.fold(name) { shortened, prefix -> shortened.removePrefix(prefix) }
+
+private val EXTENSION_NAME_PREFIXES = listOf("Aniyomi: ", "Tachiyomi: ")
 private const val PILL_BACKGROUND_ALPHA = 0.12f

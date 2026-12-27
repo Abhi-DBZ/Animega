@@ -53,7 +53,6 @@ import tachiyomi.presentation.core.i18n.stringResource
  * header.
  * @param scrollPageToTop sends a page back to its top when its already selected tab is tapped again in that mode;
  * switching to another tab keeps that page where it was.
- * @param aboveTabs drawn between the toolbar and the tabs, without [topBarOpacity].
  * @param pageScrollState the list a vertical drag on the tabs scrolls in that mode, since they sit above the pager.
  */
 @Composable
@@ -79,7 +78,6 @@ fun TabbedScreen(
     overlayTabsDrop: () -> Float = { 0f },
     scrollPageToTop: suspend (page: Int) -> Unit = {},
     pageScrollState: (page: Int) -> ScrollableState? = { null },
-    aboveTabs: @Composable () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -157,7 +155,6 @@ fun TabbedScreen(
                     .padding(top = contentPadding.calculateTopPadding())
                     .then(if (hideTabsOnScroll) Modifier.nestedScroll(tabsOnScroll) else Modifier),
             ) {
-                aboveTabs()
                 if (segmentedTabs) {
                     AnimatedVisibility(visible = !hideTabsOnScroll || tabsOnScroll.visible) {
                         SegmentedTabRow(
@@ -230,6 +227,8 @@ data class TabContent(
     val navigateUp: (() -> Unit)? = null,
     val icon: ImageVector? = null,
     val subtitle: String? = null,
+    /** What the tab holds in a few words, for the tabs that are drawn as cards. */
+    val summary: String? = null,
 )
 
 // Keeps the first row of a page off the tabs, whether they ride a hero or are pinned under the toolbar.

@@ -4,41 +4,31 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.home.AniListMedia
-import eu.kanade.tachiyomi.network.HttpException
-import eu.kanade.tachiyomi.network.NetworkHelper
-import eu.kanade.tachiyomi.network.POST
-import eu.kanade.tachiyomi.network.awaitSuccess
-import eu.kanade.tachiyomi.network.jsonMime
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import okhttp3.RequestBody.Companion.toRequestBody
-import tachiyomi.core.common.util.lang.withIOContext
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.minutes
 
-/** Looks things up on AniList, which needs no account. Many titles share one request, as AniList allows only a few. */
+/** Looks things up on AniList for the library, which needs no account. Leaves room for what the user opens. */
 @Inject
 @SingleIn(AppScope::class)
 class AniListLookup(
-    private val network: NetworkHelper,
+    private val requests: AniListRequests,
     private val json: Json,
 ) {
-
-    private val mutex = Mutex()
 
     /** What AniList finds for each of [titles], in the same order, best result first. */
     suspend fun search(titles: List<String>, isAnime: Boolean, airingOnly: Boolean = false): List<List<AniListTitle>> {
         if (titles.isEmpty()) return emptyList()
         val variables = buildJsonObject { titles.forEachIndexed { index, title -> put("t$index", title) } }
         val answer: AniListSearchAnswer = json.decodeFromString(
-            post(aniListSearchQuery(titles.size, isAnime, airingOnly), variables),
+            requests.post(
+                query = aniListSearchQuery(titles.size, isAnime, airingOnly),
+                variables = variables,
+                cost = titles.size,
+                isBackground = true,
+            ),
         )
         return List(titles.size) { answer.data["t$it"]?.media.orEmpty() }
     }
@@ -47,9 +37,10 @@ class AniListLookup(
     suspend fun nextEpisodes(ids: List<Long>): Map<Long, AniListMedia.AiringEpisode> {
         if (ids.isEmpty()) return emptyMap()
         val answer: AniListAiringAnswer = json.decodeFromString(
-            post(
-                "query { Page(perPage: $MAX_IDS) { media(id_in: [${ids.joinToString()}], type: ANIME) " +
+            requests.post(
+                query = "query { Page(perPage: $MAX_IDS) { media(id_in: [${ids.joinToString()}], type: ANIME) " +
                     "{ id nextAiringEpisode { episode airingAt } } } }",
+                isBackground = true,
             ),
         )
         return buildMap {
@@ -60,45 +51,15 @@ class AniListLookup(
     /** What a user's profile page shows to everyone. */
     suspend fun user(userId: Long): AniListUser {
         val answer: AniListUserAnswer = json.decodeFromString(
-            post(USER_QUERY, buildJsonObject { put("id", userId) }),
+            requests.post(USER_QUERY, buildJsonObject { put("id", userId) }),
         )
         return answer.data.user
-    }
-
-    private suspend fun post(query: String, variables: JsonObject? = null): String = withIOContext {
-        val body = buildJsonObject {
-            put("query", query)
-            if (variables != null) put("variables", variables)
-        }.toString()
-        mutex.withLock {
-            try {
-                send(body)
-            } catch (e: HttpException) {
-                if (e.code != TOO_MANY_REQUESTS) throw e
-                delay(1.minutes)
-                send(body)
-            }
-        }
-    }
-
-    private suspend fun send(body: String): String {
-        val answer = network.client
-            .newCall(POST("https://graphql.anilist.co", body = body.toRequestBody(jsonMime)))
-            .awaitSuccess()
-            .use { it.body.string() }
-        delay(REQUEST_PAUSE)
-        return answer
     }
 
     companion object {
         /** How many titles and ids fit in one request. */
         const val MAX_TITLES = 10
         const val MAX_IDS = 50
-
-        private const val TOO_MANY_REQUESTS = 429
-
-        /** AniList answers 30 requests a minute. */
-        private val REQUEST_PAUSE = 2200.milliseconds
     }
 }
 

@@ -61,7 +61,7 @@ class AiringReminderJob(context: Context, workerParams: WorkerParameters) : Coro
     /** Null if it's really out now, or if AniList can't be asked. */
     private suspend fun findLaterTime(reminder: AiringReminder): AiringReminder? {
         val current = try {
-            withTimeoutOrNull(LOOKUP_TIMEOUT) { aniListPages.title(reminder.mediaId) }
+            withTimeoutOrNull(LOOKUP_TIMEOUT) { aniListPages.title(reminder.mediaId, forceRefresh = true) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

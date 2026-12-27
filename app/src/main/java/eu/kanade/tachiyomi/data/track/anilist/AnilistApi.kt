@@ -57,7 +57,7 @@ class AnilistApi(
         .build()
 
     private val publicClient = client.newBuilder()
-        .rateLimit(permits = 85, period = 1.minutes)
+        .rateLimit(permits = 25, period = 1.minutes)
         .build()
 
     private val graphQlClient by lazy {

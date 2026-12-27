@@ -10,7 +10,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.core.preference.asState
-import eu.kanade.presentation.browse.SourceSearchField
 import eu.kanade.presentation.components.TabbedScreen
 import eu.kanade.tachiyomi.ui.browse.anime.source.animeSourcesTab
 import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenModel
@@ -58,7 +57,6 @@ fun BrowseTab() {
         // KMK -->
         feedScreenModel = feedScreenModel,
         // KMK <--
-        aboveTabs = { SourceSearchField(onClick = ::searchSources) },
     )
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.Browse.reselectEventKey) { searchSources() }

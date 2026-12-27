@@ -13,16 +13,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SplitButtonDefaults
@@ -36,9 +36,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -46,10 +48,13 @@ import androidx.compose.ui.window.DialogProperties
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.browse.BaseBrowseItem
 import eu.kanade.presentation.browse.components.ExtensionPill
+import eu.kanade.presentation.browse.components.extensionDisplayName
 import eu.kanade.presentation.browse.components.label
 import eu.kanade.presentation.browse.manga.components.MangaExtensionIcon
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.components.WarningBanner
+import eu.kanade.presentation.more.settings.widget.PreferenceCard
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import eu.kanade.presentation.util.rememberRequestPackageInstallsPermissionState
 import eu.kanade.tachiyomi.extension.InstallStep
 import eu.kanade.tachiyomi.extension.manga.model.MangaExtension
@@ -60,6 +65,7 @@ import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.launchRequestPackageInstallsPermission
 import mihon.core.navigation.ExtensionStoresRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.domain.extension.model.ContentWarning
 import mihon.domain.extension.model.ExtensionStore
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Close
@@ -79,7 +85,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
-import tachiyomi.presentation.core.theme.header
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -164,6 +169,10 @@ private fun ExtensionContent(
     var notLoadedState by remember { mutableStateOf<MangaExtension.NotLoaded?>(null) }
     var installErrorState by remember { mutableStateOf<InstallStep.Error?>(null) }
     val installGranted = rememberRequestPackageInstallsPermissionState(initialValue = true)
+    // Every extension being from the same store isn't worth a line in each row
+    val showStore = remember(state.items) {
+        state.items.values.flatten().mapNotNull { it.extension.listedStore?.indexUrl }.distinct().size > 1
+    }
 
     FastScrollLazyColumn(
         contentPadding = contentPadding + topSmallPaddingValues,
@@ -189,13 +198,8 @@ private fun ExtensionContent(
                         val action: @Composable RowScope.() -> Unit =
                             if (header.textRes == MR.strings.ext_updates_pending) {
                                 {
-                                    Button(onClick = { onClickUpdateAll() }) {
-                                        Text(
-                                            text = stringResource(MR.strings.ext_update_all),
-                                            style = LocalTextStyle.current.copy(
-                                                color = MaterialTheme.colorScheme.onPrimary,
-                                            ),
-                                        )
+                                    Button(onClick = onClickUpdateAll) {
+                                        Text(text = stringResource(MR.strings.ext_update_all))
                                     }
                                 }
                             } else {
@@ -217,18 +221,20 @@ private fun ExtensionContent(
                 }
             }
 
-            items(
+            itemsIndexed(
                 items = items,
-                contentType = { "item" },
-                key = { item ->
+                contentType = { _, _ -> "item" },
+                key = { _, item ->
                     when (item.extension) {
                         is MangaExtension.NotLoaded -> "extension-not-loaded-${item.hashCode()}"
                         is MangaExtension.Loaded -> "extension-loaded-${item.hashCode()}"
                         is MangaExtension.Available -> "extension-available-${item.hashCode()}"
                     }
                 },
-            ) { item ->
+            ) { index, item ->
                 ExtensionItem(
+                    shape = groupedRowShape(isFirst = index == 0, isLast = index == items.lastIndex),
+                    showStore = showStore,
                     modifier = Modifier.animateItem(),
                     item = item,
                     onClickItem = {
@@ -360,6 +366,8 @@ fun ExtensionInstallErrorDialog(
 @Composable
 private fun ExtensionItem(
     item: MangaExtensionUiModel.Item,
+    shape: Shape,
+    showStore: Boolean,
     onClickItem: (MangaExtension) -> Unit,
     onLongClickItem: (MangaExtension) -> Unit,
     onClickItemCancel: (MangaExtension) -> Unit,
@@ -369,37 +377,40 @@ private fun ExtensionItem(
     modifier: Modifier = Modifier,
 ) {
     val (extension, installStep) = item
-    val store = when (extension) {
-        is MangaExtension.Available -> extension.store
-        is MangaExtension.Installed -> extension.store
-    }
 
-    BaseBrowseItem(
-        modifier = modifier,
-        onClickItem = { onClickItem(extension) },
-        onLongClickItem = { onLongClickItem(extension) },
-        icon = {
-            ExtensionItemIcon(extension = extension, installStep = installStep)
-        },
-        action = {
-            ExtensionItemActions(
+    PreferenceCard(shape = shape, modifier = modifier) {
+        BaseBrowseItem(
+            onClickItem = { onClickItem(extension) },
+            onLongClickItem = { onLongClickItem(extension) },
+            icon = {
+                ExtensionItemIcon(extension = extension, installStep = installStep)
+            },
+            action = {
+                ExtensionItemActions(
+                    extension = extension,
+                    installStep = installStep,
+                    onClickItemCancel = onClickItemCancel,
+                    onClickItemError = onClickItemError,
+                    onClickItemAction = onClickItemAction,
+                    onClickItemSecondaryAction = onClickItemSecondaryAction,
+                )
+            },
+        ) {
+            ExtensionItemContent(
                 extension = extension,
                 installStep = installStep,
-                onClickItemCancel = onClickItemCancel,
-                onClickItemError = onClickItemError,
-                onClickItemAction = onClickItemAction,
-                onClickItemSecondaryAction = onClickItemSecondaryAction,
+                store = extension.listedStore.takeIf { showStore },
+                modifier = Modifier.weight(1f),
             )
-        },
-    ) {
-        ExtensionItemContent(
-            extension = extension,
-            installStep = installStep,
-            store = store,
-            modifier = Modifier.weight(1f),
-        )
+        }
     }
 }
+
+private val MangaExtension.listedStore: ExtensionStore?
+    get() = when (this) {
+        is MangaExtension.Available -> store
+        is MangaExtension.Installed -> store
+    }
 
 @Composable
 private fun ExtensionItemContent(
@@ -409,13 +420,13 @@ private fun ExtensionItemContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.padding(start = MaterialTheme.padding.medium),
+        modifier = modifier.padding(horizontal = MaterialTheme.padding.medium),
     ) {
         Text(
-            text = extension.name,
+            text = extensionDisplayName(extension.name),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.titleSmall,
         )
 
         if (store != null) {
@@ -439,13 +450,13 @@ private fun ExtensionItemIcon(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier.size(48.dp),
+        modifier = modifier.size(40.dp),
         contentAlignment = Alignment.Center,
     ) {
         val idle = installStep.isCompleted()
         if (!idle) {
             CircularProgressIndicator(
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier.size(40.dp),
                 strokeWidth = 2.dp,
             )
         }
@@ -485,6 +496,9 @@ private fun ExtensionItemMetadata(
                 ?.takeIf { it.isNotEmpty() }
                 ?.let { LocaleHelper.getSourceDisplayName(it, LocalContext.current) },
             extension.versionName.takeIf { it.isNotEmpty() },
+            extension.contentWarning.label
+                ?.takeIf { extension.contentWarning == ContentWarning.MIXED }
+                ?.let { stringResource(it.title) },
         )
         if (facts.isNotEmpty()) {
             Text(
@@ -512,7 +526,9 @@ private fun ExtensionItemMetadata(
 
                 else -> null
             },
-            extension.contentWarning.label?.let { it.title to it.color },
+            extension.contentWarning.label
+                ?.takeIf { extension.contentWarning != ContentWarning.MIXED }
+                ?.let { it.title to it.color },
             (extension as? MangaExtension.Loaded)
                 ?.takeIf { !it.isShared }
                 ?.let { MR.strings.ext_installer_private to MaterialTheme.colorScheme.onSurfaceVariant },
@@ -576,21 +592,21 @@ private fun ExtensionItemActions(
             }
 
             extension is MangaExtension.Available -> {
-                ExtensionSplitButton(
-                    icon = MaterialSymbols.Rounded.Download,
-                    contentDescription = stringResource(MR.strings.ext_install),
-                    onClick = { onClickItemAction(extension) },
-                    menuItems = listOfNotNull(secondaryAction),
-                )
+                FilledTonalIconButton(onClick = { onClickItemAction(extension) }) {
+                    Icon(
+                        imageVector = MaterialSymbols.Rounded.Download,
+                        contentDescription = stringResource(MR.strings.ext_install),
+                    )
+                }
             }
 
             extension is MangaExtension.Installed && extension.hasUpdate -> {
-                ExtensionSplitButton(
-                    icon = MaterialSymbols.Rounded.Download,
-                    contentDescription = stringResource(MR.strings.ext_update),
-                    onClick = { onClickItemAction(extension) },
-                    menuItems = listOfNotNull(secondaryAction),
-                )
+                FilledIconButton(onClick = { onClickItemAction(extension) }) {
+                    Icon(
+                        imageVector = MaterialSymbols.Rounded.Download,
+                        contentDescription = stringResource(MR.strings.ext_update),
+                    )
+                }
             }
 
             extension is MangaExtension.Loaded -> {
@@ -704,7 +720,7 @@ fun ExtensionHeader(
     action: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier = modifier.padding(horizontal = MaterialTheme.padding.medium),
+        modifier = modifier.padding(start = 20.dp, top = 8.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -712,7 +728,8 @@ fun ExtensionHeader(
             modifier = Modifier
                 .padding(vertical = 8.dp)
                 .weight(1f),
-            style = MaterialTheme.typography.header,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
         )
         action()
     }

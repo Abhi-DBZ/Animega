@@ -16,8 +16,6 @@ import tachiyomi.presentation.core.screens.EmptyScreenAction
 /** The empty download queue, with a way to the library to fill it. */
 @Composable
 internal fun NoDownloadsScreen(isAnime: Boolean, modifier: Modifier = Modifier) {
-    val navigator = LocalNavigator.current
-    val resultEventBus = LocalResultEventBus.current
     EmptyScreen(
         stringRes = TLMR.strings.empty_downloads_message,
         modifier = modifier,
@@ -25,15 +23,23 @@ internal fun NoDownloadsScreen(isAnime: Boolean, modifier: Modifier = Modifier) 
             EmptyScreenAction(
                 stringRes = TLMR.strings.empty_downloads_action,
                 icon = Icons.Outlined.CollectionsBookmark,
-                onClick = {
-                    navigator.popToRoot()
-                    resultEventBus.sendResult<TabEvent>(
-                        if (isAnime) TabEvent.AnimeLibrary() else TabEvent.MangaLibrary(),
-                    )
-                },
+                onClick = openLibraryAction(isAnime),
             ),
         ),
         icon = Icons.Outlined.Download,
         heading = MR.strings.information_no_downloads,
     )
+}
+
+/** Goes back to the start of the app with the library of anime or manga open. */
+@Composable
+internal fun openLibraryAction(isAnime: Boolean): () -> Unit {
+    val navigator = LocalNavigator.current
+    val resultEventBus = LocalResultEventBus.current
+    return {
+        navigator.popToRoot()
+        resultEventBus.sendResult<TabEvent>(
+            if (isAnime) TabEvent.AnimeLibrary() else TabEvent.MangaLibrary(),
+        )
+    }
 }

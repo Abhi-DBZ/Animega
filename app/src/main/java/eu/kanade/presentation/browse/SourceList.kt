@@ -1,15 +1,16 @@
 package eu.kanade.presentation.browse
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -22,8 +23,9 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,13 +35,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.components.LinkRow
 import eu.kanade.presentation.components.TitleAndSubtitle
 import eu.kanade.presentation.more.settings.widget.PreferenceCard
 import eu.kanade.presentation.more.settings.widget.groupedRowShape
@@ -70,7 +71,7 @@ internal class SourceEntry(
     val onClickPin: () -> Unit,
 )
 
-/** Where the rows below the sources lead to. */
+/** Where the cards below the sources lead to. */
 class SourceListLinks(
     val extensionUpdates: Int,
     val onClickDownloads: () -> Unit,
@@ -123,35 +124,7 @@ internal fun SourceList(
             }
         }
         sectionTitle(TLMR.strings.browse_manage)
-        manageRows(links)
-    }
-}
-
-/** Looks like a field, but opens the page to search in all sources. */
-@Composable
-internal fun SourceSearchField(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .fillMaxWidth()
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Search,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = stringResource(TLMR.strings.browse_search_sources),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        manageCards(links)
     }
 }
 
@@ -254,30 +227,94 @@ private fun PinButton(source: SourceEntry) {
     }
 }
 
-private fun LazyListScope.manageRows(links: SourceListLinks) {
+private fun LazyListScope.manageCards(links: SourceListLinks) {
     item(key = "manage", contentType = "manage") {
-        LinkRow(
-            icon = Icons.Outlined.Extension,
-            title = stringResource(MR.strings.label_extensions),
-            subtitle = stringResource(TLMR.strings.browse_extensions_summary),
-            shape = groupedRowShape(isFirst = true, isLast = false),
-            onClick = links.onClickExtensions,
-            badgeCount = links.extensionUpdates,
-        )
-        LinkRow(
-            icon = Icons.Outlined.SwapHoriz,
-            title = stringResource(MR.strings.label_migration),
-            subtitle = stringResource(TLMR.strings.browse_migrate_summary),
-            shape = groupedRowShape(isFirst = false, isLast = false),
-            onClick = links.onClickMigrate,
-        )
-        LinkRow(
-            icon = Icons.Outlined.Download,
-            title = stringResource(TLMR.strings.downloads_library_title),
-            subtitle = stringResource(TLMR.strings.browse_downloads_summary),
-            shape = groupedRowShape(isFirst = false, isLast = true),
-            onClick = links.onClickDownloads,
-        )
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val cardModifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+            ManageCard(
+                icon = Icons.Outlined.Extension,
+                label = stringResource(MR.strings.label_extensions),
+                onClick = links.onClickExtensions,
+                modifier = cardModifier,
+                badgeCount = links.extensionUpdates,
+            )
+            ManageCard(
+                icon = Icons.Outlined.SwapHoriz,
+                label = stringResource(MR.strings.label_migration),
+                onClick = links.onClickMigrate,
+                modifier = cardModifier,
+            )
+            ManageCard(
+                icon = Icons.Outlined.Download,
+                label = stringResource(TLMR.strings.downloads_library_title),
+                onClick = links.onClickDownloads,
+                modifier = cardModifier,
+            )
+        }
+    }
+}
+
+/** A round icon with its name below. [badgeCount] sits on the icon's corner. */
+@Composable
+private fun ManageCard(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    badgeCount: Int = 0,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            BadgedBox(
+                badge = {
+                    if (badgeCount > 0) {
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ) {
+                            Text(text = badgeCount.toString())
+                        }
+                    }
+                },
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                }
+            }
+            Text(
+                text = label,
+                modifier = Modifier.padding(top = 8.dp),
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

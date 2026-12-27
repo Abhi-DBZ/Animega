@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.presentation.browse.manga.MangaExtensionScreen
 import eu.kanade.presentation.browse.manga.PrivateMangaExtensionUninstallDialog
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.MediaIcons
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.tachiyomi.extension.manga.model.MangaExtension
 import eu.kanade.tachiyomi.util.system.isPackageInstalled
@@ -21,6 +22,8 @@ import mihon.core.navigation.MangaExtensionFilterRoute
 import mihon.core.navigation.WebViewRoute
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -31,11 +34,23 @@ fun mangaExtensionsTab(
     val context = LocalContext.current
 
     val updatesCount by extensionsViewModel.updatesCount.collectAsStateWithLifecycle()
+    val installedCount by extensionsViewModel.installedCount.collectAsStateWithLifecycle()
     var privateExtensionToUninstall by remember { mutableStateOf<MangaExtension.Installed?>(null) }
+
+    fun openWebsite(extension: MangaExtension.Available) {
+        val source = extension.sources.firstOrNull() ?: return
+        navigator.push(WebViewRoute(url = source.baseUrl, initialTitle = source.name, sourceId = source.id))
+    }
 
     return TabContent(
         titleRes = AYMR.strings.label_manga_extensions,
         badgeNumber = updatesCount.takeIf { it > 0 },
+        icon = MediaIcons.Manga,
+        summary = if (updatesCount > 0) {
+            pluralStringResource(TLMR.plurals.extensions_update_count, updatesCount, updatesCount)
+        } else {
+            pluralStringResource(TLMR.plurals.extensions_installed_count, installedCount, installedCount)
+        },
         searchEnabled = true,
         actions = listOf(
             AppBar.OverflowAction(
@@ -60,7 +75,7 @@ fun mangaExtensionsTab(
                 searchQuery = state.searchQuery,
                 onLongClickItem = { extension ->
                     when (extension) {
-                        is MangaExtension.Available -> extensionsViewModel.installExtension(extension)
+                        is MangaExtension.Available -> openWebsite(extension)
 
                         is MangaExtension.Installed -> {
                             if (context.isPackageInstalled(extension.pkgName)) {
@@ -73,17 +88,7 @@ fun mangaExtensionsTab(
                 },
                 onClickItemCancel = extensionsViewModel::cancelInstallUpdateExtension,
                 onClickUpdateAll = extensionsViewModel::updateAllExtensions,
-                onOpenWebView = { extension ->
-                    extension.sources.getOrNull(0)?.let {
-                        navigator.push(
-                            WebViewRoute(
-                                url = it.baseUrl,
-                                initialTitle = it.name,
-                                sourceId = it.id,
-                            ),
-                        )
-                    }
-                },
+                onOpenWebView = ::openWebsite,
                 onInstallExtension = extensionsViewModel::installExtension,
                 onOpenExtension = { navigator.push(MangaExtensionDetailsRoute(it.pkgName)) },
                 onTrustExtension = { extensionsViewModel.trustExtension(it) },

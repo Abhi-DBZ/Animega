@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.21.10.0
+
+- Browse, Extensions, Migrate and Downloads have two cards to change between anime and manga
+- Browse has a search icon at the top, and Extensions, Migrate and Downloads side by side below the sources
+- Extensions and Migrate have a tidier list, with one button to install and one to sort
+- Hold an extension that isn't installed to open its website
+- Downloads shows covers or a list, what is downloading now and how full the phone is
+- Airing this week and other AniList pages wait and try again when AniList is busy, instead of failing
+
 ## 0.21.9.0
 
 - The top of Home has a page for anime and one for manga, swipe or tap the small icons to change

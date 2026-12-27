@@ -15,7 +15,7 @@ internal object DownloadLibraryColors {
 
     fun accent(anime: Boolean): Color = if (anime) Color(0xFFAFE3FC) else Color(0xFFE5CEF9)
 
-    /** Panel under the artwork: the Anime/Manga tabs and the text of a gallery card, which the artwork fades into. */
+    /** Panel with the text of a gallery card, which the artwork fades into. */
     fun panel(anime: Boolean): Color = lerp(ink(anime), accent(anime), 0.09f)
 
     /** Dark base behind images that haven't loaded, and behind thumbnails. */
@@ -30,13 +30,4 @@ internal object DownloadLibraryColors {
     val artworkDurationBadge = Color(0xA6080D16)
     val artworkMenuBackground = Color(0x8C080D16)
     val artworkPlayBackground = Color(0x99080D16)
-
-    val storageInk = Color(0xFF111522)
-    val storageNeutral = Color(0xFF727D9D)
-    val storageFree = Color(0xFF343E55)
-    val storageMuted = Color(0xFFC4CDDF)
-
-    fun storageAccent(anime: Boolean): Color = if (anime) Color(0xFF96DFFF) else Color(0xFFDCC1FA)
-
-    fun storageGradientStart(anime: Boolean): Color = if (anime) Color(0xFF163448) else Color(0xFF352344)
 }

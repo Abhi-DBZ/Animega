@@ -1,55 +1,97 @@
 package eu.kanade.tachiyomi.data.anilist
 
+import android.content.Context
+import android.util.LruCache
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.home.AniListMedia
-import eu.kanade.tachiyomi.network.NetworkHelper
-import eu.kanade.tachiyomi.network.POST
-import eu.kanade.tachiyomi.network.awaitSuccess
-import eu.kanade.tachiyomi.network.jsonMime
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
-import okhttp3.RequestBody.Companion.toRequestBody
 import tachiyomi.core.common.util.lang.withIOContext
+import java.io.File
+import kotlin.time.Duration.Companion.hours
 
 /** What the app's own pages about titles of AniList show. Needs no account. */
 @Inject
 @SingleIn(AppScope::class)
 class AniListPages(
-    private val network: NetworkHelper,
+    context: Context,
+    private val requests: AniListRequests,
     private val json: Json,
 ) {
 
-    /** Everything about the anime or manga with this [id] on AniList. */
-    suspend fun title(id: Long): AniListInfo {
-        return parseAniListInfo(json, post(TITLE_QUERY, buildJsonObject { put("id", id) }))
+    private val titles = LruCache<Long, Loaded<AniListInfo>>(MAX_KEPT_TITLES)
+    private val weekFile = File(context.cacheDir, "anilist_week.json")
+
+    /**
+     * Everything about the anime or manga with this [id] on AniList. What was loaded a short while ago is used again
+     * unless [forceRefresh], and what is older if AniList can't be asked.
+     */
+    suspend fun title(id: Long, forceRefresh: Boolean = false): AniListInfo {
+        val known = titles.get(id)
+        if (known != null && !forceRefresh && known.isRecent()) return known.value
+        return try {
+            val info = parseAniListInfo(json, requests.post(TITLE_QUERY, buildJsonObject { put("id", id) }))
+            titles.put(id, Loaded(info, System.currentTimeMillis()))
+            info
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            known?.value ?: throw e
+        }
     }
 
-    /** All episodes that air between two times in seconds since 1970, in this order. */
-    suspend fun airing(from: Long, until: Long): List<AiringEpisode> {
+    /** All episodes that air between two times in seconds since 1970, in this order. Keeps them like [title] does. */
+    suspend fun airing(from: Long, until: Long): List<AiringEpisode> = withIOContext {
+        val known = runCatching { json.decodeFromString<Loaded<List<AiringEpisode>>>(weekFile.readText()) }.getOrNull()
+        // They start at midnight, so the ones from yesterday are missing the last day
+        val isSameWeek = known?.value?.lastOrNull()?.let { until - it.airingAt < SECONDS_PER_DAY } ?: false
+        if (known != null && isSameWeek && known.isRecent()) return@withIOContext known.value
+        try {
+            val episodes = loadAiring(from, until)
+            weekFile.writeText(json.encodeToString(Loaded(episodes, System.currentTimeMillis())))
+            episodes
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            known?.value?.filter { it.airingAt > from }?.ifEmpty { null } ?: throw e
+        }
+    }
+
+    private suspend fun loadAiring(from: Long, until: Long): List<AiringEpisode> {
         val variables = buildJsonObject {
             put("from", from)
             put("until", until)
         }
-        return parseAiringEpisodes(json, post(AIRING_QUERY, variables))
+        val answers = mutableListOf<String>()
+        for (firstPage in 1..MAX_AIRING_PAGES step AIRING_PAGES) {
+            answers += requests.post(airingQuery(firstPage), variables, cost = AIRING_PAGES)
+            if (!hasMoreEpisodes(json, answers.last())) break
+        }
+        return answers.flatMap { parseAiringEpisodes(json, it) }.distinctBy { it.media.id to it.episode }
     }
+}
 
-    private suspend fun post(query: String, variables: JsonObject): String = withIOContext {
-        val body = buildJsonObject {
-            put("query", query)
-            put("variables", variables)
-        }.toString().toRequestBody(jsonMime)
-        network.client.newCall(POST("https://graphql.anilist.co", body = body))
-            .awaitSuccess()
-            .use { it.body.string() }
-    }
+/** @property at when it was loaded, in milliseconds since 1970. */
+@Serializable
+private class Loaded<T>(val value: T, val at: Long) {
+    fun isRecent() = System.currentTimeMillis() - at in 0..RECENT.inWholeMilliseconds
+}
+
+private const val MAX_KEPT_TITLES = 50
+private const val SECONDS_PER_DAY = 24 * 60 * 60
+private val RECENT = 1.hours
+
+/** Whether the last page of [answer] is full, so there may be another one. */
+internal fun hasMoreEpisodes(json: Json, answer: String): Boolean {
+    return json.decodeFromString<AiringAnswer>(answer).data.values.last().airingSchedules.size == AIRING_PAGE_SIZE
 }
 
 internal fun parseAniListInfo(json: Json, answer: String): AniListInfo {
@@ -176,13 +218,19 @@ private val TITLE_QUERY = """
     }
 """.trimIndent()
 
-/** A page has up to 50 episodes, and a busy week about 200. */
-private const val AIRING_PAGES = 6
+/** AniList counts each page as a request. A normal week has a bit more than 100 episodes, a busy one about 200. */
+private const val AIRING_PAGES = 3
+private const val MAX_AIRING_PAGES = 6
+private const val AIRING_PAGE_SIZE = 50
 
-private val AIRING_QUERY = """
-    query(${"$"}from: Int, ${"$"}until: Int) {
-      ${List(AIRING_PAGES) { "p$it: Page(page: ${it + 1}, perPage: 50) { ...Episodes }" }.joinToString("\n      ")}
+internal fun airingQuery(firstPage: Int): String {
+    val pages = List(AIRING_PAGES) {
+        "p$it: Page(page: ${firstPage + it}, perPage: $AIRING_PAGE_SIZE) { ...Episodes }"
     }
+    return "query(\$from: Int, \$until: Int) { ${pages.joinToString(" ")} } $EPISODES_FRAGMENT"
+}
+
+private val EPISODES_FRAGMENT = """
     fragment Episodes on Page {
       airingSchedules(airingAt_greater: ${"$"}from, airingAt_lesser: ${"$"}until, sort: TIME) {
         episode

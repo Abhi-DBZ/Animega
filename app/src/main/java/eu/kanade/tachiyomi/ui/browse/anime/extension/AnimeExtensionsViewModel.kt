@@ -35,7 +35,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.i18n.MR
 import kotlin.time.Duration.Companion.seconds
@@ -59,6 +58,11 @@ class AnimeExtensionsViewModel(
 
     // Public so the tab badge can observe it without subscribing to the whole state.
     val updatesCount = preferences.animeExtensionUpdatesCount.changes()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), 0)
+
+    val installedCount: StateFlow<Int> = getExtensions.subscribe()
+        .map { (updates, loaded, _, notLoaded) -> updates.size + loaded.size + notLoaded.size }
+        .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), 0)
 
     private val isRefreshing = MutableStateFlow(false)
