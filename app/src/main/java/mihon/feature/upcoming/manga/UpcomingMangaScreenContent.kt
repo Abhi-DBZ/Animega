@@ -16,12 +16,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.platform.LocalUriHandler
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.calendar.firstDayOfWeekOf
 import eu.kanade.presentation.components.calendar.rememberToday
-import eu.kanade.tachiyomi.core.common.Constants
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -37,7 +35,6 @@ import mihon.feature.upcoming.components.rememberCalendarPanelState
 import mihon.feature.upcoming.components.smoothScrollToItem
 import mihon.feature.upcoming.components.upcomingItems
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.domain.entries.manga.model.Manga
@@ -125,7 +122,6 @@ private fun UpcomingToolbar(
     onClickFilter: () -> Unit,
 ) {
     val navigator = LocalNavigator.current
-    val uriHandler = LocalUriHandler.current
 
     AppBar(
         title = stringResource(MR.strings.label_upcoming),
@@ -138,11 +134,6 @@ private fun UpcomingToolbar(
                         icon = MaterialSymbols.Rounded.FilterList,
                         iconTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current,
                         onClick = onClickFilter,
-                    ),
-                    AppBar.Action(
-                        title = stringResource(MR.strings.upcoming_guide),
-                        icon = MaterialSymbols.AutoMirroredRounded.Help,
-                        onClick = { uriHandler.openUri(Constants.URL_HELP_UPCOMING) },
                     ),
                 ),
             )

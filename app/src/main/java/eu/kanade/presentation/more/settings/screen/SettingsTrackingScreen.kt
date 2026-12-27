@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -23,17 +22,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -42,7 +42,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.track.model.AutoTrackState
+import eu.kanade.presentation.more.profile.ProfileActivity
+import eu.kanade.presentation.more.profile.ProfileHeader
+import eu.kanade.presentation.more.profile.ProfileLists
+import eu.kanade.presentation.more.profile.ProfileNumbers
+import eu.kanade.presentation.more.profile.rememberAniListAccount
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.tachiyomi.data.anilist.AniListUser
 import eu.kanade.tachiyomi.data.track.EnhancedAnimeTracker
 import eu.kanade.tachiyomi.data.track.EnhancedMangaTracker
 import eu.kanade.tachiyomi.data.track.Tracker
@@ -61,8 +67,9 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
+import mihon.core.navigation.LinkLibraryRoute
+import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.Visibility
 import mihon.icons.materialsymbols.rounded.VisibilityOff
@@ -81,18 +88,7 @@ data object SettingsTrackingScreen : SearchableSettings {
 
     @ReadOnlyComposable
     @Composable
-    override fun getTitleRes() = MR.strings.pref_category_tracking
-
-    @Composable
-    override fun RowScope.AppBarAction() {
-        val uriHandler = LocalUriHandler.current
-        IconButton(onClick = { uriHandler.openUri("https://aniyomi.org/help/guides/tracking/") }) {
-            Icon(
-                imageVector = MaterialSymbols.AutoMirroredRounded.Help,
-                contentDescription = stringResource(MR.strings.tracking_guide),
-            )
-        }
-    }
+    override fun getTitleRes() = TLMR.strings.profile_title
 
     @Composable
     override fun getPreferences(): List<Preference> {
@@ -103,6 +99,8 @@ data object SettingsTrackingScreen : SearchableSettings {
         val mangaSourceManager = remember { context.appGraph.mangaSourceManager }
         val animeSourceManager = remember { context.appGraph.animeSourceManager }
 
+        val navigator = LocalNavigator.current
+        var showAllTrackers by rememberSaveable { mutableStateOf(false) }
         var dialog by remember { mutableStateOf<Any?>(null) }
         dialog?.run {
             when (this) {
@@ -156,55 +154,101 @@ data object SettingsTrackingScreen : SearchableSettings {
             enhancedTrackerInfo += "\n\n$missingSourcesInfo"
         }
 
-        return listOf(
-            Preference.PreferenceItem.SwitchPreference(
-                preference = trackPreferences.autoUpdateTrack,
-                title = stringResource(AYMR.strings.pref_auto_update_manga_sync),
+        // The rest stays out of the way until it's asked for or in use
+        val otherTrackers = listOf(
+            Preference.PreferenceItem.TrackerPreference(
+                tracker = trackerManager.kitsu,
+                login = { dialog = LoginDialog(trackerManager.kitsu, MR.strings.email) },
+                logout = { dialog = LogoutDialog(trackerManager.kitsu) },
             ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = trackPreferences.trackOnAddingToLibrary,
-                title = stringResource(AYMR.strings.pref_track_on_add_library),
+            Preference.PreferenceItem.TrackerPreference(
+                tracker = trackerManager.mangaBaka,
+                login = { context.openInBrowser(MangaBakaApi.authUrl(), forceDefaultBrowser = true) },
+                logout = { dialog = LogoutDialog(trackerManager.mangaBaka) },
             ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = trackPreferences.showNextEpisodeAiringTime,
-                title = stringResource(AYMR.strings.pref_show_next_episode_airing_time),
+            Preference.PreferenceItem.TrackerPreference(
+                tracker = trackerManager.mangaUpdates,
+                login = { dialog = LoginDialog(trackerManager.mangaUpdates, MR.strings.username) },
+                logout = { dialog = LogoutDialog(trackerManager.mangaUpdates) },
             ),
-            Preference.PreferenceItem.ListPreference(
-                preference = trackPreferences.autoUpdateTrackOnMarkRead,
-                entries = AutoTrackState.entries
-                    .associateWith { stringResource(it.titleRes) }
-                    .toMap(),
-                title = stringResource(AYMR.strings.pref_auto_update_manga_on_mark_read),
+            Preference.PreferenceItem.TrackerPreference(
+                tracker = trackerManager.shikimori,
+                login = {
+                    context.openInBrowser(
+                        ShikimoriApi.authUrl(),
+                        forceDefaultBrowser = true,
+                    )
+                },
+                logout = { dialog = LogoutDialog(trackerManager.shikimori) },
             ),
-            // AM -->
-            Preference.PreferenceItem.SwitchPreference(
-                preference = trackPreferences.syncEnhancedTrackers(),
-                title = stringResource(TLMR.strings.pref_tracking_sync_enhanced),
+            Preference.PreferenceItem.TrackerPreference(
+                tracker = trackerManager.simkl,
+                login = {
+                    context.openInBrowser(
+                        trackerManager.simkl.authUrl(),
+                        forceDefaultBrowser = true,
+                    )
+                },
+                logout = { dialog = LogoutDialog(trackerManager.simkl) },
             ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = trackPreferences.smartTrackerSync(),
-                title = stringResource(TLMR.strings.pref_smart_sync_tracker),
-                subtitle = stringResource(TLMR.strings.pref_smart_sync_tracker_summary),
+            Preference.PreferenceItem.TrackerPreference(
+                tracker = trackerManager.tmdb,
+                login = {
+                    val currentApiKey = trackPreferences.trackApiKey(trackerManager.tmdb).get()
+                    if (currentApiKey.isBlank()) {
+                        dialog = ApiKeyDialog(trackerManager.tmdb)
+                    } else {
+                        scope.launchIO {
+                            try {
+                                val url = trackerManager.tmdb.getAuthUrl()
+                                context.openInBrowser(url, forceDefaultBrowser = true)
+                            } catch (e: Exception) {
+                                withUIContext {
+                                    context.toast(e.message ?: "TMDB auth error")
+                                    dialog = ApiKeyDialog(trackerManager.tmdb)
+                                }
+                            }
+                        }
+                    }
+                },
+                logout = { dialog = LogoutDialog(trackerManager.tmdb) },
             ),
-            // <-- AM
+            Preference.PreferenceItem.TrackerPreference(
+                tracker = trackerManager.trakt,
+                login = {
+                    context.openInBrowser(
+                        TraktApi.authUrl(),
+                        forceDefaultBrowser = true,
+                    )
+                },
+                logout = { dialog = LogoutDialog(trackerManager.trakt) },
+            ),
+            Preference.PreferenceItem.TrackerPreference(
+                tracker = trackerManager.hikka,
+                login = { context.openInBrowser(HikkaApi.authUrl(), forceDefaultBrowser = true) },
+                logout = { dialog = LogoutDialog(trackerManager.hikka) },
+            ),
+            Preference.PreferenceItem.TrackerPreference(
+                tracker = trackerManager.comick,
+                login = { context.openInBrowser(ComickApi.authUrl(), forceDefaultBrowser = true) },
+                logout = { dialog = LogoutDialog(trackerManager.comick) },
+            ),
+        )
+        val loggedInTrackers by remember { trackerManager.loggedInTrackersFlow() }
+            .collectAsState(initial = trackerManager.loggedInTrackers())
+        val shownTrackers = otherTrackers.filter { showAllTrackers || it.tracker in loggedInTrackers }
+
+        val account by rememberAniListAccount()
+        return listOfNotNull(
+            Preference.PreferenceItem.CustomPreference(
+                title = stringResource(TLMR.strings.profile_title),
+            ) {
+                ProfileHeader(account)
+            },
+            account?.user?.let { getStatisticsGroup(it) },
             Preference.PreferenceGroup(
-                title = stringResource(MR.strings.services),
+                title = stringResource(TLMR.strings.profile_accounts),
                 preferenceItems = listOf(
-                    Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.mangaBaka,
-                        login = { context.openInBrowser(MangaBakaApi.authUrl(), forceDefaultBrowser = true) },
-                        logout = { dialog = LogoutDialog(trackerManager.mangaBaka) },
-                    ),
-                    Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.myAnimeList,
-                        login = {
-                            context.openInBrowser(
-                                MyAnimeListApi.authUrl(),
-                                forceDefaultBrowser = true,
-                            )
-                        },
-                        logout = { dialog = LogoutDialog(trackerManager.myAnimeList) },
-                    ),
                     Preference.PreferenceItem.TrackerPreference(
                         tracker = trackerManager.aniList,
                         login = {
@@ -216,77 +260,66 @@ data object SettingsTrackingScreen : SearchableSettings {
                         logout = { dialog = LogoutDialog(trackerManager.aniList) },
                     ),
                     Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.kitsu,
-                        login = { dialog = LoginDialog(trackerManager.kitsu, MR.strings.email) },
-                        logout = { dialog = LogoutDialog(trackerManager.kitsu) },
-                    ),
-                    Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.mangaUpdates,
-                        login = { dialog = LoginDialog(trackerManager.mangaUpdates, MR.strings.username) },
-                        logout = { dialog = LogoutDialog(trackerManager.mangaUpdates) },
-                    ),
-                    Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.shikimori,
+                        tracker = trackerManager.myAnimeList,
                         login = {
                             context.openInBrowser(
-                                ShikimoriApi.authUrl(),
+                                MyAnimeListApi.authUrl(),
                                 forceDefaultBrowser = true,
                             )
                         },
-                        logout = { dialog = LogoutDialog(trackerManager.shikimori) },
+                        logout = { dialog = LogoutDialog(trackerManager.myAnimeList) },
                     ),
-                    Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.simkl,
-                        login = {
-                            context.openInBrowser(
-                                trackerManager.simkl.authUrl(),
-                                forceDefaultBrowser = true,
-                            )
-                        },
-                        logout = { dialog = LogoutDialog(trackerManager.simkl) },
-                    ),
-                    Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.tmdb,
-                        login = {
-                            val currentApiKey = trackPreferences.trackApiKey(trackerManager.tmdb).get()
-                            if (currentApiKey.isBlank()) {
-                                dialog = ApiKeyDialog(trackerManager.tmdb)
+                ) + shownTrackers + listOf(
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(
+                            if (showAllTrackers) {
+                                TLMR.strings.profile_fewer_services
                             } else {
-                                scope.launchIO {
-                                    try {
-                                        val url = trackerManager.tmdb.getAuthUrl()
-                                        context.openInBrowser(url, forceDefaultBrowser = true)
-                                    } catch (e: Exception) {
-                                        withUIContext {
-                                            context.toast(e.message ?: "TMDB auth error")
-                                            dialog = ApiKeyDialog(trackerManager.tmdb)
-                                        }
-                                    }
-                                }
-                            }
-                        },
-                        logout = { dialog = LogoutDialog(trackerManager.tmdb) },
+                                TLMR.strings.profile_more_services
+                            },
+                        ),
+                        onClick = { showAllTrackers = !showAllTrackers },
                     ),
-                    Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.trakt,
-                        login = {
-                            context.openInBrowser(
-                                TraktApi.authUrl(),
-                                forceDefaultBrowser = true,
-                            )
-                        },
-                        logout = { dialog = LogoutDialog(trackerManager.trakt) },
+                ),
+            ),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_category_tracking),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(TLMR.strings.link_library),
+                        subtitle = stringResource(TLMR.strings.link_library_summary),
+                        onClick = { navigator.push(LinkLibraryRoute) },
                     ),
-                    Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.hikka,
-                        login = { context.openInBrowser(HikkaApi.authUrl(), forceDefaultBrowser = true) },
-                        logout = { dialog = LogoutDialog(trackerManager.hikka) },
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = trackPreferences.autoUpdateTrack,
+                        title = stringResource(AYMR.strings.pref_auto_update_manga_sync),
                     ),
-                    Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.comick,
-                        login = { context.openInBrowser(ComickApi.authUrl(), forceDefaultBrowser = true) },
-                        logout = { dialog = LogoutDialog(trackerManager.comick) },
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = trackPreferences.trackOnAddingToLibrary,
+                        title = stringResource(AYMR.strings.pref_track_on_add_library),
                     ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = trackPreferences.showNextEpisodeAiringTime,
+                        title = stringResource(AYMR.strings.pref_show_next_episode_airing_time),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = trackPreferences.autoUpdateTrackOnMarkRead,
+                        entries = AutoTrackState.entries
+                            .associateWith { stringResource(it.titleRes) }
+                            .toMap(),
+                        title = stringResource(AYMR.strings.pref_auto_update_manga_on_mark_read),
+                    ),
+                    // AM -->
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = trackPreferences.syncEnhancedTrackers(),
+                        title = stringResource(TLMR.strings.pref_tracking_sync_enhanced),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = trackPreferences.smartTrackerSync(),
+                        title = stringResource(TLMR.strings.pref_smart_sync_tracker),
+                        subtitle = stringResource(TLMR.strings.pref_smart_sync_tracker_summary),
+                    ),
+                    // <-- AM
                     Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.tracking_info)),
                 ),
             ),
@@ -311,6 +344,31 @@ data object SettingsTrackingScreen : SearchableSettings {
                             } +
                         listOf(Preference.PreferenceItem.InfoPreference(enhancedTrackerInfo))
                     ).toImmutableList(),
+            ),
+        )
+    }
+
+    /** What AniList knows about the user. */
+    @Composable
+    private fun getStatisticsGroup(user: AniListUser): Preference.PreferenceGroup {
+        return Preference.PreferenceGroup(
+            title = stringResource(TLMR.strings.profile_statistics),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(TLMR.strings.profile_statistics),
+                ) {
+                    ProfileNumbers(user.statistics)
+                },
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(TLMR.strings.profile_activity),
+                ) {
+                    ProfileActivity(user.activity)
+                },
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(TLMR.strings.profile_lists),
+                ) {
+                    ProfileLists(user.statistics)
+                },
             ),
         )
     }

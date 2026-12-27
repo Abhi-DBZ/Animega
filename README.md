@@ -94,6 +94,27 @@ under **Settings > Browse**, then install an extension from the **Browse** tab.
 
 Some websites check visitors before they answer. Animega tries to pass the check by itself. If a source still shows an
 error, open it once with the web button, wait for the page to load, go back and refresh.
+
+If it says that your network can't open the website, your internet provider may be blocking it. No setting in the app can
+pass a check on a page that doesn't load, so try another network.
+</details>
+
+<details>
+<summary><b>How do I add my own files?</b></summary><br>
+
+Put them into the storage folder you chose for Animega, one folder for each title:
+
+- Manga: `local/Title/Chapter 1/`, with the pictures inside, or `local/Title/Chapter 1.cbz`
+- Anime: `localanime/Title/Episode 1.mkv`
+
+Then open the **Local source** in the **Browse** tab.
+</details>
+
+<details>
+<summary><b>Why am I warned about large updates and downloads?</b></summary><br>
+
+Many requests at once are a burden for the websites, and some then block you for a while. Update only what you still
+watch or read, and download in smaller parts.
 </details>
 
 <details>

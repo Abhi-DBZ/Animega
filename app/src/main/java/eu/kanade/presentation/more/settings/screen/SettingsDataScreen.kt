@@ -9,15 +9,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MultiChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -36,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.core.net.toUri
 import com.hippo.unifile.UniFile
 import eu.kanade.domain.sync.SyncPreferences
@@ -47,15 +43,12 @@ import eu.kanade.presentation.more.settings.widget.PrefsHorizontalPadding
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateJob
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreJob
-import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadCache
 import eu.kanade.tachiyomi.data.export.ExportEntry
 import eu.kanade.tachiyomi.data.export.ExportEntry.Companion.toExportEntry
 import eu.kanade.tachiyomi.data.export.LibraryExporter
 import eu.kanade.tachiyomi.data.export.LibraryExporter.ExportOptions
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.sync.SyncManager
-import eu.kanade.tachiyomi.data.sync.service.GoogleDriveService
-import eu.kanade.tachiyomi.data.sync.service.GoogleDriveSyncService
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.workManager
@@ -73,7 +66,6 @@ import mihon.core.navigation.StorageRoute
 import mihon.core.navigation.SyncSettingsSelectorRoute
 import mihon.core.navigation.SyncTriggerOptionsRoute
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.Storage
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.displayablePath
@@ -81,9 +73,6 @@ import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
-import tachiyomi.domain.entries.anime.interactor.GetAnimeFavorites
-import tachiyomi.domain.entries.manga.interactor.GetMangaFavorites
-import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
@@ -96,22 +85,10 @@ import tachiyomi.presentation.core.util.collectAsState
 data object SettingsDataScreen : SearchableSettings {
 
     val restorePreferenceKeyString = MR.strings.label_backup
-    const val HELP_URL = "https://aniyomi.org/docs/faq/storage"
 
     @ReadOnlyComposable
     @Composable
     override fun getTitleRes() = MR.strings.label_data_storage
-
-    @Composable
-    override fun RowScope.AppBarAction() {
-        val uriHandler = LocalUriHandler.current
-        IconButton(onClick = { uriHandler.openUri(HELP_URL) }) {
-            Icon(
-                imageVector = MaterialSymbols.AutoMirroredRounded.Help,
-                contentDescription = stringResource(MR.strings.tracking_guide),
-            )
-        }
-    }
 
     @Composable
     override fun getPreferences(): List<Preference> {
@@ -431,7 +408,7 @@ data object SettingsDataScreen : SearchableSettings {
                 options = exportOptions,
                 onConfirm = { options ->
                     exportOptions = options
-                    saveFileLauncher.launch("animetail_library.csv")
+                    saveFileLauncher.launch("animega_library.csv")
                 },
                 onDismissRequest = { showDialog = false },
             )
@@ -546,7 +523,6 @@ data object SettingsDataScreen : SearchableSettings {
                         entries = mapOf(
                             SyncManager.SyncService.NONE.value to stringResource(MR.strings.off),
                             SyncManager.SyncService.SYNCYOMI.value to stringResource(TLMR.strings.syncyomi),
-                            SyncManager.SyncService.GOOGLE_DRIVE.value to stringResource(TLMR.strings.google_drive),
                         ),
                         onValueChanged = { true },
                     ),
@@ -576,100 +552,12 @@ data object SettingsDataScreen : SearchableSettings {
         return when (syncServiceType) {
             SyncManager.SyncService.NONE -> emptyList()
             SyncManager.SyncService.SYNCYOMI -> getSelfHostPreferences(syncPreferences)
-            SyncManager.SyncService.GOOGLE_DRIVE -> getGoogleDrivePreferences()
         }
     }
 
     @Composable
     private fun getAdditionalPreferences(syncPreferences: SyncPreferences): List<Preference> {
         return listOf(getSyncNowPref(), getAutomaticSyncGroup(syncPreferences))
-    }
-
-    @Composable
-    private fun getGoogleDrivePreferences(): List<Preference> {
-        val context = LocalContext.current
-        val googleDriveSync = remember { GoogleDriveService(context) }
-        return listOf(
-            Preference.PreferenceItem.TextPreference(
-                title = stringResource(TLMR.strings.pref_google_drive_sign_in),
-                onClick = {
-                    val intent = googleDriveSync.getSignInIntent()
-                    context.startActivity(intent)
-                },
-            ),
-            getGoogleDrivePurge(),
-        )
-    }
-
-    @Composable
-    private fun getGoogleDrivePurge(): Preference.PreferenceItem.TextPreference {
-        val scope = rememberCoroutineScope()
-        val context = LocalContext.current
-        val googleDriveSync = remember {
-            val appGraph = context.appGraph
-            GoogleDriveSyncService(context, appGraph.json, appGraph.syncPreferences, appGraph.protoBuf)
-        }
-        var showPurgeDialog by remember { mutableStateOf(false) }
-
-        if (showPurgeDialog) {
-            PurgeConfirmationDialog(
-                onConfirm = {
-                    showPurgeDialog = false
-                    scope.launch {
-                        val result = googleDriveSync.deleteSyncDataFromGoogleDrive()
-                        when (result) {
-                            GoogleDriveSyncService.DeleteSyncDataStatus.NOT_INITIALIZED -> context.toast(
-                                TLMR.strings.google_drive_not_signed_in,
-                                duration = 5000,
-                            )
-
-                            GoogleDriveSyncService.DeleteSyncDataStatus.NO_FILES -> context.toast(
-                                TLMR.strings.google_drive_sync_data_not_found,
-                                duration = 5000,
-                            )
-
-                            GoogleDriveSyncService.DeleteSyncDataStatus.SUCCESS -> context.toast(
-                                TLMR.strings.google_drive_sync_data_purged,
-                                duration = 5000,
-                            )
-
-                            GoogleDriveSyncService.DeleteSyncDataStatus.ERROR -> context.toast(
-                                TLMR.strings.google_drive_sync_data_purge_error,
-                                duration = 10000,
-                            )
-                        }
-                    }
-                },
-                onDismissRequest = { showPurgeDialog = false },
-            )
-        }
-
-        return Preference.PreferenceItem.TextPreference(
-            title = stringResource(TLMR.strings.pref_google_drive_purge_sync_data),
-            onClick = { showPurgeDialog = true },
-        )
-    }
-
-    @Composable
-    private fun PurgeConfirmationDialog(
-        onConfirm: () -> Unit,
-        onDismissRequest: () -> Unit,
-    ) {
-        AlertDialog(
-            onDismissRequest = onDismissRequest,
-            title = { Text(text = stringResource(TLMR.strings.pref_purge_confirmation_title)) },
-            text = { Text(text = stringResource(TLMR.strings.pref_purge_confirmation_message)) },
-            dismissButton = {
-                TextButton(onClick = onDismissRequest) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = onConfirm) {
-                    Text(text = stringResource(MR.strings.action_ok))
-                }
-            },
-        )
     }
 
     @Composable

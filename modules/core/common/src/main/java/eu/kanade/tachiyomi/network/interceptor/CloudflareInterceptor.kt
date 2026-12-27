@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -40,6 +41,7 @@ class CloudflareInterceptor(
     private val context: Context,
     private val cookieManager: AndroidCookieJar,
     private val preferences: NetworkPreferences,
+    private val closeIdleConnections: () -> Unit,
     scope: CoroutineScope,
     defaultUserAgentProvider: () -> String,
 ) : WebViewInterceptor(context, scope, defaultUserAgentProvider) {
@@ -52,7 +54,9 @@ class CloudflareInterceptor(
 
     // When a challenge of a host last couldn't be solved. The requests that waited for it meanwhile fail with it, as
     // solving it again for each would get in the way of the user passing it on the web page
-    private val hostFailures = ConcurrentHashMap<String, Long>()
+    private val hostFailures = ConcurrentHashMap<String, HostFailure>()
+
+    private val webPageFetcher = WebPageFetcher(executor, ::createWebView)
 
     private val listenerScript = """
         addEventListener("message", ({data}) => {
@@ -89,28 +93,49 @@ class CloudflareInterceptor(
             // Another request may have solved the challenge while this one waited
             if (isCleared(request.url, clearance)) {
                 response.close()
-            } else if (hostFailures[request.url.host]?.let { it - startedAt > 0 } == true) {
+            } else if (hostFailures[request.url.host]?.let { it.at - startedAt > 0 } == true) {
                 response.close()
-                throw bypassFailure(
-                    CloudflareBypassException(context.stringResource(TLMR.strings.flare_solver_error_webview)),
-                )
+                val error = hostFailures.getValue(request.url.host).error
+                throw IOException(error.message, error.cause)
             } else {
                 if (!prepareWebView()) return response
                 try {
+                    // The site may still accept the pass from its web page only
+                    if (!clearance.isNullOrBlank()) {
+                        webPageFetcher.fetch(request)?.let { page ->
+                            response.close()
+                            return page
+                        }
+                    }
                     solve(request, response, clearance)
                 } catch (e: IOException) {
-                    hostFailures[request.url.host] = System.nanoTime()
+                    hostFailures[request.url.host] = HostFailure(System.nanoTime(), e)
                     throw e
                 }
             }
         }
 
-        return chain.proceed(request)
+        return proceedCleared(chain, request)
     }
 
     override fun intercept(chain: Interceptor.Chain, request: Request, response: Response): Response {
         solve(request, response, clearance(request.url))
-        return chain.proceed(request)
+        return proceedCleared(chain, request)
+    }
+
+    /**
+     * Asks again now that the check is passed. A site that still refuses the app itself is asked by its web page,
+     * where the check was passed.
+     */
+    private fun proceedCleared(chain: Interceptor.Chain, request: Request): Response {
+        // The site remembers which connections were refused
+        closeIdleConnections()
+        val response = chain.proceed(request)
+        if (!response.isCloudflareChallenge()) return response
+        response.close()
+        return webPageFetcher.fetch(request) ?: throw bypassFailure(
+            CloudflareBypassException(context.stringResource(TLMR.strings.flare_solver_error_webview)),
+        )
     }
 
     private fun clearance(url: HttpUrl): String? {
@@ -125,13 +150,16 @@ class CloudflareInterceptor(
     private fun solve(request: Request, response: Response, clearance: String?) {
         try {
             response.close()
-            cookieManager.remove(request.url, COOKIE_NAMES, 0)
+            // The earned pass is kept, even if the site refused it once: the check replaces it by a new one, and
+            // without it the user would have to pass the check again
             resolveWithWebView(request, clearance)
         }
         // Because OkHttp's enqueue only handles IOExceptions, wrap the exception so that
         // we don't crash the entire app
         catch (e: CloudflareBypassException) {
             throw bypassFailure(e)
+        } catch (e: IOException) {
+            throw e
         } catch (e: Exception) {
             throw IOException(e)
         }
@@ -156,6 +184,7 @@ class CloudflareInterceptor(
         var challengeFailed = false
         var isWebViewOutdated = false
         var isRenderProcessGone = false
+        var isUnreachable = false
 
         val origRequestUrl = originalRequest.url.toString()
         // A WebView can only load a page with GET, and loading the url of another method usually reaches an
@@ -217,7 +246,10 @@ class CloudflareInterceptor(
 
                     if (url == challengeUrl) {
                         if (!challengeFound) {
-                            // The first request didn't return the challenge, abort.
+                            // The page opened without a check, so the pass from before still counts for it.
+                            if (!isUnreachable && !clearance(originalRequest.url).isNullOrBlank()) {
+                                cloudflareBypassed = true
+                            }
                             latch.countDown()
                         } else if (!useIsolatedWorld) {
                             view.evaluateJavascript(listenerScript, null)
@@ -238,6 +270,17 @@ class CloudflareInterceptor(
                             // Unlock thread, the challenge wasn't found.
                             latch.countDown()
                         }
+                    }
+                }
+
+                override fun onReceivedError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    error: WebResourceError,
+                ) {
+                    if (request.isForMainFrame) {
+                        isUnreachable = error.errorCode in UNREACHABLE_ERRORS
+                        latch.countDown()
                     }
                 }
 
@@ -290,8 +333,8 @@ class CloudflareInterceptor(
 
         // Throw exception if we failed to bypass Cloudflare
         if (!cloudflareBypassed) {
-            // A clearance from a failed challenge would only be rejected again
-            cookieManager.remove(originalRequest.url, COOKIE_NAMES, 0)
+            // No check to pass: the page can't be opened at all
+            if (isUnreachable) throw IOException(context.stringResource(TLMR.strings.flare_network_blocked))
             // Prompt user to update WebView if it seems too outdated
             if (isWebViewOutdated) {
                 context.toast(MR.strings.information_webview_outdated, Toast.LENGTH_LONG)
@@ -305,6 +348,8 @@ class CloudflareInterceptor(
         cookieManager.flush()
     }
 }
+
+private class HostFailure(val at: Long, val error: IOException)
 
 // An origin rule without a port only matches the scheme's default one
 private fun HttpUrl.origin(): String {
@@ -320,7 +365,15 @@ val ERROR_CODES = listOf(403, 503)
 fun Response.isCloudflareChallenge(): Boolean =
     header("cf-mitigated") == "challenge" && header("Server") in SERVER_CHECK
 val SERVER_CHECK = arrayOf("cloudflare-nginx", "cloudflare")
-private val COOKIE_NAMES = listOf("cf_clearance")
+
+/** What a page fails with when the network doesn't let it through. */
+private val UNREACHABLE_ERRORS = setOf(
+    WebViewClient.ERROR_HOST_LOOKUP,
+    WebViewClient.ERROR_CONNECT,
+    WebViewClient.ERROR_TIMEOUT,
+    WebViewClient.ERROR_IO,
+    WebViewClient.ERROR_FAILED_SSL_HANDSHAKE,
+)
 private const val CHALLENGE_TIMEOUT_SECONDS = 30L
 private const val CLEARANCE_POLL_MILLIS = 500L
 

@@ -1,6 +1,8 @@
 package eu.kanade.presentation.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
@@ -37,12 +40,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.history.HistoryMedia
+import eu.kanade.presentation.more.profile.ProfileAvatar
+import eu.kanade.presentation.more.profile.rememberAniListAccount
+import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
+import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.tachiyomi.data.home.AniListMedia
 import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel
 import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel.ContinueEntry
@@ -62,6 +72,7 @@ import mihon.core.navigation.GlobalMangaSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.UpcomingAnimeRoute
+import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.PullRefresh
@@ -79,6 +90,7 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val navigator = LocalNavigator.current
+    val twoPane = isTabletUi()
     val resultEventBus = LocalResultEventBus.current
     val state by screenModel.state.collectAsState()
     val listState = rememberLazyListState()
@@ -124,6 +136,7 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
         HomeTopBar(
             onClickSearch = { resultEventBus.sendResult<TabEvent>(TabEvent.Browse()) },
             onClickUpdates = { resultEventBus.sendResult<TabEvent>(TabEvent.Updates) },
+            onClickProfile = { navigator.openSettings(SettingsTrackingScreen, twoPane = twoPane) },
         )
     }
 
@@ -180,16 +193,6 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
                             onOpenTitle = { openTitle(it.media, it.entry.titleId) },
                         )
                     }
-                    section(
-                        titleRes = TLMR.strings.home_upcoming_episodes,
-                        items = content.upcomingEpisodes,
-                        onClickTitle = { navigator.push(UpcomingAnimeRoute) },
-                    ) { items ->
-                        HomeCalendar(
-                            items = items,
-                            onClick = { openTitle(HistoryMedia.Anime, it.anime.id) },
-                        )
-                    }
                     val openUpdates: () -> Unit = { resultEventBus.sendResult<TabEvent>(TabEvent.Updates) }
                     section(TLMR.strings.home_new_episodes, content.newEpisodes, openUpdates) { items ->
                         PosterRow(posters = items.map { it.toPoster { openTitle(HistoryMedia.Anime, it.titleId) } })
@@ -199,6 +202,16 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
                     }
                     section(TLMR.strings.home_trending_anime, content.charts?.trendingAnime.orEmpty()) { items ->
                         TrendingRow(items = items, onClick = { openChartItem(HistoryMedia.Anime, it) })
+                    }
+                    section(
+                        titleRes = TLMR.strings.home_upcoming_episodes,
+                        items = content.upcomingEpisodes,
+                        onClickTitle = { navigator.push(UpcomingAnimeRoute) },
+                    ) { items ->
+                        HomeCalendar(
+                            items = items,
+                            onClick = { openTitle(HistoryMedia.Anime, it.anime.id) },
+                        )
                     }
                     section(TLMR.strings.home_coming_soon, content.charts?.upcomingAnime.orEmpty()) { items ->
                         PosterRow(posters = items.map { it.toPoster { openChartItem(HistoryMedia.Anime, it) } })
@@ -248,18 +261,39 @@ private fun <T> LazyListScope.section(
 private fun HomeTopBar(
     onClickSearch: () -> Unit,
     onClickUpdates: () -> Unit,
+    onClickProfile: () -> Unit,
 ) {
+    val account by rememberAniListAccount()
     Row(
         modifier = Modifier
             .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = homeGreeting(),
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onClickProfile)
+                .padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ProfileAvatar(account = account, size = 40.dp)
+            Column {
+                Text(
+                    text = homeGreeting(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = account?.name ?: stringResource(TLMR.strings.profile_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
         FilledTonalIconButton(onClick = onClickSearch) {
             Icon(
                 imageVector = Icons.Default.Search,

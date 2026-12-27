@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.core.common
 
 object Constants {
-    const val URL_HELP_UPCOMING = "https://aniyomi.org/docs/faq/updates/upcoming"
-
     const val MANGA_EXTRA = "manga"
 
     const val ANIME_EXTRA = "anime"

@@ -12,6 +12,7 @@ import eu.kanade.domain.history.HistoryEntry
 import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.domain.history.HistoryProgress
 import eu.kanade.domain.history.toHistoryEntry
+import eu.kanade.tachiyomi.data.anilist.AiringTimes
 import eu.kanade.tachiyomi.data.home.AniListCharts
 import eu.kanade.tachiyomi.data.home.AniListChartsData
 import eu.kanade.tachiyomi.data.home.AniListMedia
@@ -40,6 +41,7 @@ import kotlinx.datetime.todayIn
 import mihon.domain.calendar.DAYS_PER_WEEK
 import mihon.domain.upcoming.anime.interactor.GetUpcomingAnime
 import mihon.domain.upcoming.anime.model.UpcomingAnime
+import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.category.anime.interactor.GetAnimeCategories
 import tachiyomi.domain.category.manga.interactor.GetMangaCategories
@@ -79,6 +81,7 @@ class HomeFeedScreenModel(
     private val getNextEpisodes: GetNextEpisodes,
     private val getNextChapters: GetNextChapters,
     private val aniListCharts: AniListCharts,
+    private val airingTimes: AiringTimes,
     private val getUpcomingAnime: GetUpcomingAnime,
     upcomingPreferences: UpcomingPreferences,
 ) : ViewModel() {
@@ -179,6 +182,7 @@ class HomeFeedScreenModel(
 
     init {
         loadCharts(forceRefresh = false)
+        viewModelScope.launchIO { airingTimes.update() }
     }
 
     private fun loadCharts(forceRefresh: Boolean) {

@@ -6,10 +6,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,42 +25,45 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.model.EntryLayout
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Lets the user pick the look of the anime and manga pages from two small drawings of it. */
+/** Lets the user pick the look of the anime and manga pages from two small drawings next to the title. */
 @Composable
 internal fun EntryLayoutPreferenceWidget(
     value: EntryLayout,
     onItemClick: (EntryLayout) -> Unit,
 ) {
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = PrefsHorizontalPadding, vertical = PrefsVerticalPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = PrefsHorizontalPadding, vertical = 12.dp)
+            .selectableGroup(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text = stringResource(TLMR.strings.pref_entry_layout),
-            style = MaterialTheme.typography.titleLarge,
-            fontSize = TitleFontSize,
-        )
-        Row(
-            modifier = Modifier.selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            EntryLayout.entries.forEach { layout ->
-                EntryLayoutOption(
-                    layout = layout,
-                    selected = layout == value,
-                    onClick = { onItemClick(layout) },
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .widthIn(max = 160.dp),
-                )
-            }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(TLMR.strings.pref_entry_layout),
+                style = MaterialTheme.typography.titleLarge,
+                fontSize = TitleFontSize,
+            )
+            Text(
+                text = stringResource(value.titleRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        EntryLayout.entries.forEach { layout ->
+            EntryLayoutOption(
+                layout = layout,
+                selected = layout == value,
+                onClick = { onItemClick(layout) },
+            )
         }
     }
 }
@@ -71,10 +73,10 @@ private fun EntryLayoutOption(
     layout: EntryLayout,
     selected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(12.dp)
+    val name = stringResource(layout.titleRes)
     val preview = PreviewColors(
         artwork = colors.tertiary,
         page = colors.background,
@@ -82,39 +84,27 @@ private fun EntryLayoutOption(
         card = colors.surfaceContainerHigh,
         accent = colors.primary,
     )
-    Column(
-        modifier = modifier
+    Canvas(
+        modifier = Modifier
+            .size(width = 56.dp, height = 88.dp)
             .clip(shape)
             .selectable(
                 selected = selected,
                 role = Role.RadioButton,
                 onClick = onClick,
+            )
+            .semantics { contentDescription = name }
+            .background(colors.background)
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) colors.primary else colors.outlineVariant,
+                shape = shape,
             ),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(0.64f)
-                .clip(shape)
-                .background(colors.background)
-                .border(
-                    width = if (selected) 3.dp else 1.dp,
-                    color = if (selected) colors.primary else colors.outlineVariant,
-                    shape = shape,
-                ),
-        ) {
-            when (layout) {
-                EntryLayout.NEW -> drawNewLayout(preview)
-                EntryLayout.CLASSIC -> drawClassicLayout(preview)
-            }
+        when (layout) {
+            EntryLayout.NEW -> drawNewLayout(preview)
+            EntryLayout.CLASSIC -> drawClassicLayout(preview)
         }
-        Text(
-            text = stringResource(layout.titleRes),
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) colors.primary else colors.onSurfaceVariant,
-            modifier = Modifier.padding(vertical = 8.dp),
-        )
     }
 }
 

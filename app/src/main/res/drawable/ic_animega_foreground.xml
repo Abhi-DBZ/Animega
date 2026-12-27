@@ -7,7 +7,8 @@
         android:pivotX="54"
         android:pivotY="54"
         android:scaleX="1"
-        android:scaleY="1">
+        android:scaleY="1"
+        android:translateY="-2.5">
         <path
             android:pathData="M38.5,68.5L54,39.5L69.5,68.5"
             android:strokeWidth="9.5"

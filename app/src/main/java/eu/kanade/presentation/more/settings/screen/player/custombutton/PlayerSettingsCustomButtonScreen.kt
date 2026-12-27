@@ -5,7 +5,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.util.fastMap
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.screen.player.custombutton.components.CustomButtonCreateDialog
@@ -23,7 +22,6 @@ import tachiyomi.presentation.core.screens.LoadingScreen
 fun PlayerSettingsCustomButtonScreen() {
     val context = LocalContext.current
     val navigator = LocalNavigator.current
-    val uriHandler = LocalUriHandler.current
     val screenModel = metroViewModel<PlayerSettingsCustomButtonScreenModel>()
 
     val state by screenModel.state.collectAsState()
@@ -37,7 +35,6 @@ fun PlayerSettingsCustomButtonScreen() {
 
     CustomButtonScreen(
         state = successState,
-        onClickFAQ = { uriHandler.openUri("https://aniyomi.org/docs/guides/player-settings/custom-buttons") },
         onClickCreate = { screenModel.showDialog(CustomButtonDialog.Create) },
         onClickPrimary = { screenModel.togglePrimaryButton(it) },
         onClickEdit = { screenModel.showDialog(CustomButtonDialog.Edit(it)) },

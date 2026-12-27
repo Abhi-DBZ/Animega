@@ -3,6 +3,7 @@ package mihon.core.navigation
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.presentation.entries.anime.EpisodeOptionsDialogScreen
+import eu.kanade.presentation.more.profile.LinkLibraryScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAppearanceScreen
 import eu.kanade.presentation.more.settings.screen.SettingsBrowseScreen
@@ -283,6 +284,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<StatsRoute> {
         StatsTab()
+    }
+    entry<LinkLibraryRoute> {
+        LinkLibraryScreen()
     }
     entry<LibraryUpdateErrorsRoute> {
         LibraryUpdateErrorsScreen()

@@ -119,9 +119,16 @@ class NetworkHelper(
         }
     }
 
-    val client = clientBuilder
+    val client: OkHttpClient = clientBuilder
         .addInterceptor(
-            CloudflareInterceptor(context, cookieJar, preferences, scope) { defaultUserAgentProvider() },
+            CloudflareInterceptor(
+                context = context,
+                cookieManager = cookieJar,
+                preferences = preferences,
+                closeIdleConnections = { client.connectionPool.evictAll() },
+                scope = scope,
+                defaultUserAgentProvider = { defaultUserAgentProvider() },
+            ),
         )
         .build()
 

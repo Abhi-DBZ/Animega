@@ -68,6 +68,8 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.tachiyomi.App
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
+import eu.kanade.tachiyomi.data.anilist.AniListAccounts
+import eu.kanade.tachiyomi.data.anilist.LibraryLinker
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateJob
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreJob
 import eu.kanade.tachiyomi.data.cache.AnimeBackgroundCache
@@ -318,6 +320,8 @@ interface AppGraph : ViewModelGraph {
     val mangaSourceManager: MangaSourceManager
     val animeSourceManager: AnimeSourceManager
     val trackerManager: TrackerManager
+    val aniListAccounts: AniListAccounts
+    val libraryLinker: LibraryLinker
     val mangaExtensionManager: MangaExtensionManager
     val animeExtensionManager: AnimeExtensionManager
     val chapterCache: ChapterCache

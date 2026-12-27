@@ -34,6 +34,9 @@ data object AnimeDownloadIssuesRoute : NavKey
 data object LibraryUpdateErrorsRoute : NavKey
 
 @Serializable
+data object LinkLibraryRoute : NavKey
+
+@Serializable
 data object StatsRoute : NavKey
 
 @Serializable

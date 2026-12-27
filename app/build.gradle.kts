@@ -28,8 +28,8 @@ android {
     defaultConfig {
         applicationId = "com.abhidbz.animega"
 
-        versionCode = 151
-        versionName = "0.21.5.0"
+        versionCode = 152
+        versionName = "0.21.6.0"
 
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
 
@@ -126,7 +126,6 @@ android {
                 "libavfilter",
                 "libavformat",
                 "libavutil",
-                "libconscrypt_jni",
                 "libc++_shared",
                 "libffmpegkit_abidetect",
                 "libffmpegkit",
@@ -274,7 +273,6 @@ dependencies {
     // Networking
     implementation(libs.bundles.okhttp)
     implementation(libs.okio)
-    implementation(libs.conscrypt) // TLS 1.3 support for Android < 10
 
     // Data serialization (JSON, protobuf, xml)
     implementation(libs.bundles.serialization)
@@ -327,8 +325,6 @@ dependencies {
     implementation(libs.bundles.markdown)
     implementation(libs.materialKolor)
     implementation(libs.androidx.palette)
-    implementation(libs.google.api.services.drive)
-    implementation(libs.google.api.client.oauth)
 
     // Logging
     implementation(libs.logcat)

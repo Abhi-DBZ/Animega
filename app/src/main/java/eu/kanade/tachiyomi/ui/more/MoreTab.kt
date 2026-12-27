@@ -21,6 +21,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.currentNavigationStyle
 import eu.kanade.presentation.more.MoreScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
+import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
 import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.presentation.more.settings.screen.player.openPlayerSettings
 import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadManager
@@ -65,6 +66,7 @@ fun MoreTab() {
         // SY <--
         navStyle = navStyle,
         onClickTab = navigator::push,
+        onClickProfile = { navigator.openSettings(SettingsTrackingScreen, twoPane = twoPane) },
         onClickDownloads = { navigator.push(DownloadedTitlesRoute(anime = true)) },
         onClickDownloadQueue = { navigator.push(DownloadQueueRoute) },
         onClickCategories = { navigator.push(CategoryRoute) },

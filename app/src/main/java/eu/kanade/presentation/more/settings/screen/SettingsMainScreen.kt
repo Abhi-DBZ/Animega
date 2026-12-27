@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.VideoSettings
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -46,10 +47,10 @@ import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Palette
 import mihon.icons.materialsymbols.rounded.Security
 import mihon.icons.materialsymbols.rounded.Storage
-import mihon.icons.materialsymbols.rounded.Sync
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -172,10 +173,17 @@ data object SettingsMainScreen : NavKey {
 
     private val items = listOf(
         Item(
+            titleRes = TLMR.strings.profile_settings_title,
+            subtitleRes = TLMR.strings.profile_settings_summary,
+            icon = Icons.Outlined.Person,
+            screen = SettingsTrackingScreen,
+        ),
+        Item(
             titleRes = MR.strings.pref_category_appearance,
             subtitleRes = MR.strings.pref_appearance_summary,
             icon = MaterialSymbols.Rounded.Palette,
             screen = SettingsAppearanceScreen,
+            startsGroup = true,
         ),
         Item(
             titleRes = MR.strings.pref_category_library,
@@ -201,12 +209,6 @@ data object SettingsMainScreen : NavKey {
             icon = MaterialSymbols.Rounded.Download,
             screen = SettingsDownloadScreen,
             startsGroup = true,
-        ),
-        Item(
-            titleRes = MR.strings.pref_category_tracking,
-            subtitleRes = MR.strings.pref_tracking_summary,
-            icon = MaterialSymbols.Rounded.Sync,
-            screen = SettingsTrackingScreen,
         ),
         Item(
             titleRes = MR.strings.browse,

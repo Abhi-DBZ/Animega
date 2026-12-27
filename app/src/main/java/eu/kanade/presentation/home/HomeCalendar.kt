@@ -39,6 +39,7 @@ import mihon.feature.upcoming.anime.airingTimeOn
 import mihon.feature.upcoming.components.WeekDayCell
 import tachiyomi.domain.entries.anime.model.asAnimeCover
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -112,11 +113,12 @@ internal fun HomeCalendar(
     }
 }
 
-/** "Today • 18:30 • Episode 13" */
+/** "Today • 18:30 • Episode 13". Without an airing time the day is only a guess, and says so. */
 @Composable
 private fun releaseLabel(item: UpcomingAnime, today: LocalDate): String {
     val day = dayLabelText(dayLabel(item.releaseDate, today), DayLabelStyle.Short)
     val time = item.anime.airingTimeOn(item.releaseDate)?.let { timeText(it) }
+        ?: stringResource(TLMR.strings.home_expected)
     val episode = item.episodeNumber?.let { stringResource(AYMR.strings.display_mode_episode, it.toString()) }
     return listOfNotNull(day, time, episode).joinToString(" • ")
 }

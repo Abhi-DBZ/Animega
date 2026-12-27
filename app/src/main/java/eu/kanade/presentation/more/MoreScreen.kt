@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import eu.kanade.domain.ui.model.NavStyle
+import eu.kanade.presentation.more.profile.ProfileCard
 import eu.kanade.presentation.more.settings.widget.MenuItemWidget
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
@@ -69,6 +70,7 @@ fun MoreScreen(
     // SY <--
     navStyle: NavStyle,
     onClickTab: (TopLevelRoute) -> Unit,
+    onClickProfile: () -> Unit,
     onClickDownloads: () -> Unit,
     onClickDownloadQueue: () -> Unit,
     onClickCategories: () -> Unit,
@@ -158,6 +160,12 @@ fun MoreScreen(
                     modifier = Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 16.dp),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
+                )
+            }
+            item {
+                ProfileCard(
+                    onClick = onClickProfile,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                 )
             }
             item {

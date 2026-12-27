@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings.widget
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -16,7 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -27,9 +29,9 @@ import eu.kanade.tachiyomi.data.track.Tracker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.Done
 import mihon.icons.materialsymbols.rounded.Refresh
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -106,15 +108,27 @@ fun TrackingPreferenceWidget(
                         }
                     }
                 }
-                Icon(
-                    imageVector = MaterialSymbols.Rounded.Done,
-                    modifier = Modifier
-                        .padding(4.dp)
-                        .size(32.dp),
-                    tint = Color(0xFF4CAF50),
-                    contentDescription = stringResource(MR.strings.login_success),
-                )
             }
+            LoginState(isLoggedIn = isLoggedIn, onClick = onClick)
         }
     }
+}
+
+@Composable
+private fun LoginState(isLoggedIn: Boolean, onClick: (() -> Unit)?) {
+    val colors = MaterialTheme.colorScheme
+    Text(
+        text = if (isLoggedIn) {
+            stringResource(TLMR.strings.profile_account_connected)
+        } else {
+            stringResource(MR.strings.login)
+        },
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(if (isLoggedIn) colors.secondaryContainer else colors.primary)
+            .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        style = MaterialTheme.typography.labelLarge,
+        color = if (isLoggedIn) colors.onSecondaryContainer else colors.onPrimary,
+    )
 }

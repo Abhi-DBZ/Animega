@@ -37,7 +37,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -52,12 +54,10 @@ import eu.kanade.presentation.history.continueActionLabel
 import eu.kanade.presentation.history.continueTitle
 import eu.kanade.presentation.history.itemLabel
 import eu.kanade.presentation.history.progressLabel
-import eu.kanade.presentation.util.formatEpisodeNumber
 import eu.kanade.tachiyomi.data.home.AniListMedia
 import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel.ContinueEntry
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
-import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -80,7 +80,8 @@ internal fun HomeHero(
             contentDescription = null,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(HERO_ARTWORK_HEIGHT),
+                .height(HERO_ARTWORK_HEIGHT)
+                .blur(HERO_ARTWORK_BLUR),
             contentScale = ContentScale.Crop,
         )
         Box(
@@ -89,8 +90,8 @@ internal fun HomeHero(
                 .height(HERO_ARTWORK_HEIGHT)
                 .background(
                     Brush.verticalGradient(
-                        0f to surface.copy(alpha = 0.55f),
-                        0.35f to surface.copy(alpha = 0.2f),
+                        0f to surface.copy(alpha = 0.65f),
+                        0.35f to surface.copy(alpha = 0.45f),
                         1f to surface,
                     ),
                 ),
@@ -105,9 +106,11 @@ internal fun HomeHero(
             ) {
                 ItemCover.Book(
                     data = entry.coverData,
-                    modifier = Modifier.width(116.dp),
+                    modifier = Modifier
+                        .width(124.dp)
+                        .shadow(elevation = 16.dp, shape = HeroCoverShape),
                     contentDescription = entry.title,
-                    shape = RoundedCornerShape(22.dp),
+                    shape = HeroCoverShape,
                     onClick = onOpenTitle,
                 )
                 Column(
@@ -159,7 +162,9 @@ internal fun HomeHero(
                     Icon(imageVector = media.icon, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = resumeLabel(item),
+                        text = stringResource(
+                            if (entry.progress != null) MR.strings.action_resume else MR.strings.action_start,
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -436,20 +441,6 @@ private fun progressLine(item: ContinueEntry): String {
     ).joinToString(" • ")
 }
 
-@Composable
-private fun resumeLabel(item: ContinueEntry): String {
-    if (!item.entry.hasNumber) return item.media.continueActionLabel()
-    val number = formatEpisodeNumber(item.entry.number)
-    val isStarted = item.entry.progress != null
-    return stringResource(
-        when (item.media) {
-            HistoryMedia.Anime -> if (isStarted) TLMR.strings.home_resume_episode else TLMR.strings.home_play_episode
-            HistoryMedia.Manga -> if (isStarted) TLMR.strings.home_resume_chapter else TLMR.strings.home_read_chapter
-        },
-        number,
-    )
-}
-
 /** "Episode 8 • In 2 days" */
 @Composable
 private fun airingLabel(airing: AniListMedia.AiringEpisode): String {
@@ -461,3 +452,7 @@ private fun airingLabel(airing: AniListMedia.AiringEpisode): String {
 }
 
 private val HERO_ARTWORK_HEIGHT = 300.dp
+
+/** Soft enough for the cover in front to stand out. Only drawn from Android 12 on. */
+private val HERO_ARTWORK_BLUR = 14.dp
+private val HeroCoverShape = RoundedCornerShape(22.dp)
