@@ -1,175 +1,463 @@
 package eu.kanade.presentation.home
 
+import android.text.format.DateUtils
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.kanade.domain.history.HistoryEntry
+import coil3.compose.AsyncImage
 import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.presentation.entries.components.ItemCover
 import eu.kanade.presentation.history.continueActionLabel
+import eu.kanade.presentation.history.continueTitle
 import eu.kanade.presentation.history.itemLabel
 import eu.kanade.presentation.history.progressLabel
-import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel
+import eu.kanade.presentation.util.formatEpisodeNumber
+import eu.kanade.tachiyomi.data.home.AniListMedia
+import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel.ContinueEntry
+import tachiyomi.i18n.MR
+import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
-
-@Composable
-internal fun HomeSectionHeader(title: String) {
-    Text(
-        text = title,
-        modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 12.dp),
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold,
-    )
-}
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 
 /**
- * One title to continue with. The card resumes it, its cover opens the title's page.
+ * What was watched or read last: its artwork behind the cover, with a button to go on.
  */
 @Composable
-internal fun ContinueRow(
-    media: HistoryMedia,
-    entry: HistoryEntry,
+internal fun HomeHero(
+    item: ContinueEntry,
     onResume: () -> Unit,
     onOpenTitle: () -> Unit,
+    topBar: @Composable () -> Unit,
 ) {
-    Surface(
-        onClick = onResume,
-        modifier = Modifier
-            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Row(
-            modifier = Modifier.padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            ItemCover.Square(
-                data = entry.coverData,
-                modifier = Modifier.size(68.dp),
-                contentDescription = entry.title,
-                shape = RoundedCornerShape(18.dp),
-                onClick = onOpenTitle,
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = entry.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+    val (media, entry) = item
+    val surface = MaterialTheme.colorScheme.surface
+    Box {
+        AsyncImage(
+            model = entry.backdropData ?: entry.coverData,
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(HERO_ARTWORK_HEIGHT),
+            contentScale = ContentScale.Crop,
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(HERO_ARTWORK_HEIGHT)
+                .background(
+                    Brush.verticalGradient(
+                        0f to surface.copy(alpha = 0.55f),
+                        0.35f to surface.copy(alpha = 0.2f),
+                        1f to surface,
+                    ),
+                ),
+        )
+        Column {
+            topBar()
+            Spacer(modifier = Modifier.height(88.dp))
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                ItemCover.Book(
+                    data = entry.coverData,
+                    modifier = Modifier.width(116.dp),
+                    contentDescription = entry.title,
+                    shape = RoundedCornerShape(22.dp),
+                    onClick = onOpenTitle,
                 )
-                Text(
-                    text = listOfNotNull(
-                        media.itemLabel(entry),
-                        entry.progress?.let { media.progressLabel(it) },
-                    ).joinToString(" • "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                entry.progress?.fraction?.let { fraction ->
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        progress = { fraction },
-                        modifier = Modifier.fillMaxWidth(),
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        drawStopIndicator = {},
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(bottom = 12.dp),
+                ) {
+                    Text(
+                        text = media.continueTitle(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
                     )
+                    Text(
+                        text = entry.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = progressLine(item),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    entry.progress?.fraction?.let { fraction ->
+                        LinearProgressIndicator(
+                            progress = { fraction },
+                            modifier = Modifier
+                                .padding(top = 10.dp)
+                                .fillMaxWidth(),
+                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            drawStopIndicator = {},
+                        )
+                    }
                 }
             }
-            val isAnime = media == HistoryMedia.Anime
-            Surface(
-                modifier = Modifier.padding(end = 6.dp),
-                shape = if (isAnime) RoundedCornerShape(15.dp) else CircleShape,
-                color = MaterialTheme.colorScheme.secondaryContainer,
+            Row(
+                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(
-                    imageVector = if (isAnime) Icons.Default.PlayArrow else Icons.Default.Book,
-                    contentDescription = media.continueActionLabel(),
+                Button(
+                    onClick = onResume,
                     modifier = Modifier
-                        .padding(10.dp)
-                        .size(24.dp),
-                )
+                        .weight(1f)
+                        .heightIn(min = 56.dp),
+                ) {
+                    Icon(imageVector = media.icon, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = resumeLabel(item),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                FilledTonalButton(
+                    onClick = onOpenTitle,
+                    modifier = Modifier.heightIn(min = 56.dp),
+                ) {
+                    Text(
+                        text = when (media) {
+                            HistoryMedia.Anime -> stringResource(AYMR.strings.episodes)
+                            HistoryMedia.Manga -> stringResource(MR.strings.chapters)
+                        },
+                    )
+                }
             }
         }
     }
 }
 
 /**
- * Covers of the titles with something new, side by side.
+ * A section title. With [onClick] it leads to everything of that section.
  */
 @Composable
-internal fun NewEntriesRow(
-    entries: List<HomeFeedScreenModel.NewEntry>,
-    onClick: (HomeFeedScreenModel.NewEntry) -> Unit,
+internal fun HomeSectionHeader(
+    title: String,
+    onClick: (() -> Unit)? = null,
+) {
+    Row(
+        modifier = Modifier
+            .padding(top = 12.dp)
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
+        if (onClick != null) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * The other titles to continue with, side by side. Holding one opens the title's page.
+ */
+@Composable
+internal fun ContinueRow(
+    items: List<ContinueEntry>,
+    onResume: (ContinueEntry) -> Unit,
+    onOpenTitle: (ContinueEntry) -> Unit,
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(items = entries, key = { it.titleId }) { entry ->
-            Column(
-                modifier = Modifier
-                    .width(116.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .clickable { onClick(entry) }
-                    .padding(bottom = 4.dp),
+        items(items = items, key = { "${it.media}_${it.entry.titleId}" }) { item ->
+            ArtworkCard(
+                artwork = item.entry.backdropData ?: item.entry.coverData,
+                title = item.entry.title,
+                subtitle = progressLine(item),
+                modifier = Modifier.size(width = 220.dp, height = 124.dp),
+                onClick = { onResume(item) },
+                onLongClick = { onOpenTitle(item) },
+                progress = item.entry.progress?.fraction,
             ) {
-                ItemCover.Book(
-                    data = entry.coverData,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = entry.title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = if (entry.count == 1) {
-                        entry.itemName
-                    } else {
-                        stringResource(TLMR.strings.home_new_count, entry.count)
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Icon(
+                    imageVector = item.media.icon,
+                    contentDescription = item.media.continueActionLabel(),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(10.dp)
+                        .background(Color.Black.copy(alpha = 0.6f), CircleShape)
+                        .padding(8.dp)
+                        .size(20.dp),
+                    tint = Color.White,
                 )
             }
         }
     }
 }
+
+/**
+ * Wide numbered cards for what's popular right now.
+ */
+@Composable
+internal fun TrendingRow(
+    items: List<AniListMedia>,
+    onClick: (AniListMedia) -> Unit,
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        itemsIndexed(items = items, key = { _, item -> item.id }) { index, item ->
+            ArtworkCard(
+                artwork = item.bannerImage ?: item.coverUrl,
+                title = item.title,
+                subtitle = item.nextAiringEpisode?.let { airingLabel(it) },
+                modifier = Modifier.size(width = 280.dp, height = 144.dp),
+                onClick = { onClick(item) },
+            ) {
+                Text(
+                    text = (index + 1).toString(),
+                    modifier = Modifier
+                        .padding(12.dp)
+                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Covers side by side, each with a title and what's new about it.
+ */
+@Composable
+internal fun PosterRow(posters: List<Poster>) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(items = posters, key = { it.id }) { poster ->
+            Column(
+                modifier = Modifier
+                    .width(116.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .clickable(onClick = poster.onClick)
+                    .padding(bottom = 4.dp),
+            ) {
+                ItemCover.Book(
+                    data = poster.cover,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = poster.title,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (poster.subtitle != null) {
+                    Text(
+                        text = poster.subtitle,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+internal data class Poster(
+    val id: Long,
+    val title: String,
+    val subtitle: String?,
+    val cover: Any?,
+    val onClick: () -> Unit,
+)
+
+/** "Jul 2027", or only the year if that's all that is known. */
+@Composable
+internal fun startLabel(date: AniListMedia.StartDate?): String? {
+    val year = date?.year ?: return null
+    val month = date.month ?: return year.toString()
+    return remember(year, month) {
+        YearMonth.of(year, month).format(DateTimeFormatter.ofPattern("LLL yyyy"))
+    }
+}
+
+/** A picture with its text on top of it. */
+@Composable
+private fun ArtworkCard(
+    artwork: Any?,
+    title: String,
+    subtitle: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    progress: Float? = null,
+    badge: @Composable BoxScope.() -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .combinedClickable(onLongClick = onLongClick, onClick = onClick),
+    ) {
+        AsyncImage(
+            model = artwork,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0.25f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.85f),
+                    ),
+                ),
+        )
+        badge()
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.8f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (progress != null) {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .fillMaxWidth(),
+                    trackColor = Color.White.copy(alpha = 0.3f),
+                    drawStopIndicator = {},
+                )
+            }
+        }
+    }
+}
+
+private val HistoryMedia.icon: ImageVector
+    get() = when (this) {
+        HistoryMedia.Anime -> Icons.Default.PlayArrow
+        HistoryMedia.Manga -> Icons.Default.Book
+    }
+
+/** "Episode 14 • 12 min left" */
+@Composable
+private fun progressLine(item: ContinueEntry): String {
+    return listOfNotNull(
+        item.media.itemLabel(item.entry),
+        item.entry.progress?.let { item.media.progressLabel(it) },
+    ).joinToString(" • ")
+}
+
+@Composable
+private fun resumeLabel(item: ContinueEntry): String {
+    if (!item.entry.hasNumber) return item.media.continueActionLabel()
+    val number = formatEpisodeNumber(item.entry.number)
+    val isStarted = item.entry.progress != null
+    return stringResource(
+        when (item.media) {
+            HistoryMedia.Anime -> if (isStarted) TLMR.strings.home_resume_episode else TLMR.strings.home_play_episode
+            HistoryMedia.Manga -> if (isStarted) TLMR.strings.home_resume_chapter else TLMR.strings.home_read_chapter
+        },
+        number,
+    )
+}
+
+/** "Episode 8 • In 2 days" */
+@Composable
+private fun airingLabel(airing: AniListMedia.AiringEpisode): String {
+    val time = remember(airing.airingAt) {
+        val now = System.currentTimeMillis()
+        DateUtils.getRelativeTimeSpanString(airing.airingAt * 1000, now, DateUtils.MINUTE_IN_MILLIS).toString()
+    }
+    return "${stringResource(AYMR.strings.display_mode_episode, airing.episode.toString())} • $time"
+}
+
+private val HERO_ARTWORK_HEIGHT = 340.dp

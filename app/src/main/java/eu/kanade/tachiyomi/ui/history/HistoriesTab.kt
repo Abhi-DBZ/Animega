@@ -18,7 +18,6 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.domain.history.pageDistance
 import eu.kanade.domain.history.pagerBlend
-import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.domain.ui.model.currentNavigationStyle
 import eu.kanade.presentation.components.MediaSegment
 import eu.kanade.presentation.components.TabbedScreen
@@ -31,6 +30,7 @@ import eu.kanade.tachiyomi.ui.history.anime.AnimeHistoryViewModel
 import eu.kanade.tachiyomi.ui.history.anime.animeHistoryTab
 import eu.kanade.tachiyomi.ui.history.manga.MangaHistoryViewModel
 import eu.kanade.tachiyomi.ui.history.manga.mangaHistoryTab
+import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR
@@ -38,7 +38,7 @@ import tachiyomi.i18n.MR
 @Composable
 fun HistoriesTab() {
     val context = LocalContext.current
-    val fromMore = currentNavigationStyle() == NavStyle.MOVE_HISTORY_TO_MORE
+    val fromMore = TopLevelRoute.History in currentNavigationStyle().moreTabs
     // Hoisted for history tab's search bar
     val mangaHistoryViewModel = metroViewModel<MangaHistoryViewModel>()
     val mangaHistoryState by mangaHistoryViewModel.state.collectAsStateWithLifecycle()

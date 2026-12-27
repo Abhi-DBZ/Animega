@@ -115,6 +115,7 @@ fun EntryProviderScope<NavKey>.appEntries() {
                 url = route.url,
                 initialTitle = route.initialTitle,
                 sourceId = route.sourceId,
+                closeWhenCleared = route.closeWhenCleared,
             )
         }
     }

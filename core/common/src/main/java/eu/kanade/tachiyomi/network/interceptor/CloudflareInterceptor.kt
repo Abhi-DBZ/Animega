@@ -298,4 +298,10 @@ private val COOKIE_NAMES = listOf("cf_clearance")
 
 // TLMR -->
 class CloudflareBypassException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
+
+/** Whether this comes from a Cloudflare check that has to be passed on the web page itself. */
+val Throwable.needsCloudflareCheck: Boolean
+    get() = generateSequence(this) { it.cause }.take(MAX_CAUSES).any { it is CloudflareBypassException }
+
+private const val MAX_CAUSES = 10
 // <-- TLMR

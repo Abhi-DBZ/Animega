@@ -9,20 +9,29 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.domain.history.HistoryEntry
+import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.domain.history.HistoryProgress
 import eu.kanade.domain.history.toHistoryEntry
+import eu.kanade.tachiyomi.data.home.AniListCharts
+import eu.kanade.tachiyomi.data.home.AniListChartsData
+import eu.kanade.tachiyomi.data.home.AniListMedia
 import eu.kanade.tachiyomi.data.library.anime.AnimeLibraryUpdateJob
 import eu.kanade.tachiyomi.data.library.manga.MangaLibraryUpdateJob
 import eu.kanade.tachiyomi.ui.library.SecretCategoryFilter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.category.anime.interactor.GetAnimeCategories
 import tachiyomi.domain.category.manga.interactor.GetMangaCategories
 import tachiyomi.domain.category.model.Category
@@ -38,7 +47,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 
-private const val CONTINUE_LIMIT = 3
+private const val CONTINUE_LIMIT = 6
 private const val NEW_LIMIT = 20
 
 /** Titles looked at to fill the rows to continue with, as those without anything left are skipped. */
@@ -55,10 +64,11 @@ class HomeFeedScreenModel(
     getMangaUpdates: GetMangaUpdates,
     getAnimeCategories: GetAnimeCategories,
     getMangaCategories: GetMangaCategories,
-    getLibraryAnime: GetLibraryAnime,
-    getLibraryManga: GetLibraryManga,
+    private val getLibraryAnime: GetLibraryAnime,
+    private val getLibraryManga: GetLibraryManga,
     private val getNextEpisodes: GetNextEpisodes,
     private val getNextChapters: GetNextChapters,
+    private val aniListCharts: AniListCharts,
 ) : ViewModel() {
 
     private val secretAnime = combine(getAnimeCategories.subscribe(), getLibraryAnime.subscribe()) { categories, rows ->
@@ -118,13 +128,55 @@ class HomeFeedScreenModel(
             .take(NEW_LIMIT)
     }
 
-    /** Null until everything is loaded. */
-    val state: StateFlow<State?> = combine(continueAnime, continueManga, newEpisodes, newChapters, ::State)
+    private val charts = MutableStateFlow<AniListChartsData?>(null)
+
+    /** Null until the library is loaded. The charts are added once they're there. */
+    val state: StateFlow<State?> = combine(
+        continueAnime.map { rows -> rows.map { ContinueEntry(HistoryMedia.Anime, it) } },
+        continueManga.map { rows -> rows.map { ContinueEntry(HistoryMedia.Manga, it) } },
+        newEpisodes,
+        newChapters,
+        charts,
+    ) { anime, manga, episodes, chapters, aniList ->
+        State(
+            continueEntries = (anime + manga).sortedByDescending { it.entry.viewedAt },
+            newEpisodes = episodes,
+            newChapters = chapters,
+            charts = aniList,
+        )
+    }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
+    init {
+        loadCharts(forceRefresh = false)
+    }
+
+    private fun loadCharts(forceRefresh: Boolean) {
+        viewModelScope.launch {
+            aniListCharts.get(forceRefresh)?.let { charts.value = it }
+        }
+    }
+
+    /** The anime or manga of the library that [item] is about, or null. Secret ones don't count. */
+    suspend fun findInLibrary(media: HistoryMedia, item: AniListMedia): Long? = withIOContext {
+        fun matches(title: String) = item.allTitles.any { it.equals(title, ignoreCase = true) }
+        when (media) {
+            HistoryMedia.Anime -> {
+                val secret = secretAnime.first()
+                getLibraryAnime.await().firstOrNull { it.id !in secret && matches(it.anime.title) }?.id
+            }
+
+            HistoryMedia.Manga -> {
+                val secret = secretManga.first()
+                getLibraryManga.await().firstOrNull { it.id !in secret && matches(it.manga.title) }?.id
+            }
+        }
+    }
+
     /** Looks for new episodes and chapters. Returns false if that's already going on. */
     fun updateLibrary(): Boolean {
+        loadCharts(forceRefresh = true)
         val anime = AnimeLibraryUpdateJob.startNow(context)
         val manga = MangaLibraryUpdateJob.startNow(context)
         return anime || manga
@@ -180,15 +232,18 @@ class HomeFeedScreenModel(
         return rows.mapTo(HashSet(), entryId) - shown.mapTo(HashSet(), entryId)
     }
 
+    /** @property continueEntries what was watched and read last, newest first. */
     data class State(
-        val continueAnime: List<HistoryEntry>,
-        val continueManga: List<HistoryEntry>,
+        val continueEntries: List<ContinueEntry>,
         val newEpisodes: List<NewEntry>,
         val newChapters: List<NewEntry>,
+        val charts: AniListChartsData?,
     ) {
         val isEmpty: Boolean
-            get() = continueAnime.isEmpty() && continueManga.isEmpty() && newEpisodes.isEmpty() && newChapters.isEmpty()
+            get() = continueEntries.isEmpty() && newEpisodes.isEmpty() && newChapters.isEmpty() && charts == null
     }
+
+    data class ContinueEntry(val media: HistoryMedia, val entry: HistoryEntry)
 
     /**
      * An anime or manga of the library with something new.

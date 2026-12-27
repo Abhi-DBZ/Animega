@@ -5,7 +5,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.domain.ui.model.currentNavigationStyle
 import eu.kanade.presentation.components.TabbedScreen
 import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenModel
@@ -22,7 +21,7 @@ import tachiyomi.i18n.MR
 fun UpdatesTab() {
     val context = LocalContext.current
     val navigator = LocalNavigator.current
-    val fromMore = currentNavigationStyle() == NavStyle.MOVE_UPDATES_TO_MORE
+    val fromMore = TopLevelRoute.Updates in currentNavigationStyle().moreTabs
     // KMK -->
     val feedScreenModel = metroViewModel<FeedScreenModel>()
     // KMK <--

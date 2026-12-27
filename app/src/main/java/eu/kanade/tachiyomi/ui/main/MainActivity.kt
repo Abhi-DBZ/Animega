@@ -1036,7 +1036,7 @@ class MainActivity : BaseActivity() {
 }
 
 // Splash screen
-private const val SPLASH_MIN_DURATION = 500 // ms
+private const val SPLASH_MIN_DURATION = 600 // ms, long enough for the logo to draw itself
 private const val SPLASH_MAX_DURATION = 2000 // ms
 private const val SPLASH_EXIT_ANIM_DURATION = 400L // ms
 

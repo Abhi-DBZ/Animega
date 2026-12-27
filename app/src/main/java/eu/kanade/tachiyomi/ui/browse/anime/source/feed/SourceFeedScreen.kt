@@ -24,8 +24,10 @@ import eu.kanade.presentation.browse.components.FeedActionsDialog
 import eu.kanade.presentation.browse.components.FeedSortAlphabeticallyDialog
 import eu.kanade.presentation.browse.components.SourceFeedAddDialog
 import eu.kanade.presentation.browse.components.SourceFeedDeleteDialog
+import eu.kanade.presentation.browse.components.rememberCloudflareCheck
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
+import eu.kanade.tachiyomi.network.interceptor.needsCloudflareCheck
 import eu.kanade.tachiyomi.source.anime.isLocalOrStub
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.SourceFilterAnimeDialog
 import eu.kanade.tachiyomi.util.system.toast
@@ -85,6 +87,29 @@ fun SourceFeedScreen(sourceId: Long) {
             if (screenModel.state.value.errors.isNotEmpty()) screenModel.refresh()
         }
     }
+
+    val httpSource = screenModel.source as? AnimeHttpSource
+    val openWebView = { closeWhenCleared: Boolean ->
+        if (httpSource != null) {
+            navigator.push(
+                WebViewRoute(
+                    url = httpSource.baseUrl,
+                    initialTitle = httpSource.name,
+                    sourceId = httpSource.id,
+                    closeWhenCleared = closeWhenCleared,
+                ),
+            )
+        }
+    }
+    // Waits for every row, as the ones still loading try to pass the check on their own
+    val needsCloudflareCheck = httpSource != null && !state.isRefreshing &&
+        state.items.none { it.results == null } &&
+        state.errors.values.any { it.needsCloudflareCheck }
+    val openCloudflareCheck = rememberCloudflareCheck(
+        isNeeded = needsCloudflareCheck,
+        onOpen = { openWebView(true) },
+        onRetry = screenModel::refresh,
+    )
 
     val showingFeedOrderScreen = rememberSaveable { mutableStateOf(false) }
 
@@ -146,16 +171,13 @@ fun SourceFeedScreen(sourceId: Long) {
                 // KMK -->
                 navigateUp = { navigator.pop() },
                 onWebViewClick = {
-                    val source = screenModel.source as AnimeHttpSource
-                    openedWebView = true
-                    navigator.push(
-                        WebViewRoute(
-                            url = source.baseUrl,
-                            initialTitle = source.name,
-                            sourceId = source.id,
-                        ),
-                    )
-                }.takeIf { screenModel.source is AnimeHttpSource },
+                    if (needsCloudflareCheck) {
+                        openCloudflareCheck()
+                    } else {
+                        openedWebView = true
+                        openWebView(false)
+                    }
+                }.takeIf { httpSource != null },
                 onSourceSettingClick = {
                     val dummy = ModelSource(
                         sourceId,

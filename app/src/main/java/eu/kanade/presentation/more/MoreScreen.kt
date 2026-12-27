@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CollectionsBookmark
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.SyncProblem
 import androidx.compose.material.icons.outlined.VideoSettings
@@ -35,6 +38,7 @@ import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.presentation.more.settings.widget.MenuItemWidget
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.common.Constants
+import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
@@ -68,7 +72,7 @@ fun MoreScreen(
     showNavHistory: Boolean,
     // SY <--
     navStyle: NavStyle,
-    onClickAlt: () -> Unit,
+    onClickTab: (TopLevelRoute) -> Unit,
     onClickDownloads: () -> Unit,
     onClickDownloadQueue: () -> Unit,
     onClickCategories: () -> Unit,
@@ -85,16 +89,14 @@ fun MoreScreen(
     val uriHandler = LocalUriHandler.current
 
     val groups = listOf(
-        listOfNotNull(
-            navStyle.moreTab?.let { tab ->
-                navStyle.moreIcon?.let { icon ->
-                    MenuEntry(
-                        title = tab.options(isSelected = false).title,
-                        icon = icon,
-                        onClick = onClickAlt,
-                    )
-                }
-            },
+        navStyle.moreTabs.map { tab ->
+            MenuEntry(
+                title = tab.options(isSelected = false).title,
+                icon = tab.menuIcon(),
+                onClick = { onClickTab(tab) },
+            )
+        },
+        listOf(
             MenuEntry(
                 title = stringResource(TLMR.strings.downloads_library_title),
                 subtitle = stringResource(TLMR.strings.downloads_more_summary),
@@ -205,7 +207,6 @@ fun MoreScreen(
                         title = entry.title,
                         subtitle = entry.subtitle,
                         icon = entry.icon,
-                        index = index,
                         isFirst = index == 0,
                         isLast = isLast,
                         onClick = entry.onClick,
@@ -223,6 +224,14 @@ private data class MenuEntry(
     val onClick: () -> Unit,
     val subtitle: String? = null,
 )
+
+@Composable
+private fun TopLevelRoute.menuIcon(): ImageVector = when (this) {
+    TopLevelRoute.MangaLibrary -> Icons.Outlined.CollectionsBookmark
+    TopLevelRoute.Updates -> ImageVector.vectorResource(R.drawable.ic_updates_outline_24dp)
+    TopLevelRoute.History -> Icons.Outlined.History
+    else -> Icons.Outlined.Explore
+}
 
 /**
  * A mode of the whole app, filled with colour while it's on.

@@ -12,11 +12,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import eu.kanade.presentation.browse.components.rememberCloudflareCheck
 import eu.kanade.presentation.browse.manga.components.BrowseMangaSourceComfortableGrid
 import eu.kanade.presentation.browse.manga.components.BrowseMangaSourceCompactGrid
 import eu.kanade.presentation.browse.manga.components.BrowseMangaSourceList
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.formattedMessage
+import eu.kanade.tachiyomi.network.interceptor.needsCloudflareCheck
 import eu.kanade.tachiyomi.source.MangaSource
 import kotlinx.coroutines.flow.StateFlow
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -50,6 +52,7 @@ fun BrowseSourceContent(
     onLocalSourceHelpClick: () -> Unit,
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
+    onCloudflareCheck: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
 
@@ -59,6 +62,14 @@ fun BrowseSourceContent(
     val getErrorMessage: (LoadState.Error) -> String = { state ->
         with(context) { state.error.formattedMessage }
     }
+
+    val needsCloudflareCheck = onCloudflareCheck != null &&
+        (errorState as? LoadState.Error)?.error?.needsCloudflareCheck == true
+    val openCloudflareCheck = rememberCloudflareCheck(
+        isNeeded = needsCloudflareCheck,
+        onOpen = { onCloudflareCheck?.invoke() },
+        onRetry = mangaList::retry,
+    )
 
     LaunchedEffect(errorState) {
         if (mangaList.itemCount > 0 && errorState != null && errorState is LoadState.Error) {
@@ -96,7 +107,7 @@ fun BrowseSourceContent(
                     EmptyScreenAction(
                         stringRes = MR.strings.action_open_in_web_view,
                         icon = MaterialSymbols.Rounded.Public,
-                        onClick = onWebViewClick,
+                        onClick = if (needsCloudflareCheck) openCloudflareCheck else onWebViewClick,
                     ),
                     EmptyScreenAction(
                         stringRes = MR.strings.label_help,

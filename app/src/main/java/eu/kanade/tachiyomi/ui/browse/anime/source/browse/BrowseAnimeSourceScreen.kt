@@ -136,16 +136,18 @@ fun BrowseAnimeSourceScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val onHelpClick = { uriHandler.openUri(LocalAnimeSource.HELP_URL) }
-    val onWebViewClick = f@{
+    val openWebView = f@{ closeWhenCleared: Boolean ->
         val source = viewModel.source as? AnimeHttpSource ?: return@f
         navigator.push(
             WebViewRoute(
                 url = source.getHomeUrl(),
                 initialTitle = source.name,
                 sourceId = source.id,
+                closeWhenCleared = closeWhenCleared,
             ),
         )
     }
+    val onWebViewClick = { openWebView(false) }
 
     var assistUrl by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(viewModel.source) {
@@ -299,6 +301,7 @@ fun BrowseAnimeSourceScreen(
             snackbarHostState = snackbarHostState,
             contentPadding = paddingValues,
             onWebViewClick = onWebViewClick,
+            onCloudflareCheck = { openWebView(true) },
             onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
             onLocalAnimeSourceHelpClick = onHelpClick,
             onAnimeClick = { navigator.push(AnimeRoute(it.id, true)) },

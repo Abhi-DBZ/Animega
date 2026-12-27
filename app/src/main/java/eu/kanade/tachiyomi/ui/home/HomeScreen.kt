@@ -244,7 +244,7 @@ fun HomeScreen() {
         } else {
             configuredTab
         }
-        if (resolved == navStyle.moreTab) {
+        if (resolved in navStyle.moreTabs) {
             if (showHomeTab) TopLevelRoute.Home else TopLevelRoute.AnimeLibrary
         } else {
             resolved
@@ -293,13 +293,14 @@ fun HomeScreen() {
                         }
 
                         AnimatedVisibility(
-                            visible = bottomNavVisible && tabNavigator.current != navStyle.moreTab,
+                            visible = bottomNavVisible && tabNavigator.current !in navStyle.moreTabs,
                             enter = expandVertically(),
                             exit = shrinkVertically(),
                         ) {
                             HomeBottomBar(
                                 tabs = navStyle.tabs.fastFilter { it.isEnabled() },
                                 tabNavigator = tabNavigator,
+                                alwaysShowLabel = alwaysShowLabel,
                             )
                         }
                     }
@@ -383,7 +384,10 @@ fun HomeScreen() {
 
             is TabEvent.More -> TopLevelRoute.More
         }
-        tabNavigator.replaceAll(route)
+        // Without a place in the bar these open on top of the current tab, like from More
+        val opensOnTop = (route == TopLevelRoute.Updates || route == TopLevelRoute.History) &&
+            route in navStyle.moreTabs
+        if (opensOnTop) navigator.push(route) else tabNavigator.replaceAll(route)
 
         if (it is TabEvent.AnimeLibrary && it.animeIdToOpen != null) {
             navigator.push(AnimeRoute(it.animeIdToOpen))
@@ -445,6 +449,21 @@ private fun NavigationRailItem(
     )
 }
 
+/** New episodes and chapters since the updates were last opened, or 0 if they shouldn't be shown. */
+@Composable
+internal fun newUpdatesCount(): Int {
+    val context = LocalContext.current
+    val count by produceState(initialValue = 0) {
+        val pref = context.appGraph.libraryPreferences
+        combine(
+            pref.newAnimeUpdatesCount.changes(),
+            pref.newMangaUpdatesCount.changes(),
+        ) { countAnime, countManga -> countAnime + countManga }
+            .collectLatest { value = if (pref.newShowUpdatesCount.get()) it else 0 }
+    }
+    return count
+}
+
 @Composable
 internal fun NavigationIconItem(
     tab: TopLevelRoute,
@@ -455,14 +474,7 @@ internal fun NavigationIconItem(
         badge = {
             when (tab) {
                 TopLevelRoute.Updates -> {
-                    val count by produceState(initialValue = 0) {
-                        val pref = context.appGraph.libraryPreferences
-                        combine(
-                            pref.newAnimeUpdatesCount.changes(),
-                            pref.newMangaUpdatesCount.changes(),
-                        ) { countAnime, countManga -> countAnime + countManga }
-                            .collectLatest { value = if (pref.newShowUpdatesCount.get()) it else 0 }
-                    }
+                    val count = newUpdatesCount()
                     if (count > 0) {
                         Badge {
                             val desc = pluralStringResource(

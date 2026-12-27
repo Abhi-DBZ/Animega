@@ -19,9 +19,11 @@ import androidx.paging.compose.LazyPagingItems
 import eu.kanade.presentation.browse.anime.components.BrowseAnimeSourceComfortableGrid
 import eu.kanade.presentation.browse.anime.components.BrowseAnimeSourceCompactGrid
 import eu.kanade.presentation.browse.anime.components.BrowseAnimeSourceList
+import eu.kanade.presentation.browse.components.rememberCloudflareCheck
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.animesource.AnimeSource
+import eu.kanade.tachiyomi.network.interceptor.needsCloudflareCheck
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.StateFlow
 import tachiyomi.core.common.i18n.stringResource
@@ -51,6 +53,7 @@ fun BrowseAnimeSourceContent(
     onLocalAnimeSourceHelpClick: () -> Unit,
     onAnimeClick: (Anime) -> Unit,
     onAnimeLongClick: (Anime) -> Unit,
+    onCloudflareCheck: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
 
@@ -60,6 +63,14 @@ fun BrowseAnimeSourceContent(
     val getErrorMessage: (LoadState.Error) -> String = { state ->
         with(context) { state.error.formattedMessage }
     }
+
+    val needsCloudflareCheck = onCloudflareCheck != null &&
+        (errorState as? LoadState.Error)?.error?.needsCloudflareCheck == true
+    val openCloudflareCheck = rememberCloudflareCheck(
+        isNeeded = needsCloudflareCheck,
+        onOpen = { onCloudflareCheck?.invoke() },
+        onRetry = animeList::retry,
+    )
 
     LaunchedEffect(errorState) {
         if (animeList.itemCount > 0 && errorState != null && errorState is LoadState.Error) {
@@ -97,7 +108,7 @@ fun BrowseAnimeSourceContent(
                     EmptyScreenAction(
                         stringRes = MR.strings.action_open_in_web_view,
                         icon = Icons.Outlined.Public,
-                        onClick = onWebViewClick,
+                        onClick = if (needsCloudflareCheck) openCloudflareCheck else onWebViewClick,
                     ),
                     EmptyScreenAction(
                         stringRes = MR.strings.label_help,

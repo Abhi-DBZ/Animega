@@ -21,6 +21,7 @@ fun WebViewScreen(
     url: String,
     initialTitle: String? = null,
     sourceId: Long? = null,
+    closeWhenCleared: Boolean = false,
 ) {
     val navigator = LocalNavigator.current
     val assistUrl = LocalAssistUrl.current
@@ -30,6 +31,7 @@ fun WebViewScreen(
         sourceId = sourceId,
         onNavigateUp = { navigator.pop() },
         onUrlChange = { assistUrl(it) },
+        closeWhenCleared = closeWhenCleared,
     )
 }
 
@@ -40,6 +42,7 @@ fun WebViewScreenBody(
     sourceId: Long?,
     onNavigateUp: () -> Unit,
     onUrlChange: (String) -> Unit,
+    closeWhenCleared: Boolean = false,
 ) {
     val context = LocalContext.current
 
@@ -73,5 +76,6 @@ fun WebViewScreenBody(
             viewModel.clearCookies(it)
             context.toast(MR.strings.cookies_cleared)
         },
+        closeWhenCleared = closeWhenCleared,
     )
 }

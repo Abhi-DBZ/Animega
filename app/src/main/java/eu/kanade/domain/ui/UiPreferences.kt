@@ -61,7 +61,10 @@ class UiPreferences(
 
     val startScreen: Preference<StartScreen> = preferenceStore.getEnum("start_screen", StartScreen.HOME)
 
-    val navStyle: Preference<NavStyle> = preferenceStore.getEnum("bottom_rail_nav_style", NavStyle.SHOW_ALL_TABS)
+    val navStyle: Preference<NavStyle> = preferenceStore.getEnum(
+        "bottom_rail_nav_style",
+        NavStyle.MOVE_UPDATES_AND_HISTORY_TO_MORE,
+    )
 
     // SY -->
     val showNavUpdates: Preference<Boolean> = preferenceStore.getBoolean("pref_show_updates_button", true)

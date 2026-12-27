@@ -23,7 +23,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -46,11 +48,64 @@ import mihon.core.navigation.Navigator
 /** How much wider the open tab is than the others, to make room for its label. */
 private const val OPEN_TAB_WEIGHT = 2.5f
 
+/** How many tabs have room for their labels below their icons. */
+private const val MAX_LABELED_TABS = 5
+
 /**
- * A docked bar with room for every tab: only the open one shows its label, beside its icon.
+ * A docked bar for the [tabs].
  */
 @Composable
 internal fun HomeBottomBar(
+    tabs: List<TopLevelRoute>,
+    tabNavigator: Navigator,
+    alwaysShowLabel: Boolean,
+) {
+    if (tabs.size > MAX_LABELED_TABS) {
+        CompactBottomBar(tabs = tabs, tabNavigator = tabNavigator)
+        return
+    }
+    NavigationBar {
+        tabs.fastForEach { tab ->
+            LabeledBottomBarItem(tab = tab, tabNavigator = tabNavigator, alwaysShowLabel = alwaysShowLabel)
+        }
+    }
+}
+
+@Composable
+private fun RowScope.LabeledBottomBarItem(
+    tab: TopLevelRoute,
+    tabNavigator: Navigator,
+    alwaysShowLabel: Boolean,
+) {
+    val resultEventBus = LocalResultEventBus.current
+    val selected = tabNavigator.current == tab
+    val options = tab.options(selected)
+    NavigationBarItem(
+        selected = selected,
+        onClick = {
+            if (selected) {
+                resultEventBus.sendResult(resultKey = tab.reselectEventKey, result = Unit)
+            } else {
+                tabNavigator.replaceAll(tab)
+            }
+        },
+        icon = { NavigationIconItem(tab, options) },
+        label = {
+            Text(
+                text = options.title,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        alwaysShowLabel = alwaysShowLabel,
+    )
+}
+
+/**
+ * Has room for every tab: only the open one shows its label, beside its icon.
+ */
+@Composable
+private fun CompactBottomBar(
     tabs: List<TopLevelRoute>,
     tabNavigator: Navigator,
 ) {

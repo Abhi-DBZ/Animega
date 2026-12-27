@@ -25,7 +25,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.domain.ui.model.currentNavigationStyle
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.category.visualName
@@ -133,7 +132,7 @@ fun MangaLibraryTab() {
         startUpdate(lastUpdatedCategory, checkEveryEntry = true)
     }
 
-    val fromMore = currentNavigationStyle() == NavStyle.MOVE_MANGA_TO_MORE
+    val fromMore = TopLevelRoute.MangaLibrary in currentNavigationStyle().moreTabs
 
     val navigateUp: (() -> Unit)? = if (fromMore) {
         { navigator.pop() }

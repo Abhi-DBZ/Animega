@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
@@ -29,14 +28,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * One row of a menu like More or Settings, drawn as part of a group.
- *
- * @param index only alternates the shape behind the icon.
  */
 @Composable
 internal fun MenuItemWidget(
     title: String,
     icon: ImageVector,
-    index: Int,
     isFirst: Boolean,
     isLast: Boolean,
     onClick: () -> Unit,
@@ -61,7 +57,7 @@ internal fun MenuItemWidget(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Surface(
-                shape = if (index % 2 == 0) CircleShape else RoundedCornerShape(12.dp),
+                shape = CircleShape,
                 color = if (selected) colors.primary else colors.secondaryContainer,
             ) {
                 Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {

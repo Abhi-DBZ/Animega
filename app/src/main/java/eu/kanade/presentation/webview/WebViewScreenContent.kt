@@ -7,6 +7,7 @@ import android.webkit.CookieManager
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.widget.Toast
@@ -85,6 +86,7 @@ fun WebViewScreenContent(
     onClearCookies: (String) -> Unit,
     headers: Map<String, String> = emptyMap(),
     onUrlChange: (String) -> Unit = {},
+    closeWhenCleared: Boolean = false,
 ) {
     val filteredHeaders = remember(headers) {
         headers.filter { (key, value) ->
@@ -143,8 +145,12 @@ fun WebViewScreenContent(
 
     val webClient = remember {
         object : AccompanistWebViewClient() {
+            private var hasFailed = false
+            private var isClosing = false
+
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
+                hasFailed = false
                 url?.let {
                     currentUrl = it
                     onUrlChange(it)
@@ -158,7 +164,16 @@ fun WebViewScreenContent(
                 scope.launch {
                     val html = view.getHtml()
                     showCloudflareHelp = "window._cf_chl_opt" in html || "Ray ID is" in html
+                    if (closeWhenCleared && !showCloudflareHelp && !hasFailed && !isClosing && isActive) {
+                        isClosing = true
+                        onNavigateUp()
+                    }
                 }
+            }
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest?, error: WebResourceError?) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) hasFailed = true
             }
 
             override fun doUpdateVisitedHistory(

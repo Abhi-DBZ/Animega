@@ -116,16 +116,18 @@ fun BrowseMangaSourceScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val onHelpClick = { uriHandler.openUri(LocalMangaSource.HELP_URL) }
-    val onWebViewClick = f@{
+    val openWebView = f@{ closeWhenCleared: Boolean ->
         val httpSource = source as? HttpSource ?: return@f
         navigator.push(
             WebViewRoute(
                 url = httpSource.getHomeUrl(),
                 initialTitle = httpSource.name,
                 sourceId = httpSource.id,
+                closeWhenCleared = closeWhenCleared,
             ),
         )
     }
+    val onWebViewClick = { openWebView(false) }
 
     var assistUrl by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(source) {
@@ -232,6 +234,7 @@ fun BrowseMangaSourceScreen(
             snackbarHostState = snackbarHostState,
             contentPadding = paddingValues,
             onWebViewClick = onWebViewClick,
+            onCloudflareCheck = { openWebView(true) },
             onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
             onLocalSourceHelpClick = onHelpClick,
             onMangaClick = { navigator.push(MangaRoute(it.id, true)) },

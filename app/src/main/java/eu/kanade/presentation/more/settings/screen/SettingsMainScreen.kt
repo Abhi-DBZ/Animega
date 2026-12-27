@@ -140,7 +140,6 @@ data object SettingsMainScreen : NavKey {
                             title = stringResource(item.titleRes),
                             subtitle = item.formatSubtitle(),
                             icon = item.icon,
-                            index = index,
                             isFirst = index == 0 || item.startsGroup,
                             isLast = isLast,
                             selected = indexSelected == index,

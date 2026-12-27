@@ -6,11 +6,13 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object HomeRoute : NavKey
 
+/** @property closeWhenCleared goes back by itself once the page shows no Cloudflare check anymore. */
 @Serializable
 data class WebViewRoute(
     val url: String,
     val initialTitle: String? = null,
     val sourceId: Long? = null,
+    val closeWhenCleared: Boolean = false,
 ) : NavKey
 
 @Serializable
