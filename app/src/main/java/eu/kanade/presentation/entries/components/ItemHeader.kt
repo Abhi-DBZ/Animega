@@ -42,7 +42,7 @@ fun ItemHeader(
                 enabled = enabled,
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp, vertical = if (modern) 12.dp else 4.dp),
+            .padding(horizontal = 16.dp, vertical = if (modern) 8.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(

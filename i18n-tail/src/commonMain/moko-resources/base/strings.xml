@@ -1039,4 +1039,5 @@
     <string name="pref_entry_layout">Page layout</string>
     <string name="entry_layout_new">New</string>
     <string name="entry_layout_classic">Classic</string>
+    <string name="home_upcoming_episodes">Upcoming episodes</string>
 </resources>

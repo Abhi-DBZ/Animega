@@ -97,7 +97,7 @@ internal fun HomeHero(
         )
         Column {
             topBar()
-            Spacer(modifier = Modifier.height(88.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.Bottom,
@@ -352,7 +352,7 @@ internal fun startLabel(date: AniListMedia.StartDate?): String? {
 
 /** A picture with its text on top of it. */
 @Composable
-private fun ArtworkCard(
+internal fun ArtworkCard(
     artwork: Any?,
     title: String,
     subtitle: String?,
@@ -460,4 +460,4 @@ private fun airingLabel(airing: AniListMedia.AiringEpisode): String {
     return "${stringResource(AYMR.strings.display_mode_episode, airing.episode.toString())} • $time"
 }
 
-private val HERO_ARTWORK_HEIGHT = 340.dp
+private val HERO_ARTWORK_HEIGHT = 300.dp

@@ -458,11 +458,7 @@ private fun MangaAndSourceTitlesSmall(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(
-                start = 16.dp,
-                top = appBarPadding + if (modern && !usePanoramaCover) 112.dp else 16.dp,
-                end = 16.dp,
-            ),
+            .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp),
     ) {
         // KMK -->
         if (usePanoramaCover) {
@@ -491,7 +487,7 @@ private fun MangaAndSourceTitlesSmall(
                 // KMK <--
                 ItemCover.Book(
                     modifier = Modifier
-                        .sizeIn(maxWidth = if (modern) 116.dp else 100.dp)
+                        .sizeIn(maxWidth = if (modern) 108.dp else 100.dp)
                         .align(if (topAlignCover) Alignment.Top else Alignment.CenterVertically),
                     data = ImageRequest.Builder(LocalContext.current)
                         .data(manga)

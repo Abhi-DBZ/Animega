@@ -31,6 +31,7 @@ import tachiyomi.i18n.tail.TLMR
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
@@ -48,6 +49,10 @@ class CloudflareInterceptor(
     // Requests to a host share its lock while a challenge is solved under it alone, so concurrent requests wait for
     // one WebView instead of each opening their own
     private val hostLocks = ConcurrentHashMap<String, ReentrantReadWriteLock>()
+
+    // When a challenge of a host last couldn't be solved. The requests that waited for it meanwhile fail with it, as
+    // solving it again for each would get in the way of the user passing it on the web page
+    private val hostFailures = ConcurrentHashMap<String, Long>()
 
     private val listenerScript = """
         addEventListener("message", ({data}) => {
@@ -69,6 +74,7 @@ class CloudflareInterceptor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
+        val startedAt = System.nanoTime()
         val lock = hostLocks.computeIfAbsent(request.url.host) { ReentrantReadWriteLock() }
 
         val (response, clearance) = lock.read {
@@ -83,9 +89,19 @@ class CloudflareInterceptor(
             // Another request may have solved the challenge while this one waited
             if (isCleared(request.url, clearance)) {
                 response.close()
+            } else if (hostFailures[request.url.host]?.let { it - startedAt > 0 } == true) {
+                response.close()
+                throw bypassFailure(
+                    CloudflareBypassException(context.stringResource(TLMR.strings.flare_solver_error_webview)),
+                )
             } else {
                 if (!prepareWebView()) return response
-                solve(request, response, clearance)
+                try {
+                    solve(request, response, clearance)
+                } catch (e: IOException) {
+                    hostFailures[request.url.host] = System.nanoTime()
+                    throw e
+                }
             }
         }
 
@@ -115,10 +131,14 @@ class CloudflareInterceptor(
         // Because OkHttp's enqueue only handles IOExceptions, wrap the exception so that
         // we don't crash the entire app
         catch (e: CloudflareBypassException) {
-            throw IOException(context.stringResource(MR.strings.information_cloudflare_bypass_failure), e)
+            throw bypassFailure(e)
         } catch (e: Exception) {
             throw IOException(e)
         }
+    }
+
+    private fun bypassFailure(cause: CloudflareBypassException): IOException {
+        return IOException(context.stringResource(MR.strings.information_cloudflare_bypass_failure), cause)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -236,7 +256,13 @@ class CloudflareInterceptor(
             webview.loadUrl(challengeUrl, headers)
         }
 
-        latch.awaitFor30Seconds()
+        // The clearance can come without the page being loaded again, or from the user passing the check on the web
+        // page, which shares its cookies
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(CHALLENGE_TIMEOUT_SECONDS)
+        while (!latch.await(CLEARANCE_POLL_MILLIS, TimeUnit.MILLISECONDS) && System.nanoTime() < deadline) {
+            if (isCleared(originalRequest.url, originalClearance)) break
+        }
+        if (!challengeFailed && isCleared(originalRequest.url, originalClearance)) cloudflareBypassed = true
 
         executor.execute {
             // Only destroy can be called on a WebView whose renderer is gone
@@ -295,6 +321,8 @@ fun Response.isCloudflareChallenge(): Boolean =
     header("cf-mitigated") == "challenge" && header("Server") in SERVER_CHECK
 val SERVER_CHECK = arrayOf("cloudflare-nginx", "cloudflare")
 private val COOKIE_NAMES = listOf("cf_clearance")
+private const val CHALLENGE_TIMEOUT_SECONDS = 30L
+private const val CLEARANCE_POLL_MILLIS = 500L
 
 // TLMR -->
 class CloudflareBypassException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)

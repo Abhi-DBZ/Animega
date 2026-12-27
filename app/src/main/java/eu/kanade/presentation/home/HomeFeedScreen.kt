@@ -61,6 +61,7 @@ import mihon.core.navigation.GlobalAnimeSearchRoute
 import mihon.core.navigation.GlobalMangaSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
+import mihon.core.navigation.UpcomingAnimeRoute
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.PullRefresh
@@ -177,6 +178,16 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
                             items = items,
                             onResume = ::resume,
                             onOpenTitle = { openTitle(it.media, it.entry.titleId) },
+                        )
+                    }
+                    section(
+                        titleRes = TLMR.strings.home_upcoming_episodes,
+                        items = content.upcomingEpisodes,
+                        onClickTitle = { navigator.push(UpcomingAnimeRoute) },
+                    ) { items ->
+                        HomeCalendar(
+                            items = items,
+                            onClick = { openTitle(HistoryMedia.Anime, it.anime.id) },
                         )
                     }
                     val openUpdates: () -> Unit = { resultEventBus.sendResult<TabEvent>(TabEvent.Updates) }

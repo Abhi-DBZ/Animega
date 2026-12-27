@@ -27,10 +27,19 @@ import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
+import mihon.domain.calendar.DAYS_PER_WEEK
+import mihon.domain.upcoming.anime.interactor.GetUpcomingAnime
+import mihon.domain.upcoming.anime.model.UpcomingAnime
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.category.anime.interactor.GetAnimeCategories
 import tachiyomi.domain.category.manga.interactor.GetMangaCategories
@@ -41,6 +50,7 @@ import tachiyomi.domain.history.anime.interactor.GetAnimeHistory
 import tachiyomi.domain.history.anime.interactor.GetNextEpisodes
 import tachiyomi.domain.history.manga.interactor.GetMangaHistory
 import tachiyomi.domain.history.manga.interactor.GetNextChapters
+import tachiyomi.domain.upcoming.service.UpcomingPreferences
 import tachiyomi.domain.updates.anime.interactor.GetAnimeUpdates
 import tachiyomi.domain.updates.manga.interactor.GetMangaUpdates
 import kotlin.time.Clock
@@ -69,6 +79,8 @@ class HomeFeedScreenModel(
     private val getNextEpisodes: GetNextEpisodes,
     private val getNextChapters: GetNextChapters,
     private val aniListCharts: AniListCharts,
+    private val getUpcomingAnime: GetUpcomingAnime,
+    upcomingPreferences: UpcomingPreferences,
 ) : ViewModel() {
 
     private val secretAnime = combine(getAnimeCategories.subscribe(), getLibraryAnime.subscribe()) { categories, rows ->
@@ -128,6 +140,22 @@ class HomeFeedScreenModel(
             .take(NEW_LIMIT)
     }
 
+    /** What airs in the days Home shows, for the categories chosen on the calendar page. */
+    private val upcomingEpisodes: Flow<List<UpcomingAnime>> = combine(
+        upcomingPreferences.animeFilterExcludedCategories.changes(),
+        upcomingPreferences.animeFilterIncludedCategories.changes(),
+    ) { excluded, included -> excluded to included }
+        .flatMapLatest { (excluded, included) ->
+            getUpcomingAnime.subscribe(excludedCategories = excluded, includedCategories = included)
+        }
+        .combine(secretAnime) { upcoming, secret ->
+            val end = Clock.System.todayIn(TimeZone.currentSystemDefault()).plus(DAYS_PER_WEEK, DateTimeUnit.DAY)
+            upcoming.filter { it.anime.id !in secret && it.releaseDate < end }
+        }
+        .distinctUntilChanged()
+        // The rest of Home doesn't wait for it
+        .onStart { emit(emptyList()) }
+
     private val charts = MutableStateFlow<AniListChartsData?>(null)
 
     /** Null until the library is loaded. The charts are added once they're there. */
@@ -145,6 +173,7 @@ class HomeFeedScreenModel(
             charts = aniList,
         )
     }
+        .combine(upcomingEpisodes) { state, upcoming -> state.copy(upcomingEpisodes = upcoming) }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
@@ -238,9 +267,14 @@ class HomeFeedScreenModel(
         val newEpisodes: List<NewEntry>,
         val newChapters: List<NewEntry>,
         val charts: AniListChartsData?,
+        val upcomingEpisodes: List<UpcomingAnime> = emptyList(),
     ) {
         val isEmpty: Boolean
-            get() = continueEntries.isEmpty() && newEpisodes.isEmpty() && newChapters.isEmpty() && charts == null
+            get() = continueEntries.isEmpty() &&
+                newEpisodes.isEmpty() &&
+                newChapters.isEmpty() &&
+                charts == null &&
+                upcomingEpisodes.isEmpty()
     }
 
     data class ContinueEntry(val media: HistoryMedia, val entry: HistoryEntry)

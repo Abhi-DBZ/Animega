@@ -71,8 +71,8 @@ fun EntryArtwork(
             drawRect(
                 brush = Brush.verticalGradient(
                     0f to pageColor.copy(alpha = 0.45f),
-                    0.3f to pageColor.copy(alpha = 0.2f),
-                    0.6f to pageColor.copy(alpha = 0.75f),
+                    0.25f to pageColor.copy(alpha = 0.3f),
+                    0.55f to pageColor.copy(alpha = 0.75f),
                     1f to pageColor,
                 ),
             )
@@ -93,8 +93,8 @@ fun EntryContinueButton(
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp)
-            .heightIn(min = 56.dp),
+            .padding(start = 16.dp, top = 12.dp, end = 16.dp)
+            .heightIn(min = 52.dp),
     ) {
         Icon(
             imageVector = MaterialSymbols.RoundedFilled.PlayArrow,
@@ -129,9 +129,9 @@ fun RowScope.EntryActionTile(
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
-            .padding(horizontal = 6.dp, vertical = 12.dp),
+            .padding(horizontal = 6.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         icon()
         Text(

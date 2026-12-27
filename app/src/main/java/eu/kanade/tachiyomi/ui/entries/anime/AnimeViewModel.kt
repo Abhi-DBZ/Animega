@@ -410,6 +410,7 @@ class AnimeViewModel(
                     )
                 },
             )
+            fetchFromSourceTasks.awaitAll()
             updateSuccessState { it.copy(isRefreshingData = false) }
             successState?.let { updateAiringTime(it.anime, it.trackItems, manualFetch) }
         }
