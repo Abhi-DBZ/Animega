@@ -12,27 +12,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
-import eu.kanade.presentation.theme.colorscheme.CloudflareColorScheme
-import eu.kanade.presentation.theme.colorscheme.CottoncandyColorScheme
+import eu.kanade.presentation.theme.colorscheme.CalmColorScheme
 import eu.kanade.presentation.theme.colorscheme.CustomColorScheme
-import eu.kanade.presentation.theme.colorscheme.DoomColorScheme
-import eu.kanade.presentation.theme.colorscheme.GreenAppleColorScheme
-import eu.kanade.presentation.theme.colorscheme.LavenderColorScheme
-import eu.kanade.presentation.theme.colorscheme.MatrixColorScheme
-import eu.kanade.presentation.theme.colorscheme.MidnightDuskColorScheme
-import eu.kanade.presentation.theme.colorscheme.MochaColorScheme
 import eu.kanade.presentation.theme.colorscheme.MonetColorScheme
 import eu.kanade.presentation.theme.colorscheme.MonochromeColorScheme
-import eu.kanade.presentation.theme.colorscheme.NordColorScheme
-import eu.kanade.presentation.theme.colorscheme.SapphireColorScheme
-import eu.kanade.presentation.theme.colorscheme.StrawberryColorScheme
 import eu.kanade.presentation.theme.colorscheme.TachiyomiColorScheme
-import eu.kanade.presentation.theme.colorscheme.TakoColorScheme
-import eu.kanade.presentation.theme.colorscheme.TealTurqoiseColorScheme
-import eu.kanade.presentation.theme.colorscheme.TidalWaveColorScheme
-import eu.kanade.presentation.theme.colorscheme.TokyoNightColorScheme
-import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
-import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
 import mihon.app.di.appGraph
 
 @Composable
@@ -118,22 +102,12 @@ val playerRippleConfiguration
 
 private val colorSchemes: Map<AppTheme, BaseColorScheme> = mapOf(
     AppTheme.DEFAULT to TachiyomiColorScheme,
-    AppTheme.CLOUDFLARE to CloudflareColorScheme,
-    AppTheme.COTTONCANDY to CottoncandyColorScheme,
-    AppTheme.DOOM to DoomColorScheme,
-    AppTheme.TOKYONIGHT to TokyoNightColorScheme,
-    AppTheme.GREEN_APPLE to GreenAppleColorScheme,
-    AppTheme.LAVENDER to LavenderColorScheme,
-    AppTheme.MATRIX to MatrixColorScheme,
-    AppTheme.MIDNIGHT_DUSK to MidnightDuskColorScheme,
     AppTheme.MONOCHROME to MonochromeColorScheme,
-    AppTheme.MOCHA to MochaColorScheme,
-    AppTheme.SAPPHIRE to SapphireColorScheme,
-    AppTheme.NORD to NordColorScheme,
-    AppTheme.STRAWBERRY_DAIQUIRI to StrawberryColorScheme,
-    AppTheme.TAKO to TakoColorScheme,
-    AppTheme.TEALTURQUOISE to TealTurqoiseColorScheme,
-    AppTheme.TIDAL_WAVE to TidalWaveColorScheme,
-    AppTheme.YINYANG to YinYangColorScheme,
-    AppTheme.YOTSUBA to YotsubaColorScheme,
+    AppTheme.SLATE to CalmColorScheme(Color(0xFF607D9B)),
+    AppTheme.SAGE to CalmColorScheme(Color(0xFF6F8F72)),
+    AppTheme.MIST to CalmColorScheme(Color(0xFF5E9094)),
+    AppTheme.SAND to CalmColorScheme(Color(0xFFA08A5B)),
+    AppTheme.CLAY to CalmColorScheme(Color(0xFFA8745C)),
+    AppTheme.ROSE to CalmColorScheme(Color(0xFFA66F7E)),
+    AppTheme.LILAC to CalmColorScheme(Color(0xFF8577A6)),
 )

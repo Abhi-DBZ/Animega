@@ -2,6 +2,7 @@ package eu.kanade.presentation.browse.anime
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -17,8 +18,10 @@ import eu.kanade.tachiyomi.ui.browse.anime.source.globalsearch.AnimeSearchViewMo
 import eu.kanade.tachiyomi.ui.browse.anime.source.globalsearch.AnimeSourceFilter
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.entries.anime.model.Anime
+import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.screens.EmptyScreen
 
 @Composable
 fun GlobalAnimeSearchScreen(
@@ -52,6 +55,10 @@ fun GlobalAnimeSearchScreen(
             )
         },
     ) { paddingValues ->
+        if (state.filteredItems.isEmpty() && !state.isSearching && !state.searchQuery.isNullOrBlank()) {
+            EmptyScreen(stringRes = MR.strings.no_results_found, modifier = Modifier.padding(paddingValues))
+            return@Scaffold
+        }
         GlobalSearchContent(
             items = state.filteredItems,
             isRefreshing = state.isRefreshing,

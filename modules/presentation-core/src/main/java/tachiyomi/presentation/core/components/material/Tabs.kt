@@ -1,7 +1,6 @@
 package tachiyomi.presentation.core.components.material
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.layout.Layout
@@ -15,8 +14,6 @@ fun TabText(
     text: String,
     badgeCount: Int? = null,
 ) {
-    val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
-
     Layout(
         content = {
             Text(
@@ -25,9 +22,12 @@ fun TabText(
                 overflow = TextOverflow.Ellipsis,
             )
             if (badgeCount != null) {
+                // Follows the tab, whose colors change once it's selected
+                val tabColor = LocalContentColor.current
                 Pill(
                     text = "$badgeCount",
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = pillAlpha),
+                    color = tabColor.copy(alpha = 0.16f),
+                    contentColor = tabColor,
                     fontSize = 10.sp,
                 )
             }

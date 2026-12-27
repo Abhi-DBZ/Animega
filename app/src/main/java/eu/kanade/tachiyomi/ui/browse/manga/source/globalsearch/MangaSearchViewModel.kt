@@ -149,7 +149,7 @@ abstract class MangaSearchViewModel(
 
     private fun startSearch(query: String, reuseResults: Boolean, refresh: Boolean) {
         searchJob?.cancel()
-        state.update { it.copy(isRefreshing = refresh) }
+        state.update { it.copy(isSearching = true, isRefreshing = refresh) }
 
         searchJob = viewModelScope.launchIO {
             val sources = getSelectedSources()
@@ -203,7 +203,7 @@ abstract class MangaSearchViewModel(
                 }
             }
                 .awaitAll()
-            state.update { it.copy(isRefreshing = false) }
+            state.update { it.copy(isSearching = false, isRefreshing = false) }
         }
     }
 
@@ -243,6 +243,7 @@ abstract class MangaSearchViewModel(
         val searchQuery: String? = null,
         val sourceFilter: MangaSourceFilter = MangaSourceFilter.PinnedOnly,
         val onlyShowHasResults: Boolean = false,
+        val isSearching: Boolean = false,
         val isRefreshing: Boolean = false,
         val items: Map<CatalogueSource, MangaSearchItemResult> = mapOf(),
         val dialog: Dialog? = null,

@@ -93,6 +93,8 @@ data class AniListMedia(
     val bannerImage: String? = null,
     val startDate: StartDate? = null,
     val nextAiringEpisode: AiringEpisode? = null,
+    val format: String? = null,
+    val averageScore: Int? = null,
 ) {
     val title: String get() = titles.english ?: titles.romaji.orEmpty()
 

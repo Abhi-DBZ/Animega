@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.core.util.ifAnimeSourcesLoaded
+import eu.kanade.presentation.browse.FindingTitleScreen
 import eu.kanade.presentation.browse.anime.GlobalAnimeSearchScreen
 import mihon.core.navigation.AnimeRoute
 import mihon.core.navigation.BrowseAnimeSourceRoute
@@ -19,6 +20,7 @@ import tachiyomi.presentation.core.screens.LoadingScreen
 fun GlobalAnimeSearchScreen(
     searchQuery: String = "",
     extensionFilter: String? = null,
+    titles: List<String> = emptyList(),
 ) {
     if (!ifAnimeSourcesLoaded()) {
         LoadingScreen()
@@ -28,9 +30,24 @@ fun GlobalAnimeSearchScreen(
     val navigator = LocalNavigator.current
 
     val viewModel = assistedMetroViewModel<GlobalAnimeSearchViewModel, GlobalAnimeSearchViewModel.Factory> {
-        create(searchQuery, extensionFilter)
+        create(searchQuery, extensionFilter, titles)
     }
     val state by viewModel.state.collectAsState()
+    val finding by viewModel.finding.collectAsState()
+    val foundId by viewModel.foundId.collectAsState()
+
+    if (finding) {
+        LaunchedEffect(foundId) {
+            foundId?.let { navigator.replace(AnimeRoute(it, true)) }
+        }
+        FindingTitleScreen(
+            title = searchQuery,
+            navigateUp = navigator::pop,
+            onShowResults = viewModel::showResults,
+        )
+        return
+    }
+
     var showSingleLoadingScreen by remember {
         mutableStateOf(
             searchQuery.isNotEmpty() && !extensionFilter.isNullOrEmpty() && state.total == 1,

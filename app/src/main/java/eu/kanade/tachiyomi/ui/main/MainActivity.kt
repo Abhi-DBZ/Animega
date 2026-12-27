@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.animation.doOnEnd
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -231,6 +232,17 @@ class MainActivity : BaseActivity() {
     @Inject lateinit var mpvConfig: MpvConfig
     // <-- AM
 
+    /** Some phones keep an app at 60 Hz until it asks for more, which makes scrolling look rough. */
+    private fun useHighestRefreshRate() {
+        val display = ContextCompat.getDisplayOrDefault(this)
+        val current = display.mode
+        val fastest = display.supportedModes
+            .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+            .maxByOrNull { it.refreshRate }
+            ?: return
+        window.attributes = window.attributes.apply { preferredDisplayModeId = fastest.modeId }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         registerSecureActivity(this)
         graph.inject(this)
@@ -240,6 +252,7 @@ class MainActivity : BaseActivity() {
         val splashScreen = if (isLaunch) installSplashScreen() else null
 
         super.onCreate(savedInstanceState)
+        useHighestRefreshRate()
 
         lifecycleScope.launch {
             didMigration.value = Migrator.awaitAndRelease()

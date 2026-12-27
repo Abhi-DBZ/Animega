@@ -125,6 +125,7 @@ class NetworkHelper(
                 context = context,
                 cookieManager = cookieJar,
                 preferences = preferences,
+                plainClient = clientBuilder.build(),
                 closeIdleConnections = { client.connectionPool.evictAll() },
                 scope = scope,
                 defaultUserAgentProvider = { defaultUserAgentProvider() },

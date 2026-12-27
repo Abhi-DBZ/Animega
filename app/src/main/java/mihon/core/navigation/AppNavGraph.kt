@@ -3,6 +3,7 @@ package mihon.core.navigation
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.presentation.entries.anime.EpisodeOptionsDialogScreen
+import eu.kanade.presentation.home.TitleSearchScreen
 import eu.kanade.presentation.more.profile.LinkLibraryScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAppearanceScreen
@@ -143,7 +144,7 @@ fun EntryProviderScope<NavKey>.appEntries() {
         )
     }
     entry<GlobalMangaSearchRoute> { route ->
-        GlobalMangaSearchScreen(route.searchQuery, route.extensionFilter)
+        GlobalMangaSearchScreen(route.searchQuery, route.extensionFilter, route.titles)
     }
     entry<UpcomingMangaRoute> {
         UpcomingMangaScreen()
@@ -216,7 +217,7 @@ fun EntryProviderScope<NavKey>.appEntries() {
         )
     }
     entry<GlobalAnimeSearchRoute> { route ->
-        GlobalAnimeSearchScreen(route.searchQuery, route.extensionFilter)
+        GlobalAnimeSearchScreen(route.searchQuery, route.extensionFilter, route.titles)
     }
     entry<UpcomingAnimeRoute> {
         UpcomingAnimeScreen()
@@ -287,6 +288,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<LinkLibraryRoute> {
         LinkLibraryScreen()
+    }
+    entry<TitleSearchRoute> {
+        TitleSearchScreen()
     }
     entry<LibraryUpdateErrorsRoute> {
         LibraryUpdateErrorsScreen()

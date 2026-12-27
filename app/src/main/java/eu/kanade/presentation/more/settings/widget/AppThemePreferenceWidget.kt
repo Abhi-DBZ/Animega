@@ -72,7 +72,7 @@ private fun AppThemesList(
     val context = LocalContext.current
     val appThemes = remember {
         AppTheme.entries
-            .filterNot { it.titleRes == null || (it == AppTheme.MONET && !DeviceUtil.isDynamicColorAvailable) }
+            .filterNot { it == AppTheme.MONET && !DeviceUtil.isDynamicColorAvailable }
     }
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = (appThemes.indexOf(currentTheme) - 1).coerceAtLeast(0),
@@ -117,7 +117,7 @@ private fun AppThemesList(
                     )
                 }
                 Text(
-                    text = stringResource(appTheme.titleRes!!),
+                    text = stringResource(appTheme.titleRes),
                     color = if (selected) {
                         MaterialTheme.colorScheme.primary
                     } else {

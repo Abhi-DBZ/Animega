@@ -1,14 +1,15 @@
 package eu.kanade.tachiyomi.ui.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -29,6 +31,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +49,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFilter
 import androidx.compose.ui.util.fastForEach
 import androidx.navigation3.runtime.NavEntryDecorator
@@ -53,6 +57,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
+import androidx.navigation3.scene.Scene
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
@@ -84,8 +89,8 @@ import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.rememberNavigator
 import mihon.presentation.core.util.isTabletUi
-import soup.compose.material.motion.animation.materialFadeThroughIn
-import soup.compose.material.motion.animation.materialFadeThroughOut
+import soup.compose.material.motion.animation.materialSharedAxisX
+import soup.compose.material.motion.animation.rememberSlideDistance
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -119,7 +124,7 @@ sealed interface TopLevelRoute : NavKey {
         override fun options(isSelected: Boolean): TabOptions {
             return TabOptions(
                 title = stringResource(MR.strings.label_home),
-                icon = rememberVectorPainter(Icons.Outlined.Home),
+                icon = rememberVectorPainter(if (isSelected) Icons.Filled.Home else Icons.Outlined.Home),
             )
         }
     }
@@ -314,6 +319,7 @@ fun HomeScreen() {
                     .consumeWindowInsets(contentPadding),
             ) {
                 val tabStateHolder = rememberSaveableStateHolder()
+                val slideDistance = rememberSlideDistance(TAB_SLIDE_DISTANCE)
                 NavigatorDisplay(
                     navigator = tabNavigator,
                     entryDecorators = listOf(
@@ -323,9 +329,9 @@ fun HomeScreen() {
                             }
                         },
                     ),
-                    transitionSpec = { spec },
-                    popTransitionSpec = { spec },
-                    predictivePopTransitionSpec = { spec },
+                    transitionSpec = { tabTransition(navStyle.tabs, slideDistance) },
+                    popTransitionSpec = { tabTransition(navStyle.tabs, slideDistance) },
+                    predictivePopTransitionSpec = { tabTransition(navStyle.tabs, slideDistance) },
                     entryProvider = entryProvider {
                         entry<TopLevelRoute.Home> {
                             HomeTab()
@@ -446,6 +452,11 @@ private fun NavigationRailItem(
             )
         },
         alwaysShowLabel = alwaysShowLabel,
+        colors = NavigationRailItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+            selectedTextColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = MaterialTheme.colorScheme.primary,
+        ),
     )
 }
 
@@ -544,9 +555,16 @@ data class TabOptions(
     val icon: Painter,
 )
 
-private const val TAB_FADE_DURATION = 200
+private val TAB_SLIDE_DISTANCE = 48.dp
 
-private val spec = materialFadeThroughIn(
-    initialScale = 1f,
-    durationMillis = TAB_FADE_DURATION,
-) togetherWith materialFadeThroughOut(durationMillis = TAB_FADE_DURATION)
+/** Slides towards the opened tab, the way the [tabs] are placed in the bar. */
+private fun AnimatedContentTransitionScope<Scene<NavKey>>.tabTransition(
+    tabs: List<TopLevelRoute>,
+    slideDistance: Int,
+): ContentTransform {
+    fun position(scene: Scene<NavKey>) = tabs.indexOfFirst { "$it" == scene.entries.lastOrNull()?.contentKey }
+    return materialSharedAxisX(
+        forward = position(targetState) >= position(initialState),
+        slideDistance = slideDistance,
+    )
+}

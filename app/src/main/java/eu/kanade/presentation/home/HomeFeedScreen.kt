@@ -71,6 +71,7 @@ import mihon.core.navigation.GlobalAnimeSearchRoute
 import mihon.core.navigation.GlobalMangaSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
+import mihon.core.navigation.TitleSearchRoute
 import mihon.core.navigation.UpcomingAnimeRoute
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
@@ -126,15 +127,17 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
             val id = screenModel.findInLibrary(media, item)
             when {
                 id != null -> openTitle(media, id)
-                media == HistoryMedia.Anime -> navigator.push(GlobalAnimeSearchRoute(item.title))
-                else -> navigator.push(GlobalMangaSearchRoute(item.title))
+                media == HistoryMedia.Anime -> {
+                    navigator.push(GlobalAnimeSearchRoute(item.title, titles = item.allTitles))
+                }
+                else -> navigator.push(GlobalMangaSearchRoute(item.title, titles = item.allTitles))
             }
         }
     }
 
     val topBar = @Composable {
         HomeTopBar(
-            onClickSearch = { resultEventBus.sendResult<TabEvent>(TabEvent.Browse()) },
+            onClickSearch = { navigator.push(TitleSearchRoute) },
             onClickUpdates = { resultEventBus.sendResult<TabEvent>(TabEvent.Updates) },
             onClickProfile = { navigator.openSettings(SettingsTrackingScreen, twoPane = twoPane) },
         )

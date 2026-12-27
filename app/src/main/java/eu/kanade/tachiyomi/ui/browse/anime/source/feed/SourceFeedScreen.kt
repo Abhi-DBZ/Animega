@@ -84,7 +84,9 @@ fun SourceFeedScreen(sourceId: Long) {
     LaunchedEffect(Unit) {
         if (openedWebView) {
             openedWebView = false
-            if (screenModel.state.value.errors.isNotEmpty()) screenModel.refresh()
+            val current = screenModel.state.value
+            // Rows still loading may wait for a check that's passed by now
+            if (current.errors.isNotEmpty() || current.items.any { it.results == null }) screenModel.refresh()
         }
     }
 

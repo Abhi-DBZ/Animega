@@ -29,6 +29,9 @@ data class AniListUser(
         val meanScore: Double = 0.0,
         private val statuses: List<StatusCount> = emptyList(),
     ) {
+        /** How many titles are on the lists. */
+        val total: Int get() = statuses.sumOf { it.count }
+
         fun count(vararg status: String): Int = statuses.filter { it.status in status }.sumOf { it.count }
     }
 

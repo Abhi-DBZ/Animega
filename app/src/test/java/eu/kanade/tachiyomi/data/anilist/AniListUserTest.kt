@@ -26,6 +26,7 @@ class AniListUserTest {
 
         assertEquals(139, user.statistics.anime.episodesWatched)
         assertEquals(15, user.statistics.anime.count("CURRENT", "REPEATING"))
+        assertEquals(15, user.statistics.anime.total)
         assertEquals(0, user.statistics.manga.count("CURRENT"))
         assertEquals(1, user.activity.size)
         assertEquals(user, json.decodeFromString<AniListUser>(json.encodeToString(user)))

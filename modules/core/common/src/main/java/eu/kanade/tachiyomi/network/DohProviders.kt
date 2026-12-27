@@ -46,7 +46,13 @@ private fun OkHttpClient.cloudflareDoh(): DnsOverHttps = DnsOverHttps.Builder()
 
 private fun OkHttpClient.Builder.doh(dns: Dns) = dns(dns.withSystemFallbackForSinkhole())
 
-private fun InetAddress.isSinkholeAddress() = isLoopbackAddress || isAnyLocalAddress
+private fun InetAddress.isSinkholeAddress() = isLoopbackAddress || isAnyLocalAddress || this in blockedSiteAddresses
+
+/** What Jio answers with for the sites it blocks. */
+private val blockedSiteAddresses = setOf(
+    InetAddress.getByName("49.44.79.236"),
+    InetAddress.getByName("2405:200:1607:2820:41::36"),
+)
 
 private fun String.isLocalHostname() =
     equals("localhost", ignoreCase = true) ||
@@ -69,7 +75,7 @@ private fun Dns.withSystemFallbackForSinkhole() = filterSinkholeOr(Dns.SYSTEM)
 
 /**
  * Some networks and DNS-based blockers resolve blocked domains (e.g. video hosts)
- * to sinkhole addresses like ::1 or 0.0.0.0. Keep using the system DNS, but retry
+ * to sinkhole addresses like ::1 or 0.0.0.0, or to a page of their own. Keep using the system DNS, but retry
  * with Cloudflare DoH when only sinkhole addresses are returned.
  */
 fun OkHttpClient.Builder.systemDnsWithDohFallback(): OkHttpClient.Builder {

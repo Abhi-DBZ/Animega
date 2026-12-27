@@ -28,8 +28,8 @@ android {
     defaultConfig {
         applicationId = "com.abhidbz.animega"
 
-        versionCode = 152
-        versionName = "0.21.6.0"
+        versionCode = 153
+        versionName = "0.21.7.0"
 
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
 
@@ -286,7 +286,6 @@ dependencies {
 
     // Disk
     implementation(libs.unifile)
-    implementation(libs.junrar)
     // SY -->
     implementation(libs.zip4j)
     // SY <--
@@ -313,14 +312,11 @@ dependencies {
     implementation(libs.directionalViewPager) {
         exclude(group = "androidx.viewpager", module = "viewpager")
     }
-    implementation(libs.insetter)
-    implementation(libs.bundles.richtext)
     implementation(libs.composeRichEditor)
     implementation(libs.aboutLibraries.compose)
     implementation(libs.composeMaterialMotion)
     implementation(libs.swipe)
     implementation(libs.composeWebview)
-    implementation(libs.composeGrid)
     implementation(libs.reorderable)
     implementation(libs.bundles.markdown)
     implementation(libs.materialKolor)
@@ -334,10 +330,6 @@ dependencies {
 
     // Tests
     testImplementation(libs.bundles.test)
-
-    // For detecting memory leaks; see https://square.github.io/leakcanary/
-    // debugImplementation(libs.leakCanary.android)
-    implementation(libs.leakCanary.plumber)
 
     testImplementation(libs.kotlinx.coroutines.test)
     testRuntimeOnly(libs.junit.platform.launcher)

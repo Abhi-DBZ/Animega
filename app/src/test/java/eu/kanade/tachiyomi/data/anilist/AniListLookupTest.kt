@@ -67,6 +67,21 @@ class AniListLookupTest {
     }
 
     @Test
+    fun `a search shows what contains the text first`() {
+        val answer = """
+            {"data": {"manga": {"media": []}, "anime": {"media": [
+              {"id": 1, "title": {"romaji": "Petit Clover Advance", "english": null}, "averageScore": null},
+              {"id": 2, "title": {"romaji": "Black Clover", "english": "Black Clover"}, "format": "TV"}
+            ]}}}
+        """.trimIndent()
+
+        val results = json.decodeFromString<TitleSearchAnswer>(answer).results("black clov")
+
+        assertEquals(listOf(2L, 1L), results.anime.map { it.id })
+        assertTrue(results.manga.isEmpty())
+    }
+
+    @Test
     fun `asks for every title once`() {
         val query = aniListSearchQuery(count = 2, isAnime = false, airingOnly = false)
         assertTrue("query(\$t0: String, \$t1: String)" in query)

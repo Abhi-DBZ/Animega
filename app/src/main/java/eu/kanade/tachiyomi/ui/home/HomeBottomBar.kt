@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -98,6 +99,11 @@ private fun RowScope.LabeledBottomBarItem(
             )
         },
         alwaysShowLabel = alwaysShowLabel,
+        colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+            selectedTextColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = MaterialTheme.colorScheme.primary,
+        ),
     )
 }
 
@@ -136,11 +142,11 @@ private fun RowScope.HomeBottomBarItem(
     val colors = MaterialTheme.colorScheme
     val weight by animateFloatAsState(targetValue = if (isOpen) OPEN_TAB_WEIGHT else 1f, label = "tabWeight")
     val pillColor by animateColorAsState(
-        targetValue = if (isOpen) colors.secondaryContainer else colors.secondaryContainer.copy(alpha = 0f),
+        targetValue = if (isOpen) colors.primary else colors.primary.copy(alpha = 0f),
         label = "tabPill",
     )
     val contentColor by animateColorAsState(
-        targetValue = if (isOpen) colors.onSecondaryContainer else colors.onSurfaceVariant,
+        targetValue = if (isOpen) colors.onPrimary else colors.onSurfaceVariant,
         label = "tabContent",
     )
 

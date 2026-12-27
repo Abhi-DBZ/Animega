@@ -93,7 +93,8 @@ under **Settings > Browse**, then install an extension from the **Browse** tab.
 <summary><b>A source asks for a Cloudflare check</b></summary><br>
 
 Some websites check visitors before they answer. Animega tries to pass the check by itself. If a source still shows an
-error, open it once with the web button, wait for the page to load, go back and refresh.
+error, open it once with the web button, wait for the page to load and go back. The list then loads by itself, through
+the same web page if the website or your internet provider refuses the app.
 
 If it says that your network can't open the website, your internet provider may be blocking it. No setting in the app can
 pass a check on a page that doesn't load, so try another network.

@@ -37,6 +37,9 @@ data object LibraryUpdateErrorsRoute : NavKey
 data object LinkLibraryRoute : NavKey
 
 @Serializable
+data object TitleSearchRoute : NavKey
+
+@Serializable
 data object StatsRoute : NavKey
 
 @Serializable
@@ -77,10 +80,12 @@ data class MangaTrackInfoDialogRoute(
     val sourceId: Long,
 ) : NavKey
 
+/** @property titles every name of the one manga to find. It opens by itself if an extension has it. */
 @Serializable
 data class GlobalMangaSearchRoute(
     val searchQuery: String = "",
     val extensionFilter: String? = null,
+    val titles: List<String> = emptyList(),
 ) : NavKey
 
 @Serializable
@@ -159,10 +164,12 @@ data class EpisodeOptionsDialogRoute(
     val sourceId: Long,
 ) : NavKey
 
+/** @property titles every name of the one anime to find. It opens by itself if an extension has it. */
 @Serializable
 data class GlobalAnimeSearchRoute(
     val searchQuery: String = "",
     val extensionFilter: String? = null,
+    val titles: List<String> = emptyList(),
 ) : NavKey
 
 @Serializable

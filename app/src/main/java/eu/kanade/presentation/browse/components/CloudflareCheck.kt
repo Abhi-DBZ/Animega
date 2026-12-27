@@ -55,5 +55,25 @@ fun rememberCloudflareCheck(
     return open
 }
 
+/**
+ * Loads a list again on the way back from the web page, as it may have waited for a check that's passed by now.
+ *
+ * @param onReturn called once after coming back.
+ * @return to be called when the web page is opened.
+ */
+@Composable
+fun rememberWebPageReturn(onReturn: () -> Unit): () -> Unit {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    val currentOnReturn by rememberUpdatedState(onReturn)
+    LaunchedEffect(Unit) {
+        if (!isOpen) return@LaunchedEffect
+        isOpen = false
+        // The list isn't listening right away
+        delay(RETRY_DELAY)
+        currentOnReturn()
+    }
+    return { isOpen = true }
+}
+
 private const val MAX_RETRIES = 3
 private val RETRY_DELAY = 700.milliseconds

@@ -13,6 +13,7 @@ import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.domain.history.HistoryProgress
 import eu.kanade.domain.history.toHistoryEntry
 import eu.kanade.tachiyomi.data.anilist.AiringTimes
+import eu.kanade.tachiyomi.data.anilist.FindInLibrary
 import eu.kanade.tachiyomi.data.home.AniListCharts
 import eu.kanade.tachiyomi.data.home.AniListChartsData
 import eu.kanade.tachiyomi.data.home.AniListMedia
@@ -27,7 +28,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -42,7 +42,6 @@ import mihon.domain.calendar.DAYS_PER_WEEK
 import mihon.domain.upcoming.anime.interactor.GetUpcomingAnime
 import mihon.domain.upcoming.anime.model.UpcomingAnime
 import tachiyomi.core.common.util.lang.launchIO
-import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.category.anime.interactor.GetAnimeCategories
 import tachiyomi.domain.category.manga.interactor.GetMangaCategories
 import tachiyomi.domain.category.model.Category
@@ -76,8 +75,9 @@ class HomeFeedScreenModel(
     getMangaUpdates: GetMangaUpdates,
     getAnimeCategories: GetAnimeCategories,
     getMangaCategories: GetMangaCategories,
-    private val getLibraryAnime: GetLibraryAnime,
-    private val getLibraryManga: GetLibraryManga,
+    getLibraryAnime: GetLibraryAnime,
+    getLibraryManga: GetLibraryManga,
+    private val findInLibrary: FindInLibrary,
     private val getNextEpisodes: GetNextEpisodes,
     private val getNextChapters: GetNextChapters,
     private val aniListCharts: AniListCharts,
@@ -192,20 +192,7 @@ class HomeFeedScreenModel(
     }
 
     /** The anime or manga of the library that [item] is about, or null. Secret ones don't count. */
-    suspend fun findInLibrary(media: HistoryMedia, item: AniListMedia): Long? = withIOContext {
-        fun matches(title: String) = item.allTitles.any { it.equals(title, ignoreCase = true) }
-        when (media) {
-            HistoryMedia.Anime -> {
-                val secret = secretAnime.first()
-                getLibraryAnime.await().firstOrNull { it.id !in secret && matches(it.anime.title) }?.id
-            }
-
-            HistoryMedia.Manga -> {
-                val secret = secretManga.first()
-                getLibraryManga.await().firstOrNull { it.id !in secret && matches(it.manga.title) }?.id
-            }
-        }
-    }
+    suspend fun findInLibrary(media: HistoryMedia, item: AniListMedia): Long? = findInLibrary.await(media, item)
 
     /** Looks for new episodes and chapters. Returns false if that's already going on. */
     fun updateLibrary(): Boolean {

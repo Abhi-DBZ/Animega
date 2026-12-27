@@ -37788,3 +37788,6 @@ PLuy/kohesive/injekt/registry/default/DefaultRegistrar$addSingletonFactory$1$$sp
 Luy/kohesive/injekt/registry/default/DefaultRegistrar$threadedValues$1;
 HSPLuy/kohesive/injekt/registry/default/DefaultRegistrar$threadedValues$1;-><init>()V
 PLuy/kohesive/injekt/registry/default/DefaultRegistrar$threadedValues$1;-><init>()V
+HSPLeu/kanade/presentation/home/**->**(**)**
+HSPLeu/kanade/presentation/library/components/**->**(**)**
+HSPLeu/kanade/presentation/more/profile/**->**(**)**

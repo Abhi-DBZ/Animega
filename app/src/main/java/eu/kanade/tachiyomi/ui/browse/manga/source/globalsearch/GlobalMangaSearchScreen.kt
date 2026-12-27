@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import eu.kanade.presentation.browse.FindingTitleScreen
 import eu.kanade.presentation.browse.manga.GlobalMangaSearchScreen
 import mihon.core.navigation.BrowseMangaSourceRoute
 import mihon.core.navigation.LocalNavigator
@@ -18,14 +19,30 @@ import tachiyomi.presentation.core.screens.LoadingScreen
 fun GlobalMangaSearchScreen(
     searchQuery: String = "",
     extensionFilter: String? = null,
+    titles: List<String> = emptyList(),
 ) {
     val navigator = LocalNavigator.current
 
     val viewModel =
         assistedMetroViewModel<GlobalMangaSearchViewModel, GlobalMangaSearchViewModel.Factory> {
-            create(initialQuery = searchQuery, initialExtensionFilter = extensionFilter)
+            create(initialQuery = searchQuery, initialExtensionFilter = extensionFilter, titles = titles)
         }
     val state by viewModel.state.collectAsState()
+    val finding by viewModel.finding.collectAsState()
+    val foundId by viewModel.foundId.collectAsState()
+
+    if (finding) {
+        LaunchedEffect(foundId) {
+            foundId?.let { navigator.replace(MangaRoute(it, true)) }
+        }
+        FindingTitleScreen(
+            title = searchQuery,
+            navigateUp = navigator::pop,
+            onShowResults = viewModel::showResults,
+        )
+        return
+    }
+
     var showSingleLoadingScreen by remember {
         mutableStateOf(
             searchQuery.isNotEmpty() && !extensionFilter.isNullOrEmpty() && state.total == 1,

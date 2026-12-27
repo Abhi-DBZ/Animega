@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.anime.source.globalsearch
 
+import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -9,7 +10,15 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.animesource.AnimeSource
+import eu.kanade.tachiyomi.data.anilist.SearchProgress
+import eu.kanade.tachiyomi.data.anilist.findTitle
 import eu.kanade.tachiyomi.extension.anime.AnimeExtensionManager
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import tachiyomi.domain.entries.anime.interactor.GetAnime
 import tachiyomi.domain.entries.anime.interactor.NetworkToLocalAnime
 import tachiyomi.domain.source.anime.service.AnimeSourceManager
@@ -18,6 +27,7 @@ import tachiyomi.domain.source.anime.service.AnimeSourceManager
 class GlobalAnimeSearchViewModel(
     @Assisted initialQuery: String,
     @Assisted initialExtensionFilter: String?,
+    @Assisted titles: List<String>,
     sourcePreferences: SourcePreferences,
     sourceManager: AnimeSourceManager,
     extensionManager: AnimeExtensionManager,
@@ -25,7 +35,15 @@ class GlobalAnimeSearchViewModel(
     getAnime: GetAnime,
     preferences: SourcePreferences,
 ) : AnimeSearchViewModel(
-    initialState = State(searchQuery = initialQuery),
+    initialState = State(
+        searchQuery = initialQuery,
+        // Without pinned sources there would be nothing to search
+        sourceFilter = if (titles.isNotEmpty() || sourcePreferences.pinnedAnimeSources.get().isEmpty()) {
+            AnimeSourceFilter.All
+        } else {
+            AnimeSourceFilter.PinnedOnly
+        },
+    ),
     sourcePreferences = sourcePreferences,
     sourceManager = sourceManager,
     extensionManager = extensionManager,
@@ -38,12 +56,34 @@ class GlobalAnimeSearchViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     interface Factory : ManualViewModelAssistedFactory {
-        fun create(initialQuery: String, initialExtensionFilter: String?): GlobalAnimeSearchViewModel
+        fun create(
+            initialQuery: String,
+            initialExtensionFilter: String?,
+            titles: List<String>,
+        ): GlobalAnimeSearchViewModel
     }
+
+    private val mutableFinding = MutableStateFlow(titles.isNotEmpty())
+
+    /** Whether the one anime to open is still looked for. */
+    val finding: StateFlow<Boolean> = mutableFinding.asStateFlow()
+
+    private val mutableFoundId = MutableStateFlow<Long?>(null)
+    val foundId: StateFlow<Long?> = mutableFoundId.asStateFlow()
+
+    private var findJob: Job? = null
 
     init {
         extensionFilter = initialExtensionFilter
-        if (initialQuery.isNotBlank() || !initialExtensionFilter.isNullOrBlank()) {
+        if (titles.isNotEmpty()) {
+            findJob = viewModelScope.launch {
+                val id = findTitle(titles, state.map { it.toProgress() }) { name ->
+                    updateSearchQuery(name)
+                    search()
+                }
+                if (id != null) mutableFoundId.value = id else mutableFinding.value = false
+            }
+        } else if (initialQuery.isNotBlank() || !initialExtensionFilter.isNullOrBlank()) {
             if (extensionFilter != null) {
                 // we're going to use custom extension filter instead
                 setSourceFilter(AnimeSourceFilter.All)
@@ -51,6 +91,20 @@ class GlobalAnimeSearchViewModel(
             search()
         }
     }
+
+    /** Stops looking for the one to open. */
+    fun showResults() {
+        findJob?.cancel()
+        mutableFinding.value = false
+    }
+
+    private fun State.toProgress() = SearchProgress(
+        found = items.values
+            .filterIsInstance<AnimeSearchItemResult.Success>()
+            .flatMap { it.result }
+            .map { it.id to it.title },
+        isFinished = !isSearching,
+    )
 
     override fun getEnabledSources(): List<AnimeSource> {
         return super.getEnabledSources()

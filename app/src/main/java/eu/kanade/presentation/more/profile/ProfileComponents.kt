@@ -44,6 +44,7 @@ import mihon.app.di.appGraph
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.milliseconds
@@ -55,12 +56,21 @@ fun rememberAniListAccount(): State<AniListAccount?> {
     return remember { context.appGraph.aniListAccounts.current }.collectAsState(initial = null)
 }
 
+/** The picture chosen in the app, or null to show the one of the account. */
+@Composable
+internal fun rememberProfilePicture(): State<File?> {
+    val context = LocalContext.current
+    return remember { context.appGraph.profilePicture.current }.collectAsState(initial = null)
+}
+
 @Composable
 fun ProfileAvatar(
     account: AniListAccount?,
     size: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val ownPicture by rememberProfilePicture()
+    val picture = ownPicture ?: account?.avatarUrl
     Surface(
         modifier = modifier.size(size),
         shape = CircleShape,
@@ -72,9 +82,9 @@ fun ProfileAvatar(
                 contentDescription = null,
                 modifier = Modifier.size(size * 0.6f),
             )
-            if (account?.avatarUrl != null) {
+            if (picture != null) {
                 AsyncImage(
-                    model = account.avatarUrl,
+                    model = picture,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
@@ -138,14 +148,26 @@ fun ProfileHeader(account: AniListAccount?, modifier: Modifier = Modifier) {
                         ),
                     ),
             )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(BANNER_HEIGHT)
+                    .background(
+                        Brush.verticalGradient(
+                            0f to MaterialTheme.colorScheme.primaryContainer,
+                            1f to MaterialTheme.colorScheme.surfaceContainer,
+                        ),
+                    ),
+            )
         }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, top = if (banner != null) 64.dp else 16.dp, end = 16.dp, bottom = 16.dp),
+                .padding(start = 16.dp, top = if (banner != null) 64.dp else 32.dp, end = 16.dp, bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ProfileAvatar(account = account, size = 88.dp)
+            ProfilePictureButton(account = account)
             Spacer(modifier = Modifier.height(12.dp))
             ProfileName(account = account, horizontalAlignment = Alignment.CenterHorizontally)
             Spacer(modifier = Modifier.height(12.dp))
@@ -154,14 +176,16 @@ fun ProfileHeader(account: AniListAccount?, modifier: Modifier = Modifier) {
     }
 }
 
-/** "Joined 2022 • Log in again in 225 days" */
+/** "Joined 2022", and "Log in again in 12 days" once that's soon. */
 @Composable
 private fun AccountDates(account: AniListAccount) {
     val joined = account.user?.createdAt?.let { Instant.ofEpochSecond(it).atZone(ZoneId.systemDefault()).year }
     val daysLeft = account.loginEndsAt?.let { (it - System.currentTimeMillis()).milliseconds.inWholeDays }
     val texts = listOfNotNull(
         joined?.let { stringResource(TLMR.strings.profile_joined, it.toString()) },
-        daysLeft?.coerceAtLeast(0)?.let { stringResource(TLMR.strings.profile_login_ends, it.toString()) },
+        daysLeft?.coerceAtLeast(0)
+            ?.takeIf { it <= LOGIN_REMINDER_DAYS }
+            ?.let { stringResource(TLMR.strings.profile_login_ends, it.toString()) },
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         texts.forEach { text ->
@@ -226,6 +250,7 @@ internal fun RowScope.ProfileTile(value: String?, label: String) {
         ) {
             Text(
                 text = value ?: "–",
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
@@ -263,3 +288,4 @@ private fun rememberLibraryTotals(): State<LibraryTotals?> {
 }
 
 private val BANNER_HEIGHT = 120.dp
+private const val LOGIN_REMINDER_DAYS = 30

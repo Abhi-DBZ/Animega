@@ -47,6 +47,7 @@ import eu.kanade.presentation.browse.SavedSearchDeleteDialog
 import eu.kanade.presentation.browse.anime.BrowseAnimeSourceContent
 import eu.kanade.presentation.browse.anime.MissingSourceScreen
 import eu.kanade.presentation.browse.anime.components.BrowseAnimeSourceToolbar
+import eu.kanade.presentation.browse.components.rememberWebPageReturn
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.components.fadeTrailingEdge
@@ -146,7 +147,12 @@ fun BrowseAnimeSourceScreen(
             ),
         )
     }
-    val onWebViewClick = { openWebView(false) }
+    val animeList = viewModel.animePagerFlowFlow.collectAsLazyPagingItems()
+    val onWebPageOpened = rememberWebPageReturn { if (animeList.itemCount == 0) animeList.refresh() }
+    val onWebViewClick = {
+        onWebPageOpened()
+        openWebView(false)
+    }
 
     var assistUrl by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(viewModel.source) {
@@ -292,7 +298,7 @@ fun BrowseAnimeSourceScreen(
     ) { paddingValues ->
         BrowseAnimeSourceContent(
             source = viewModel.source,
-            animeList = viewModel.animePagerFlowFlow.collectAsLazyPagingItems(),
+            animeList = animeList,
             columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
             entries = viewModel.getColumnsPreferenceForCurrentOrientation(LocalConfiguration.current.orientation),
             topBarHeight = topBarHeight,

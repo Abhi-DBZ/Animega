@@ -32,8 +32,9 @@ fun OpenSourceLicensesScreen() {
         val libraries by produceLibraries {
             context.resources.openRawResource(R.raw.aboutlibraries).bufferedReader().use { it.readText() }
         }
+        val grouped = remember(libraries) { libraries?.groupedByFamily() }
         LibrariesContainer(
-            libraries = libraries,
+            libraries = grouped,
             modifier = Modifier.fillMaxSize(),
             contentPadding = contentPadding,
             detailMode = LibraryDetailMode.Sheet,

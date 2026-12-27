@@ -34,7 +34,6 @@ apollo = "5.2.0"
 apollo-adapters = "0.8.0"
 archive = "1.1.7"
 coil = "3.6.3"
-composeGrid = "2.9.0"
 composeMaterialMotion = "2.0.1"
 composeRichEditor = "1.2.1"
 composeWebview = "0.33.6"
@@ -52,7 +51,6 @@ kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
 kotlinx-serialization = "1.13.0"
 ktlint = "1.8.0"
-leakCanary = "2.14"
 logcat = "0.4"
 markdown = "0.46.0"
 material = "1.14.0"
@@ -68,7 +66,6 @@ photoView = "2.3.0"
 quickJs = "547f5b1597"
 reorderable = "3.1.0"
 re2j = "1.8"
-richtext = "0.20.0"
 rxJava = "1.3.8"
 shizuku = "13.1.5"
 spotless = "8.12.0"
@@ -141,7 +138,6 @@ coil-core = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
 coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 composeColorPicker = { module = "com.github.skydoves:colorpicker-compose", version.ref = "composeColorPicker" }
-composeGrid = { module = "com.cheonjaeung.compose.grid:grid", version.ref = "composeGrid" }
 composeMaterialMotion = { module = "io.github.fornewid:material-motion-compose-core", version.ref = "composeMaterialMotion" }
 composeRichEditor = { module = "com.mohamedrejeb.richeditor:richeditor-compose", version.ref = "composeRichEditor" }
 composeWebview = { module = "io.github.kevinnzou:compose-webview", version.ref = "composeWebview" }
@@ -153,10 +149,8 @@ firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 google-services-gradle = { module = "com.google.gms:google-services", version.ref = "google-services" }
 gradleversionsx = { module = "com.github.ben-manes:gradle-versions-plugin", version = "0.51.0" }
 image-decoder = { module = "ca.mpreg:imagedecoder", version.ref = "image-decoder" }
-insetter = { module = "dev.chrisbanes.insetter:insetter", version = "0.6.1" }
 injekt = { module = "uy.kohesive.injekt:injekt-core", version.ref = "injekt" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
-junrar = { module = "com.github.junrar:junrar", version = "7.5.5" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 kotest-assertions = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest-assertions" }
@@ -172,8 +166,6 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 kotlinx-serialization-jsonOkio = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json-okio", version.ref = "kotlinx-serialization" }
 kotlinx-serialization-protobuf = { module = "org.jetbrains.kotlinx:kotlinx-serialization-protobuf", version.ref = "kotlinx-serialization" }
 ktlint-bom = { module = "com.pinterest.ktlint:ktlint-bom", version.ref = "ktlint" }
-leakCanary-core = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakCanary" }
-leakCanary-plumber = { module = "com.squareup.leakcanary:plumber-android", version.ref = "leakCanary" }
 logcat = { module = "com.squareup.logcat:logcat", version.ref = "logcat" }
 markdown-coil = { module = "com.mikepenz:multiplatform-markdown-renderer-coil3", version.ref = "markdown" }
 markdown-core = { module = "com.mikepenz:multiplatform-markdown-renderer", version.ref = "markdown" }
@@ -197,8 +189,6 @@ photoView = { module = "com.github.chrisbanes:PhotoView", version.ref = "photoVi
 quickJs = { module = "com.github.zhanghai.quickjs-java:quickjs-android", version.ref = "quickJs" }
 re2j = { module = "com.google.re2j:re2j", version.ref = "re2j" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
-richtext-commonmark = { module = "com.halilibo.compose-richtext:richtext-commonmark", version.ref = "richtext" }
-richtext-m3 = { module = "com.halilibo.compose-richtext:richtext-ui-material3", version.ref = "richtext" }
 rxJava = { module = "io.reactivex:rxjava", version.ref = "rxJava" }
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
@@ -248,5 +238,4 @@ serialization = ["kotlinx-serialization-json", "kotlinx-serialization-jsonOkio",
 shizuku = ["shizuku-api", "shizuku-provider"]
 sqldelight = ["sqldelight-androidxDriver", "sqldelight-async", "sqldelight-coroutines", "sqldelight-androidxPaging"]
 test = ["junit-jupiter", "kotest-assertions", "mockk"]
-richtext = ["richtext-commonmark", "richtext-m3"]
 cast = ["media-router", "cast-play-services"]

@@ -90,8 +90,8 @@ internal fun HomeHero(
                 .height(HERO_ARTWORK_HEIGHT)
                 .background(
                     Brush.verticalGradient(
-                        0f to surface.copy(alpha = 0.65f),
-                        0.35f to surface.copy(alpha = 0.45f),
+                        0f to surface.copy(alpha = 0.6f),
+                        0.35f to surface.copy(alpha = 0.3f),
                         1f to surface,
                     ),
                 ),
@@ -453,6 +453,6 @@ private fun airingLabel(airing: AniListMedia.AiringEpisode): String {
 
 private val HERO_ARTWORK_HEIGHT = 300.dp
 
-/** Soft enough for the cover in front to stand out. Only drawn from Android 12 on. */
-private val HERO_ARTWORK_BLUR = 14.dp
+/** A little, so the cover in front stands out. Only drawn from Android 12 on. */
+private val HERO_ARTWORK_BLUR = 4.dp
 private val HeroCoverShape = RoundedCornerShape(22.dp)

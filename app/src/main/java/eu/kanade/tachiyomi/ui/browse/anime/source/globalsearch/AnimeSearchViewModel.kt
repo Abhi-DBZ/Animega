@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -152,7 +151,7 @@ abstract class AnimeSearchViewModel(
 
     private fun startSearch(query: String, reuseResults: Boolean, refresh: Boolean) {
         searchJob?.cancel()
-        state.update { it.copy(isRefreshing = refresh) }
+        state.update { it.copy(isSearching = true, isRefreshing = refresh) }
 
         searchJob = viewModelScope.launch {
             val sources = getSelectedSources()
@@ -207,7 +206,7 @@ abstract class AnimeSearchViewModel(
                 }
             }
                 .awaitAll()
-            state.update { it.copy(isRefreshing = false) }
+            state.update { it.copy(isSearching = false, isRefreshing = false) }
         }
     }
 
@@ -238,6 +237,7 @@ abstract class AnimeSearchViewModel(
         val searchQuery: String? = null,
         val sourceFilter: AnimeSourceFilter = AnimeSourceFilter.PinnedOnly,
         val onlyShowHasResults: Boolean = false,
+        val isSearching: Boolean = false,
         val isRefreshing: Boolean = false,
         val items: PersistentMap<AnimeSource, AnimeSearchItemResult> = persistentMapOf(),
     ) {

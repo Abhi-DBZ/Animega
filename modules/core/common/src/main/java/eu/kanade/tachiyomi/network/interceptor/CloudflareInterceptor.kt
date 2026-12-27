@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import logcat.LogPriority
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import tachiyomi.core.common.i18n.stringResource
@@ -41,6 +42,7 @@ class CloudflareInterceptor(
     private val context: Context,
     private val cookieManager: AndroidCookieJar,
     private val preferences: NetworkPreferences,
+    private val plainClient: OkHttpClient,
     private val closeIdleConnections: () -> Unit,
     scope: CoroutineScope,
     defaultUserAgentProvider: () -> String,
@@ -56,7 +58,15 @@ class CloudflareInterceptor(
     // solving it again for each would get in the way of the user passing it on the web page
     private val hostFailures = ConcurrentHashMap<String, HostFailure>()
 
-    private val webPageFetcher = WebPageFetcher(executor, ::createWebView)
+    private val webPageFetcher = WebPageFetcher(::createWebView)
+
+    // Whether the hosts with a passed check are asked through their web page, true, or by the app itself
+    private val usesWebPage = ConcurrentHashMap<String, Boolean>()
+    private val webPageLocks = ConcurrentHashMap<String, Any>()
+
+    private val probeClient by lazy {
+        plainClient.newBuilder().callTimeout(PROBE_TIMEOUT_SECONDS, TimeUnit.SECONDS).build()
+    }
 
     private val listenerScript = """
         addEventListener("message", ({data}) => {
@@ -78,13 +88,31 @@ class CloudflareInterceptor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
+        // Before anything else, as some extensions throw the passed check away when the site refuses the app itself
+        if (canUseWebPage(request) && needsWebPage(request)) {
+            fetchOnWebPage(chain, request)?.let { return it }
+        }
+
         val startedAt = System.nanoTime()
         val lock = hostLocks.computeIfAbsent(request.url.host) { ReentrantReadWriteLock() }
 
         val (response, clearance) = lock.read {
-            val response = chain.proceed(request)
+            val response = try {
+                chain.proceed(request)
+            } catch (e: IOException) {
+                // The network may cut the app's connection but let the web page through
+                if (chain.call().isCanceled() || !canUseWebPage(request)) throw e
+                if (usesWebPage.put(request.url.host, true) == true) throw e
+                null
+            }
+            if (response == null) return@read null to null
             if (!shouldIntercept(response)) return response
             response to clearance(request.url)
+        }
+
+        if (response == null) {
+            return fetchOnWebPage(chain, request)
+                ?: throw IOException(context.stringResource(TLMR.strings.flare_network_blocked))
         }
 
         // write releases the read hold of a request made from within another to the same host, like an extension
@@ -101,13 +129,13 @@ class CloudflareInterceptor(
                 if (!prepareWebView()) return response
                 try {
                     // The site may still accept the pass from its web page only
-                    if (!clearance.isNullOrBlank()) {
-                        webPageFetcher.fetch(request)?.let { page ->
+                    if (canUseWebPage(request) && usesWebPage.put(request.url.host, true) != true) {
+                        fetchOnWebPage(chain, request)?.let { page ->
                             response.close()
                             return page
                         }
                     }
-                    solve(request, response, clearance)
+                    solve(chain, request, response, clearance)
                 } catch (e: IOException) {
                     hostFailures[request.url.host] = HostFailure(System.nanoTime(), e)
                     throw e
@@ -119,8 +147,49 @@ class CloudflareInterceptor(
     }
 
     override fun intercept(chain: Interceptor.Chain, request: Request, response: Response): Response {
-        solve(request, response, clearance(request.url))
+        solve(chain, request, response, clearance(request.url))
         return proceedCleared(chain, request)
+    }
+
+    /**
+     * Whether [request] can be sent by a web page: only where a check was passed, and not for parts of big files, as
+     * the answer is kept in memory.
+     */
+    private fun canUseWebPage(request: Request): Boolean {
+        return !preferences.enableFlareSolverr.get() &&
+            request.header("Range") == null &&
+            request.header("Upgrade") == null &&
+            !clearance(request.url).isNullOrBlank()
+    }
+
+    /** Finds out once for each host if the app itself is let in with the passed check. */
+    private fun needsWebPage(request: Request): Boolean {
+        val host = request.url.host
+        usesWebPage[host]?.let { return it }
+        return synchronized(webPageLocks.computeIfAbsent(host) { Any() }) {
+            usesWebPage.getOrPut(host) { !isLetIn(request) }
+        }
+    }
+
+    private fun isLetIn(request: Request): Boolean {
+        val probe = if (request.method == "GET") {
+            request
+        } else {
+            Request.Builder()
+                .url(request.url.newBuilder().encodedPath("/").query(null).build())
+                .apply { request.header("User-Agent")?.let { header("User-Agent", it) } }
+                .build()
+        }
+        return try {
+            probeClient.newCall(probe).execute().use { !it.isCloudflareChallenge() }
+        } catch (_: IOException) {
+            false
+        }
+    }
+
+    private fun fetchOnWebPage(chain: Interceptor.Chain, request: Request): Response? {
+        if (!prepareWebView()) return null
+        return webPageFetcher.fetch(request, isCanceled = chain.call()::isCanceled)
     }
 
     /**
@@ -130,10 +199,14 @@ class CloudflareInterceptor(
     private fun proceedCleared(chain: Interceptor.Chain, request: Request): Response {
         // The site remembers which connections were refused
         closeIdleConnections()
-        val response = chain.proceed(request)
-        if (!response.isCloudflareChallenge()) return response
-        response.close()
-        return webPageFetcher.fetch(request) ?: throw bypassFailure(
+        if (!canUseWebPage(request)) {
+            val response = chain.proceed(request)
+            if (!response.isCloudflareChallenge()) return response
+            response.close()
+        } else if (!needsWebPage(request)) {
+            return chain.proceed(request)
+        }
+        return fetchOnWebPage(chain, request) ?: throw bypassFailure(
             CloudflareBypassException(context.stringResource(TLMR.strings.flare_solver_error_webview)),
         )
     }
@@ -147,12 +220,12 @@ class CloudflareInterceptor(
         return !clearance.isNullOrBlank() && clearance != previousClearance
     }
 
-    private fun solve(request: Request, response: Response, clearance: String?) {
+    private fun solve(chain: Interceptor.Chain, request: Request, response: Response, clearance: String?) {
         try {
             response.close()
             // The earned pass is kept, even if the site refused it once: the check replaces it by a new one, and
             // without it the user would have to pass the check again
-            resolveWithWebView(request, clearance)
+            resolveWithWebView(request, clearance, isCanceled = chain.call()::isCanceled)
         }
         // Because OkHttp's enqueue only handles IOExceptions, wrap the exception so that
         // we don't crash the entire app
@@ -170,7 +243,11 @@ class CloudflareInterceptor(
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun resolveWithWebView(originalRequest: Request, originalClearance: String?) {
+    private fun resolveWithWebView(
+        originalRequest: Request,
+        originalClearance: String?,
+        isCanceled: () -> Boolean,
+    ) {
         // We need to lock this thread until the WebView finds the challenge solution url, because
         // OkHttp doesn't support asynchronous interceptors.
         val latch = CountDownLatch(1)
@@ -303,7 +380,7 @@ class CloudflareInterceptor(
         // page, which shares its cookies
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(CHALLENGE_TIMEOUT_SECONDS)
         while (!latch.await(CLEARANCE_POLL_MILLIS, TimeUnit.MILLISECONDS) && System.nanoTime() < deadline) {
-            if (isCleared(originalRequest.url, originalClearance)) break
+            if (isCanceled() || isCleared(originalRequest.url, originalClearance)) break
         }
         if (!challengeFailed && isCleared(originalRequest.url, originalClearance)) cloudflareBypassed = true
 
@@ -333,6 +410,7 @@ class CloudflareInterceptor(
 
         // Throw exception if we failed to bypass Cloudflare
         if (!cloudflareBypassed) {
+            if (isCanceled()) throw IOException("Canceled")
             // No check to pass: the page can't be opened at all
             if (isUnreachable) throw IOException(context.stringResource(TLMR.strings.flare_network_blocked))
             // Prompt user to update WebView if it seems too outdated
@@ -376,6 +454,7 @@ private val UNREACHABLE_ERRORS = setOf(
 )
 private const val CHALLENGE_TIMEOUT_SECONDS = 30L
 private const val CLEARANCE_POLL_MILLIS = 500L
+private const val PROBE_TIMEOUT_SECONDS = 6L
 
 // TLMR -->
 class CloudflareBypassException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
