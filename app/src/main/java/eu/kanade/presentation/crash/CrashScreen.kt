@@ -51,14 +51,14 @@ fun CrashScreen(
         Box(
             modifier = Modifier
                 .padding(vertical = MaterialTheme.padding.small)
-                .clip(MaterialTheme.shapes.small)
+                .clip(MaterialTheme.shapes.extraLarge)
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
             Text(
                 text = exception.toString(),
                 modifier = Modifier
-                    .padding(all = MaterialTheme.padding.small),
+                    .padding(all = MaterialTheme.padding.medium),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

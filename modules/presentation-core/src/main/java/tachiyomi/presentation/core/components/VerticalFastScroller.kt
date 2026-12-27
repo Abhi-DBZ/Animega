@@ -90,11 +90,14 @@ fun VerticalFastScroller(
 
 /**
  * Draws vertical fast scroller to a lazy grid
+ *
+ * @param hasMixedRows whether the rows differ a lot in height, like a tall header above many short rows.
  */
 @Composable
 fun VerticalGridFastScroller(
     state: LazyGridState,
     modifier: Modifier = Modifier,
+    hasMixedRows: Boolean = false,
     thumbAllowed: () -> Boolean = { true },
     thumbColor: Color = MaterialTheme.colorScheme.primary,
     topContentPadding: Dp = Dp.Hairline,
@@ -102,7 +105,9 @@ fun VerticalGridFastScroller(
     endContentPadding: Dp = Dp.Hairline,
     content: @Composable () -> Unit,
 ) {
-    val position = remember(state) { GridThumbPosition(state) }
+    val position = remember(state, hasMixedRows) {
+        if (hasMixedRows) MixedGridThumbPosition(state) else GridThumbPosition(state)
+    }
     FastScrollerLayout(
         modifier = modifier,
         content = content,
@@ -328,11 +333,11 @@ private class ListThumbPosition(private val state: LazyListState) : ThumbPositio
 }
 
 /**
- * [ScrollIndicatorState] for a list whose items differ a lot in height, like the manga screen's tall header
- * above many short chapter rows. Remembers each item's measured size and estimates unmeasured items from the
+ * [ScrollIndicatorState] for a layout of type [T] whose items differ a lot in height, like the manga screen's tall
+ * header above many short chapter rows. Remembers each item's measured size and estimates unmeasured items from the
  * most common content type, so the thumb moves evenly instead of per item.
  */
-private class MeasuredListScrollIndicatorState(private val state: LazyListState) : ScrollIndicatorState {
+private abstract class MeasuredScrollIndicatorState<T : Any> : ScrollIndicatorState {
     // shortcut: sizes are cached by index, so items inserted above stay mis-sized until scrolled past again
     private var sizes = IntArray(0)
     private var types = arrayOfNulls<Any>(0)
@@ -341,7 +346,8 @@ private class MeasuredListScrollIndicatorState(private val state: LazyListState)
     private var measuredCount = 0
     private var estimatedSize = 0
 
-    private var lastLayoutInfo: LazyListLayoutInfo? = null
+    private var lastLayoutInfo: T? = null
+    private var _startOffset = 0
     private var _scrollOffset = 0
     private var _contentSize = 0
     private var _viewportSize = 0
@@ -349,6 +355,16 @@ private class MeasuredListScrollIndicatorState(private val state: LazyListState)
     override val scrollOffset: Int get() = sync().let { _scrollOffset }
     override val contentSize: Int get() = sync().let { _contentSize }
     override val viewportSize: Int get() = sync().let { _viewportSize }
+
+    /** The scrolled distance from the start of the content, which is the bottom of a reversed layout. */
+    val startOffset: Int get() = sync().let { _startOffset }
+
+    protected abstract val layoutInfo: T
+
+    /** Calls [record] for each visible item. */
+    protected abstract fun recordItems(layoutInfo: T)
+
+    protected abstract fun metricsOf(layoutInfo: T): Metrics
 
     /** Item index and offset into it at [offset] from the start of the content. */
     fun itemAt(offset: Int): Pair<Int, Int> {
@@ -365,32 +381,29 @@ private class MeasuredListScrollIndicatorState(private val state: LazyListState)
     private fun sizeAt(index: Int) = sizes[index].takeIf { it != 0 } ?: estimatedSize
 
     private fun sync() {
-        val layoutInfo = state.layoutInfo
+        val layoutInfo = this.layoutInfo
         if (layoutInfo === lastLayoutInfo) return
         lastLayoutInfo = layoutInfo
 
-        resize(layoutInfo.totalItemsCount)
-        val spacing = layoutInfo.mainAxisItemSpacing
-        layoutInfo.visibleItemsInfo.fastForEach { record(it.index, it.size + spacing, it.contentType) }
+        val metrics = metricsOf(layoutInfo)
+        resize(metrics.itemsCount)
+        recordItems(layoutInfo)
         // Unmeasured items are most likely the repeated rows; until one repeats there's nothing to estimate from
         estimatedSize = typeSizes.values.maxByOrNull { it[1] }?.takeIf { it[1] > 1 }?.let { it[0] / it[1] } ?: 0
 
-        _viewportSize = layoutInfo.viewportSize.height
-        val first = layoutInfo.visibleItemsInfo.fastFirstOrNull { !it.isStickyHeader }
-            ?: layoutInfo.visibleItemsInfo.firstOrNull()
-        if (first == null || (estimatedSize == 0 && measuredCount < sizes.size)) {
+        _viewportSize = metrics.viewportSize
+        if (metrics.firstIndex == -1 || (estimatedSize == 0 && measuredCount < sizes.size)) {
             _contentSize = 0
+            _startOffset = 0
             _scrollOffset = 0
             return
         }
-        val itemsSize = measuredSum + (sizes.size - measuredCount).toLong() * estimatedSize - spacing
-        _contentSize = (layoutInfo.beforeContentPadding + itemsSize + layoutInfo.afterContentPadding)
-            .coerceAtMost(Int.MAX_VALUE - 1L)
-            .toInt()
+        val itemsSize = measuredSum + (sizes.size - measuredCount).toLong() * estimatedSize - metrics.spacing
+        _contentSize = (itemsSize + metrics.contentPadding).coerceAtMost(Int.MAX_VALUE - 1L).toInt()
         var start = 0
-        for (i in 0..<first.index) start += sizeAt(i)
-        val offset = start - first.offset
-        _scrollOffset = if (layoutInfo.reverseLayout) _contentSize - _viewportSize - offset else offset
+        for (i in 0..<metrics.firstIndex) start += sizeAt(i)
+        _startOffset = start - metrics.firstOffset
+        _scrollOffset = if (metrics.isReversed) _contentSize - _viewportSize - _startOffset else _startOffset
     }
 
     private fun resize(count: Int) {
@@ -400,7 +413,7 @@ private class MeasuredListScrollIndicatorState(private val state: LazyListState)
         types = types.copyOf(count)
     }
 
-    private fun record(index: Int, size: Int, type: Any?) {
+    protected fun record(index: Int, size: Int, type: Any?) {
         if (index !in sizes.indices || (sizes[index] == size && types[index] == type)) return
         forget(index)
         sizes[index] = size
@@ -424,12 +437,105 @@ private class MeasuredListScrollIndicatorState(private val state: LazyListState)
         measuredCount--
         sizes[index] = 0
     }
+
+    /** @property firstIndex the first visible item, or -1 if there's none. */
+    class Metrics(
+        val itemsCount: Int,
+        val viewportSize: Int,
+        val contentPadding: Int,
+        val spacing: Int,
+        val isReversed: Boolean,
+        val firstIndex: Int,
+        val firstOffset: Int,
+    )
+}
+
+private class MeasuredListScrollIndicatorState(
+    private val state: LazyListState,
+) : MeasuredScrollIndicatorState<LazyListLayoutInfo>() {
+
+    override val layoutInfo get() = state.layoutInfo
+
+    override fun recordItems(layoutInfo: LazyListLayoutInfo) {
+        val spacing = layoutInfo.mainAxisItemSpacing
+        layoutInfo.visibleItemsInfo.fastForEach { record(it.index, it.size + spacing, it.contentType) }
+    }
+
+    override fun metricsOf(layoutInfo: LazyListLayoutInfo): Metrics {
+        val first = layoutInfo.visibleItemsInfo.fastFirstOrNull { !it.isStickyHeader }
+            ?: layoutInfo.visibleItemsInfo.firstOrNull()
+        return Metrics(
+            itemsCount = layoutInfo.totalItemsCount,
+            viewportSize = layoutInfo.viewportSize.height,
+            contentPadding = layoutInfo.beforeContentPadding + layoutInfo.afterContentPadding,
+            spacing = layoutInfo.mainAxisItemSpacing,
+            isReversed = layoutInfo.reverseLayout,
+            firstIndex = first?.index ?: -1,
+            firstOffset = first?.offset ?: 0,
+        )
+    }
+}
+
+/** Each item counts with its share of the height of its row. */
+private class MeasuredGridScrollIndicatorState(
+    private val state: LazyGridState,
+) : MeasuredScrollIndicatorState<LazyGridLayoutInfo>() {
+
+    override val layoutInfo get() = state.layoutInfo
+
+    override fun recordItems(layoutInfo: LazyGridLayoutInfo) {
+        val items = layoutInfo.visibleItemsInfo
+        var start = 0
+        while (start < items.size) {
+            var end = start
+            var height = 0
+            while (end < items.size && items[end].row == items[start].row) {
+                height = max(height, items[end].size.height)
+                end++
+            }
+            height += layoutInfo.mainAxisItemSpacing
+            val count = end - start
+            for (i in start..<end) {
+                // The first one also takes what can't be shared evenly
+                val share = height / count + if (i == start) height % count else 0
+                record(items[i].index, share, items[i].contentType)
+            }
+            start = end
+        }
+    }
+
+    override fun metricsOf(layoutInfo: LazyGridLayoutInfo): Metrics {
+        val first = layoutInfo.visibleItemsInfo.firstOrNull()
+        return Metrics(
+            itemsCount = layoutInfo.totalItemsCount,
+            viewportSize = layoutInfo.viewportSize.height,
+            contentPadding = layoutInfo.beforeContentPadding + layoutInfo.afterContentPadding,
+            spacing = layoutInfo.mainAxisItemSpacing,
+            isReversed = layoutInfo.reverseLayout,
+            firstIndex = first?.index ?: -1,
+            firstOffset = first?.offset?.y ?: 0,
+        )
+    }
 }
 
 private val LazyListItemInfo.isStickyHeader: Boolean
     get() = (key as? String)?.startsWith(STICKY_HEADER_KEY_PREFIX) == true
 
-// Grid rows are regular enough for the built-in estimate
+private class MixedGridThumbPosition(private val state: LazyGridState) : ThumbPosition() {
+    override val indicator = MeasuredGridScrollIndicatorState(state)
+    override val afterContentPadding get() = state.layoutInfo.afterContentPadding
+    override val isScrollInProgress get() = state.isScrollInProgress
+
+    override suspend fun scrollToOffset(offset: Int) {
+        if (state.layoutInfo.totalItemsCount == 0) return
+        val startOffset = if (state.layoutInfo.reverseLayout) scrollRange - offset else offset
+        state.scrollToItem(indicator.itemAt(startOffset).first)
+        // The item may be anywhere in its row, so the rest is only known now
+        state.dispatchRawDelta((startOffset - indicator.startOffset).toFloat())
+    }
+}
+
+// The rows of other grids are regular enough for the built-in estimate
 private class GridThumbPosition(private val state: LazyGridState) : ThumbPosition() {
     override val indicator get() = state.scrollIndicatorState
     override val afterContentPadding get() = state.layoutInfo.afterContentPadding

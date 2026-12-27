@@ -139,5 +139,8 @@ jobs:
           if gh release view "$TAG" > /dev/null 2>&1; then
             echo "$TAG is already released"
           else
-            gh release create "$TAG" out/*.apk --target "$GITHUB_SHA" --title "Animega $TAG" --generate-notes
+            gh api -H "Accept: application/vnd.github.raw+json" \
+              "repos/$GH_REPO/contents/app/src/main/res/raw/changelog.md?ref=$GITHUB_SHA" > changelog.md
+            awk -v heading="## ${TAG#v}" '/^## / { found = ($0 == heading); next } found' changelog.md > notes.md
+            gh release create "$TAG" out/*.apk --target "$GITHUB_SHA" --title "Animega $TAG" --notes-file notes.md
           fi

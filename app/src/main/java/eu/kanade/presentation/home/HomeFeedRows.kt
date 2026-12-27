@@ -44,11 +44,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import eu.kanade.domain.history.HistoryMedia
+import eu.kanade.domain.history.HistoryProgress
 import eu.kanade.presentation.entries.components.ItemCover
 import eu.kanade.presentation.history.continueActionLabel
 import eu.kanade.presentation.history.continueTitle
@@ -137,20 +139,12 @@ internal fun HomeHero(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    entry.progress?.fraction?.let { fraction ->
-                        LinearProgressIndicator(
-                            progress = { fraction },
-                            modifier = Modifier
-                                .padding(top = 10.dp)
-                                .fillMaxWidth(),
-                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            drawStopIndicator = {},
-                        )
-                    }
                 }
             }
+            val progress = entry.progress?.takeIf { it.position > 0 && it.total > 0 }
+            if (progress != null) HeroTimeline(progress = progress, onResume = onResume)
             Row(
-                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                modifier = Modifier.padding(start = 16.dp, top = if (progress != null) 4.dp else 16.dp, end = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(
@@ -183,6 +177,43 @@ internal fun HomeHero(
                 }
             }
         }
+    }
+}
+
+/** Where the episode was left, like in the player. Tapping it goes on from there. */
+@Composable
+private fun HeroTimeline(progress: HistoryProgress, onResume: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .padding(start = 8.dp, top = 8.dp, end = 8.dp)
+            .fillMaxWidth()
+            .clip(CircleShape)
+            .clickable(
+                onClickLabel = stringResource(MR.strings.action_resume),
+                role = Role.Button,
+                onClick = onResume,
+            )
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = DateUtils.formatElapsedTime(progress.position / 1000),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        LinearProgressIndicator(
+            progress = { progress.fraction ?: 0f },
+            modifier = Modifier.weight(1f),
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            drawStopIndicator = {},
+        )
+        Text(
+            text = DateUtils.formatElapsedTime(progress.total / 1000),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

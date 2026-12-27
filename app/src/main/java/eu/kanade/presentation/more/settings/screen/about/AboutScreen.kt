@@ -40,7 +40,6 @@ import eu.kanade.presentation.more.settings.widget.MenuItemWidget
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
-import eu.kanade.tachiyomi.data.updater.RELEASE_URL
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.isFossBuildType
@@ -56,6 +55,7 @@ import mihon.core.navigation.LocalBackButtonVisibility
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.NewUpdateRoute
 import mihon.core.navigation.OpenSourceLicensesRoute
+import mihon.core.navigation.WhatsNewRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Refresh
@@ -165,7 +165,7 @@ fun AboutScreen() {
                     icon = Icons.Outlined.NewReleases,
                     isFirst = false,
                     isLast = true,
-                    onClick = { uriHandler.openUri(RELEASE_URL) },
+                    onClick = { navigator.push(WhatsNewRoute) },
                     modifier = Modifier.padding(bottom = 12.dp),
                 )
             }

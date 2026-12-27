@@ -1,0 +1,50 @@
+# Changelog
+
+## 0.21.8.0
+
+- Sites like AnimePahe load through their own web page when your network or Cloudflare refuses the app
+- Cards stay visible in every theme with pure black dark mode
+- Nine new themes: Graphite, Mocha, Ocean, Teal, Olive, Honey, Coral, Plum and Indigo
+- The scroll bar on anime pages starts below the title bar and moves evenly
+- Choose the square part of your profile picture
+- Home shows where you left the episode, tap it to go on from there
+- The changelog opens in the app, and the update page has a new look
+
+## 0.21.7.0
+
+- Search titles on AniList from Home and open them from your library or extensions
+- Trending and coming soon titles open directly when an extension has them
+- Calm themes, stronger colors in the bottom bar, sliding tabs and less blur on Home
+- Your own profile picture and a tidier profile page
+- A shorter list of open source licenses
+
+## 0.21.6.0
+
+- Profile page with AniList statistics, activity and lists
+- Link the whole library with AniList at once
+- Airing times without a login, guesses are marked as expected
+- Upcoming episodes on Home, below the trending titles
+- Compact settings for themes and the page layout
+- A passed Cloudflare check is kept, and the app tells when the network blocks a site
+- Centered app icon and a smaller app
+
+## 0.21.5.0
+
+- Home shows the episodes expected in the next seven days
+- Sources load again reliably after a passed Cloudflare check
+- Anime pages show the refresh indicator until loading is done
+- The anime and manga pages and the top of Home take less room
+
+## 0.21.4.0
+
+- New layout for anime and manga pages; the classic one stays available in Settings, Appearance
+- New app icon and splash screen
+- Menus, messages and tabs share one look
+- More and About are tidied up
+
+## 0.21.3.0
+
+- Home shows what you watched or read last with its artwork, and trending and upcoming titles from AniList
+- Bottom bar with five tabs; Updates and History open from More
+- A source that needs a Cloudflare check opens its web page by itself and loads again once it's passed
+- New opening screen

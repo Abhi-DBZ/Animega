@@ -2,7 +2,11 @@ package eu.kanade.tachiyomi.data.anilist
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
 import android.net.Uri
+import androidx.core.graphics.createBitmap
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -38,15 +42,22 @@ class ProfilePicture(
         .map { name -> if (name.isEmpty()) null else File(folder, name).takeIf { it.exists() } }
         .flowOn(Dispatchers.IO)
 
-    /** Returns false if [uri] isn't a picture that can be read. */
-    suspend fun set(uri: Uri): Boolean = withIOContext {
+    /** The picture to choose a part of, or null if [uri] isn't one that can be read. */
+    suspend fun load(uri: Uri): Bitmap? = withIOContext {
         val request = ImageRequest.Builder(context)
             .data(uri)
-            .size(PICTURE_SIZE)
-            .scale(Scale.FILL)
+            .size(LOADED_SIZE)
+            .scale(Scale.FIT)
             .allowHardware(false)
             .build()
-        val bitmap = context.imageLoader.execute(request).image?.toBitmap() ?: return@withIOContext false
+        context.imageLoader.execute(request).image?.toBitmap()
+    }
+
+    /** Keeps the [part] of [picture], a square. Returns false if it can't be saved. */
+    suspend fun set(picture: Bitmap, part: Rect): Boolean = withIOContext {
+        val size = part.width().coerceIn(1, PICTURE_SIZE)
+        val bitmap = createBitmap(size, size)
+        Canvas(bitmap).drawBitmap(picture, part, Rect(0, 0, size, size), Paint(Paint.FILTER_BITMAP_FLAG))
         folder.mkdirs()
         val file = File(folder, "picture_${System.currentTimeMillis()}.png")
         val isSaved = file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -63,3 +74,4 @@ class ProfilePicture(
 }
 
 private const val PICTURE_SIZE = 512
+private const val LOADED_SIZE = 1536

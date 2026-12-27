@@ -26,6 +26,11 @@ class NetworkPreferences(
     val flareSolverrTimeout: Preference<Int> = preferenceStore.getInt("flare_solverr_timeout", 30000)
     // <-- TLMR
 
+    /** The hosts that only answer their own web page, not the app itself. */
+    val webPageHosts: Preference<Set<String>> = preferenceStore.getStringSet(
+        Preference.appStateKey("web_page_hosts"),
+    )
+
     val dohProvider: Preference<Int> = preferenceStore.getInt("doh_provider", -1)
 
     val dohCustomUrl: Preference<String> = preferenceStore.getString("doh_custom_url", "")

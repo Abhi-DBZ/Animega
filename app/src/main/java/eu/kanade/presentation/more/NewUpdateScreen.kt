@@ -1,22 +1,20 @@
 package eu.kanade.presentation.more
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import eu.kanade.presentation.entries.manga.components.MarkdownRender
+import eu.kanade.presentation.more.settings.screen.about.ChangelogSurface
+import eu.kanade.presentation.more.settings.screen.about.GithubButton
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreenModel
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.automirroredrounded.OpenInNew
 import mihon.icons.materialsymbols.rounded.NewReleases
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
@@ -54,22 +52,30 @@ fun NewUpdateScreen(
         rejectText = stringResource(MR.strings.action_not_now),
         onRejectClick = onRejectUpdate,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = MaterialTheme.padding.large),
-        ) {
-            MarkdownRender(content = changelogInfo)
-
-            TextButton(
-                onClick = onOpenInBrowser,
-                modifier = Modifier.padding(top = MaterialTheme.padding.small),
-            ) {
-                Text(text = stringResource(MR.strings.update_check_open))
-                Spacer(modifier = Modifier.width(MaterialTheme.padding.extraSmall))
-                Icon(imageVector = MaterialSymbols.AutoMirroredRounded.OpenInNew, contentDescription = null)
+        if (stage == NewUpdateScreenModel.Stage.Downloading) {
+            LinearProgressIndicator(
+                progress = { downloadProgress() / 100f },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = MaterialTheme.padding.medium),
+                drawStopIndicator = {},
+            )
+        }
+        if (changelogInfo.isNotBlank()) {
+            ChangelogSurface(modifier = Modifier.padding(top = MaterialTheme.padding.medium)) {
+                Text(
+                    text = stringResource(MR.strings.whats_new),
+                    modifier = Modifier.padding(bottom = MaterialTheme.padding.small),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                MarkdownRender(content = changelogInfo)
             }
         }
+        GithubButton(
+            onClick = onOpenInBrowser,
+            modifier = Modifier.padding(vertical = MaterialTheme.padding.medium),
+        )
     }
 }
 

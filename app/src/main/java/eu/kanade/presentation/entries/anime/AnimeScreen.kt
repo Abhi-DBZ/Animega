@@ -642,6 +642,9 @@ private fun AnimeScreenSmallImpl(
                         end = GRID_PADDING + contentPadding.calculateEndPadding(layoutDirection),
                         bottom = contentPadding.calculateBottomPadding(),
                     ),
+                    topContentPadding = topPadding,
+                    endContentPadding = contentPadding.calculateEndPadding(layoutDirection),
+                    hasMixedRows = true,
                 ) {
                     item(
                         key = EntryScreenItem.INFO_BOX,
@@ -761,6 +764,7 @@ private fun AnimeScreenSmallImpl(
                             if (state.relatedAnimesSorted?.isNotEmpty() != false) {
                                 item(
                                     key = "divider_related_animes_top",
+                                    contentType = "divider_related_animes_top",
                                     span = { GridItemSpan(maxLineSpan) },
                                 ) { HorizontalDivider() }
                                 item(
@@ -790,6 +794,7 @@ private fun AnimeScreenSmallImpl(
                                 }
                                 item(
                                     key = "divider_related_animes_bottom",
+                                    contentType = "divider_related_animes_bottom",
                                     span = { GridItemSpan(maxLineSpan) },
                                 ) { HorizontalDivider() }
                             }
@@ -1232,6 +1237,8 @@ fun AnimeScreenLargeImpl(
                                 top = contentPadding.calculateTopPadding(),
                                 bottom = contentPadding.calculateBottomPadding(),
                             ),
+                            topContentPadding = contentPadding.calculateTopPadding(),
+                            hasMixedRows = true,
                         ) {
                             // KMK -->
                             if (state.source !is StubAnimeSource &&

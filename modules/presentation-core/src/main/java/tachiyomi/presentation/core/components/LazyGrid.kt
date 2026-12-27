@@ -30,11 +30,13 @@ fun FastScrollLazyVerticalGrid(
         if (!reverseLayout) Arrangement.Top else Arrangement.Bottom,
     horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
     userScrollEnabled: Boolean = true,
+    hasMixedRows: Boolean = false,
     content: LazyGridScope.() -> Unit,
 ) {
     VerticalGridFastScroller(
         state = state,
         modifier = modifier,
+        hasMixedRows = hasMixedRows,
         thumbAllowed = thumbAllowed,
         thumbColor = thumbColor,
         topContentPadding = topContentPadding,

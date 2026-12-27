@@ -1070,6 +1070,15 @@
     <string name="profile_hours">%1$sh</string>
     <string name="profile_days_hours">%1$sd %2$sh</string>
     <string name="profile_planned">Planned</string>
+    <string name="theme_graphite">Graphite</string>
+    <string name="theme_mocha">Mocha</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_teal">Teal</string>
+    <string name="theme_olive">Olive</string>
+    <string name="theme_honey">Honey</string>
+    <string name="theme_coral">Coral</string>
+    <string name="theme_plum">Plum</string>
+    <string name="theme_indigo">Indigo</string>
     <string name="theme_slate">Slate</string>
     <string name="theme_sage">Sage</string>
     <string name="theme_mist">Mist</string>
@@ -1083,6 +1092,10 @@
     <string name="profile_more">More</string>
     <string name="profile_picture_change">Change profile picture</string>
     <string name="profile_picture_remove">Remove my picture</string>
+    <string name="profile_picture_crop">Choose the part to show</string>
+    <string name="profile_picture_crop_hint">Drag to move, pinch to zoom</string>
+    <string name="profile_picture_use">Use picture</string>
+    <string name="changelog_installed">Installed</string>
     <string name="profile_picture_failed">This picture can\'t be used</string>
     <string name="title_search_hint">Search anime and manga…</string>
     <string name="title_search_intro">Type a name to find it on AniList. Tap a result to open it from your extensions.</string>

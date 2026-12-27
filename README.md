@@ -129,7 +129,7 @@ Something not working? [Open an issue](../../issues) here, with your app version
 <details>
 <summary>For developers: release signing</summary><br>
 
-Releases are made by GitHub Actions when `versionName` in `app/build.gradle.kts` is new and these repository secrets exist:
+Releases are made by GitHub Actions when `versionName` in `app/build.gradle.kts` is new. Their notes come from `app/src/main/res/raw/changelog.md`. These repository secrets are needed:
 
 - `ANDROID_KEYSTORE_BASE64`: the PKCS12 keystore, base64 encoded
 - `ANDROID_KEY_PROPERTIES`: lines with `storePassword=`, `keyAlias=` and `keyPassword=`

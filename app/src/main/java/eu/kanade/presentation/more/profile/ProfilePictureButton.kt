@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.profile
 
+import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,13 +46,28 @@ internal fun ProfilePictureButton(account: AniListAccount?, modifier: Modifier =
     val profilePicture = remember { context.appGraph.profilePicture }
     val ownPicture by rememberProfilePicture()
     var isMenuOpen by remember { mutableStateOf(false) }
+    var pickedPicture by remember { mutableStateOf<Bitmap?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            if (!profilePicture.set(uri)) context.toast(TLMR.strings.profile_picture_failed)
+            pickedPicture = profilePicture.load(uri)
+            if (pickedPicture == null) context.toast(TLMR.strings.profile_picture_failed)
         }
     }
     val pickPicture = { picker.launch(PickVisualMediaRequest(ImageOnly)) }
+
+    pickedPicture?.let { picture ->
+        ProfilePictureCropDialog(
+            picture = picture,
+            onDismissRequest = { pickedPicture = null },
+            onConfirm = { part ->
+                pickedPicture = null
+                scope.launch {
+                    if (!profilePicture.set(picture, part)) context.toast(TLMR.strings.profile_picture_failed)
+                }
+            },
+        )
+    }
 
     Box(modifier = modifier) {
         ProfileAvatar(

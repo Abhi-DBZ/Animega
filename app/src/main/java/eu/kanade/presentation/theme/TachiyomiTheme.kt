@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import com.materialkolor.PaletteStyle
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
 import eu.kanade.presentation.theme.colorscheme.CalmColorScheme
@@ -79,7 +80,6 @@ private fun getThemeColorScheme(
     return colorScheme.getColorScheme(
         isDark = isDark,
         isAmoled = isAmoled,
-        overrideDarkSurfaceContainers = appTheme != AppTheme.MONET,
     )
 }
 
@@ -103,11 +103,20 @@ val playerRippleConfiguration
 private val colorSchemes: Map<AppTheme, BaseColorScheme> = mapOf(
     AppTheme.DEFAULT to TachiyomiColorScheme,
     AppTheme.MONOCHROME to MonochromeColorScheme,
+    AppTheme.GRAPHITE to CalmColorScheme(Color(0xFF7A7F87), PaletteStyle.Neutral),
+    AppTheme.MOCHA to CalmColorScheme(Color(0xFF8B6F5C), PaletteStyle.Neutral),
     AppTheme.SLATE to CalmColorScheme(Color(0xFF607D9B)),
-    AppTheme.SAGE to CalmColorScheme(Color(0xFF6F8F72)),
+    AppTheme.OCEAN to CalmColorScheme(Color(0xFF3F7FA6)),
     AppTheme.MIST to CalmColorScheme(Color(0xFF5E9094)),
+    AppTheme.TEAL to CalmColorScheme(Color(0xFF3C8C80)),
+    AppTheme.SAGE to CalmColorScheme(Color(0xFF6F8F72)),
+    AppTheme.OLIVE to CalmColorScheme(Color(0xFF86894E)),
     AppTheme.SAND to CalmColorScheme(Color(0xFFA08A5B)),
+    AppTheme.HONEY to CalmColorScheme(Color(0xFFB98A3A)),
     AppTheme.CLAY to CalmColorScheme(Color(0xFFA8745C)),
+    AppTheme.CORAL to CalmColorScheme(Color(0xFFC46F62)),
     AppTheme.ROSE to CalmColorScheme(Color(0xFFA66F7E)),
+    AppTheme.PLUM to CalmColorScheme(Color(0xFF94628F)),
     AppTheme.LILAC to CalmColorScheme(Color(0xFF8577A6)),
+    AppTheme.INDIGO to CalmColorScheme(Color(0xFF6470B0)),
 )
