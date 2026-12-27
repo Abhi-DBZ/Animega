@@ -1,235 +1,151 @@
 name: CI
 
-permissions:
-  contents: write
-
 on:
   push:
-    branches:
-
-      - '*'
-    tags:
-      - v*
+    branches: [master]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  build:
-    name: Build app
+  check:
+    name: Check and test
     runs-on: ubuntu-latest
-
     steps:
-      - name: Clone repo
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - uses: dorny/paths-filter@v2
-        id: filter
-        with:
-          filters: |
-            gofiles:
-              - 'go/**'
-
-
-      - name: Set up Go
-        if: steps.filter.outputs.gofiles == 'true'
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.24'
-
-      - name: Install Android SDK
-        if: steps.filter.outputs.gofiles == 'true'
-        uses: android-actions/setup-android@v2
-        with:
-          sdk-version: '30'
-
-      - name: Install Android NDK
-        if: steps.filter.outputs.gofiles == 'true'
-        uses: nttld/setup-ndk@v1
-        with:
-          ndk-version: r25b
-
-      - name: Commit build library
-        if: steps.filter.outputs.gofiles == 'true'
-        run: |
-          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add app/libs/server.aar
-          git add app/libs/server-sources.jar
-          git commit -m "Add compiled torrserver library"
-
-      - name: Push changes
-        if: steps.filter.outputs.gofiles == 'true'
-        uses: ad-m/github-push-action@master
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          branch: akidev
-
-
-      - uses: dorny/paths-filter@v2
-        id: gofiles-filter
-        with:
-          filters: |
-            gofiles:
-              - 'go/**'
-
-
-      - name: Set up Go
-        if: steps.gofiles-filter.outputs.gofiles == 'true'
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.24'
-
-      - name: Install Android SDK
-        if: steps.gofiles-filter.outputs.gofiles == 'true'
-        uses: android-actions/setup-android@v2
-        with:
-          sdk-version: '30'
-
-      - name: Install Android NDK
-        if: steps.gofiles-filter.outputs.gofiles == 'true'
-        uses: nttld/setup-ndk@v1
-        with:
-          ndk-version: r25b
-
-      - name: Commit build library
-        if: steps.gofiles-filter.outputs.gofiles == 'true'
-        run: |
-          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add app/libs/server.aar
-          git add app/libs/server-sources.jar
-          git commit -m "Add compiled torrserver library"
-
-      - name: Push changes
-        if: steps.gofiles-filter.outputs.gofiles == 'true'
-        uses: ad-m/github-push-action@master
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          branch: akidev
-
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version-file: .github/.java-version
           distribution: temurin
 
-      - name: Write client_secrets.json
-        uses: DamianReeves/write-file-action@v1.2
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Check format, run unit tests and verify migrations
+        run: ./gradlew spotlessCheck testDebugUnitTest verifySqlDelightMigration --continue
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          path: app/src/main/assets/client_secrets.json
-          contents: ${{ secrets.CLIENT_SECRETS_TEXT }}
-          write-mode: overwrite
+          name: test-reports
+          path: '**/build/reports/tests/'
 
-      - name: Set up gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+  build:
+    name: Build app
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+      version: ${{ steps.sign.outputs.version }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Check code format
-        run: ./gradlew spotlessCheck
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Write Google Drive client file
+        env:
+          CLIENT_SECRETS: ${{ secrets.CLIENT_SECRETS_TEXT }}
+        run: |
+          mkdir -p app/src/main/assets
+          PLACEHOLDER='{"installed":{"client_id":"not-configured","client_secret":"not-configured"}}'
+          printf '%s' "${CLIENT_SECRETS:-$PLACEHOLDER}" > app/src/main/assets/client_secrets.json
 
       - name: Build app
         run: ./gradlew assembleRelease -Pdist=github
 
-      - name: Run unit tests
-        id: unit_tests
-        run: ./gradlew testDebugUnitTest
-
-      - name: Verify SQLDelight migrations
-        run: ./gradlew verifySqlDelightMigration
-
-      - name: Upload test report
-        if: steps.unit_tests.outcome == 'failure'
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: test-report-${{ github.sha }}
-          path: app/build/reports/tests/testDebugUnitTest
-
-      - name: Upload APK
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: arm64-v8a-${{ github.sha }}
-          path: app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
-
-      - name: Upload mapping
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: mapping-${{ github.sha }}
-          path: app/build/outputs/mapping/release
-
-      # Sign APK and create release for tags
-
-      - name: Get tag name
-
-        if: startsWith(github.ref, 'refs/tags/') && github.repository == 'Animetailapp/Animetail'
-        run: |
-          set -x
-          echo "VERSION_TAG=${GITHUB_REF/refs\/tags\//}" >> $GITHUB_ENV
-
-      - name: Sign APK
-        if: startsWith(github.ref, 'refs/tags/') && github.repository == 'Animetailapp/Animetail'
-        uses: r0adkll/sign-android-release@f30bdd30588842ac76044ecdbd4b6d0e3e813478
-        with:
-          releaseDirectory: app/build/outputs/apk/release
-          signingKeyBase64: ${{ secrets.SIGNING_KEY }}
-          alias: ${{ secrets.ALIAS }}
-          keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
+      - name: Sign APKs
+        id: sign
         env:
-          BUILD_TOOLS_VERSION: '35.0.1'
-
-      - name: Clean up build artifacts
-        if: startsWith(github.ref, 'refs/tags/') && github.repository == 'Animetailapp/Animetail'
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_PROPS: ${{ secrets.ANDROID_KEY_PROPERTIES }}
         run: |
-          set -e
+          set -euo pipefail
+          KEYS="$RUNNER_TEMP/release.p12"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEY_PROPS" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYS"
+            prop() { printf '%s\n' "$KEY_PROPS" | tr -d '\r' | sed -n "s/^$1=//p"; }
+            STORE_PASS=$(prop storePassword)
+            KEY_PASS=$(prop keyPassword)
+            KEY_ALIAS=$(prop keyAlias)
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            STORE_PASS=throwaway
+            KEY_PASS=throwaway
+            KEY_ALIAS=throwaway
+            keytool -genkeypair -keystore "$KEYS" -storetype PKCS12 -storepass "$STORE_PASS" -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Animega test"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Signing secrets are missing: these APKs use a throwaway key and no release is made."
+          fi
+          export STORE_PASS KEY_PASS
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          mkdir -p out
+          for APK in app/build/outputs/apk/release/*-release-unsigned.apk; do
+            ABI=$(basename "$APK" -release-unsigned.apk)
+            OUT="out/animega-${ABI#app-}-v$VERSION.apk"
+            "$BT/zipalign" -P 16 4 "$APK" aligned.apk
+            "$BT/apksigner" sign --ks "$KEYS" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out "$OUT" aligned.apk
+            "$BT/apksigner" verify --print-certs "$OUT" | grep "SHA-256"
+          done
+          rm -f "$KEYS" aligned.apk out/*.idsig
 
-          mv app/build/outputs/apk/release/app-universal-release-unsigned-signed.apk animetail-${{ env.VERSION_TAG }}.apk
-          sha=`sha256sum animetail-${{ env.VERSION_TAG }}.apk | awk '{ print $1 }'`
-          echo "APK_UNIVERSAL_SHA=$sha" >> $GITHUB_ENV
+      - name: Check the arm64 APK
+        run: |
+          set -euo pipefail
+          APK=$(ls out/animega-arm64-v8a-*.apk)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BT/aapt2" dump badging "$APK" > badging.txt
+          grep -E "^package:|^application-label:" badging.txt
+          grep -q "name='com.abhidbz.animega'" badging.txt
+          unzip -l "$APK" > files.txt
+          grep "assets/cacert.pem" files.txt
 
-          mv app/build/outputs/apk/release/app-arm64-v8a-release-unsigned-signed.apk animetail-arm64-v8a-${{ env.VERSION_TAG }}.apk
-          sha=`sha256sum animetail-arm64-v8a-${{ env.VERSION_TAG }}.apk | awk '{ print $1 }'`
-          echo "APK_ARM64_V8A_SHA=$sha" >> $GITHUB_ENV
-
-          mv app/build/outputs/apk/release/app-armeabi-v7a-release-unsigned-signed.apk animetail-armeabi-v7a-${{ env.VERSION_TAG }}.apk
-          sha=`sha256sum animetail-armeabi-v7a-${{ env.VERSION_TAG }}.apk | awk '{ print $1 }'`
-          echo "APK_ARMEABI_V7A_SHA=$sha" >> $GITHUB_ENV
-
-          mv app/build/outputs/apk/release/app-x86-release-unsigned-signed.apk animetail-x86-${{ env.VERSION_TAG }}.apk
-          sha=`sha256sum animetail-x86-${{ env.VERSION_TAG }}.apk | awk '{ print $1 }'`
-          echo "APK_X86_SHA=$sha" >> $GITHUB_ENV
-
-          mv app/build/outputs/apk/release/app-x86_64-release-unsigned-signed.apk animetail-x86_64-${{ env.VERSION_TAG }}.apk
-          sha=`sha256sum animetail-x86_64-${{ env.VERSION_TAG }}.apk | awk '{ print $1 }'`
-          echo "APK_X86_64_SHA=$sha" >> $GITHUB_ENV
-
-      - name: Create Release
-        if: startsWith(github.ref, 'refs/tags/') && github.repository == 'Animetailapp/Animetail'
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          tag_name: ${{ env.VERSION_TAG }}
-          name: Animetail ${{ env.VERSION_TAG }}
-          body: |
-            ---
+          name: animega-arm64-v8a
+          path: out/animega-arm64-v8a-*.apk
 
-            ### Checksums
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: steps.sign.outputs.signed == 'true'
+        with:
+          name: release-apks
+          path: out/*.apk
+          retention-days: 5
 
-            | Variant | SHA-256 |
-            | ------- | ------- |
-            | Universal | ${{ env.APK_UNIVERSAL_SHA }}
-            | arm64-v8a | ${{ env.APK_ARM64_V8A_SHA }}
-            | armeabi-v7a | ${{ env.APK_ARMEABI_V7A_SHA }}
-            | x86 | ${{ env.APK_X86_SHA }}
-            | x86_64 | ${{ env.APK_X86_64_SHA }} |
-          files: |
-            animetail-${{ env.VERSION_TAG }}.apk
-            animetail-arm64-v8a-${{ env.VERSION_TAG }}.apk
-            animetail-armeabi-v7a-${{ env.VERSION_TAG }}.apk
-            animetail-x86-${{ env.VERSION_TAG }}.apk
-            animetail-x86_64-${{ env.VERSION_TAG }}.apk
-          draft: true
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  release:
+    name: Publish release
+    needs: [check, build]
+    if: needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-apks
+          path: out
 
+      - name: Publish if this version is new
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG is already released"
+          else
+            gh release create "$TAG" out/*.apk --target "$GITHUB_SHA" --title "Animega $TAG" --generate-notes
+          fi
