@@ -35,13 +35,7 @@ class AppUpdateChecker(
     }
 }
 
-val GITHUB_REPO: String by lazy {
-    if (isNightlyBuildType) {
-        "Animetailapp/animetail-preview"
-    } else {
-        "Animetailapp/Animetail"
-    }
-}
+const val GITHUB_REPO = "Abhi-DBZ/Animega"
 
 val RELEASE_TAG: String by lazy {
     if (isNightlyBuildType) {
