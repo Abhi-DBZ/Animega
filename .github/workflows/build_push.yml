@@ -95,12 +95,17 @@ jobs:
           for APK in app/build/outputs/apk/release/*-release-unsigned.apk; do
             ABI=$(basename "$APK" -release-unsigned.apk)
             OUT="out/animega-${ABI#app-}-v$VERSION.apk"
-            "$BT/zipalign" -P 16 4 "$APK" aligned.apk
+            "$BT/zipalign" -f -P 16 4 "$APK" aligned.apk
             "$BT/apksigner" sign --ks "$KEYS" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" \
               --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out "$OUT" aligned.apk
             "$BT/apksigner" verify --print-certs "$OUT" | grep "SHA-256"
           done
           rm -f "$KEYS" aligned.apk out/*.idsig
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: animega-arm64-v8a
+          path: out/animega-arm64-v8a-*.apk
 
       - name: Check the arm64 APK
         run: |
@@ -112,11 +117,6 @@ jobs:
           grep -q "name='com.abhidbz.animega'" badging.txt
           unzip -l "$APK" > files.txt
           grep "assets/cacert.pem" files.txt
-
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: animega-arm64-v8a
-          path: out/animega-arm64-v8a-*.apk
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: steps.sign.outputs.signed == 'true'
