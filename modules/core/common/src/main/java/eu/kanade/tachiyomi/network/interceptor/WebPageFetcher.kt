@@ -15,7 +15,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
-import logcat.LogPriority
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -25,7 +24,6 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
-import tachiyomi.core.common.util.system.logcat
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.util.concurrent.ArrayBlockingQueue
@@ -108,7 +106,7 @@ internal class WebPageFetcher(
                 }
 
                 else -> {
-                    val response = readAnswer(request, answer) ?: throw IOException("Unreadable answer")
+                    val response = readAnswer(request, answer)
                     if (!response.isCloudflareChallenge()) return Result.Answer(response)
                     // Only this address is checked, so the check has to be passed there
                     if (request.method != "GET" || ++refusals > 1) return Result.CheckNeeded
@@ -253,14 +251,13 @@ private data class PageAnswer(
     val body: String = "",
 )
 
-private fun readAnswer(request: Request, answer: String): Response? {
+private fun readAnswer(request: Request, answer: String): Response {
     val page = try {
         Json.decodeFromString<PageAnswer>(answer)
     } catch (e: IllegalArgumentException) {
-        logcat(LogPriority.WARN, e) { "Unreadable answer from a web page" }
-        return null
+        throw IOException("Unreadable answer of a web page", e)
     }
-    if (page.status !in 200..599) return null
+    if (page.status !in 200..599) throw IOException("Unexpected status ${page.status} of a web page")
     val headers = Headers.Builder().apply {
         page.headers
             // The body is already unpacked
