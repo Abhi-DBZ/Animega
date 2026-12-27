@@ -124,8 +124,10 @@ class ExtensionStoresViewModel(
         viewModelScope.launchIO {
             if (isManga) {
                 updateMangaExtensionStores()
+                mangaExtensionManager.findAvailableExtensions()
             } else {
                 updateAnimeExtensionStores()
+                animeExtensionManager.findAvailableExtensions()
             }
         }
     }

@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
@@ -120,6 +122,19 @@ class MangaExtensionManager(
         scope.launch(Dispatchers.IO) {
             initialized.await()
             extensionStoreRepository.getAllAsFlow().collect(::assignStores)
+        }
+
+        // The list is otherwise only fetched when its tab is first opened, so stores that a restored backup
+        // adds, or that are switched on again, would stay empty until the app restarts
+        scope.launch(Dispatchers.IO) {
+            combine(
+                extensionStoreRepository.getAllAsFlow().map { stores -> stores.map { it.indexUrl }.toSet() },
+                preferences.disabledRepos.changes(),
+            ) { stores, disabled -> stores - disabled }
+                .distinctUntilChanged()
+                .drop(1)
+                .debounce(1000L)
+                .collect { findAvailableExtensions() }
         }
     }
 

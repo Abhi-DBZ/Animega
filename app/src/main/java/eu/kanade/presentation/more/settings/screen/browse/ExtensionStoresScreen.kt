@@ -12,9 +12,7 @@ import eu.kanade.presentation.more.settings.screen.browse.components.ExtensionSt
 import eu.kanade.presentation.more.settings.screen.browse.components.ExtensionStoresScreen
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.openInBrowser
-import eu.kanade.tachiyomi.util.system.toast
 import mihon.core.navigation.LocalNavigator
-import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.screens.LoadingScreen
 
 data class ExtensionStoreDeepLinkEvent(val url: String)
@@ -47,14 +45,8 @@ fun ExtensionStoresScreen(isManga: Boolean) {
         onOpenWebsite = { it.contact.website.let(context::openInBrowser) },
         onOpenDiscord = { it.contact.discord?.let(context::openInBrowser) },
         onClickDelete = { viewModel.showDialog(ExtensionStoreDialog.Delete(it)) },
-        onClickEnable = {
-            viewModel.enableRepo(it)
-            context.toast(TLMR.strings.extensions_page_need_refresh)
-        },
-        onClickDisable = {
-            viewModel.disableRepo(it)
-            context.toast(TLMR.strings.extensions_page_need_refresh)
-        },
+        onClickEnable = viewModel::enableRepo,
+        onClickDisable = viewModel::disableRepo,
         onClickRefresh = { viewModel.refreshRepos() },
         navigateUp = navigator::pop,
     )
