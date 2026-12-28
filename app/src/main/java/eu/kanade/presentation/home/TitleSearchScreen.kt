@@ -32,6 +32,10 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.aniListCoverTitle
+import eu.kanade.presentation.components.coverDeparture
+import eu.kanade.presentation.components.departingCover
+import eu.kanade.presentation.components.libraryCoverTitle
 import eu.kanade.presentation.entries.components.ItemCover
 import eu.kanade.tachiyomi.ui.home.TitleSearchScreenModel
 import eu.kanade.tachiyomi.ui.home.TitleSearchScreenModel.Result
@@ -161,9 +165,11 @@ private fun MediaFilter(selected: HistoryMedia?, onSelect: (HistoryMedia?) -> Un
 @Composable
 private fun ResultRow(result: Result, onClick: () -> Unit) {
     val item = result.item
+    val coverTitle = result.libraryId?.let { libraryCoverTitle(result.media, it) } ?: aniListCoverTitle(item.id)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .coverDeparture(SEARCH_PLACE, coverTitle, item.coverUrl)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -171,7 +177,9 @@ private fun ResultRow(result: Result, onClick: () -> Unit) {
     ) {
         ItemCover.Book(
             data = item.coverUrl,
-            modifier = Modifier.width(56.dp),
+            modifier = Modifier
+                .departingCover(SEARCH_PLACE, coverTitle)
+                .width(56.dp),
             shape = RoundedCornerShape(12.dp),
         )
         Column(modifier = Modifier.weight(1f)) {
@@ -251,3 +259,5 @@ private val HistoryMedia.titleRes: StringResource
 
 /** How many of each kind show next to the other kind. */
 private const val FEW_RESULTS = 6
+
+private const val SEARCH_PLACE = "titleSearch"

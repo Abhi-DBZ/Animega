@@ -30,10 +30,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -70,14 +67,16 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.source.anime.interactor.GetAnimeIncognitoState
 import eu.kanade.domain.source.manga.interactor.GetMangaIncognitoState
 import eu.kanade.presentation.components.AppStateBanners
+import eu.kanade.presentation.components.CoverFlightLayout
 import eu.kanade.presentation.components.DownloadedOnlyBannerBackgroundColor
 import eu.kanade.presentation.components.IncognitoModeBannerBackgroundColor
 import eu.kanade.presentation.components.IndexingBannerBackgroundColor
+import eu.kanade.presentation.components.coverPageFade
 import eu.kanade.presentation.components.libraryprogress.LibraryProgressBannerBackgroundColor
+import eu.kanade.presentation.components.rememberCoverFlightNavEntryDecorator
 import eu.kanade.presentation.more.AppMigratingScreen
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreDeepLinkEvent
 import eu.kanade.presentation.more.settings.screen.openSettings
-import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
@@ -146,8 +145,8 @@ import mihon.core.navigation.OnboardingRoute
 import mihon.core.navigation.RestoreBackupRoute
 import mihon.core.navigation.StorageRoute
 import mihon.core.navigation.TitleInfoRoute
-import mihon.core.navigation.WhatsNewRoute
 import mihon.core.navigation.appEntries
+import mihon.core.navigation.isCoverPage
 import mihon.core.navigation.rememberNavigator
 import mihon.core.navigation.rememberOverlaySheetSceneStrategy
 import mihon.core.navigation.rememberTwoPaneSettingsSceneStrategy
@@ -156,13 +155,11 @@ import mihon.domain.database.repository.DatabaseRepository
 import mihon.presentation.core.util.isTabletUi
 import soup.compose.material.motion.animation.materialSharedAxisX
 import soup.compose.material.motion.animation.rememberSlideDistance
-import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.release.interactor.GetApplicationRelease
-import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -207,7 +204,6 @@ class MainActivity : BaseActivity() {
     @Inject lateinit var databaseRepository: DatabaseRepository
 
     private val isAppMigrating = MutableStateFlow(Migrator.isRunning)
-    private val didMigration = MutableStateFlow(false)
 
     @Inject lateinit var getAnimeIncognitoState: GetAnimeIncognitoState
 
@@ -251,7 +247,7 @@ class MainActivity : BaseActivity() {
         useHighestRefreshRate()
 
         lifecycleScope.launch {
-            didMigration.value = Migrator.awaitAndRelease()
+            Migrator.awaitAndRelease()
             isAppMigrating.value = false
         }
         // Uncaught on purpose: a failed database migration otherwise leaves the migrating screen up for good,
@@ -378,26 +374,45 @@ class MainActivity : BaseActivity() {
                     // Consume insets already used by app state banners
                     Box {
                         val slideDistance = rememberSlideDistance()
-                        NavigatorDisplay(
-                            navigator = navigator,
-                            sceneStrategies = listOf(twoPaneStrategy, overlaySheetSceneStrategy),
-                            transitionSpec = { materialSharedAxisX(forward = true, slideDistance = slideDistance) },
-                            popTransitionSpec = { materialSharedAxisX(forward = false, slideDistance = slideDistance) },
-                            predictivePopTransitionSpec = {
-                                materialSharedAxisX(forward = false, slideDistance = slideDistance)
-                            },
-                            entryDecorators = listOf(
-                                rememberSaveableStateHolderNavEntryDecorator(),
-                                rememberViewModelStoreNavEntryDecorator(),
-                                resultEventBusNavEntryDecorator,
-                            ),
-                            entryProvider = entryProvider {
-                                appEntries()
-                            },
-                            modifier = Modifier
-                                .padding(contentPadding)
-                                .consumeWindowInsets(contentPadding),
-                        )
+                        CoverFlightLayout {
+                            NavigatorDisplay(
+                                navigator = navigator,
+                                sceneStrategies = listOf(twoPaneStrategy, overlaySheetSceneStrategy),
+                                transitionSpec = {
+                                    if (targetState.isCoverPage) {
+                                        coverPageFade()
+                                    } else {
+                                        materialSharedAxisX(forward = true, slideDistance = slideDistance)
+                                    }
+                                },
+                                popTransitionSpec = {
+                                    if (initialState.isCoverPage) {
+                                        coverPageFade()
+                                    } else {
+                                        materialSharedAxisX(forward = false, slideDistance = slideDistance)
+                                    }
+                                },
+                                predictivePopTransitionSpec = {
+                                    if (initialState.isCoverPage) {
+                                        coverPageFade()
+                                    } else {
+                                        materialSharedAxisX(forward = false, slideDistance = slideDistance)
+                                    }
+                                },
+                                entryDecorators = listOf(
+                                    rememberSaveableStateHolderNavEntryDecorator(),
+                                    rememberViewModelStoreNavEntryDecorator(),
+                                    resultEventBusNavEntryDecorator,
+                                    rememberCoverFlightNavEntryDecorator(),
+                                ),
+                                entryProvider = entryProvider {
+                                    appEntries()
+                                },
+                                modifier = Modifier
+                                    .padding(contentPadding)
+                                    .consumeWindowInsets(contentPadding),
+                            )
+                        }
                         // Draw navigation bar scrim when needed
                         if (remember { isNavigationBarNeedsScrim() }) {
                             Spacer(
@@ -449,34 +464,6 @@ class MainActivity : BaseActivity() {
                     CheckForUpdates()
                 }
                 ShowOnboarding()
-            }
-
-            val didMigrate by didMigration.collectAsState()
-            var showChangelog by remember(didMigrate) { mutableStateOf(didMigrate && !BuildConfig.DEBUG) }
-            if (showChangelog) {
-                AlertDialog(
-                    onDismissRequest = { showChangelog = false },
-                    title = {
-                        Text(
-                            text = stringResource(MR.strings.updated_version, BuildConfig.VERSION_NAME),
-                        )
-                    },
-                    dismissButton = {
-                        TextButton(
-                            onClick = {
-                                showChangelog = false
-                                navigator.push(WhatsNewRoute)
-                            },
-                        ) {
-                            Text(text = stringResource(MR.strings.whats_new))
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = { showChangelog = false }) {
-                            Text(text = stringResource(MR.strings.action_ok))
-                        }
-                    },
-                )
             }
         }
 

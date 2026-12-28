@@ -81,7 +81,10 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.arrivingCover
+import eu.kanade.presentation.components.libraryCoverTitle
 import eu.kanade.presentation.entries.components.DotSeparatorText
 import eu.kanade.presentation.entries.components.EntryActionTile
 import eu.kanade.presentation.entries.components.EntryArtwork
@@ -451,7 +454,9 @@ private fun AnimeAndSourceTitlesLarge(
         } else {
             // KMK <--
             ItemCover.Book(
-                modifier = Modifier.fillMaxWidth(0.65f),
+                modifier = Modifier
+                    .arrivingCover(libraryCoverTitle(HistoryMedia.Anime, anime.id))
+                    .fillMaxWidth(0.65f),
                 data = ImageRequest.Builder(LocalContext.current)
                     .data(anime)
                     .crossfade(true)
@@ -524,6 +529,7 @@ private fun AnimeAndSourceTitlesSmall(
                 // KMK <--
                 ItemCover.Book(
                     modifier = Modifier
+                        .arrivingCover(libraryCoverTitle(HistoryMedia.Anime, anime.id))
                         .sizeIn(maxWidth = if (modern) 108.dp else 100.dp)
                         .align(if (topAlignCover) Alignment.Top else Alignment.CenterVertically),
                     data = ImageRequest.Builder(LocalContext.current)

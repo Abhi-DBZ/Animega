@@ -72,7 +72,10 @@ import coil3.request.crossfade
 import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownAnnotatorConfig
 import com.mikepenz.markdown.utils.getUnescapedTextInNode
+import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.arrivingCover
+import eu.kanade.presentation.components.libraryCoverTitle
 import eu.kanade.presentation.entries.components.DotSeparatorText
 import eu.kanade.presentation.entries.components.EntryActionTile
 import eu.kanade.presentation.entries.components.EntryArtwork
@@ -414,7 +417,9 @@ private fun MangaAndSourceTitlesLarge(
         } else {
             // KMK <--
             ItemCover.Book(
-                modifier = Modifier.fillMaxWidth(0.65f),
+                modifier = Modifier
+                    .arrivingCover(libraryCoverTitle(HistoryMedia.Manga, manga.id))
+                    .fillMaxWidth(0.65f),
                 data = ImageRequest.Builder(LocalContext.current)
                     .data(manga)
                     .crossfade(true)
@@ -487,6 +492,7 @@ private fun MangaAndSourceTitlesSmall(
                 // KMK <--
                 ItemCover.Book(
                     modifier = Modifier
+                        .arrivingCover(libraryCoverTitle(HistoryMedia.Manga, manga.id))
                         .sizeIn(maxWidth = if (modern) 108.dp else 100.dp)
                         .align(if (topAlignCover) Alignment.Top else Alignment.CenterVertically),
                     data = ImageRequest.Builder(LocalContext.current)

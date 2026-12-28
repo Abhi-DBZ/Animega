@@ -49,6 +49,10 @@ data object TitleSearchRoute : NavKey
 @Serializable
 data class TitleInfoRoute(val id: Long, val anime: Boolean) : NavKey
 
+/** @param genre as AniList calls it, which is always in English. */
+@Serializable
+data class GenreRoute(val genre: String, val anime: Boolean) : NavKey
+
 @Serializable
 data object AiringWeekRoute : NavKey
 

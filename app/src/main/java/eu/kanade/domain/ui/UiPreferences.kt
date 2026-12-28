@@ -109,6 +109,12 @@ class UiPreferences(
         preferenceStore.getBoolean("top_align_cover", false)
     // KMK <--
 
+    /** What Home shows and in which order, empty until the user changes it. */
+    val homeSections: Preference<String> = preferenceStore.getString("pref_home_sections", "")
+
+    val homeCalendarOnlyLibrary: Preference<Boolean> =
+        preferenceStore.getBoolean("pref_home_calendar_only_library", false)
+
     companion object {
         fun dateFormat(format: String, locale: Locale = Locale.getDefault()): DateTimeFormatter = when (format) {
             "" -> DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)

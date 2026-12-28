@@ -16,6 +16,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import tachiyomi.core.common.util.lang.withIOContext
 import java.io.File
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 /** What the app's own pages about titles of AniList show. Needs no account. */
@@ -24,11 +26,13 @@ import kotlin.time.Duration.Companion.hours
 class AniListPages(
     context: Context,
     private val requests: AniListRequests,
+    private val lookup: AniListLookup,
     private val json: Json,
 ) {
 
     private val titles = LruCache<Long, Loaded<AniListInfo>>(MAX_KEPT_TITLES)
     private val weekFile = File(context.cacheDir, "anilist_week.json")
+    private val suggestionsFile = File(context.cacheDir, "anilist_suggestions.json")
 
     /**
      * Everything about the anime or manga with this [id] on AniList. What was loaded a short while ago is used again
@@ -77,17 +81,63 @@ class AniListPages(
         }
         return answers.flatMap { parseAiringEpisodes(json, it) }.distinctBy { it.media.id to it.episode }
     }
+
+    /**
+     * What people who like the anime or manga called [title] like too, the most recommended first. Empty if AniList
+     * doesn't know it. Keeps the answers for a day, and longer if AniList can't be asked.
+     */
+    suspend fun suggestions(title: String, isAnime: Boolean): List<AniListMedia> = withIOContext {
+        val saved = runCatching {
+            json.decodeFromString<Map<String, Loaded<List<AniListMedia>>>>(suggestionsFile.readText())
+        }.getOrDefault(emptyMap())
+        val key = "${if (isAnime) "anime" else "manga"}:$title"
+        val known = saved[key]
+        if (known != null && known.isRecent(SUGGESTIONS_RECENT)) return@withIOContext known.value
+        try {
+            val suggestions = loadSuggestions(title, isAnime)
+            val kept = (saved + (key to Loaded(suggestions, System.currentTimeMillis()))).entries
+                .sortedByDescending { it.value.at }
+                .take(MAX_KEPT_SUGGESTIONS)
+                .associate { it.key to it.value }
+            suggestionsFile.writeText(json.encodeToString(kept))
+            suggestions
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            known?.value ?: throw e
+        }
+    }
+
+    private suspend fun loadSuggestions(title: String, isAnime: Boolean): List<AniListMedia> {
+        val id = lookup.search(listOf(title), isAnime).single().clearMatch(title)?.id ?: return emptyList()
+        val answer = requests.post(SUGGESTIONS_QUERY, buildJsonObject { put("id", id) }, isBackground = true)
+        return parseSuggestions(json, answer, isAnime)
+    }
+
+    /** One page of the most popular anime or manga of a [genre]. The first [page] is 1. */
+    suspend fun genre(genre: String, isAnime: Boolean, page: Int): AniListGenrePage {
+        val variables = buildJsonObject {
+            put("genre", genre)
+            put("page", page)
+        }
+        return parseGenrePage(json, requests.post(genreQuery(isAnime), variables))
+    }
 }
+
+/** @property hasMore whether there is another page behind this one. */
+data class AniListGenrePage(val media: List<AniListMedia>, val hasMore: Boolean)
 
 /** @property at when it was loaded, in milliseconds since 1970. */
 @Serializable
 private class Loaded<T>(val value: T, val at: Long) {
-    fun isRecent() = System.currentTimeMillis() - at in 0..RECENT.inWholeMilliseconds
+    fun isRecent(duration: Duration = RECENT) = System.currentTimeMillis() - at in 0..duration.inWholeMilliseconds
 }
 
 private const val MAX_KEPT_TITLES = 50
 private const val SECONDS_PER_DAY = 24 * 60 * 60
+private const val MAX_KEPT_SUGGESTIONS = 20
 private val RECENT = 1.hours
+private val SUGGESTIONS_RECENT = 1.days
 
 /** Whether the last page of [answer] is full, so there may be another one. */
 internal fun hasMoreEpisodes(json: Json, answer: String): Boolean {
@@ -105,6 +155,47 @@ internal fun parseAiringEpisodes(json: Json, answer: String): List<AiringEpisode
         .filterNot { it.media.isAdult == true }
         // An episode moves to the next page if another one is added in between
         .distinctBy { it.media.id to it.episode }
+}
+
+/** The recommended titles of the same kind that may be shown. */
+internal fun parseSuggestions(json: Json, answer: String, isAnime: Boolean): List<AniListMedia> {
+    return json.decodeFromString<SuggestionsAnswer>(answer).data.media.recommendations.nodes
+        .mapNotNull { it.mediaRecommendation }
+        .filter { it.type == if (isAnime) "ANIME" else "MANGA" }
+        .filterNot { it.isAdult == true || it.format == "NOVEL" }
+        .distinctBy { it.id }
+}
+
+internal fun parseGenrePage(json: Json, answer: String): AniListGenrePage {
+    val page = json.decodeFromString<GenreAnswer>(answer).data.page
+    return AniListGenrePage(page.media, hasMore = page.pageInfo.hasNextPage == true)
+}
+
+@Serializable
+private data class SuggestionsAnswer(val data: Data) {
+    @Serializable
+    data class Data(@SerialName("Media") val media: Media)
+
+    @Serializable
+    data class Media(val recommendations: Recommendations)
+
+    @Serializable
+    data class Recommendations(val nodes: List<Node>)
+
+    @Serializable
+    data class Node(val mediaRecommendation: AniListMedia? = null)
+}
+
+@Serializable
+private data class GenreAnswer(val data: Data) {
+    @Serializable
+    data class Data(@SerialName("Page") val page: Page)
+
+    @Serializable
+    data class Page(val pageInfo: PageInfo, val media: List<AniListMedia>)
+
+    @Serializable
+    data class PageInfo(val hasNextPage: Boolean? = null)
 }
 
 @Serializable
@@ -217,6 +308,44 @@ private val TITLE_QUERY = """
       startDate { year month day }
     }
 """.trimIndent()
+
+private val SUGGESTIONS_QUERY = """
+    query(${"$"}id: Int) {
+      Media(id: ${"$"}id) {
+        recommendations(sort: RATING_DESC, perPage: 25) {
+          nodes {
+            mediaRecommendation {
+              id
+              type
+              format
+              isAdult
+              title { romaji english }
+              coverImage { extraLarge }
+              startDate { year month }
+            }
+          }
+        }
+      }
+    }
+""".trimIndent()
+
+internal fun genreQuery(isAnime: Boolean): String {
+    val type = if (isAnime) "type: ANIME" else "type: MANGA, format_not: NOVEL"
+    return """
+        query(${"$"}genre: String, ${"$"}page: Int) {
+          Page(page: ${"$"}page, perPage: 30) {
+            pageInfo { hasNextPage }
+            media(genre: ${"$"}genre, $type, sort: POPULARITY_DESC, isAdult: false) {
+              id
+              type
+              title { romaji english }
+              coverImage { extraLarge }
+              startDate { year month }
+            }
+          }
+        }
+    """.trimIndent()
+}
 
 /** AniList counts each page as a request. A normal week has a bit more than 100 episodes, a busy one about 200. */
 private const val AIRING_PAGES = 3

@@ -75,4 +75,41 @@ class AniListPagesTest {
 
         assertEquals(listOf(1L, 2L, 4L), episodes.map { it.media.id })
     }
+
+    @Test
+    fun `suggests only titles of the same kind`() {
+        val suggestions = parseSuggestions(
+            json,
+            """
+                {"data": {"Media": {"recommendations": {"nodes": [
+                  {"mediaRecommendation": {"id": 1, "type": "ANIME", "isAdult": false, "title": {}}},
+                  {"mediaRecommendation": null},
+                  {"mediaRecommendation": {"id": 2, "type": "ANIME", "isAdult": true, "title": {}}},
+                  {"mediaRecommendation": {"id": 3, "type": "MANGA", "isAdult": false, "title": {}}},
+                  {"mediaRecommendation": {"id": 1, "type": "ANIME", "isAdult": false, "title": {}}}
+                ]}}}}
+            """.trimIndent(),
+            isAnime = true,
+        )
+
+        assertEquals(listOf(1L), suggestions.map { it.id })
+    }
+
+    @Test
+    fun `reads a page of a genre`() {
+        fun page(hasNextPage: String) = parseGenrePage(
+            json,
+            """
+                {"data": {"Page": {
+                  "pageInfo": {"hasNextPage": $hasNextPage},
+                  "media": [{"id": 7, "title": {"romaji": "Ao no Hako"}}]
+                }}}
+            """.trimIndent(),
+        )
+
+        assertEquals(listOf(7L), page("true").media.map { it.id })
+        assertEquals(true, page("true").hasMore)
+        assertFalse(page("false").hasMore)
+        assertFalse(page("null").hasMore)
+    }
 }

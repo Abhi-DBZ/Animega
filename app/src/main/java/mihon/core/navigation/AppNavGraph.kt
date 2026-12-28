@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavKey
 import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.presentation.entries.anime.EpisodeOptionsDialogScreen
 import eu.kanade.presentation.home.AiringWeekScreen
+import eu.kanade.presentation.home.GenreScreen
 import eu.kanade.presentation.home.TitleInfoScreen
 import eu.kanade.presentation.home.TitleSearchScreen
 import eu.kanade.presentation.more.profile.LinkLibraryScreen
@@ -135,7 +136,7 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<MangaNotesRoute> { route ->
         MangaNotesScreen(route.mangaId)
     }
-    entry<MangaRoute> { route ->
+    entry<MangaRoute>(metadata = coverPage()) { route ->
         LocalAssistContentManager.current.Provide(route) {
             MangaScreen(route.mangaId, route.fromSource)
         }
@@ -196,7 +197,7 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<AnimeNotesRoute> { route ->
         AnimeNotesScreen(route.animeId)
     }
-    entry<AnimeRoute> { route ->
+    entry<AnimeRoute>(metadata = coverPage()) { route ->
         LocalAssistContentManager.current.Provide(route) {
             AnimeScreen(route.animeId, route.fromSource)
         }
@@ -304,8 +305,11 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<TitleSearchRoute> {
         TitleSearchScreen()
     }
-    entry<TitleInfoRoute> { route ->
+    entry<TitleInfoRoute>(metadata = coverPage()) { route ->
         TitleInfoScreen(id = route.id, media = if (route.anime) HistoryMedia.Anime else HistoryMedia.Manga)
+    }
+    entry<GenreRoute> { route ->
+        GenreScreen(genre = route.genre, media = if (route.anime) HistoryMedia.Anime else HistoryMedia.Manga)
     }
     entry<AiringWeekRoute> {
         AiringWeekScreen()

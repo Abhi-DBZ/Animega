@@ -43,6 +43,7 @@ internal fun MangaLibraryComfortableGrid(
             EntryComfortableGridItem(
                 isSelected = selection.fastAny { it.id == libraryItem.libraryManga.id },
                 title = manga.title,
+                coverPlace = "library${libraryItem.libraryManga.category}",
                 coverData = MangaCover(
                     mangaId = manga.id,
                     sourceId = manga.source,

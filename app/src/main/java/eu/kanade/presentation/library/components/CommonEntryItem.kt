@@ -37,9 +37,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.kanade.domain.history.HistoryMedia
+import eu.kanade.presentation.components.coverDeparture
+import eu.kanade.presentation.components.departingCover
+import eu.kanade.presentation.components.libraryCoverTitle
 import eu.kanade.presentation.entries.components.ItemCover
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
+import tachiyomi.domain.entries.anime.model.AnimeCover
+import tachiyomi.domain.entries.manga.model.MangaCover
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.BadgeGroup
 import tachiyomi.presentation.core.i18n.stringResource
@@ -68,6 +74,8 @@ private const val GRID_SELECTED_COVER_ALPHA = 0.76f
 /**
  * Layout of grid list item with title overlaying the cover.
  * Accepts null [title] for a cover-only view.
+ *
+ * @param coverPlace where the item is, if its cover should move into the page it opens.
  */
 @Composable
 fun EntryCompactGridItem(
@@ -78,10 +86,12 @@ fun EntryCompactGridItem(
     title: String? = null,
     onClickContinueViewing: (() -> Unit)? = null,
     coverAlpha: Float = 1f,
+    coverPlace: String? = null,
     coverBadgeStart: @Composable (RowScope.() -> Unit)? = null,
     coverBadgeEnd: @Composable (RowScope.() -> Unit)? = null,
 ) {
     GridItemSelectable(
+        modifier = Modifier.departingEntry(coverPlace, coverData),
         isSelected = isSelected,
         onClick = onClick,
         onLongClick = onLongClick,
@@ -90,6 +100,7 @@ fun EntryCompactGridItem(
             cover = {
                 ItemCover.Book(
                     modifier = Modifier
+                        .departingEntryCover(coverPlace, coverData)
                         .fillMaxWidth()
                         .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
                     data = coverData,
@@ -183,11 +194,13 @@ fun EntryComfortableGridItem(
     titleMaxLines: Int = 2,
     coverData: EntryCoverModel,
     coverAlpha: Float = 1f,
+    coverPlace: String? = null,
     coverBadgeStart: (@Composable RowScope.() -> Unit)? = null,
     coverBadgeEnd: (@Composable RowScope.() -> Unit)? = null,
     onClickContinueViewing: (() -> Unit)? = null,
 ) {
     GridItemSelectable(
+        modifier = Modifier.departingEntry(coverPlace, coverData),
         isSelected = isSelected,
         onClick = onClick,
         onLongClick = onLongClick,
@@ -197,6 +210,7 @@ fun EntryComfortableGridItem(
                 cover = {
                     ItemCover.Book(
                         modifier = Modifier
+                            .departingEntryCover(coverPlace, coverData)
                             .fillMaxWidth()
                             .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
                         data = coverData,
@@ -335,6 +349,7 @@ fun EntryListItem(
     title: String,
     coverData: EntryCoverModel,
     coverAlpha: Float = 1f,
+    coverPlace: String? = null,
     onLongClick: () -> Unit,
     onClick: () -> Unit,
     badge: @Composable (RowScope.() -> Unit),
@@ -356,6 +371,7 @@ fun EntryListItem(
                     }
                 },
             )
+            .departingEntry(coverPlace, coverData)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
@@ -365,6 +381,7 @@ fun EntryListItem(
     ) {
         ItemCover.Book(
             modifier = Modifier
+                .departingEntryCover(coverPlace, coverData)
                 .fillMaxHeight()
                 .alpha(coverAlpha),
             data = coverData,
@@ -388,6 +405,27 @@ fun EntryListItem(
         }
     }
 }
+
+/** For the whole item, see [coverDeparture]. */
+@Composable
+private fun Modifier.departingEntry(place: String?, cover: EntryCoverModel): Modifier {
+    val title = cover.flightTitle
+    return if (place != null && title != null) coverDeparture(place, title, cover) else this
+}
+
+/** For the cover of the item, see [departingCover]. */
+@Composable
+private fun Modifier.departingEntryCover(place: String?, cover: EntryCoverModel): Modifier {
+    val title = cover.flightTitle
+    return if (place != null && title != null) departingCover(place, title) else this
+}
+
+private val EntryCoverModel.flightTitle: String?
+    get() = when (this) {
+        is AnimeCover -> libraryCoverTitle(HistoryMedia.Anime, animeId)
+        is MangaCover -> libraryCoverTitle(HistoryMedia.Manga, mangaId)
+        else -> null
+    }
 
 @Composable
 private fun ContinueViewingButton(

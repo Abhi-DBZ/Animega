@@ -3,90 +3,170 @@ package eu.kanade.presentation.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.components.DayLabelStyle
-import eu.kanade.presentation.components.calendar.rememberToday
-import eu.kanade.presentation.components.dayLabelText
-import eu.kanade.presentation.components.timeText
+import eu.kanade.domain.history.HistoryMedia
+import eu.kanade.presentation.components.libraryCoverTitle
 import eu.kanade.presentation.components.weekdayInitialText
-import kotlinx.coroutines.launch
+import eu.kanade.presentation.updates.components.rememberNow
+import eu.kanade.tachiyomi.data.anilist.AiringEpisode
+import eu.kanade.tachiyomi.data.reminder.toReminder
+import eu.kanade.tachiyomi.ui.home.AiringItem
+import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel.FromAniList
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import mihon.app.di.appGraph
 import mihon.domain.calendar.DAYS_PER_WEEK
-import mihon.domain.calendar.dayLabel
 import mihon.domain.upcoming.anime.model.UpcomingAnime
 import mihon.feature.upcoming.anime.airingTimeOn
 import mihon.feature.upcoming.components.WeekDayCell
 import tachiyomi.domain.entries.anime.model.asAnimeCover
-import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import kotlin.time.Instant
+
+private const val MAX_EPISODES = 5
+private const val CALENDAR_PLACE = "homeCalendar"
 
 /**
- * The next seven days with the episodes of the library expected on them. Tapping a day brings its first one into view.
+ * The next seven days and what comes out on one of them, everything on AniList or only what's in the library.
+ *
+ * @param onOpenAnime gets the id in the library, or else what airs.
  */
 @Composable
 internal fun HomeCalendar(
-    items: List<UpcomingAnime>,
-    onClick: (UpcomingAnime) -> Unit,
+    airingWeek: FromAniList<List<AiringItem>>,
+    upcoming: List<UpcomingAnime>,
+    onlyLibrary: Boolean,
+    onChangeOnlyLibrary: (Boolean) -> Unit,
+    onOpenAnime: (libraryId: Long?, episode: AiringEpisode?) -> Unit,
 ) {
-    val today = rememberToday()
-    val events = remember(items) { items.groupingBy { it.releaseDate }.eachCount() }
-    var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
-    val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
+    val now = rememberNow()
+    val today = remember(now) { now.toLocalDateTime(TimeZone.currentSystemDefault()).date }
+    var chosenDay by rememberSaveable { mutableStateOf<String?>(null) }
+    val day = chosenDay?.let { LocalDate.parse(it) }?.takeIf { it >= today } ?: today
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        WeekCard(
-            today = today,
-            selectedDay = selectedDay,
-            counts = events,
-            onClickDay = { date ->
-                selectedDay = date
-                val index = items.indexOfFirst { it.releaseDate == date }
-                if (index >= 0) scope.launch { listState.animateScrollToItem(index) }
-            },
-        )
-        LazyRow(
-            state = listState,
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+    val week = airingWeek.data.orEmpty()
+    val episodes = remember(week, upcoming, onlyLibrary) {
+        if (onlyLibrary) upcoming.map { it.toCalendarEpisode(week) } else week.map { it.toCalendarEpisode() }
+    }
+    val shown = remember(episodes, day, now) { episodes.filter { it.day == day }.mostUseful(now) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(items = items, key = { "${it.anime.id}_${it.releaseDate}" }) { item ->
-                ArtworkCard(
-                    artwork = item.anime.asAnimeCover(),
-                    title = item.anime.title,
-                    subtitle = releaseLabel(item, today),
-                    onClick = { onClick(item) },
-                    modifier = Modifier.size(width = 220.dp, height = 124.dp),
-                    badge = {},
+            FilterChip(
+                selected = !onlyLibrary,
+                onClick = { onChangeOnlyLibrary(false) },
+                label = { Text(text = stringResource(MR.strings.all)) },
+            )
+            FilterChip(
+                selected = onlyLibrary,
+                onClick = { onChangeOnlyLibrary(true) },
+                label = { Text(text = stringResource(TLMR.strings.title_search_in_library)) },
+            )
+        }
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(bottom = 8.dp),
+        ) {
+            WeekDays(
+                today = today,
+                selectedDay = day,
+                counts = remember(episodes) { episodes.groupingBy { it.day }.eachCount() },
+                onClickDay = { chosenDay = it.toString() },
+                modifier = Modifier.padding(12.dp),
+            )
+            when {
+                shown.isNotEmpty() -> DayEpisodes(shown, now, isToday = day == today, onOpenAnime = onOpenAnime)
+
+                !onlyLibrary && airingWeek.isLoading -> repeat(3) { EpisodeSkeleton() }
+
+                !onlyLibrary && airingWeek.data == null -> {
+                    CalendarMessage(text = stringResource(TLMR.strings.title_search_failed))
+                }
+
+                else -> CalendarMessage(
+                    text = stringResource(
+                        if (onlyLibrary) TLMR.strings.home_day_empty_library else TLMR.strings.home_day_empty,
+                    ),
                 )
             }
         }
     }
 }
 
-/** The seven days from [today] on, each with how many episodes air on it. */
+@Composable
+private fun DayEpisodes(
+    episodes: List<CalendarEpisode>,
+    now: Instant,
+    isToday: Boolean,
+    onOpenAnime: (libraryId: Long?, episode: AiringEpisode?) -> Unit,
+) {
+    val context = LocalContext.current
+    val reminders by remember { context.appGraph.airingReminders.changes() }.collectAsState(emptyList())
+    val toggleReminder = rememberReminderToggle()
+    episodes.forEach { item ->
+        val airing = item.airing
+        AiringRow(
+            place = CALENDAR_PLACE,
+            coverTitle = item.coverTitle,
+            cover = item.cover,
+            title = item.title,
+            episode = item.episode,
+            airingAt = item.airingAt,
+            now = now,
+            isToday = isToday,
+            isInLibrary = item.showsLibraryLabel,
+            isReminded = airing != null &&
+                reminders.any { it.mediaId == airing.media.id && it.episode == airing.episode },
+            onClick = { onOpenAnime(item.libraryId, airing) },
+            onClickReminder = airing?.let { { toggleReminder(it.toReminder()) } },
+        )
+    }
+}
+
+@Composable
+private fun CalendarMessage(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+}
+
+/** The seven days from [today] on in a card of their own, each with how many episodes air on it. */
 @Composable
 internal fun WeekCard(
     today: LocalDate,
@@ -95,13 +175,29 @@ internal fun WeekCard(
     onClickDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val days = remember(today) { List(DAYS_PER_WEEK) { today.plus(it, DateTimeUnit.DAY) } }
-    Row(
+    WeekDays(
+        today = today,
+        selectedDay = selectedDay,
+        counts = counts,
+        onClickDay = onClickDay,
         modifier = modifier
             .padding(horizontal = 16.dp)
-            .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(24.dp))
             .padding(12.dp),
+    )
+}
+
+@Composable
+private fun WeekDays(
+    today: LocalDate,
+    selectedDay: LocalDate?,
+    counts: Map<LocalDate, Int>,
+    onClickDay: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val days = remember(today) { List(DAYS_PER_WEEK) { today.plus(it, DateTimeUnit.DAY) } }
+    Row(
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         days.forEach { date ->
@@ -130,12 +226,54 @@ internal fun WeekCard(
     }
 }
 
-/** "Today • 18:30 • Episode 13". Without an airing time the day is only a guess, and says so. */
-@Composable
-private fun releaseLabel(item: UpcomingAnime, today: LocalDate): String {
-    val day = dayLabelText(dayLabel(item.releaseDate, today), DayLabelStyle.Short)
-    val time = item.anime.airingTimeOn(item.releaseDate)?.let { timeText(it) }
-        ?: stringResource(TLMR.strings.home_expected)
-    val episode = item.episodeNumber?.let { stringResource(AYMR.strings.display_mode_episode, it.toString()) }
-    return listOfNotNull(day, time, episode).joinToString(" • ")
+/**
+ * An episode on the calendar of Home.
+ *
+ * @property airingAt null if the day is only a guess.
+ * @property airing null if AniList doesn't have it on that day, so nothing can remind of it.
+ */
+internal data class CalendarEpisode(
+    val coverTitle: String,
+    val cover: Any?,
+    val title: String,
+    val episode: Int?,
+    val day: LocalDate,
+    val airingAt: Instant?,
+    val libraryId: Long?,
+    val airing: AiringEpisode?,
+    val showsLibraryLabel: Boolean,
+)
+
+private fun AiringItem.toCalendarEpisode() = CalendarEpisode(
+    coverTitle = coverTitle,
+    cover = episode.media.coverUrl,
+    title = episode.media.title,
+    episode = episode.episode,
+    day = day,
+    airingAt = Instant.fromEpochSeconds(episode.airingAt),
+    libraryId = libraryId,
+    airing = episode,
+    showsLibraryLabel = libraryId != null,
+)
+
+private fun UpcomingAnime.toCalendarEpisode(week: List<AiringItem>): CalendarEpisode {
+    val airing = week.firstOrNull { it.libraryId == anime.id && it.day == releaseDate }?.episode
+    val airingAt = airing?.airingAt ?: anime.nextEpisodeAiringAt.takeIf { anime.airingTimeOn(releaseDate) != null }
+    return CalendarEpisode(
+        coverTitle = libraryCoverTitle(HistoryMedia.Anime, anime.id),
+        cover = anime.asAnimeCover(),
+        title = anime.title,
+        episode = airing?.episode ?: episodeNumber,
+        day = releaseDate,
+        airingAt = airingAt?.let { Instant.fromEpochSeconds(it) },
+        libraryId = anime.id,
+        airing = airing,
+        showsLibraryLabel = false,
+    )
+}
+
+/** A few of the episodes of a day, starting with the next one. Fills up with the last ones that are out already. */
+internal fun List<CalendarEpisode>.mostUseful(now: Instant): List<CalendarEpisode> {
+    val next = indexOfFirst { it.airingAt == null || it.airingAt > now }.takeIf { it >= 0 } ?: size
+    return drop(next.coerceAtMost((size - MAX_EPISODES).coerceAtLeast(0))).take(MAX_EPISODES)
 }

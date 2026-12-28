@@ -54,6 +54,7 @@ internal fun AnimeLibraryList(
             EntryListItem(
                 isSelected = selection.fastAny { it.id == libraryItem.libraryAnime.id },
                 title = anime.title,
+                coverPlace = "library${libraryItem.libraryAnime.category}",
                 coverData = AnimeCover(
                     animeId = anime.id,
                     sourceId = anime.source,

@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -35,10 +36,13 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -65,6 +69,9 @@ import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.domain.history.HistoryMedia
+import eu.kanade.presentation.components.LocalCoverFlights
+import eu.kanade.presentation.components.aniListCoverTitle
+import eu.kanade.presentation.components.arrivingCover
 import eu.kanade.presentation.components.calendar.rememberToday
 import eu.kanade.presentation.entries.components.ItemCover
 import eu.kanade.tachiyomi.data.anilist.AniListInfo
@@ -79,6 +86,7 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toJavaLocalDate
 import mihon.app.di.appGraph
 import mihon.core.navigation.AnimeRoute
+import mihon.core.navigation.GenreRoute
 import mihon.core.navigation.GlobalAnimeSearchRoute
 import mihon.core.navigation.GlobalMangaSearchRoute
 import mihon.core.navigation.LocalNavigator
@@ -90,7 +98,6 @@ import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
-import tachiyomi.presentation.core.screens.LoadingScreen
 import java.time.format.DateTimeFormatter
 
 /** What AniList says about a title that doesn't have to be in the library or in any extension. */
@@ -106,10 +113,8 @@ fun TitleInfoScreen(id: Long, media: HistoryMedia) {
 
     Surface(color = MaterialTheme.colorScheme.surface) {
         Box {
-            when {
-                loaded != null -> TitleInfo(info = loaded.info, media = media, libraryId = loaded.libraryId)
-
-                state == State.Failed -> EmptyScreen(
+            if (state == State.Failed) {
+                EmptyScreen(
                     stringRes = TLMR.strings.title_search_failed,
                     actions = listOf(
                         EmptyScreenAction(MR.strings.action_retry, Icons.Outlined.Refresh, screenModel::load),
@@ -117,8 +122,25 @@ fun TitleInfoScreen(id: Long, media: HistoryMedia) {
                     icon = Icons.Outlined.CloudOff,
                     heading = TLMR.strings.source_load_failed,
                 )
-
-                else -> LoadingScreen()
+            } else {
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .navigationBarsPadding()
+                        .padding(bottom = 16.dp),
+                ) {
+                    // There from the start, so the cover that was touched has a place to move to
+                    InfoHeader(id = id, info = loaded?.info, media = media)
+                    if (loaded != null) {
+                        TitleInfo(info = loaded.info, media = media, libraryId = loaded.libraryId)
+                    } else {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .padding(top = 48.dp),
+                        )
+                    }
+                }
             }
             Row(
                 modifier = Modifier
@@ -150,8 +172,9 @@ fun TitleInfoScreen(id: Long, media: HistoryMedia) {
     }
 }
 
+/** Everything below the header. */
 @Composable
-private fun TitleInfo(info: AniListInfo, media: HistoryMedia, libraryId: Long?) {
+private fun ColumnScope.TitleInfo(info: AniListInfo, media: HistoryMedia, libraryId: Long?) {
     val navigator = LocalNavigator.current
     val title = info.media.title
 
@@ -170,56 +193,59 @@ private fun TitleInfo(info: AniListInfo, media: HistoryMedia, libraryId: Long?) 
 
     val canSearch = libraryId == null && info.isReleased
     Column(
-        modifier = Modifier
-            .verticalScroll(rememberScrollState())
-            .navigationBarsPadding()
-            .padding(bottom = 16.dp),
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        InfoHeader(info = info, media = media)
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        InfoActions(
+            info = info,
+            media = media,
+            onOpenLibrary = libraryId?.let { { openLibrary(it) } },
+            onSearchExtensions = ::searchExtensions.takeIf { canSearch },
+        )
+        InfoFacts(info)
+        if (info.details.genres.isNotEmpty()) {
+            GenreChips(
+                genres = info.details.genres,
+                onClick = { navigator.push(GenreRoute(it, anime = media == HistoryMedia.Anime)) },
+            )
+        }
+        info.description?.let { Story(it) }
+    }
+    val related = info.related
+    if (related.isNotEmpty()) {
+        HomeSectionHeader(title = stringResource(TLMR.strings.title_info_related))
+        PosterRow(
+            place = "related",
+            posters = related.distinctBy { it.second.id }.map { (relation, item) ->
+                item.toRelatedPoster(relation) {
+                    navigator.push(TitleInfoRoute(item.id, anime = item.type != "MANGA"))
+                }
+            },
+        )
+    }
+    if (!canSearch) {
+        TextButton(
+            onClick = ::searchExtensions,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(top = 16.dp),
         ) {
-            InfoActions(
-                info = info,
-                media = media,
-                onOpenLibrary = libraryId?.let { { openLibrary(it) } },
-                onSearchExtensions = ::searchExtensions.takeIf { canSearch },
-            )
-            InfoFacts(info)
-            if (info.details.genres.isNotEmpty()) GenreChips(info.details.genres)
-            info.description?.let { Story(it) }
-        }
-        val related = info.related
-        if (related.isNotEmpty()) {
-            HomeSectionHeader(title = stringResource(TLMR.strings.title_info_related))
-            PosterRow(
-                posters = related.distinctBy { it.second.id }.map { (relation, item) ->
-                    item.toRelatedPoster(relation) {
-                        navigator.push(TitleInfoRoute(item.id, anime = item.type != "MANGA"))
-                    }
-                },
-            )
-        }
-        if (!canSearch) {
-            TextButton(
-                onClick = ::searchExtensions,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(top = 16.dp),
-            ) {
-                Text(text = stringResource(TLMR.strings.title_info_search_extensions))
-            }
+            Text(text = stringResource(TLMR.strings.title_info_search_extensions))
         }
     }
 }
 
+/** @param info null while it's loading. Until then only the cover is known, if the page was opened from one. */
 @Composable
-private fun InfoHeader(info: AniListInfo, media: HistoryMedia) {
+private fun InfoHeader(id: Long, info: AniListInfo?, media: HistoryMedia) {
     val surface = MaterialTheme.colorScheme.surface
+    val coverTitle = aniListCoverTitle(id)
+    val coverFlights = LocalCoverFlights.current
+    val touchedCover = remember(coverTitle) { coverFlights?.coverOf(coverTitle) }
+    val cover = info?.media?.coverUrl ?: touchedCover
     Box {
         AsyncImage(
-            model = info.media.bannerImage ?: info.media.coverUrl,
+            model = info?.media?.bannerImage ?: cover,
             contentDescription = null,
             modifier = Modifier
                 .fillMaxWidth()
@@ -240,40 +266,49 @@ private fun InfoHeader(info: AniListInfo, media: HistoryMedia) {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             ItemCover.Book(
-                data = info.media.coverUrl,
-                modifier = Modifier.width(120.dp),
-                contentDescription = info.media.title,
+                data = cover,
+                modifier = Modifier
+                    .arrivingCover(coverTitle)
+                    .width(120.dp),
+                contentDescription = info?.media?.title.orEmpty(),
                 shape = RoundedCornerShape(22.dp),
             )
-            Column(modifier = Modifier.weight(1f)) {
-                val status = statusLabel(info.details.status, media)
-                if (status != null) {
-                    Text(
-                        text = status,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Text(
-                    text = info.media.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = sizeLabel(info),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                info.studio?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            if (info != null) {
+                HeaderText(info = info, media = media, modifier = Modifier.weight(1f))
             }
+        }
+    }
+}
+
+@Composable
+private fun HeaderText(info: AniListInfo, media: HistoryMedia, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        val status = statusLabel(info.details.status, media)
+        if (status != null) {
+            Text(
+                text = status,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Text(
+            text = info.media.title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = sizeLabel(info),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        info.studio?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -467,18 +502,18 @@ private fun scoreFact(info: AniListInfo): Pair<String, String>? {
 }
 
 @Composable
-private fun GenreChips(genres: List<String>) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+private fun GenreChips(genres: List<String>, onClick: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         genres.forEach { genre ->
-            Text(
-                text = genre,
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
-                    .padding(horizontal = 14.dp, vertical = 7.dp),
-                style = MaterialTheme.typography.labelLarge,
+            SuggestionChip(
+                onClick = { onClick(genre) },
+                label = { Text(text = genre) },
+                shape = CircleShape,
+                colors = SuggestionChipDefaults.suggestionChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    labelColor = MaterialTheme.colorScheme.onSurface,
+                ),
+                border = null,
             )
         }
     }
@@ -506,6 +541,7 @@ private fun AniListMedia.toRelatedPoster(relation: String, onClick: () -> Unit) 
     title = title,
     subtitle = relation,
     cover = coverUrl,
+    coverTitle = aniListCoverTitle(id),
     onClick = onClick,
 )
 

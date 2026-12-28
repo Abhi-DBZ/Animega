@@ -66,13 +66,16 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.domain.history.HistoryProgress
+import eu.kanade.presentation.components.coverDeparture
+import eu.kanade.presentation.components.departingCover
+import eu.kanade.presentation.components.libraryCoverTitle
 import eu.kanade.presentation.entries.components.ItemCover
 import eu.kanade.presentation.history.continueActionLabel
 import eu.kanade.presentation.history.continueTitle
 import eu.kanade.presentation.history.itemLabel
 import eu.kanade.presentation.history.progressLabel
 import eu.kanade.tachiyomi.data.home.AniListMedia
-import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel.ContinueEntry
+import eu.kanade.tachiyomi.ui.home.ContinueEntry
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
@@ -188,7 +191,8 @@ private fun HeroPage(
     onOpenTitle: () -> Unit,
 ) {
     val (media, entry) = item
-    Column {
+    val coverTitle = libraryCoverTitle(media, entry.titleId)
+    Column(modifier = Modifier.coverDeparture(HERO_PLACE, coverTitle, entry.coverData)) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.Bottom,
@@ -197,6 +201,7 @@ private fun HeroPage(
             ItemCover.Book(
                 data = entry.coverData,
                 modifier = Modifier
+                    .departingCover(HERO_PLACE, coverTitle)
                     .width(124.dp)
                     .shadow(elevation = 16.dp, shape = HeroCoverShape),
                 contentDescription = entry.title,
@@ -395,6 +400,8 @@ internal fun HomeSectionHeader(
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         if (onClick != null) {
             Icon(
@@ -481,55 +488,67 @@ internal fun TrendingRow(
 
 /**
  * Covers side by side, each with a title and what's new about it.
+ *
+ * @param place tells the covers from the same ones in another row.
  */
 @Composable
-internal fun PosterRow(posters: List<Poster>) {
+internal fun PosterRow(place: String, posters: List<Poster>) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(items = posters, key = { it.id }) { poster ->
-            Column(
-                modifier = Modifier
-                    .width(116.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .clickable(onClick = poster.onClick)
-                    .padding(bottom = 4.dp),
-            ) {
-                ItemCover.Book(
-                    data = poster.cover,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = poster.title,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (poster.subtitle != null) {
-                    Text(
-                        text = poster.subtitle,
-                        modifier = Modifier.padding(horizontal = 4.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            PosterCard(place = place, poster = poster, modifier = Modifier.width(116.dp))
         }
     }
 }
 
+/** A cover with its title and what's new about it below. */
+@Composable
+internal fun PosterCard(place: String, poster: Poster, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(22.dp))
+            .coverDeparture(place, poster.coverTitle, poster.cover)
+            .clickable(onClick = poster.onClick)
+            .padding(bottom = 4.dp),
+    ) {
+        ItemCover.Book(
+            data = poster.cover,
+            modifier = Modifier
+                .departingCover(place, poster.coverTitle)
+                .fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = poster.title,
+            modifier = Modifier.padding(horizontal = 4.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (poster.subtitle != null) {
+            Text(
+                text = poster.subtitle,
+                modifier = Modifier.padding(horizontal = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** @property coverTitle what the page it opens knows the cover by. */
 internal data class Poster(
     val id: Long,
     val title: String,
     val subtitle: String?,
     val cover: Any?,
+    val coverTitle: String,
     val onClick: () -> Unit,
 )
 
@@ -644,6 +663,7 @@ internal fun airingIn(airing: AniListMedia.AiringEpisode): String {
     }
 }
 
+private const val HERO_PLACE = "hero"
 private val HERO_ARTWORK_HEIGHT = 300.dp
 
 /** A little, so the cover in front stands out. Only drawn from Android 12 on. */
