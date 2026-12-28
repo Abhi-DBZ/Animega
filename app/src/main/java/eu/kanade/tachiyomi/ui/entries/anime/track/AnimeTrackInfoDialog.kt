@@ -87,6 +87,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -113,6 +115,7 @@ import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.material.AlertDialogContent
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Clock
 import tachiyomi.domain.track.anime.model.AnimeTrack as DbAnimeTrack
 
@@ -167,6 +170,7 @@ private fun AnimeTrackInfoDialogHomeScreen(
                 ),
             )
         },
+        onEpisodeChange = viewModel::setEpisode,
         onScoreClick = {
             navigator.push(
                 AnimeTrackScoreSelectorRoute(
@@ -333,6 +337,22 @@ class AnimeTrackInfoDialogHomeViewModel(
                 }
             }
         // <-- AM
+    }
+
+    private val progressMutex = Mutex()
+    private val wantedProgress = ConcurrentHashMap<Long, Int>()
+
+    /** Saves one change after the other. Of several quick ones only the last is sent. */
+    fun setEpisode(item: AnimeTrackItem, episode: Int) {
+        val track = item.track ?: return
+        wantedProgress[item.tracker.id] = episode
+        viewModelScope.launchNonCancellable {
+            progressMutex.withLock {
+                if (wantedProgress.remove(item.tracker.id, episode)) {
+                    item.tracker.animeService.setRemoteLastEpisodeSeen(track.toDbTrack(), episode)
+                }
+            }
+        }
     }
 
     fun togglePrivate(item: AnimeTrackItem) {

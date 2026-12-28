@@ -78,6 +78,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
@@ -104,6 +106,7 @@ import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.material.AlertDialogContent
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Clock
 import kotlin.time.Instant
 import tachiyomi.domain.track.manga.model.MangaTrack as DbMangaTrack
@@ -156,6 +159,7 @@ private fun TrackInfoDialogHomeScreen(
                 ),
             )
         },
+        onChapterChange = viewModel::setChapter,
         onScoreClick = {
             navigator.push(
                 TrackScoreSelectorRoute(
@@ -302,6 +306,22 @@ class MangaTrackInfoDialogHomeViewModel(
                     )
                 }
             }
+    }
+
+    private val progressMutex = Mutex()
+    private val wantedProgress = ConcurrentHashMap<Long, Int>()
+
+    /** Saves one change after the other. Of several quick ones only the last is sent. */
+    fun setChapter(item: MangaTrackItem, chapter: Int) {
+        val track = item.track ?: return
+        wantedProgress[item.tracker.id] = chapter
+        viewModelScope.launchNonCancellable {
+            progressMutex.withLock {
+                if (wantedProgress.remove(item.tracker.id, chapter)) {
+                    item.tracker.mangaService.setRemoteLastChapterRead(track.toDbTrack(), chapter)
+                }
+            }
+        }
     }
 
     fun togglePrivate(item: MangaTrackItem) {
