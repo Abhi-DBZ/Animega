@@ -24,7 +24,6 @@ import mihon.app.di.appGraph
 import mihon.core.navigation.AnimeRoute
 import mihon.core.navigation.BrowseAnimeSourceRoute
 import mihon.core.navigation.LocalNavigator
-import mihon.core.navigation.SourceFeedRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.FilterList
@@ -74,9 +73,7 @@ fun EntryToolbar(
     onClickHosterPriority: (() -> Unit)? = null,
 ) {
     val navigator = LocalNavigator.current
-    fun onHomeClicked() = navigator.popTo { route ->
-        route is SourceFeedRoute || route is BrowseAnimeSourceRoute
-    }
+    fun onHomeClicked() = navigator.popTo { route -> route is BrowseAnimeSourceRoute }
     val context = LocalContext.current
     val isHomeEnabled = remember(context) { context.appGraph.uiPreferences.showHomeOnRelatedAnimes.get() }
 

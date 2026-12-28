@@ -75,7 +75,6 @@ class UiPreferences(
     val hideFeedTab: Preference<Boolean> = preferenceStore.getBoolean("hide_latest_tab", true)
     val feedTabInFront: Preference<Boolean> = preferenceStore.getBoolean("latest_tab_position", false)
     val expandFilters: Preference<Boolean> = preferenceStore.getBoolean("eh_expand_filters", false)
-    val useNewSourceNavigation: Preference<Boolean> = preferenceStore.getBoolean("use_new_source_navigation", true)
 
     // SY <--
     // KMK -->

@@ -8,11 +8,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.CreationExtras
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
@@ -34,7 +32,6 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.anime.interactor.AddAnimeTracks
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.tachiyomi.animesource.AnimeCatalogueSource
-import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
 import eu.kanade.tachiyomi.animesource.model.FilterList
 import eu.kanade.tachiyomi.data.cache.AnimeBackgroundCache
 import eu.kanade.tachiyomi.data.cache.AnimeCoverCache
@@ -45,6 +42,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -221,21 +219,35 @@ class BrowseAnimeSourceViewModel(
     private val hideInLibraryItems = sourcePreferences.hideInAnimeLibraryItems.get()
     val animePagerFlowFlow = state.map { it.listing }
         .distinctUntilChanged()
-        .map { listing ->
-            Pager(PagingConfig(pageSize = 25)) {
-                getRemoteAnime.subscribe(sourceId, listing.query ?: "", listing.filters)
-            }.flow.map { pagingData ->
-                pagingData.map {
-                    networkToLocalAnime.await(it.toDomainAnime(sourceId))
-                        .let { localAnime -> getAnime.subscribe(localAnime.url, localAnime.source) }
-                        .filterNotNull()
-                        .stateIn(viewModelScope)
-                }
-                    .filter { !hideInLibraryItems || !it.value.favorite }
-            }
-                .cachedIn(viewModelScope)
-        }
+        .map(::pagingFlow)
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyFlow())
+
+    private val pagingFlows = ArrayDeque<Pair<Listing, Flow<PagingData<StateFlow<Anime>>>>>()
+
+    /** The titles of [listing]. The last few are kept, so that they are still there after changing between them. */
+    fun pagingFlow(listing: Listing): Flow<PagingData<StateFlow<Anime>>> {
+        // Filters are changed in place, so only the very same listing has the same titles
+        pagingFlows.firstOrNull { it.first === listing }?.let { return it.second }
+        return createPagingFlow(listing).also {
+            pagingFlows.addLast(listing to it)
+            if (pagingFlows.size > MAX_PAGING_FLOWS) pagingFlows.removeFirst()
+        }
+    }
+
+    private fun createPagingFlow(listing: Listing): Flow<PagingData<StateFlow<Anime>>> {
+        return Pager(PagingConfig(pageSize = 25)) {
+            getRemoteAnime.subscribe(sourceId, listing.query ?: "", listing.filters)
+        }.flow.map { pagingData ->
+            pagingData.map {
+                networkToLocalAnime.await(it.toDomainAnime(sourceId))
+                    .let { localAnime -> getAnime.subscribe(localAnime.url, localAnime.source) }
+                    .filterNotNull()
+                    .stateIn(viewModelScope)
+            }
+                .filter { !hideInLibraryItems || !it.value.favorite }
+        }
+            .cachedIn(viewModelScope)
+    }
 
     fun getColumnsPreference(orientation: Int): GridCells {
         val isLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -268,6 +280,12 @@ class BrowseAnimeSourceViewModel(
         reloadSavedSearches()
         // KMK <--
         state.update { it.copy(filters = source.getFilterList()) }
+    }
+
+    /** Shows the popular or latest titles, without the filters of what was shown before. */
+    fun showListing(listing: Listing) {
+        resetFilters()
+        setListing(listing)
     }
 
     fun setListing(listing: Listing) {
@@ -675,3 +693,5 @@ class BrowseAnimeSourceViewModel(
     }
     // EXH <--
 }
+
+private const val MAX_PAGING_FLOWS = 6

@@ -84,11 +84,6 @@ data object SettingsBrowseScreen : SearchableSettings {
 //                        title = stringResource(SYMR.strings.pref_source_source_filtering),
 //                        subtitle = stringResource(SYMR.strings.pref_source_source_filtering_summery),
 //                    ),
-                    Preference.PreferenceItem.SwitchPreference(
-                        preference = uiPreferences.useNewSourceNavigation,
-                        title = stringResource(TLMR.strings.pref_source_navigation),
-                        subtitle = stringResource(TLMR.strings.pref_source_navigation_summery),
-                    ),
                 ),
             ),
             Preference.PreferenceGroup(

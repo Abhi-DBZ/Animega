@@ -1,22 +1,13 @@
 package eu.kanade.tachiyomi.ui.browse.manga.source.browse
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -32,9 +23,15 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.RemoveEntryDialog
+import eu.kanade.presentation.browse.components.SourceFilterButton
+import eu.kanade.presentation.browse.components.SourceTab
+import eu.kanade.presentation.browse.components.SourceTabPager
+import eu.kanade.presentation.browse.components.SourceTabRow
 import eu.kanade.presentation.browse.components.rememberWebPageReturn
 import eu.kanade.presentation.browse.manga.BrowseSourceContent
 import eu.kanade.presentation.browse.manga.MissingSourceScreen
@@ -55,15 +52,12 @@ import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.MangaSourcePreferencesRoute
 import mihon.core.navigation.WebViewRoute
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.NewReleases
 import mihon.icons.materialsymbols.roundedfilled.Favorite
-import mihon.presentation.core.util.collectAsLazyPagingItems
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.source.manga.model.StubMangaSource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.source.local.entries.manga.LocalMangaSource
@@ -127,8 +121,8 @@ fun BrowseMangaSourceScreen(
             ),
         )
     }
-    val mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems()
-    val onWebPageOpened = rememberWebPageReturn { if (mangaList.itemCount == 0) mangaList.refresh() }
+    var shownList by remember { mutableStateOf<LazyPagingItems<*>?>(null) }
+    val onWebPageOpened = rememberWebPageReturn { shownList?.let { if (it.itemCount == 0) it.refresh() } }
     val onWebViewClick = {
         onWebPageOpened()
         openWebView(false)
@@ -139,6 +133,13 @@ fun BrowseMangaSourceScreen(
         assistUrl = (source as? HttpSource)?.getHomeUrl()
     }
     LocalAssistUrl.current(assistUrl)
+
+    val tabs = sourceTabs(supportsLatest = (source as? CatalogueSource)?.supportsLatest == true)
+    val selectedTab = tabs.indexOfFirst { it.key == state.listing.tabKey }
+    val pagerState = rememberPagerState(initialPage = selectedTab.coerceAtLeast(0)) { tabs.size }
+    val onSelectTab = { index: Int ->
+        viewModel.showListing(if (index == 0) Listing.Popular else Listing.Latest)
+    }
 
     var topBarHeight by remember { mutableIntStateOf(0) }
     Scaffold(
@@ -161,106 +162,69 @@ fun BrowseMangaSourceScreen(
                     onSearch = viewModel::search,
                 )
 
-                Row(
-                    modifier = Modifier
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = MaterialTheme.padding.small),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-                ) {
-                    FilterChip(
-                        selected = state.listing == Listing.Popular,
-                        onClick = {
-                            viewModel.resetFilters()
-                            viewModel.setListing(Listing.Popular)
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = MaterialSymbols.RoundedFilled.Favorite,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(FilterChipDefaults.IconSize),
-                            )
-                        },
-                        label = {
-                            Text(text = stringResource(MR.strings.popular))
-                        },
-                    )
-                    if ((source as? CatalogueSource)?.supportsLatest == true) {
-                        FilterChip(
-                            selected = state.listing == Listing.Latest,
-                            onClick = {
-                                viewModel.resetFilters()
-                                viewModel.setListing(Listing.Latest)
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.NewReleases,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(FilterChipDefaults.IconSize),
-                                )
-                            },
-                            label = {
-                                Text(text = stringResource(MR.strings.latest))
-                            },
-                        )
-                    }
-                    if (state.filters.isNotEmpty()) {
-                        FilterChip(
-                            selected = state.listing is Listing.Search,
-                            onClick = viewModel::openFilterSheet,
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.FilterList,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(FilterChipDefaults.IconSize),
-                                )
-                            },
-                            label = {
-                                Text(text = stringResource(MR.strings.action_filter))
-                            },
-                        )
-                    }
-                }
-
-                HorizontalDivider()
+                SourceTabRow(
+                    tabs = tabs,
+                    selectedIndex = if (selectedTab >= 0) pagerState.targetPage else -1,
+                    onSelect = onSelectTab,
+                )
+            }
+        },
+        floatingActionButton = {
+            if (state.filters.isNotEmpty()) {
+                SourceFilterButton(hasFilters = true, onClick = viewModel::openFilterSheet)
             }
         },
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
-        BrowseSourceContent(
-            source = source,
-            mangaList = mangaList,
-            columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
-            entries = viewModel.getColumnsPreferenceForCurrentOrientation(LocalConfiguration.current.orientation),
-            topBarHeight = topBarHeight,
-            displayMode = viewModel.displayMode,
-            snackbarHostState = snackbarHostState,
-            contentPadding = paddingValues,
-            onWebViewClick = onWebViewClick,
-            onCloudflareCheck = { openWebView(true) },
-            onLocalSourceHelpClick = onHelpClick,
-            onMangaClick = { navigator.push(MangaRoute(it.id, true)) },
-            onMangaLongClick = { manga ->
-                scope.launchIO {
-                    val duplicateManga = viewModel.getDuplicateLibraryManga(manga)
-                    when {
-                        manga.favorite -> viewModel.requestRemoval(manga)
+        val mangaTitles = @Composable { listing: Listing, isShown: Boolean ->
+            val mangaList = remember(listing) { viewModel.pagingFlow(listing) }.collectAsLazyPagingItems()
+            if (isShown) SideEffect { shownList = mangaList }
+            BrowseSourceContent(
+                source = source,
+                mangaList = mangaList,
+                columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
+                entries = viewModel.getColumnsPreferenceForCurrentOrientation(LocalConfiguration.current.orientation),
+                topBarHeight = topBarHeight,
+                displayMode = viewModel.displayMode,
+                snackbarHostState = snackbarHostState,
+                contentPadding = paddingValues,
+                onWebViewClick = onWebViewClick,
+                // A list that is only swiped past has no reason to open the web page
+                onCloudflareCheck = { openWebView(true) }.takeIf { isShown },
+                onLocalSourceHelpClick = onHelpClick,
+                onMangaClick = { navigator.push(MangaRoute(it.id, true)) },
+                onMangaLongClick = { manga ->
+                    scope.launchIO {
+                        val duplicateManga = viewModel.getDuplicateLibraryManga(manga)
+                        when {
+                            manga.favorite -> viewModel.requestRemoval(manga)
 
-                        duplicateManga != null -> viewModel.setDialog(
-                            BrowseMangaSourceViewModel.Dialog.AddDuplicateManga(
-                                manga,
-                                duplicateManga,
-                            ),
-                        )
+                            duplicateManga != null -> viewModel.setDialog(
+                                BrowseMangaSourceViewModel.Dialog.AddDuplicateManga(
+                                    manga,
+                                    duplicateManga,
+                                ),
+                            )
 
-                        else -> viewModel.addFavorite(manga)
+                            else -> viewModel.addFavorite(manga)
+                        }
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     }
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                }
-            },
-        )
+                },
+            )
+        }
+        if (selectedTab < 0) {
+            mangaTitles(state.listing, true)
+        } else {
+            SourceTabPager(
+                state = pagerState,
+                tabs = tabs,
+                selectedIndex = selectedTab,
+                onSwipe = onSelectTab,
+            ) { page ->
+                mangaTitles(if (page == 0) Listing.Popular else Listing.Latest, page == selectedTab)
+            }
+        }
     }
 
     val onDismissRequest = { viewModel.setDialog(null) }
@@ -337,3 +301,26 @@ fun BrowseMangaSourceScreen(
         }
     }
 }
+
+@Composable
+private fun sourceTabs(supportsLatest: Boolean): List<SourceTab> {
+    val popular = stringResource(MR.strings.popular)
+    val latest = stringResource(MR.strings.latest)
+    return remember(supportsLatest, popular, latest) {
+        listOfNotNull(
+            SourceTab(POPULAR_TAB, popular, MaterialSymbols.RoundedFilled.Favorite),
+            SourceTab(LATEST_TAB, latest, MaterialSymbols.Rounded.NewReleases).takeIf { supportsLatest },
+        )
+    }
+}
+
+/** Which tab shows this listing, null for the results of a search. */
+private val Listing.tabKey: String?
+    get() = when (this) {
+        Listing.Popular -> POPULAR_TAB
+        Listing.Latest -> LATEST_TAB
+        is Listing.Search -> null
+    }
+
+private const val POPULAR_TAB = "popular"
+private const val LATEST_TAB = "latest"

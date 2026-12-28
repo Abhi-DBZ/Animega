@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.12.0
+
+- A source opens its full list right away, without the page with two rows before it
+- Popular and Latest are tabs in anime and manga sources, and you can swipe between them
+- The lists stay where you left them when you change between Popular and Latest
+- Filter floats at the bottom of the list
+
 ## 0.21.11.0
 
 - Spanish, Portuguese (Brazil), French, German, Indonesian and Hindi are complete

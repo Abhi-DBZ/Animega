@@ -58,7 +58,6 @@ import eu.kanade.tachiyomi.ui.browse.anime.migration.search.AnimeSourceSearchScr
 import eu.kanade.tachiyomi.ui.browse.anime.migration.search.MigrateAnimeSearchScreen
 import eu.kanade.tachiyomi.ui.browse.anime.source.AnimeSourcesFilterScreen
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSourceScreen
-import eu.kanade.tachiyomi.ui.browse.anime.source.feed.SourceFeedScreen
 import eu.kanade.tachiyomi.ui.browse.anime.source.globalsearch.GlobalAnimeSearchScreen
 import eu.kanade.tachiyomi.ui.browse.manga.extension.MangaExtensionFilterScreen
 import eu.kanade.tachiyomi.ui.browse.manga.extension.details.MangaExtensionDetailsScreen
@@ -238,9 +237,6 @@ fun EntryProviderScope<NavKey>.appEntries() {
                 savedSearch = route.savedSearch,
             )
         }
-    }
-    entry<SourceFeedRoute> { route ->
-        SourceFeedScreen(route.sourceId)
     }
     entry<AnimeExtensionDetailsRoute> { route ->
         AnimeExtensionDetailsScreen(route.pkgName)

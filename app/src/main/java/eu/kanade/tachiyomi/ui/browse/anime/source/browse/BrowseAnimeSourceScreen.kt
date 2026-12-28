@@ -1,28 +1,17 @@
 package eu.kanade.tachiyomi.ui.browse.anime.source.browse
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,6 +27,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.result.ResultEffect
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.core.util.ifAnimeSourcesLoaded
@@ -47,10 +38,13 @@ import eu.kanade.presentation.browse.SavedSearchDeleteDialog
 import eu.kanade.presentation.browse.anime.BrowseAnimeSourceContent
 import eu.kanade.presentation.browse.anime.MissingSourceScreen
 import eu.kanade.presentation.browse.anime.components.BrowseAnimeSourceToolbar
+import eu.kanade.presentation.browse.components.SourceFilterButton
+import eu.kanade.presentation.browse.components.SourceTab
+import eu.kanade.presentation.browse.components.SourceTabPager
+import eu.kanade.presentation.browse.components.SourceTabRow
 import eu.kanade.presentation.browse.components.rememberWebPageReturn
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.AppSnackbarHost
-import eu.kanade.presentation.components.fadeTrailingEdge
 import eu.kanade.presentation.entries.anime.DuplicateAnimeDialog
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.ui.browse.anime.migration.search.MigrateAnimeDialog
@@ -58,6 +52,7 @@ import eu.kanade.tachiyomi.ui.browse.anime.migration.search.MigrateAnimeDialogSc
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSourceViewModel.Listing
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.launch
 import mihon.core.navigation.AnimeRoute
 import mihon.core.navigation.AnimeSourcePreferencesRoute
 import mihon.core.navigation.CategoryRoute
@@ -65,13 +60,11 @@ import mihon.core.navigation.LocalAssistUrl
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MigrateSeasonSelectRoute
 import mihon.core.navigation.WebViewRoute
-import mihon.presentation.core.util.collectAsLazyPagingItems
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.source.anime.model.StubAnimeSource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.source.local.entries.anime.LocalAnimeSource
@@ -147,8 +140,8 @@ fun BrowseAnimeSourceScreen(
             ),
         )
     }
-    val animeList = viewModel.animePagerFlowFlow.collectAsLazyPagingItems()
-    val onWebPageOpened = rememberWebPageReturn { if (animeList.itemCount == 0) animeList.refresh() }
+    var shownList by remember { mutableStateOf<LazyPagingItems<*>?>(null) }
+    val onWebPageOpened = rememberWebPageReturn { shownList?.let { if (it.itemCount == 0) it.refresh() } }
     val onWebViewClick = {
         onWebPageOpened()
         openWebView(false)
@@ -159,6 +152,32 @@ fun BrowseAnimeSourceScreen(
         assistUrl = (viewModel.source as? AnimeHttpSource)?.getHomeUrl()
     }
     LocalAssistUrl.current(assistUrl)
+
+    val tabs = sourceTabs(state, supportsLatest = viewModel.source.supportsLatest)
+    val selectedTab = tabs.indexOfFirst { it.key == state.listing.tabKey }
+    val pagerState = rememberPagerState(initialPage = selectedTab.coerceAtLeast(0)) { tabs.size }
+    val onSelectTab = { index: Int ->
+        when (index) {
+            0 -> viewModel.showListing(Listing.Popular)
+
+            else -> {
+                val key = tabs[index].key
+                val section = state.homeSections.indices.firstOrNull { sectionTabKey(it) == key }
+                val savedSearch = state.savedSearches.firstOrNull { savedSearchTabKey(it.id) == key }
+                when {
+                    section != null -> viewModel.onHomeSection(section)
+
+                    savedSearch != null -> viewModel.onSavedSearch(savedSearch) {
+                        context.toast(it)
+                        // It can't be shown, so go back to what is
+                        if (selectedTab >= 0) scope.launch { pagerState.animateScrollToPage(selectedTab) }
+                    }
+
+                    else -> viewModel.showListing(Listing.Latest)
+                }
+            }
+        }
+    }
 
     var topBarHeight by remember { mutableIntStateOf(0) }
     Scaffold(
@@ -181,153 +200,83 @@ fun BrowseAnimeSourceScreen(
                     onSearch = viewModel::search,
                 )
 
-                val chipsScrollState = rememberScrollState()
-                Row(
-                    modifier = Modifier.padding(horizontal = MaterialTheme.padding.small),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fadeTrailingEdge(visible = chipsScrollState.canScrollForward)
-                            .horizontalScroll(chipsScrollState),
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-                    ) {
-                        FilterChip(
-                            selected = state.listing == Listing.Popular,
-                            onClick = {
-                                viewModel.resetFilters()
-                                viewModel.setListing(Listing.Popular)
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Outlined.Favorite,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(FilterChipDefaults.IconSize),
-                                )
-                            },
-                            label = {
-                                Text(text = stringResource(MR.strings.popular))
-                            },
-                        )
-                        if (viewModel.source.supportsLatest) {
-                            FilterChip(
-                                selected = state.listing == Listing.Latest,
-                                onClick = {
-                                    viewModel.resetFilters()
-                                    viewModel.setListing(Listing.Latest)
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Outlined.NewReleases,
-                                        contentDescription = null,
-                                        modifier = Modifier
-                                            .size(FilterChipDefaults.IconSize),
-                                    )
-                                },
-                                label = {
-                                    Text(text = stringResource(MR.strings.latest))
-                                },
-                            )
-                        }
-                        state.homeSections.forEachIndexed { index, name ->
-                            val selected = (state.listing as? Listing.Search)?.homeSection == index
-                            FilterChip(
-                                modifier = Modifier.bringIntoViewWhen(selected),
-                                selected = selected,
-                                onClick = { viewModel.onHomeSection(index) },
-                                label = { Text(text = name) },
-                            )
-                        }
-                        // KMK -->
-                        state.savedSearches.forEach { savedSearch ->
-                            val selected = (state.listing as? Listing.Search)?.savedSearchId == savedSearch.id
-                            FilterChip(
-                                modifier = Modifier.bringIntoViewWhen(selected),
-                                selected = selected,
-                                onClick = {
-                                    viewModel.onSavedSearch(savedSearch) {
-                                        context.toast(it)
-                                    }
-                                },
-                                label = {
-                                    Text(
-                                        text = savedSearch.name,
-                                    )
-                                },
-                            )
-                        }
-                        // KMK <--
-                    }
-                    if (state.filterable) {
-                        FilterChip(
-                            selected = state.listing is Listing.Search &&
-                                // KMK -->
-                                (state.listing as Listing.Search).savedSearchId == null &&
-                                (state.listing as Listing.Search).homeSection == null,
-                            // KMK <--
-                            onClick = viewModel::openFilterSheet,
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Outlined.FilterList,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(FilterChipDefaults.IconSize),
-                                )
-                            },
-                            label = {
-                                // SY -->
-                                Text(
-                                    text = if (state.filters.isNotEmpty()) {
-                                        stringResource(MR.strings.action_filter)
-                                    } else {
-                                        stringResource(MR.strings.action_search)
-                                    },
-                                )
-                                // SY <--
-                            },
-                        )
-                    }
-                }
-
-                HorizontalDivider()
+                SourceTabRow(
+                    tabs = tabs,
+                    selectedIndex = if (selectedTab >= 0) pagerState.targetPage else -1,
+                    onSelect = onSelectTab,
+                )
+            }
+        },
+        floatingActionButton = {
+            val hasFilters = state.filters.isNotEmpty()
+            if (hasFilters || state.savedSearches.isNotEmpty()) {
+                SourceFilterButton(hasFilters = hasFilters, onClick = viewModel::openFilterSheet)
             }
         },
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
-        BrowseAnimeSourceContent(
-            source = viewModel.source,
-            animeList = animeList,
-            columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
-            entries = viewModel.getColumnsPreferenceForCurrentOrientation(LocalConfiguration.current.orientation),
-            topBarHeight = topBarHeight,
-            displayMode = viewModel.displayMode,
-            snackbarHostState = snackbarHostState,
-            contentPadding = paddingValues,
-            onWebViewClick = onWebViewClick,
-            onCloudflareCheck = { openWebView(true) },
-            onLocalAnimeSourceHelpClick = onHelpClick,
-            onAnimeClick = { navigator.push(AnimeRoute(it.id, true)) },
-            onAnimeLongClick = { anime ->
-                scope.launchIO {
-                    val duplicateAnime = viewModel.getDuplicateAnimelibAnime(anime)
-                    when {
-                        anime.favorite -> viewModel.requestRemoval(anime)
+        val animeTitles = @Composable { listing: Listing, isShown: Boolean ->
+            val animeList = remember(listing) { viewModel.pagingFlow(listing) }.collectAsLazyPagingItems()
+            if (isShown) SideEffect { shownList = animeList }
+            BrowseAnimeSourceContent(
+                source = viewModel.source,
+                animeList = animeList,
+                columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
+                entries = viewModel.getColumnsPreferenceForCurrentOrientation(LocalConfiguration.current.orientation),
+                topBarHeight = topBarHeight,
+                displayMode = viewModel.displayMode,
+                snackbarHostState = snackbarHostState,
+                contentPadding = paddingValues,
+                onWebViewClick = onWebViewClick,
+                // A list that is only swiped past has no reason to open the web page
+                onCloudflareCheck = { openWebView(true) }.takeIf { isShown },
+                onLocalAnimeSourceHelpClick = onHelpClick,
+                onAnimeClick = { navigator.push(AnimeRoute(it.id, true)) },
+                onAnimeLongClick = { anime ->
+                    scope.launchIO {
+                        val duplicateAnime = viewModel.getDuplicateAnimelibAnime(anime)
+                        when {
+                            anime.favorite -> viewModel.requestRemoval(anime)
 
-                        duplicateAnime != null -> viewModel.setDialog(
-                            BrowseAnimeSourceViewModel.Dialog.AddDuplicateAnime(
-                                anime,
-                                duplicateAnime,
-                            ),
-                        )
+                            duplicateAnime != null -> viewModel.setDialog(
+                                BrowseAnimeSourceViewModel.Dialog.AddDuplicateAnime(
+                                    anime,
+                                    duplicateAnime,
+                                ),
+                            )
 
-                        else -> viewModel.addFavorite(anime)
+                            else -> viewModel.addFavorite(anime)
+                        }
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     }
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                },
+            )
+        }
+        if (selectedTab < 0) {
+            animeTitles(state.listing, true)
+        } else {
+            SourceTabPager(
+                state = pagerState,
+                tabs = tabs,
+                selectedIndex = selectedTab,
+                onSwipe = onSelectTab,
+            ) { page ->
+                // The lists of other tabs are only known once they are opened
+                val lastListing = remember { mutableStateOf<Listing?>(null) }
+                if (page == selectedTab) SideEffect { lastListing.value = state.listing }
+                val listing = when {
+                    page == selectedTab -> state.listing
+                    tabs[page].key == POPULAR_TAB -> Listing.Popular
+                    tabs[page].key == LATEST_TAB -> Listing.Latest
+                    else -> lastListing.value
                 }
-            },
-        )
+                if (listing == null) {
+                    LoadingScreen(modifier = Modifier.padding(paddingValues))
+                } else {
+                    animeTitles(listing, page == selectedTab)
+                }
+            }
+        }
     }
 
     val onDismissRequest = { viewModel.setDialog(null) }
@@ -427,12 +376,32 @@ fun BrowseAnimeSourceScreen(
     }
 }
 
-/** Scrolls the chip into view once it is selected: it can start off screen when its listing is opened from elsewhere. */
+/** The lists of the source: popular and latest titles, its own sections, and the searches saved for it. */
 @Composable
-private fun Modifier.bringIntoViewWhen(selected: Boolean): Modifier {
-    val requester = remember { BringIntoViewRequester() }
-    LaunchedEffect(selected) {
-        if (selected) requester.bringIntoView()
+private fun sourceTabs(state: BrowseAnimeSourceViewModel.State, supportsLatest: Boolean): List<SourceTab> {
+    val popular = stringResource(MR.strings.popular)
+    val latest = stringResource(MR.strings.latest)
+    return remember(state.homeSections, state.savedSearches, supportsLatest, popular, latest) {
+        buildList {
+            add(SourceTab(POPULAR_TAB, popular, Icons.Outlined.Favorite))
+            if (supportsLatest) add(SourceTab(LATEST_TAB, latest, Icons.Outlined.NewReleases))
+            state.homeSections.forEachIndexed { index, name -> add(SourceTab(sectionTabKey(index), name)) }
+            state.savedSearches.forEach { add(SourceTab(savedSearchTabKey(it.id), it.name)) }
+        }
     }
-    return bringIntoViewRequester(requester)
 }
+
+/** Which tab shows this listing, null for the results of a search. */
+private val Listing.tabKey: String?
+    get() = when (this) {
+        Listing.Popular -> POPULAR_TAB
+        Listing.Latest -> LATEST_TAB
+        is Listing.Search -> homeSection?.let(::sectionTabKey) ?: savedSearchId?.let(::savedSearchTabKey)
+    }
+
+private fun sectionTabKey(index: Int) = "section-$index"
+
+private fun savedSearchTabKey(id: Long) = "saved-$id"
+
+private const val POPULAR_TAB = "popular"
+private const val LATEST_TAB = "latest"

@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
@@ -31,6 +32,7 @@ import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.MangaSource
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.util.removeCovers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -136,21 +138,35 @@ class BrowseMangaSourceViewModel(
         .filter { (source, _) -> source != null }
         .map { (_, listing) -> listing }
         .distinctUntilChanged()
-        .map { listing ->
-            Pager(PagingConfig(pageSize = 25)) {
-                getRemoteManga.subscribe(sourceId, listing.query ?: "", listing.filters)
-            }.flow.map { pagingData ->
-                pagingData.map {
-                    val localManga = networkToLocalManga.await(it.toDomainManga(sourceId))
-                    getManga.subscribe(localManga.url, localManga.source)
-                        .filterNotNull()
-                        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), localManga)
-                }
-                    .filter { !hideInLibraryItems || !it.value.favorite }
-            }
-                .cachedIn(viewModelScope)
-        }
+        .map(::pagingFlow)
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyFlow())
+
+    private val pagingFlows = ArrayDeque<Pair<Listing, Flow<PagingData<StateFlow<Manga>>>>>()
+
+    /** The titles of [listing]. The last few are kept, so that they are still there after changing between them. */
+    fun pagingFlow(listing: Listing): Flow<PagingData<StateFlow<Manga>>> {
+        // Filters are changed in place, so only the very same listing has the same titles
+        pagingFlows.firstOrNull { it.first === listing }?.let { return it.second }
+        return createPagingFlow(listing).also {
+            pagingFlows.addLast(listing to it)
+            if (pagingFlows.size > MAX_PAGING_FLOWS) pagingFlows.removeFirst()
+        }
+    }
+
+    private fun createPagingFlow(listing: Listing): Flow<PagingData<StateFlow<Manga>>> {
+        return Pager(PagingConfig(pageSize = 25)) {
+            getRemoteManga.subscribe(sourceId, listing.query ?: "", listing.filters)
+        }.flow.map { pagingData ->
+            pagingData.map {
+                val localManga = networkToLocalManga.await(it.toDomainManga(sourceId))
+                getManga.subscribe(localManga.url, localManga.source)
+                    .filterNotNull()
+                    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), localManga)
+            }
+                .filter { !hideInLibraryItems || !it.value.favorite }
+        }
+            .cachedIn(viewModelScope)
+    }
 
     fun getColumnsPreference(orientation: Int): GridCells {
         val isLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -175,6 +191,12 @@ class BrowseMangaSourceViewModel(
     fun resetFilters() {
         val source = (source as? CatalogueSource) ?: return
         state.update { it.copy(filters = source.getFilterList()) }
+    }
+
+    /** Shows the popular or latest titles, without the filters of what was shown before. */
+    fun showListing(listing: Listing) {
+        resetFilters()
+        setListing(listing)
     }
 
     fun setListing(listing: Listing) {
@@ -404,3 +426,5 @@ class BrowseMangaSourceViewModel(
         val isUserQuery get() = listing is Listing.Search && !listing.query.isNullOrEmpty()
     }
 }
+
+private const val MAX_PAGING_FLOWS = 6

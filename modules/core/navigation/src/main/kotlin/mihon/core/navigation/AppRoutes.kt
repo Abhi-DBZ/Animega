@@ -201,9 +201,6 @@ data class BrowseAnimeSourceRoute(
 ) : NavKey
 
 @Serializable
-data class SourceFeedRoute(val sourceId: Long) : NavKey
-
-@Serializable
 data class AnimeExtensionDetailsRoute(val pkgName: String) : NavKey
 
 @Serializable

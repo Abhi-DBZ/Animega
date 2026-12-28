@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.anime.source
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.AppScope
@@ -9,13 +8,11 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import eu.kanade.core.preference.asState
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.source.anime.interactor.GetEnabledAnimeSources
 import eu.kanade.domain.source.anime.interactor.ToggleAnimeSource
 import eu.kanade.domain.source.anime.interactor.ToggleAnimeSourcePin
 import eu.kanade.domain.source.service.SourcePreferences
-import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.browse.anime.AnimeSourceUiModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -46,7 +43,6 @@ import kotlin.time.Duration.Companion.seconds
 class AnimeSourcesViewModel(
     private val preferences: BasePreferences,
     private val sourcePreferences: SourcePreferences,
-    private val uiPreferences: UiPreferences,
     private val getEnabledAnimeSources: GetEnabledAnimeSources,
     private val toggleSource: ToggleAnimeSource,
     private val toggleSourcePin: ToggleAnimeSourcePin,
@@ -54,7 +50,6 @@ class AnimeSourcesViewModel(
 
     private val _events = Channel<Event>(Int.MAX_VALUE)
     val events = _events.receiveAsFlow()
-    val useNewSourceNavigation by uiPreferences.useNewSourceNavigation.asState(viewModelScope)
 
     private val dialog = MutableStateFlow<Dialog?>(null)
 

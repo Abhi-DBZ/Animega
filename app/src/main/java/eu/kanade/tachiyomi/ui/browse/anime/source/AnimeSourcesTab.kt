@@ -16,7 +16,6 @@ import eu.kanade.presentation.browse.anime.AnimeSourcesScreen
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.MediaIcons
 import eu.kanade.presentation.components.TabContent
-import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSourceViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -28,7 +27,6 @@ import mihon.core.navigation.ExtensionsRoute
 import mihon.core.navigation.GlobalAnimeSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MigrationSourcesRoute
-import mihon.core.navigation.SourceFeedRoute
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
@@ -90,15 +88,7 @@ fun animeSourcesTab(): TabContent {
                 links = links,
                 contentPadding = contentPadding,
                 onClickItem = { source, listing ->
-                    // SY -->
-                    val route = when {
-                        listing == BrowseAnimeSourceViewModel.Listing.Popular &&
-                            viewModel.useNewSourceNavigation -> SourceFeedRoute(source.id)
-
-                        else -> BrowseAnimeSourceRoute(source.id, listing.query)
-                    }
-                    navigator.push(route)
-                    // SY <--
+                    navigator.push(BrowseAnimeSourceRoute(source.id, listing.query))
                 },
                 onClickPin = viewModel::togglePin,
                 onLongClickItem = viewModel::showSourceDialog,

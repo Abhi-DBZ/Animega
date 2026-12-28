@@ -36,33 +36,6 @@ import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
-fun SourceFeedAddDialog(
-    onDismissRequest: () -> Unit,
-    name: String,
-    addFeed: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        confirmButton = {
-            TextButton(onClick = addFeed) {
-                Text(text = stringResource(MR.strings.action_add))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        title = {
-            Text(text = stringResource(TLMR.strings.feed))
-        },
-        text = {
-            Text(text = stringResource(TLMR.strings.feed_add, name))
-        },
-    )
-}
-
-@Composable
 fun SourceFeedDeleteDialog(
     onDismissRequest: () -> Unit,
     deleteFeed: () -> Unit,
