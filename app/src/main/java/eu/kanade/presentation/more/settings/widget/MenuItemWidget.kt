@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,6 +31,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * One row of a menu like More or Settings, drawn as part of a group.
  *
+ * @param badgeCount shown in front of the arrow, unless it's 0.
  * @param trailing what the row ends with: an arrow unless it does something other than opening a page.
  */
 @Composable
@@ -42,6 +44,7 @@ internal fun MenuItemWidget(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     selected: Boolean = false,
+    badgeCount: Int = 0,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     trailing: @Composable () -> Unit = { MenuItemArrow(selected) },
 ) {
@@ -79,6 +82,11 @@ internal fun MenuItemWidget(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+                }
+            }
+            if (badgeCount > 0) {
+                Badge(containerColor = colors.primary, contentColor = colors.onPrimary) {
+                    Text(text = badgeCount.toString())
                 }
             }
             trailing()

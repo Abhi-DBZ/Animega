@@ -35,7 +35,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.CategoryRoute
-import mihon.core.navigation.DownloadQueueRoute
 import mihon.core.navigation.DownloadedTitlesRoute
 import mihon.core.navigation.LibraryUpdateErrorsRoute
 import mihon.core.navigation.LocalNavigator
@@ -68,7 +67,6 @@ fun MoreTab() {
         onClickTab = navigator::push,
         onClickProfile = { navigator.openSettings(SettingsTrackingScreen, twoPane = twoPane) },
         onClickDownloads = { navigator.push(DownloadedTitlesRoute(anime = true)) },
-        onClickDownloadQueue = { navigator.push(DownloadQueueRoute) },
         onClickCategories = { navigator.push(CategoryRoute) },
         onClickStats = { navigator.push(StatsRoute) },
         onClickLibraryUpdateErrors = { navigator.push(LibraryUpdateErrorsRoute) },
@@ -147,7 +145,17 @@ class MoreViewModel(
 }
 
 sealed interface DownloadQueueState {
-    data object Stopped : DownloadQueueState
-    data class Paused(val pending: Int) : DownloadQueueState
-    data class Downloading(val pending: Int) : DownloadQueueState
+    val pendingCount: Int
+
+    data object Stopped : DownloadQueueState {
+        override val pendingCount = 0
+    }
+
+    data class Paused(val pending: Int) : DownloadQueueState {
+        override val pendingCount get() = pending
+    }
+
+    data class Downloading(val pending: Int) : DownloadQueueState {
+        override val pendingCount get() = pending
+    }
 }

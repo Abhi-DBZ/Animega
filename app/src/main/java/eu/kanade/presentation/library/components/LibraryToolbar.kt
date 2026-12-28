@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.appBarTitleAutoSize
 import eu.kanade.tachiyomi.ui.library.secretUnlockTaps
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
@@ -116,6 +117,7 @@ private fun LibraryRegularToolbar(
                     maxLines = 1,
                     modifier = Modifier.weight(1f, false),
                     overflow = TextOverflow.Ellipsis,
+                    autoSize = appBarTitleAutoSize(),
                 )
                 if (title.numberOfEntries != null) {
                     Pill(

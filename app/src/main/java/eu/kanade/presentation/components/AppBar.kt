@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -18,8 +19,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TooltipAnchorPosition
@@ -139,6 +142,11 @@ fun AppBar(
     contentColor: Color? = null,
 ) {
     val defaultColors = TopAppBarDefaults.topAppBarColors()
+    // The pages of the tabs have a larger title than the ones opened from them
+    val isTopLevel = navigateUp == null && !isActionMode
+    val typography = MaterialTheme.typography
+    val titleStyle = (if (isTopLevel) typography.headlineMedium else typography.titleLarge)
+        .copy(fontWeight = FontWeight.Bold)
     Column(
         modifier = modifier,
     ) {
@@ -159,7 +167,9 @@ fun AppBar(
                     }
                 }
             },
-            title = titleContent,
+            title = {
+                ProvideTextStyle(value = titleStyle, content = titleContent)
+            },
             actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
@@ -189,6 +199,7 @@ fun AppBarTitle(
                 maxLines = 1,
                 modifier = Modifier.weight(1f, false),
                 overflow = TextOverflow.Ellipsis,
+                autoSize = appBarTitleAutoSize(),
             )
             val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
             Pill(
@@ -205,6 +216,7 @@ fun AppBarTitle(
                     text = it,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    autoSize = appBarTitleAutoSize(),
                 )
             }
             subtitle?.let {
@@ -221,6 +233,21 @@ fun AppBarTitle(
         }
     }
 }
+
+/** Makes a long title smaller before it's cut off. */
+@Composable
+fun appBarTitleAutoSize(): TextAutoSize? {
+    val fontSize = LocalTextStyle.current.fontSize
+    return remember(fontSize) {
+        if (fontSize.isSp && fontSize > MinTitleSize) {
+            TextAutoSize.StepBased(minFontSize = MinTitleSize, maxFontSize = fontSize, stepSize = 1.sp)
+        } else {
+            null
+        }
+    }
+}
+
+private val MinTitleSize = 18.sp
 
 @Composable
 fun AppBarActions(

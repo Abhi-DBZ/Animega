@@ -310,7 +310,7 @@ private fun HomeTopBar(
                 Text(
                     text = homeGreeting(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = account?.name ?: stringResource(TLMR.strings.profile_title),

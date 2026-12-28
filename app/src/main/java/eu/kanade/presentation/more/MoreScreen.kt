@@ -30,10 +30,10 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import eu.kanade.domain.ui.model.NavStyle
+import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.profile.ProfileCard
 import eu.kanade.presentation.more.settings.widget.MenuItemWidget
 import eu.kanade.tachiyomi.R
@@ -43,7 +43,6 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Label
 import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.Download
-import mihon.icons.materialsymbols.rounded.Folder
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.QueryStats
 import mihon.icons.materialsymbols.rounded.Settings
@@ -72,7 +71,6 @@ fun MoreScreen(
     onClickTab: (TopLevelRoute) -> Unit,
     onClickProfile: () -> Unit,
     onClickDownloads: () -> Unit,
-    onClickDownloadQueue: () -> Unit,
     onClickCategories: () -> Unit,
     onClickStats: () -> Unit,
     onClickLibraryUpdateErrors: () -> Unit,
@@ -111,15 +109,11 @@ fun MoreScreen(
         listOf(
             MenuEntry(
                 title = stringResource(TLMR.strings.downloads_library_title),
-                subtitle = stringResource(TLMR.strings.downloads_more_summary),
-                icon = MaterialSymbols.Rounded.Folder,
-                onClick = onClickDownloads,
-            ),
-            MenuEntry(
-                title = stringResource(MR.strings.label_download_queue),
-                subtitle = downloadQueueSummary(downloadQueueStateProvider()),
+                subtitle = downloadQueueSummary(downloadQueueStateProvider())
+                    ?: stringResource(TLMR.strings.downloads_more_summary),
+                badgeCount = downloadQueueStateProvider().pendingCount,
                 icon = MaterialSymbols.Rounded.Download,
-                onClick = onClickDownloadQueue,
+                onClick = onClickDownloads,
             ),
             MenuEntry(
                 title = stringResource(AYMR.strings.general_categories),
@@ -152,20 +146,16 @@ fun MoreScreen(
         ),
     )
 
-    Scaffold { contentPadding ->
+    Scaffold(
+        topBar = { scrollBehavior ->
+            AppBar(title = stringResource(MR.strings.label_more), scrollBehavior = scrollBehavior)
+        },
+    ) { contentPadding ->
         ScrollbarLazyColumn(contentPadding = contentPadding) {
-            item {
-                Text(
-                    text = stringResource(MR.strings.label_more),
-                    modifier = Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 16.dp),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
             item {
                 ProfileCard(
                     onClick = onClickProfile,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp),
                 )
             }
             item {
@@ -198,6 +188,7 @@ fun MoreScreen(
                         title = entry.title,
                         subtitle = entry.subtitle,
                         icon = entry.icon,
+                        badgeCount = entry.badgeCount,
                         isFirst = index == 0,
                         isLast = isLast,
                         onClick = entry.onClick,
@@ -214,6 +205,7 @@ private data class MenuEntry(
     val icon: ImageVector,
     val onClick: () -> Unit,
     val subtitle: String? = null,
+    val badgeCount: Int = 0,
 )
 
 @Composable

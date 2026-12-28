@@ -42,9 +42,13 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -88,8 +92,19 @@ internal fun HomeHero(
     onOpenTitle: (ContinueEntry) -> Unit,
     topBar: @Composable () -> Unit,
 ) {
-    val pagerState = rememberPagerState { items.size }
+    val newest = items.maxBy { it.entry.viewedAt }
+    val pagerState = rememberPagerState(initialPage = items.indexOf(newest)) { items.size }
     val scope = rememberCoroutineScope()
+
+    // Goes to what was used last, but stays on the page the user chose until something else is used
+    val newestKey = "${newest.media}_${newest.entry.viewedAt}"
+    var shownKey by rememberSaveable { mutableStateOf(newestKey) }
+    LaunchedEffect(newestKey) {
+        if (shownKey == newestKey) return@LaunchedEffect
+        shownKey = newestKey
+        pagerState.scrollToPage(items.indexOf(newest))
+    }
+
     Box {
         items.forEachIndexed { index, item ->
             HeroArtwork(
@@ -156,8 +171,10 @@ private fun heroScrim(): Brush {
     val surface = MaterialTheme.colorScheme.surface
     return remember(surface) {
         Brush.verticalGradient(
-            0f to surface.copy(alpha = 0.6f),
-            0.35f to surface.copy(alpha = 0.3f),
+            // Strong behind the greeting, so it can be read on any picture
+            0f to surface.copy(alpha = 0.86f),
+            0.34f to surface.copy(alpha = 0.7f),
+            0.5f to surface.copy(alpha = 0.36f),
             1f to surface,
         )
     }
