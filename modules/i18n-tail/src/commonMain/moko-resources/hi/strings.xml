@@ -913,4 +913,6 @@
     <string name="migration_sources_count">%2$d में से %1$d स्रोत</string>
     <string name="migration_sources_used">इस क्रम में खोजे जाते हैं</string>
     <string name="migration_sources_unused">उपयोग में नहीं</string>
+    <string name="filter_any">कोई भी</string>
+    <string name="filter_show_results">नतीजे दिखाएँ</string>
 </resources>

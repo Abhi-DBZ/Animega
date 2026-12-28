@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.21.13.0
+
+- The covers of a source fill the whole page, with the name, Popular and Latest floating at the top
+- Popular and Latest slide away while you scroll down and come back when you scroll up
+- Search, layout, more and Filter float at the bottom, where your thumb reaches them
+- New look for the filters, with a search in long lists like genres
+- AnimePahe and other sources behind a check answer faster and stay ready for five minutes
+- Lists and episodes no longer wait for covers on these sources
+- A video server that is down is given up sooner
+- A source goes back to the faster way by itself after a short network problem
+
 ## 0.21.12.0
 
 - A source opens its full list right away, without the page with two rows before it

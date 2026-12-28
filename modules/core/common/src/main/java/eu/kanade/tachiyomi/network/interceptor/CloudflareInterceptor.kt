@@ -21,7 +21,9 @@ import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
@@ -45,8 +47,8 @@ class CloudflareInterceptor(
     // where the network lets the app wait
     private val webPageHosts = ConcurrentHashMap.newKeySet<String>().apply { addAll(preferences.webPageHosts.get()) }
 
-    // The hosts of which it was checked since the start whether the app itself is let in after all
-    private val probedHosts = ConcurrentHashMap.newKeySet<String>()
+    // When it was last checked whether the app itself is let in by a host after all
+    private val probedSince = ConcurrentHashMap<String, TimeMark>()
 
     // The hosts that couldn't be reached either way, which then aren't tried on a web page again for a while
     private val unreachableSince = ConcurrentHashMap<String, TimeMark>()
@@ -86,7 +88,8 @@ class CloudflareInterceptor(
             e
         }
 
-        val page = fetchOnWebPage(chain, request)
+        // A server that is down for the app mostly is for the page too, so it has to show up soon
+        val page = fetchOnWebPage(chain, request, openTimeout = if (error == null) null else OPEN_TIMEOUT)
         if (page == null) {
             unreachableSince[host] = TimeSource.Monotonic.markNow()
             throw error ?: networkFailure()
@@ -112,13 +115,22 @@ class CloudflareInterceptor(
     }
 
     /** Goes back to the faster way if the app itself is let in, like with a freshly passed check. */
-    private fun probeOnce(request: Request) {
-        if (!probedHosts.add(request.url.host)) return
+    private fun probeSometimes(request: Request) {
+        if (!isProbeDue(request.url.host)) return
         scope.launch(Dispatchers.IO) {
             // The site remembers which connections were refused
             closeIdleConnections()
             if (isLetIn(request)) setUsesWebPage(request.url.host, false)
         }
+    }
+
+    private fun isProbeDue(host: String): Boolean {
+        var isDue = false
+        probedSince.compute(host) { _, last ->
+            isDue = last == null || last.elapsedNow() >= PROBE_AGAIN_AFTER
+            if (isDue) TimeSource.Monotonic.markNow() else last
+        }
+        return isDue
     }
 
     private fun isLetIn(request: Request): Boolean {
@@ -135,14 +147,24 @@ class CloudflareInterceptor(
         if (isChanged) preferences.webPageHosts.set(webPageHosts.toSet())
     }
 
-    /** Returns null if the page can't be reached. */
-    private fun fetchOnWebPage(chain: Interceptor.Chain, request: Request): Response? {
+    /**
+     * Returns null if the page can't be reached.
+     *
+     * @param openTimeout how long it may take until something of the page is there, null for as long as an answer.
+     */
+    private fun fetchOnWebPage(chain: Interceptor.Chain, request: Request, openTimeout: Duration? = null): Response? {
         if (!prepareWebView()) return null
-        return when (val result = webPageFetcher.fetch(request, isCanceled = chain.call()::isCanceled)) {
+        val isCanceled = chain.call()::isCanceled
+        val result = if (openTimeout == null) {
+            webPageFetcher.fetch(request, isCanceled = isCanceled)
+        } else {
+            webPageFetcher.fetch(request, openTimeout, isCanceled)
+        }
+        return when (result) {
             is WebPageFetcher.Result.Answer -> {
                 // Written now, as a pass earned just before the app is closed would be lost
                 cookieManager.flush()
-                probeOnce(request)
+                probeSometimes(request)
                 result.response
             }
 
@@ -200,7 +222,9 @@ fun Response.isCloudflareChallenge(): Boolean =
 private val SERVER_CHECK = arrayOf("cloudflare-nginx", "cloudflare")
 private const val CONNECT_TIMEOUT_SECONDS = 10
 private const val PROBE_TIMEOUT_SECONDS = 6L
+private val OPEN_TIMEOUT = 10.seconds
 private val RETRY_UNREACHABLE_AFTER = 10.minutes
+private val PROBE_AGAIN_AFTER = 10.minutes
 
 // TLMR -->
 class CloudflareBypassException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)

@@ -913,4 +913,6 @@
     <string name="migration_sources_count">%1$d dari %2$d sumber</string>
     <string name="migration_sources_used">Dicari dengan urutan ini</string>
     <string name="migration_sources_unused">Tidak dipakai</string>
+    <string name="filter_any">Semua</string>
+    <string name="filter_show_results">Tampilkan hasil</string>
 </resources>

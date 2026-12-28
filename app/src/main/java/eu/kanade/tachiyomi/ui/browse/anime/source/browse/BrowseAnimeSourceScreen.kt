@@ -1,13 +1,11 @@
 package eu.kanade.tachiyomi.ui.browse.anime.source.browse
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -41,7 +40,8 @@ import eu.kanade.presentation.browse.anime.components.BrowseAnimeSourceToolbar
 import eu.kanade.presentation.browse.components.SourceFilterButton
 import eu.kanade.presentation.browse.components.SourceTab
 import eu.kanade.presentation.browse.components.SourceTabPager
-import eu.kanade.presentation.browse.components.SourceTabRow
+import eu.kanade.presentation.browse.components.SourceTopBar
+import eu.kanade.presentation.browse.components.rememberSourceTabsVisibility
 import eu.kanade.presentation.browse.components.rememberWebPageReturn
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.AppSnackbarHost
@@ -180,39 +180,41 @@ fun BrowseAnimeSourceScreen(
     }
 
     var topBarHeight by remember { mutableIntStateOf(0) }
+    val tabsVisibility = rememberSourceTabsVisibility(shownList = state.listing)
     Scaffold(
+        modifier = Modifier.nestedScroll(tabsVisibility),
         topBar = {
-            Column(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surface)
-                    .onSizeChanged { topBarHeight = it.height },
-            ) {
-                BrowseAnimeSourceToolbar(
-                    searchQuery = state.toolbarQuery,
-                    onSearchQueryChange = viewModel::setToolbarQuery,
-                    source = viewModel.source,
-                    displayMode = viewModel.displayMode,
-                    onDisplayModeChange = { viewModel.displayMode = it },
-                    navigateUp = navigateUp,
-                    onWebViewClick = onWebViewClick,
-                    onHelpClick = onHelpClick,
-                    onSettingsClick = { navigator.push(AnimeSourcePreferencesRoute(sourceId)) },
-                    onSearch = viewModel::search,
-                )
-
-                SourceTabRow(
-                    tabs = tabs,
-                    selectedIndex = if (selectedTab >= 0) pagerState.targetPage else -1,
-                    onSelect = onSelectTab,
-                )
-            }
+            SourceTopBar(
+                title = viewModel.source.name,
+                navigateUp = navigateUp,
+                searchQuery = state.toolbarQuery,
+                onSearchQueryChange = viewModel::setToolbarQuery,
+                onSearch = viewModel::search,
+                tabs = tabs,
+                selectedTab = if (selectedTab >= 0) pagerState.targetPage else -1,
+                onSelectTab = onSelectTab,
+                areTabsVisible = tabsVisibility.isVisible,
+                modifier = Modifier.onSizeChanged { topBarHeight = it.height },
+            )
         },
         floatingActionButton = {
-            val hasFilters = state.filters.isNotEmpty()
-            if (hasFilters || state.savedSearches.isNotEmpty()) {
-                SourceFilterButton(hasFilters = hasFilters, onClick = viewModel::openFilterSheet)
-            }
+            BrowseAnimeSourceToolbar(
+                onSearchClick = { viewModel.setToolbarQuery("") }.takeIf { state.toolbarQuery == null },
+                source = viewModel.source,
+                displayMode = viewModel.displayMode,
+                onDisplayModeChange = { viewModel.displayMode = it },
+                onWebViewClick = onWebViewClick,
+                onHelpClick = onHelpClick,
+                onSettingsClick = { navigator.push(AnimeSourcePreferencesRoute(sourceId)) },
+                filterButton = {
+                    val hasFilters = state.filters.isNotEmpty()
+                    if (hasFilters || state.savedSearches.isNotEmpty()) {
+                        SourceFilterButton(hasFilters = hasFilters, onClick = viewModel::openFilterSheet)
+                    }
+                },
+            )
         },
+        floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         val animeTitles = @Composable { listing: Listing, isShown: Boolean ->

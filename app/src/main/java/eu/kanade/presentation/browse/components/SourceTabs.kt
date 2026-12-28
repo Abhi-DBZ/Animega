@@ -42,8 +42,8 @@ import kotlinx.coroutines.flow.filterNotNull
 internal data class SourceTab(val key: String, val title: String, val icon: ImageVector? = null)
 
 /**
- * The lists of a source as buttons, the shown one filled with the primary colour. Two of them share the width, more
- * can be scrolled.
+ * The lists of a source in a floating bar, the shown one filled with the primary colour. Two of them share the width,
+ * more can be scrolled.
  *
  * @param selectedIndex the shown list, or -1 for the results of a search.
  */
@@ -56,29 +56,30 @@ internal fun SourceTabRow(
 ) {
     val scrollState = rememberScrollState()
     val shareWidth = tabs.size == 2
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (shareWidth) {
-                    Modifier
-                } else {
-                    Modifier
-                        .fadeTrailingEdge(visible = scrollState.canScrollForward)
-                        .horizontalScroll(scrollState)
-                },
-            )
-            .padding(horizontal = 12.dp, vertical = 4.dp)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        tabs.forEachIndexed { index, tab ->
-            SourceTabButton(
-                tab = tab,
-                selected = index == selectedIndex,
-                onClick = { onSelect(index) },
-                modifier = if (shareWidth) Modifier.weight(1f) else Modifier,
-            )
+    FloatingBar(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .then(
+                    if (shareWidth) {
+                        Modifier.fillMaxWidth()
+                    } else {
+                        Modifier
+                            .fadeTrailingEdge(visible = scrollState.canScrollForward)
+                            .horizontalScroll(scrollState)
+                    },
+                )
+                .padding(4.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            tabs.forEachIndexed { index, tab ->
+                SourceTabButton(
+                    tab = tab,
+                    selected = index == selectedIndex,
+                    onClick = { onSelect(index) },
+                    modifier = if (shareWidth) Modifier.weight(1f) else Modifier,
+                )
+            }
         }
     }
 }
@@ -91,7 +92,7 @@ private fun SourceTabButton(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val background by animateColorAsState(if (selected) colors.primary else colors.surfaceContainer)
+    val background by animateColorAsState(if (selected) colors.primary else colors.primary.copy(alpha = 0f))
     val content by animateColorAsState(if (selected) colors.onPrimary else colors.onSurfaceVariant)
     // It can be off screen when its list is opened from elsewhere or swiped to
     val requester = remember { BringIntoViewRequester() }
@@ -101,7 +102,7 @@ private fun SourceTabButton(
     Row(
         modifier = modifier
             .bringIntoViewRequester(requester)
-            .height(44.dp)
+            .height(40.dp)
             .clip(CircleShape)
             .background(background)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)

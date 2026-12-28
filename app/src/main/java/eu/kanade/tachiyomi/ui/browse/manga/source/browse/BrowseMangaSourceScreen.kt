@@ -1,9 +1,7 @@
 package eu.kanade.tachiyomi.ui.browse.manga.source.browse
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -31,7 +30,8 @@ import eu.kanade.presentation.browse.RemoveEntryDialog
 import eu.kanade.presentation.browse.components.SourceFilterButton
 import eu.kanade.presentation.browse.components.SourceTab
 import eu.kanade.presentation.browse.components.SourceTabPager
-import eu.kanade.presentation.browse.components.SourceTabRow
+import eu.kanade.presentation.browse.components.SourceTopBar
+import eu.kanade.presentation.browse.components.rememberSourceTabsVisibility
 import eu.kanade.presentation.browse.components.rememberWebPageReturn
 import eu.kanade.presentation.browse.manga.BrowseSourceContent
 import eu.kanade.presentation.browse.manga.MissingSourceScreen
@@ -142,38 +142,40 @@ fun BrowseMangaSourceScreen(
     }
 
     var topBarHeight by remember { mutableIntStateOf(0) }
+    val tabsVisibility = rememberSourceTabsVisibility(shownList = state.listing)
     Scaffold(
+        modifier = Modifier.nestedScroll(tabsVisibility),
         topBar = {
-            Column(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surface)
-                    .onSizeChanged { topBarHeight = it.height },
-            ) {
-                BrowseMangaSourceToolbar(
-                    searchQuery = state.toolbarQuery,
-                    onSearchQueryChange = viewModel::setToolbarQuery,
-                    source = source,
-                    displayMode = viewModel.displayMode,
-                    onDisplayModeChange = { viewModel.displayMode = it },
-                    navigateUp = navigateUp,
-                    onWebViewClick = onWebViewClick,
-                    onHelpClick = onHelpClick,
-                    onSettingsClick = { navigator.push(MangaSourcePreferencesRoute(sourceId)) },
-                    onSearch = viewModel::search,
-                )
-
-                SourceTabRow(
-                    tabs = tabs,
-                    selectedIndex = if (selectedTab >= 0) pagerState.targetPage else -1,
-                    onSelect = onSelectTab,
-                )
-            }
+            SourceTopBar(
+                title = source.name,
+                navigateUp = navigateUp,
+                searchQuery = state.toolbarQuery,
+                onSearchQueryChange = viewModel::setToolbarQuery,
+                onSearch = viewModel::search,
+                tabs = tabs,
+                selectedTab = if (selectedTab >= 0) pagerState.targetPage else -1,
+                onSelectTab = onSelectTab,
+                areTabsVisible = tabsVisibility.isVisible,
+                modifier = Modifier.onSizeChanged { topBarHeight = it.height },
+            )
         },
         floatingActionButton = {
-            if (state.filters.isNotEmpty()) {
-                SourceFilterButton(hasFilters = true, onClick = viewModel::openFilterSheet)
-            }
+            BrowseMangaSourceToolbar(
+                onSearchClick = { viewModel.setToolbarQuery("") }.takeIf { state.toolbarQuery == null },
+                source = source,
+                displayMode = viewModel.displayMode,
+                onDisplayModeChange = { viewModel.displayMode = it },
+                onWebViewClick = onWebViewClick,
+                onHelpClick = onHelpClick,
+                onSettingsClick = { navigator.push(MangaSourcePreferencesRoute(sourceId)) },
+                filterButton = {
+                    if (state.filters.isNotEmpty()) {
+                        SourceFilterButton(hasFilters = true, onClick = viewModel::openFilterSheet)
+                    }
+                },
+            )
         },
+        floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         val mangaTitles = @Composable { listing: Listing, isShown: Boolean ->

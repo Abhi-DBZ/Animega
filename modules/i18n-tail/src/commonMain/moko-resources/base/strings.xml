@@ -1179,4 +1179,6 @@
     <string name="migration_sources_count">%1$d of %2$d sources</string>
     <string name="migration_sources_used">Searched in this order</string>
     <string name="migration_sources_unused">Not used</string>
+    <string name="filter_any">Any</string>
+    <string name="filter_show_results">Show results</string>
 </resources>

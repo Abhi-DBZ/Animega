@@ -30,7 +30,9 @@ import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -58,42 +60,83 @@ internal class WebPageFetcher(
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val slots = Semaphore(MAX_REQUESTS)
+
+    // Fewer than all, so that lists and episodes don't wait for their covers
+    private val imageSlots = Semaphore(MAX_IMAGE_REQUESTS)
     private val pages = mutableMapOf<PageKey, Page>()
 
     /**
      * Must not be called on the main thread.
      *
+     * @param openTimeout how long the page may take until something of it is there.
      * @param isCanceled whether nobody waits for the answer any more.
      */
-    fun fetch(request: Request, isCanceled: () -> Boolean): Result {
+    fun fetch(request: Request, openTimeout: Duration = TIMEOUT, isCanceled: () -> Boolean): Result {
         val deadline = TimeSource.Monotonic.markNow() + TIMEOUT
-        while (!slots.tryAcquire(POLL.inWholeMilliseconds, TimeUnit.MILLISECONDS)) {
-            if (isCanceled()) throw IOException("Canceled")
-            if (deadline.hasPassedNow()) return Result.Unreachable
-        }
-        return try {
-            val key = PageKey(request.url.origin(), request.header("User-Agent"))
-            val page = synchronized(pages) { pages.getOrPut(key) { Page(key, request) }.also { it.uses++ } }
-            try {
-                page.fetch(request, deadline, isCanceled)
-                    // The next try starts anew, as the user may have passed the check meanwhile
-                    .also { if (it !is Result.Answer) page.forget() }
-            } finally {
-                page.closeWhenIdle()
-            }
+        if (!request.isForImage()) return fetchInSlot(request, deadline, openTimeout, isCanceled)
+        return imageSlots.use(deadline, isCanceled) { fetchInSlot(request, deadline, openTimeout, isCanceled) }
+    }
+
+    private fun fetchInSlot(
+        request: Request,
+        deadline: TimeMark,
+        openTimeout: Duration,
+        isCanceled: () -> Boolean,
+    ): Result = slots.use(deadline, isCanceled) {
+        val key = PageKey(request.url.origin(), request.header("User-Agent"))
+        val page = synchronized(pages) { pages.getOrPut(key) { Page(key, request) }.also { it.uses++ } }
+        try {
+            page.fetch(request, deadline, openTimeout, isCanceled)
+                // The next try starts anew, as the user may have passed the check meanwhile
+                .also { if (it !is Result.Answer) page.forget() }
         } finally {
-            slots.release()
+            page.closeWhenIdle()
         }
     }
 
-    private fun Page.fetch(request: Request, deadline: TimeMark, isCanceled: () -> Boolean): Result {
-        val script = fetchScript(nextId.incrementAndGet(), request)
+    private inline fun <T> Semaphore.use(deadline: TimeMark, isCanceled: () -> Boolean, block: () -> T): T {
+        while (!tryAcquire(SLOT_POLL.inWholeMilliseconds, TimeUnit.MILLISECONDS)) {
+            if (isCanceled()) throw IOException("Canceled")
+            // Says nothing about the page itself
+            if (deadline.hasPassedNow()) throw IOException("Too many requests are waiting for a web page")
+        }
+        return try {
+            block()
+        } finally {
+            release()
+        }
+    }
+
+    private fun Page.fetch(
+        request: Request,
+        deadline: TimeMark,
+        openTimeout: Duration,
+        isCanceled: () -> Boolean,
+    ): Result {
+        val id = nextId.incrementAndGet()
+        val startScript = fetchScript(id, request)
+        val answerScript = answerScript(id)
+        val openDeadline = TimeSource.Monotonic.markNow() + openTimeout
+        var isStarted = false
+        var isOpened = false
         var checkStart: TimeMark? = null
         var refusals = 0
         while (!deadline.hasPassedNow()) {
             if (isCanceled()) throw IOException("Canceled")
-            when (val answer = run(script)) {
-                null -> Unit
+            val answer = run(if (isStarted) answerScript else startScript)
+            if (answer != null) isOpened = true
+            when (answer) {
+                null -> if (!isOpened && openDeadline.hasPassedNow()) return Result.Unreachable
+
+                OPENING -> Unit
+
+                STARTED -> isStarted = true
+
+                // The page was opened anew, like after a check
+                GONE -> {
+                    isStarted = false
+                    continue
+                }
 
                 UNREACHABLE -> return Result.Unreachable
 
@@ -110,13 +153,18 @@ internal class WebPageFetcher(
                     if (!response.isCloudflareChallenge()) return Result.Answer(response)
                     // Only this address is checked, so the check has to be passed there
                     if (request.method != "GET" || ++refusals > 1) return Result.CheckNeeded
+                    isStarted = false
                     open(request.url)
                 }
             }
-            Thread.sleep(POLL.inWholeMilliseconds)
+            // An answer often takes less than a second, while a page takes longer to open
+            Thread.sleep((if (isStarted) ANSWER_POLL else POLL).inWholeMilliseconds)
         }
         return if (checkStart != null) Result.CheckNeeded else Result.Unreachable
     }
+
+    private fun Request.isForImage(): Boolean =
+        url.pathSegments.last().substringAfterLast('.', "").lowercase() in IMAGE_EXTENSIONS
 
     private data class PageKey(val origin: String, val userAgent: String?)
 
@@ -301,14 +349,24 @@ private fun fetchScript(id: Int, request: Request): String {
 private const val CHECK = "check"
 private const val UNREACHABLE = "unreachable"
 private const val FAILED = "failed"
+private const val OPENING = "opening"
+private const val STARTED = "started"
+private const val GONE = "gone"
 private const val CHECK_HOST = "challenges.cloudflare.com"
 private const val MAX_REQUESTS = 6
+private const val MAX_IMAGE_REQUESTS = 4
 private const val MAX_FAILURES = 4
 private val TIMEOUT = 40.seconds
 private val CHECK_TIMEOUT = 15.seconds
 private val SCRIPT_TIMEOUT = 2.seconds
 private val POLL = 200.milliseconds
-private val IDLE = 60.seconds
+private val ANSWER_POLL = 50.milliseconds
+private val SLOT_POLL = 200.milliseconds
+
+// Longer than most pauses between two pages of a source, as opening it anew takes several seconds
+private val IDLE = 5.minutes
+
+private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "avif", "gif")
 
 /** Set by the browser itself. */
 private val BROWSER_HEADERS = setOf(
@@ -323,21 +381,15 @@ private val BROWSER_HEADERS = setOf(
     "user-agent",
 )
 
-/**
- * Starts the request the first time it runs on a page and returns the answer once it's there. A check that is passed
- * opens the page anew, where it starts over.
- */
+/** Starts a request on a page, if it's there and doesn't ask for a check. */
 private val FETCH_SCRIPT = """
     (() => {
         const options = OPTIONS;
-        if (location.origin !== options.origin || !document.body) return null;
+        if (location.origin !== options.origin) return null;
+        if (!document.body) return "$OPENING";
         if (window._cf_chl_opt || document.title === "Just a moment...") return "$CHECK";
         const answers = window.animegaAnswers = window.animegaAnswers || {};
-        if (options.id in answers) {
-            const answer = answers[options.id];
-            if (answer !== null) answers[options.id] = null;
-            return answer;
-        }
+        if (options.id in answers) return "$STARTED";
         answers[options.id] = null;
         (async () => {
             const init = { method: options.method, headers: options.headers, credentials: "include" };
@@ -372,6 +424,18 @@ private val FETCH_SCRIPT = """
                 body: btoa(text),
             });
         })().catch(() => { answers[options.id] = "$FAILED"; });
-        return null;
+        return "$STARTED";
+    })();
+""".trimIndent()
+
+/** Returns the answer to a request that was started on the page, or that it's still started, or that it's gone. */
+private fun answerScript(id: Int): String = """
+    (() => {
+        const answers = window.animegaAnswers;
+        if (!answers || !($id in answers)) return "$GONE";
+        const answer = answers[$id];
+        if (answer === null) return "$STARTED";
+        delete answers[$id];
+        return answer;
     })();
 """.trimIndent()

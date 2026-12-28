@@ -1,18 +1,16 @@
 package eu.kanade.presentation.browse.manga.components
 
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import eu.kanade.presentation.browse.components.SourceActionBar
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
-import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.components.RadioMenuItem
-import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.MangaSource
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -23,101 +21,94 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.source.local.entries.manga.LocalMangaSource
 
+/**
+ * The actions of a source, floating over its titles.
+ *
+ * @param onSearchClick null while the search is open.
+ * @param filterButton shown next to them.
+ */
 @Composable
-fun BrowseMangaSourceToolbar(
-    searchQuery: String?,
-    onSearchQueryChange: (String?) -> Unit,
+internal fun BrowseMangaSourceToolbar(
+    onSearchClick: (() -> Unit)?,
     source: MangaSource?,
     displayMode: LibraryDisplayMode,
     onDisplayModeChange: (LibraryDisplayMode) -> Unit,
-    navigateUp: () -> Unit,
     onWebViewClick: () -> Unit,
     onHelpClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    onSearch: (String) -> Unit,
-    scrollBehavior: TopAppBarScrollBehavior? = null,
+    filterButton: @Composable () -> Unit,
 ) {
     // Avoid capturing unstable source in actions lambda
-    val title = source?.name
     val isLocalSource = source is LocalMangaSource
     val isConfigurableSource = source is ConfigurableSource
 
     var selectingDisplayMode by remember { mutableStateOf(false) }
 
-    SearchToolbar(
-        navigateUp = navigateUp,
-        titleContent = { AppBarTitle(title) },
-        searchQuery = searchQuery,
-        onChangeSearchQuery = onSearchQueryChange,
-        onSearch = onSearch,
-        onClickCloseSearch = navigateUp,
-        actions = {
-            AppBarActions(
-                actions = buildList {
+    SourceActionBar(onSearchClick = onSearchClick, filterButton = filterButton) {
+        AppBarActions(
+            actions = buildList {
+                add(
+                    AppBar.Action(
+                        title = stringResource(MR.strings.action_display_mode),
+                        icon = if (displayMode == LibraryDisplayMode.List) {
+                            MaterialSymbols.AutoMirroredRounded.ViewList
+                        } else {
+                            MaterialSymbols.Rounded.ViewModule
+                        },
+                        onClick = { selectingDisplayMode = true },
+                    ),
+                )
+                if (isLocalSource) {
                     add(
-                        AppBar.Action(
-                            title = stringResource(MR.strings.action_display_mode),
-                            icon = if (displayMode == LibraryDisplayMode.List) {
-                                MaterialSymbols.AutoMirroredRounded.ViewList
-                            } else {
-                                MaterialSymbols.Rounded.ViewModule
-                            },
-                            onClick = { selectingDisplayMode = true },
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.label_help),
+                            onClick = onHelpClick,
                         ),
                     )
-                    if (isLocalSource) {
-                        add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.label_help),
-                                onClick = onHelpClick,
-                            ),
-                        )
-                    } else {
-                        add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_open_in_web_view),
-                                onClick = onWebViewClick,
-                            ),
-                        )
-                    }
-                    if (isConfigurableSource) {
-                        add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_settings),
-                                onClick = onSettingsClick,
-                            ),
-                        )
-                    }
-                },
-            )
+                } else {
+                    add(
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.action_open_in_web_view),
+                            onClick = onWebViewClick,
+                        ),
+                    )
+                }
+                if (isConfigurableSource) {
+                    add(
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.action_settings),
+                            onClick = onSettingsClick,
+                        ),
+                    )
+                }
+            },
+        )
 
-            DropdownMenu(
-                expanded = selectingDisplayMode,
-                onDismissRequest = { selectingDisplayMode = false },
+        DropdownMenu(
+            expanded = selectingDisplayMode,
+            onDismissRequest = { selectingDisplayMode = false },
+        ) {
+            RadioMenuItem(
+                text = { Text(text = stringResource(MR.strings.action_display_comfortable_grid)) },
+                isChecked = displayMode == LibraryDisplayMode.ComfortableGrid,
             ) {
-                RadioMenuItem(
-                    text = { Text(text = stringResource(MR.strings.action_display_comfortable_grid)) },
-                    isChecked = displayMode == LibraryDisplayMode.ComfortableGrid,
-                ) {
-                    selectingDisplayMode = false
-                    onDisplayModeChange(LibraryDisplayMode.ComfortableGrid)
-                }
-                RadioMenuItem(
-                    text = { Text(text = stringResource(MR.strings.action_display_grid)) },
-                    isChecked = displayMode == LibraryDisplayMode.CompactGrid,
-                ) {
-                    selectingDisplayMode = false
-                    onDisplayModeChange(LibraryDisplayMode.CompactGrid)
-                }
-                RadioMenuItem(
-                    text = { Text(text = stringResource(MR.strings.action_display_list)) },
-                    isChecked = displayMode == LibraryDisplayMode.List,
-                ) {
-                    selectingDisplayMode = false
-                    onDisplayModeChange(LibraryDisplayMode.List)
-                }
+                selectingDisplayMode = false
+                onDisplayModeChange(LibraryDisplayMode.ComfortableGrid)
             }
-        },
-        scrollBehavior = scrollBehavior,
-    )
+            RadioMenuItem(
+                text = { Text(text = stringResource(MR.strings.action_display_grid)) },
+                isChecked = displayMode == LibraryDisplayMode.CompactGrid,
+            ) {
+                selectingDisplayMode = false
+                onDisplayModeChange(LibraryDisplayMode.CompactGrid)
+            }
+            RadioMenuItem(
+                text = { Text(text = stringResource(MR.strings.action_display_list)) },
+                isChecked = displayMode == LibraryDisplayMode.List,
+            ) {
+                selectingDisplayMode = false
+                onDisplayModeChange(LibraryDisplayMode.List)
+            }
+        }
+    }
 }

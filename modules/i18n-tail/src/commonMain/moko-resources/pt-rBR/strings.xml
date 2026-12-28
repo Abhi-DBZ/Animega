@@ -913,4 +913,6 @@
     <string name="migration_sources_count">%1$d de %2$d fontes</string>
     <string name="migration_sources_used">Pesquisadas nesta ordem</string>
     <string name="migration_sources_unused">Não usadas</string>
+    <string name="filter_any">Qualquer</string>
+    <string name="filter_show_results">Ver resultados</string>
 </resources>
