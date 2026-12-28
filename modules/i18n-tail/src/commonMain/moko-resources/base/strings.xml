@@ -1166,4 +1166,12 @@
     <string name="continue_widget_label">Continue</string>
     <string name="continue_widget_description">Go on with the last episode or chapter</string>
     <string name="continue_widget_empty">What you watch or read last shows up here</string>
+    <string name="category_hidden">Hidden</string>
+    <string name="category_secret">Secret</string>
+    <string name="category_unhide">Show again</string>
+    <string name="entry_description">Description</string>
+    <string name="tracking_not_set">Not set</string>
+    <string name="tracking_one_less">One less</string>
+    <string name="tracking_one_more">One more</string>
+    <string name="duplicate_title">Already in your library</string>
 </resources>

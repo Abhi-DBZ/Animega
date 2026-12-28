@@ -900,4 +900,12 @@
     <string name="continue_widget_label">Lanjutkan</string>
     <string name="continue_widget_description">Lanjutkan episode atau bab terakhir</string>
     <string name="continue_widget_empty">Yang terakhir Anda tonton atau baca muncul di sini</string>
+    <string name="category_hidden">Tersembunyi</string>
+    <string name="category_secret">Rahasia</string>
+    <string name="category_unhide">Tampilkan lagi</string>
+    <string name="entry_description">Deskripsi</string>
+    <string name="tracking_not_set">Belum diatur</string>
+    <string name="tracking_one_less">Kurangi satu</string>
+    <string name="tracking_one_more">Tambah satu</string>
+    <string name="duplicate_title">Sudah ada di pustaka Anda</string>
 </resources>

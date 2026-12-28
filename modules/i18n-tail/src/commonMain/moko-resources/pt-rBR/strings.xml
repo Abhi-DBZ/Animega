@@ -900,4 +900,12 @@
     <string name="continue_widget_label">Continuar</string>
     <string name="continue_widget_description">Continue com o último episódio ou capítulo</string>
     <string name="continue_widget_empty">O que você assistiu ou leu por último aparece aqui</string>
+    <string name="category_hidden">Oculta</string>
+    <string name="category_secret">Secreta</string>
+    <string name="category_unhide">Mostrar de novo</string>
+    <string name="entry_description">Descrição</string>
+    <string name="tracking_not_set">Não definido</string>
+    <string name="tracking_one_less">Um a menos</string>
+    <string name="tracking_one_more">Mais um</string>
+    <string name="duplicate_title">Já está na sua biblioteca</string>
 </resources>

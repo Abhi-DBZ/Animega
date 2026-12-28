@@ -14,9 +14,8 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.browse.InLibraryBadge
+import eu.kanade.presentation.browse.InLibraryLabel
 import eu.kanade.presentation.library.components.AnimeComfortableGridItem
-import eu.kanade.presentation.library.components.CommonAnimeItemDefaults
 import tachiyomi.domain.entries.anime.model.Anime
 import tachiyomi.domain.entries.anime.model.AnimeCover
 import tachiyomi.domain.entries.anime.model.asAnimeCover
@@ -63,17 +62,16 @@ internal fun AnimeItem(
     // KMK -->
     isSelected: Boolean = false,
 ) {
-    Box(modifier = Modifier.width(96.dp)) {
+    Box(modifier = Modifier.width(120.dp)) {
         AnimeComfortableGridItem(
             title = title,
             titleMaxLines = 3,
             coverData = cover,
             coverBadgeStart = {
-                InLibraryBadge(enabled = isFavorite)
+                InLibraryLabel(enabled = isFavorite)
             },
             // KMK -->
             isSelected = isSelected,
-            coverAlpha = if (isFavorite) CommonAnimeItemDefaults.BrowseFavoriteCoverAlpha else 1f,
             onClick = onClick,
             onLongClick = onLongClick,
         )

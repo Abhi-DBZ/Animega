@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -71,6 +73,15 @@ private val ContinueViewingButtonListSpacing = 8.dp
 
 private const val GRID_SELECTED_COVER_ALPHA = 0.76f
 
+/** The corners of covers in a grid, and of the box around them that shows the selection. */
+internal val GridCoverCorner = 20.dp
+internal val GridItemPadding = 4.dp
+internal val ListCoverShape = RoundedCornerShape(10.dp)
+internal val CoverBadgeShape = RoundedCornerShape(10.dp)
+
+private val GridCoverShape = RoundedCornerShape(GridCoverCorner)
+private val GridItemShape = RoundedCornerShape(GridCoverCorner + GridItemPadding)
+
 /**
  * Layout of grid list item with title overlaying the cover.
  * Accepts null [title] for a cover-only view.
@@ -104,6 +115,7 @@ fun EntryCompactGridItem(
                         .fillMaxWidth()
                         .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
                     data = coverData,
+                    shape = GridCoverShape,
                 )
             },
             badgesStart = coverBadgeStart,
@@ -139,14 +151,15 @@ private fun BoxScope.CoverTextOverlay(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
+            .clip(RoundedCornerShape(bottomStart = GridCoverCorner, bottomEnd = GridCoverCorner))
             .background(
                 Brush.verticalGradient(
                     0f to Color.Transparent,
-                    1f to Color(0xAA000000),
+                    0.5f to Color(0x99000000),
+                    1f to Color(0xE6000000),
                 ),
             )
-            .fillMaxHeight(0.33f)
+            .fillMaxHeight(0.5f)
             .fillMaxWidth()
             .align(Alignment.BottomCenter),
     )
@@ -157,7 +170,7 @@ private fun BoxScope.CoverTextOverlay(
         GridItemTitle(
             modifier = Modifier
                 .weight(1f)
-                .padding(8.dp),
+                .padding(start = 12.dp, top = 8.dp, end = 8.dp, bottom = 12.dp),
             title = title,
             style = MaterialTheme.typography.titleSmall.copy(
                 color = Color.White,
@@ -174,8 +187,8 @@ private fun BoxScope.CoverTextOverlay(
                 iconSize = ContinueViewingButtonIconSizeSmall,
                 onClick = onClickContinueViewing,
                 modifier = Modifier.padding(
-                    end = ContinueViewingButtonGridPadding,
-                    bottom = ContinueViewingButtonGridPadding,
+                    end = ContinueViewingButtonGridPadding + 2.dp,
+                    bottom = ContinueViewingButtonGridPadding + 4.dp,
                 ),
             )
         }
@@ -214,6 +227,7 @@ fun EntryComfortableGridItem(
                             .fillMaxWidth()
                             .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
                         data = coverData,
+                        shape = GridCoverShape,
                     )
                 },
                 badgesStart = coverBadgeStart,
@@ -232,7 +246,7 @@ fun EntryComfortableGridItem(
                 },
             )
             GridItemTitle(
-                modifier = Modifier.padding(4.dp),
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
                 title = title,
                 style = MaterialTheme.typography.titleSmall,
                 minLines = 2,
@@ -263,8 +277,9 @@ private fun EntryGridCover(
         if (badgesStart != null) {
             BadgeGroup(
                 modifier = Modifier
-                    .padding(4.dp)
+                    .padding(8.dp)
                     .align(Alignment.TopStart),
+                shape = CoverBadgeShape,
                 content = badgesStart,
             )
         }
@@ -272,8 +287,9 @@ private fun EntryGridCover(
         if (badgesEnd != null) {
             BadgeGroup(
                 modifier = Modifier
-                    .padding(4.dp)
+                    .padding(8.dp)
                     .align(Alignment.TopEnd),
+                shape = CoverBadgeShape,
                 content = badgesEnd,
             )
         }
@@ -291,8 +307,9 @@ private fun GridItemTitle(
     Text(
         modifier = modifier,
         text = title,
-        fontSize = 12.sp,
+        fontSize = 14.sp,
         lineHeight = 18.sp,
+        fontWeight = FontWeight.SemiBold,
         minLines = minLines,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
@@ -313,13 +330,13 @@ private fun GridItemSelectable(
 ) {
     Box(
         modifier = modifier
-            .clip(MaterialTheme.shapes.small)
+            .clip(GridItemShape)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
             .selectedOutline(isSelected = isSelected, color = MaterialTheme.colorScheme.secondary)
-            .padding(4.dp),
+            .padding(GridItemPadding),
     ) {
         val contentColor = if (isSelected) {
             MaterialTheme.colorScheme.onSecondary
@@ -385,6 +402,7 @@ fun EntryListItem(
                 .fillMaxHeight()
                 .alpha(coverAlpha),
             data = coverData,
+            shape = ListCoverShape,
         )
         Text(
             text = title,
@@ -392,9 +410,9 @@ fun EntryListItem(
                 .padding(horizontal = 16.dp)
                 .weight(1f),
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
         )
-        BadgeGroup(content = badge)
+        BadgeGroup(shape = CoverBadgeShape, content = badge)
         if (onClickContinueViewing != null) {
             ContinueViewingButton(
                 size = ContinueViewingButtonSizeSmall,
@@ -437,7 +455,7 @@ private fun ContinueViewingButton(
     Box(modifier = modifier) {
         FilledIconButton(
             onClick = onClick,
-            shape = MaterialTheme.shapes.small,
+            shape = CircleShape,
             colors = IconButtonDefaults.filledIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f),
                 contentColor = contentColorFor(MaterialTheme.colorScheme.primaryContainer),

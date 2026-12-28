@@ -1014,4 +1014,12 @@
     <string name="continue_widget_label">Fortsetzen</string>
     <string name="continue_widget_description">Mit der letzten Folge oder dem letzten Kapitel weitermachen</string>
     <string name="continue_widget_empty">Was du zuletzt schaust oder liest, erscheint hier</string>
+    <string name="category_hidden">Ausgeblendet</string>
+    <string name="category_secret">Geheim</string>
+    <string name="category_unhide">Wieder anzeigen</string>
+    <string name="entry_description">Beschreibung</string>
+    <string name="tracking_not_set">Nicht festgelegt</string>
+    <string name="tracking_one_less">Eins weniger</string>
+    <string name="tracking_one_more">Eins mehr</string>
+    <string name="duplicate_title">Schon in deiner Bibliothek</string>
 </resources>

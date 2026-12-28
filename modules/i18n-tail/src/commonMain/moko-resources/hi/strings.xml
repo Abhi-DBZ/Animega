@@ -900,4 +900,12 @@
     <string name="continue_widget_label">जारी रखें</string>
     <string name="continue_widget_description">पिछला एपिसोड या चैप्टर आगे जारी रखें</string>
     <string name="continue_widget_empty">आपने पिछली बार जो देखा या पढ़ा, वह यहाँ दिखता है</string>
+    <string name="category_hidden">छिपी हुई</string>
+    <string name="category_secret">सीक्रेट</string>
+    <string name="category_unhide">फिर से दिखाएँ</string>
+    <string name="entry_description">विवरण</string>
+    <string name="tracking_not_set">सेट नहीं है</string>
+    <string name="tracking_one_less">एक कम</string>
+    <string name="tracking_one_more">एक ज़्यादा</string>
+    <string name="duplicate_title">पहले से आपकी लाइब्रेरी में है</string>
 </resources>
