@@ -476,7 +476,7 @@
     <string name="action_make_category_not_secret">Ne plus garder secrète</string>
     <string name="pref_secret_categories_require_auth">Déverrouiller les catégories secrètes avec le verrouillage de l\'écran</string>
     <string name="pref_secret_categories_require_auth_summary">Demander votre empreinte, votre visage ou le code de l\'appareil après le geste de déverrouillage</string>
-    <string name="secret_categories_info">Rendez une catégorie secrète avec le bouton cadenas dans Modifier les catégories. Ses séries n\'apparaissent plus dans la bibliothèque, les mises à jour et l\'historique. Appuyez 5 fois rapidement sur le titre de la bibliothèque pour les afficher, jusqu\'à ce que vous quittiez la bibliothèque ou l\'application.</string>
+    <string name="secret_categories_info">Rendez une catégorie secrète depuis son menu dans Modifier les catégories. Ses séries n\'apparaissent plus dans la bibliothèque, les mises à jour et l\'historique. Appuyez 5 fois rapidement sur le titre de la bibliothèque pour les afficher, jusqu\'à ce que vous quittiez la bibliothèque ou l\'application.</string>
     <string name="secret_categories_unlock_title">Afficher les catégories secrètes</string>
     <string name="pref_auto_download_restrictions">Restrictions de l\'appareil pour les nouveaux épisodes</string>
     <string name="pref_auto_download_restrictions_info">Les nouveaux épisodes ajoutés par la mise à jour de la bibliothèque attendent dans la file de téléchargement que l\'appareil respecte ces restrictions, en plus de Uniquement en Wi-Fi. Les épisodes que vous téléchargez vous-même n\'attendent pas.</string>
@@ -1022,4 +1022,5 @@
     <string name="tracking_one_less">Un de moins</string>
     <string name="tracking_one_more">Un de plus</string>
     <string name="duplicate_title">Déjà dans votre bibliothèque</string>
+    <string name="action_enable">Activer</string>
 </resources>

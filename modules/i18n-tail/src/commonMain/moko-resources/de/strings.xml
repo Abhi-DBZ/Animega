@@ -476,7 +476,7 @@
     <string name="action_make_category_not_secret">Nicht mehr geheim halten</string>
     <string name="pref_secret_categories_require_auth">Geheime Kategorien mit Displaysperre entsperren</string>
     <string name="pref_secret_categories_require_auth_summary">Nach der Entsperrgeste Fingerabdruck, Gesicht oder Geräte-PIN abfragen</string>
-    <string name="secret_categories_info">Markiere eine Kategorie unter „Kategorien bearbeiten“ mit dem Schloss-Button als geheim. Ihre Einträge erscheinen dann nicht in Bibliothek, Neues und Verlauf. Tippe 5-mal schnell auf den Bibliothekstitel, um sie anzuzeigen, bis du die Bibliothek oder die App verlässt.</string>
+    <string name="secret_categories_info">Markiere eine Kategorie unter „Kategorien bearbeiten“ über ihr Menü als geheim. Ihre Einträge erscheinen dann nicht in Bibliothek, Neues und Verlauf. Tippe 5-mal schnell auf den Bibliothekstitel, um sie anzuzeigen, bis du die Bibliothek oder die App verlässt.</string>
     <string name="secret_categories_unlock_title">Geheime Kategorien anzeigen</string>
     <string name="pref_auto_download_restrictions">Gerätebedingungen für Downloads neuer Folgen</string>
     <string name="pref_auto_download_restrictions_info">Neue Folgen, die die Bibliotheksaktualisierung einreiht, warten in der Downloadwarteschlange, bis das Gerät zusätzlich zu „Nur über WLAN“ diese Bedingungen erfüllt. Folgen, die du selbst herunterlädst, warten nicht.</string>
@@ -1022,4 +1022,5 @@
     <string name="tracking_one_less">Eins weniger</string>
     <string name="tracking_one_more">Eins mehr</string>
     <string name="duplicate_title">Schon in deiner Bibliothek</string>
+    <string name="action_enable">Aktivieren</string>
 </resources>

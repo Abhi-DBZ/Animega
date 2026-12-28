@@ -65,6 +65,11 @@ class ReorderFeed(
         }
     }
 
+    /** Puts the feeds in the order of [feeds]. */
+    suspend fun changeOrder(feeds: List<FeedSavedSearch>) = sortAlphabetically(
+        feeds.mapIndexed { index, feed -> FeedSavedSearchUpdate(id = feed.id, feedOrder = index.toLong()) },
+    )
+
     suspend fun sortAlphabetically(updates: List<FeedSavedSearchUpdate>?) = withNonCancellableContext {
         if (updates == null) return@withNonCancellableContext
         mutex.withLock {

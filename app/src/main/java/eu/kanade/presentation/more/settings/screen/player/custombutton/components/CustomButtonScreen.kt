@@ -1,28 +1,27 @@
 package eu.kanade.presentation.more.settings.screen.player.custombutton.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.FloatingActionAddButton
 import eu.kanade.presentation.more.settings.screen.player.custombutton.CustomButtonScreenState
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.custombuttons.model.CustomButton
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
@@ -101,20 +100,19 @@ private fun CustomButtonContent(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = lazyListState,
-        contentPadding = paddingValues +
-            topSmallPaddingValues +
-            PaddingValues(horizontal = MaterialTheme.padding.medium),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        // The room below is for the button to add one
+        contentPadding = paddingValues + topSmallPaddingValues + PaddingValues(bottom = 96.dp),
     ) {
-        items(
+        itemsIndexed(
             items = customButtonsState,
-            key = { customButton -> customButton.key },
-        ) { customButton ->
+            key = { _, customButton -> customButton.key },
+        ) { index, customButton ->
             ReorderableItem(reorderableState, customButton.key) {
                 CustomButtonListItem(
                     modifier = Modifier.animateItem(),
                     customButton = customButton,
                     isFavorite = customButton.isFavorite,
+                    shape = groupedRowShape(isFirst = index == 0, isLast = index == customButtonsState.lastIndex),
                     onTogglePrimary = { onClickPrimary(customButton) },
                     onEdit = { onClickEdit(customButton) },
                     onDelete = { onClickDelete(customButton) },

@@ -189,6 +189,12 @@ open class SourceFeedScreenModel(
         }
     }
 
+    fun changeOrder(feeds: List<FeedSavedSearch>) {
+        viewModelScope.launchNonCancellable {
+            reorderFeed.changeOrder(feeds)
+        }
+    }
+
     fun sortAlphabetically() {
         viewModelScope.launchNonCancellable {
             reorderFeed.sortAlphabetically(

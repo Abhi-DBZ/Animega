@@ -120,8 +120,7 @@ fun feedTab(
                     FeedOrderScreen(
                         state = state,
                         onClickDelete = screenModel::openDeleteDialog,
-                        onClickMoveUp = screenModel::moveUp,
-                        onClickMoveDown = screenModel::moveDown,
+                        onChangeOrder = screenModel::changeOrder,
                     )
                 } else {
                     // KMK <--

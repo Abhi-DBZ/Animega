@@ -362,7 +362,7 @@
     <string name="action_make_category_not_secret">Berhenti merahasiakan</string>
     <string name="pref_secret_categories_require_auth">Buka kategori rahasia dengan kunci layar</string>
     <string name="pref_secret_categories_require_auth_summary">Minta sidik jari, wajah, atau PIN perangkat setelah gestur pembuka</string>
-    <string name="secret_categories_info">Tandai kategori sebagai rahasia dengan tombol kunci di Ubah kategori. Entrinya tidak akan muncul di pustaka, pembaruan, dan riwayat. Ketuk judul pustaka 5 kali dengan cepat untuk menampilkannya, sampai Anda meninggalkan pustaka atau aplikasi.</string>
+    <string name="secret_categories_info">Tandai kategori sebagai rahasia lewat menunya di Ubah kategori. Entrinya tidak akan muncul di pustaka, pembaruan, dan riwayat. Ketuk judul pustaka 5 kali dengan cepat untuk menampilkannya, sampai Anda meninggalkan pustaka atau aplikasi.</string>
     <string name="secret_categories_unlock_title">Tampilkan kategori rahasia</string>
     <string name="pref_auto_download_restrictions">Batasan perangkat untuk unduhan episode baru</string>
     <string name="pref_auto_download_restrictions_info">Episode baru yang diantrekan oleh pembaruan pustaka menunggu di antrean unduhan sampai perangkat memenuhi batasan ini, selain Hanya pada Wi-Fi. Episode yang Anda unduh sendiri tidak menunggu.</string>
@@ -908,4 +908,5 @@
     <string name="tracking_one_less">Kurangi satu</string>
     <string name="tracking_one_more">Tambah satu</string>
     <string name="duplicate_title">Sudah ada di pustaka Anda</string>
+    <string name="action_enable">Aktifkan</string>
 </resources>

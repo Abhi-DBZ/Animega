@@ -1,22 +1,28 @@
 package eu.kanade.presentation.category
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.category.components.CategoryFloatingActionButton
 import eu.kanade.presentation.category.components.CategoryListItem
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import eu.kanade.tachiyomi.ui.category.anime.AnimeCategoryScreenState
+import kotlinx.coroutines.flow.map
+import mihon.app.di.appGraph
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.category.model.Category
@@ -76,6 +82,11 @@ private fun CategoryContent(
     onClickDelete: (Category) -> Unit,
     onChangeOrder: (Category, Int) -> Unit,
 ) {
+    val context = LocalContext.current
+    val titleCounts by remember {
+        context.appGraph.getLibraryAnime.subscribe().map { titles -> titles.groupingBy { it.category }.eachCount() }
+    }.collectAsState(initial = null)
+
     val categoriesState = remember { categories.toMutableStateList() }
     val reorderableState = rememberReorderableLazyListState(lazyListState, paddingValues) { from, to ->
         val item = categoriesState.removeAt(from.index)
@@ -93,17 +104,19 @@ private fun CategoryContent(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = lazyListState,
-        contentPadding = PaddingValues(MaterialTheme.padding.medium),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        // The room below is for the button to add one
+        contentPadding = PaddingValues(top = MaterialTheme.padding.small, bottom = 96.dp),
     ) {
-        items(
+        itemsIndexed(
             items = categoriesState,
-            key = { category -> category.key },
-        ) { category ->
+            key = { _, category -> category.key },
+        ) { index, category ->
             ReorderableItem(reorderableState, category.key) {
                 CategoryListItem(
                     modifier = Modifier.animateItem(),
                     category = category,
+                    titleCount = titleCounts?.let { it[category.id] ?: 0 },
+                    shape = groupedRowShape(isFirst = index == 0, isLast = index == categoriesState.lastIndex),
                     onRename = { onClickRename(category) },
                     onHide = { onClickHide(category) },
                     onToggleSecret = { onClickSecret(category) },

@@ -362,7 +362,7 @@
     <string name="action_make_category_not_secret">Deixar de manter secreta</string>
     <string name="pref_secret_categories_require_auth">Desbloquear categorias secretas com o bloqueio de tela</string>
     <string name="pref_secret_categories_require_auth_summary">Pede sua digital, rosto ou PIN do dispositivo após o gesto de desbloqueio</string>
-    <string name="secret_categories_info">Marque uma categoria como secreta com o botão de cadeado em Editar categorias. Os itens dela não aparecem na biblioteca, nas atualizações nem no histórico. Toque 5 vezes rapidamente no título da biblioteca para mostrá-los, até você sair da biblioteca ou do app.</string>
+    <string name="secret_categories_info">Marque uma categoria como secreta pelo menu dela em Editar categorias. Os itens dela não aparecem na biblioteca, nas atualizações nem no histórico. Toque 5 vezes rapidamente no título da biblioteca para mostrá-los, até você sair da biblioteca ou do app.</string>
     <string name="secret_categories_unlock_title">Mostrar categorias secretas</string>
     <string name="pref_auto_download_restrictions">Restrições do dispositivo para baixar novos episódios</string>
     <string name="pref_auto_download_restrictions_info">Os novos episódios que a atualização da biblioteca coloca na fila aguardam na fila de downloads até o dispositivo atender a estas restrições, além de Somente no Wi-Fi. Os episódios que você mesmo baixa não esperam.</string>
@@ -908,4 +908,5 @@
     <string name="tracking_one_less">Um a menos</string>
     <string name="tracking_one_more">Mais um</string>
     <string name="duplicate_title">Já está na sua biblioteca</string>
+    <string name="action_enable">Ativar</string>
 </resources>

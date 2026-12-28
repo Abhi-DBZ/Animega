@@ -1,0 +1,169 @@
+package eu.kanade.presentation.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.more.settings.widget.PreferenceCard
+import eu.kanade.presentation.more.settings.widget.groupedRowPadding
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.DragHandle
+import sh.calvin.reorderable.ReorderableCollectionItemScope
+
+/** A sheet with a title and rows such as [SheetRow] below it. */
+@Composable
+internal fun RowSheet(
+    title: String,
+    onDismissRequest: () -> Unit,
+    subtitle: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    AdaptiveSheet(onDismissRequest = onDismissRequest) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 20.dp),
+        ) {
+            SheetTitle(title = title, subtitle = subtitle)
+            content()
+        }
+    }
+}
+
+@Composable
+internal fun SheetTitle(title: String, modifier: Modifier = Modifier, subtitle: String? = null) {
+    Column(modifier = modifier.padding(start = 24.dp, end = 24.dp, bottom = 14.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** A row in a sheet. Rows below each other form a group by their [shape]. */
+@Composable
+internal fun SheetRow(
+    title: String,
+    shape: Shape,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    subtitle: String? = null,
+    isSelected: Boolean = false,
+    role: Role = Role.Button,
+    trailing: @Composable (() -> Unit)? = null,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier
+            .groupedRowPadding()
+            .fillMaxWidth(),
+        shape = shape,
+        color = if (isSelected) colors.primaryContainer else colors.surfaceContainerHighest,
+        contentColor = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+    ) {
+        Row(
+            modifier = Modifier
+                .clickable(role = role, onClick = onClick)
+                .heightIn(min = 54.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) Icon(imageVector = icon, contentDescription = null)
+            RowText(title = title, subtitle = subtitle, modifier = Modifier.weight(1f))
+            trailing?.invoke()
+        }
+    }
+}
+
+/** A row in a list that is put in order by hand. */
+@Composable
+internal fun ReorderableCollectionItemScope.DraggableRow(
+    title: String,
+    shape: Shape,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    onClick: (() -> Unit)? = null,
+    onDragStopped: () -> Unit = {},
+    trailing: @Composable RowScope.() -> Unit,
+) {
+    PreferenceCard(shape = shape, modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .heightIn(min = 60.dp)
+                .padding(end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.DragHandle,
+                contentDescription = null,
+                modifier = Modifier
+                    .draggableHandle(onDragStopped = onDragStopped)
+                    .padding(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            RowText(
+                title = title,
+                subtitle = subtitle,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 8.dp),
+            )
+            trailing()
+        }
+    }
+}
+
+@Composable
+internal fun RowText(title: String, subtitle: String?, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (!subtitle.isNullOrEmpty()) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalContentColor.current.copy(alpha = 0.7f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}

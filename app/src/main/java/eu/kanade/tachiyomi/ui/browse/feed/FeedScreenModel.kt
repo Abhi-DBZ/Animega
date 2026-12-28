@@ -242,6 +242,12 @@ open class FeedScreenModel(
         }
     }
 
+    fun changeOrder(feeds: List<FeedSavedSearch>) {
+        viewModelScope.launch {
+            reorderFeed.changeOrder(feeds)
+        }
+    }
+
     fun sortAlphabetically() {
         viewModelScope.launch {
             reorderFeed.sortAlphabetically(

@@ -362,7 +362,7 @@
     <string name="action_make_category_not_secret">सीक्रेट न रखें</string>
     <string name="pref_secret_categories_require_auth">सीक्रेट कैटेगरी स्क्रीन लॉक से खोलें</string>
     <string name="pref_secret_categories_require_auth_summary">अनलॉक जेस्चर के बाद फ़िंगरप्रिंट, चेहरा या डिवाइस का पिन माँगें</string>
-    <string name="secret_categories_info">\"कैटेगरी संपादित करें\" में लॉक बटन से किसी कैटेगरी को सीक्रेट बनाएँ। उसकी प्रविष्टियाँ लाइब्रेरी, अपडेट और इतिहास में नहीं दिखेंगी। उन्हें देखने के लिए लाइब्रेरी के टाइटल पर जल्दी-जल्दी 5 बार टैप करें। लाइब्रेरी या ऐप छोड़ने पर वे फिर छिप जाएँगी।</string>
+    <string name="secret_categories_info">\"कैटेगरी संपादित करें\" में किसी कैटेगरी को उसके मेन्यू से सीक्रेट बनाएँ। उसकी प्रविष्टियाँ लाइब्रेरी, अपडेट और इतिहास में नहीं दिखेंगी। उन्हें देखने के लिए लाइब्रेरी के टाइटल पर जल्दी-जल्दी 5 बार टैप करें। लाइब्रेरी या ऐप छोड़ने पर वे फिर छिप जाएँगी।</string>
     <string name="secret_categories_unlock_title">सीक्रेट कैटेगरी दिखाएँ</string>
     <string name="pref_auto_download_restrictions">नए एपिसोड डाउनलोड करने के लिए डिवाइस की शर्तें</string>
     <string name="pref_auto_download_restrictions_info">लाइब्रेरी अपडेट से कतार में आए नए एपिसोड तब तक इंतज़ार करते हैं जब तक डिवाइस ये शर्तें पूरी न करे। यह \"केवल वाई-फ़ाई पर\" के अलावा है। जो एपिसोड आप खुद डाउनलोड करते हैं, वे इंतज़ार नहीं करते।</string>
@@ -908,4 +908,5 @@
     <string name="tracking_one_less">एक कम</string>
     <string name="tracking_one_more">एक ज़्यादा</string>
     <string name="duplicate_title">पहले से आपकी लाइब्रेरी में है</string>
+    <string name="action_enable">चालू करें</string>
 </resources>

@@ -130,8 +130,7 @@ fun SourceFeedScreen(sourceId: Long) {
             SourceFeedOrderScreen(
                 state = state,
                 onClickDelete = screenModel::openDeleteFeed,
-                onClickMoveUp = screenModel::moveUp,
-                onClickMoveDown = screenModel::moveDown,
+                onChangeOrder = screenModel::changeOrder,
                 onClickSortAlphabetically = {
                     screenModel.showDialog(SourceFeedScreenModel.Dialog.SortAlphabetically)
                 },
