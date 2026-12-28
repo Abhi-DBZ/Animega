@@ -4,60 +4,45 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.util.DisplayMetrics
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.extension.manga.interactor.MangaExtensionSourceItem
-import eu.kanade.presentation.browse.components.ExtensionPill
+import eu.kanade.presentation.browse.components.ExtensionInfoCard
+import eu.kanade.presentation.browse.components.ExtensionInfoChip
+import eu.kanade.presentation.browse.components.ExtensionSwitchRow
 import eu.kanade.presentation.browse.components.label
 import eu.kanade.presentation.browse.manga.components.MangaExtensionIcon
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.WarningBanner
-import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
-import eu.kanade.presentation.more.settings.widget.TrailingWidgetBuffer
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.extension.manga.model.MangaExtension
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.ui.browse.manga.extension.details.MangaExtensionDetailsViewModel
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.copyToClipboard
-import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Settings
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
@@ -178,13 +163,14 @@ private fun ExtensionDetails(
             )
         }
 
-        items(
+        itemsIndexed(
             items = sources,
-            key = { it.source.id },
-        ) { source ->
+            key = { _, source -> source.source.id },
+        ) { index, source ->
             SourceSwitchPreference(
                 modifier = Modifier.animateItem(),
                 source = source,
+                shape = groupedRowShape(isFirst = index == 0, isLast = index == sources.lastIndex),
                 onClickSourcePreferences = onClickSourcePreferences,
                 onClickSource = onClickSource,
             )
@@ -213,254 +199,97 @@ private fun DetailsHeader(
 ) {
     val context = LocalContext.current
     val contentWarning = extension.contentWarning.label
-
-    Column {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = MaterialTheme.padding.medium)
-                .padding(
-                    top = MaterialTheme.padding.medium,
-                    bottom = MaterialTheme.padding.small,
-                )
-                .clickable {
-                    val extDebugInfo = buildString {
-                        append(
-                            """
-                            Extension name: ${extension.name} (lang: ${extension.lang}; package: ${extension.pkgName})
-                            Extension version: ${extension.versionName} (lib: ${extension.libVersion}; version code: ${extension.versionCode})
-                            Content warning: ${extension.contentWarning}
-                            """.trimIndent(),
-                        )
-
-                        if (extension is MangaExtension.Loaded) {
-                            append("\n\n")
-                            appendLine(
-                                """
-                                Update available: ${extension.hasUpdate}
-                                Orphaned: ${extension.isObsolete}
-                                Shared: ${extension.isShared}
-                                """.trimIndent(),
-                            )
-                            val store = extension.store
-                            if (store != null) {
-                                append("Repository: ${store.indexUrl}")
-                            }
-                        }
-                    }
-                    context.copyToClipboard("Extension Debug information", extDebugInfo)
-                },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            MangaExtensionIcon(
-                modifier = Modifier
-                    .size(112.dp),
-                extension = extension,
-                density = DisplayMetrics.DENSITY_XXXHIGH,
+    val copyDebugInfo = {
+        val extDebugInfo = buildString {
+            append(
+                """
+                Extension name: ${extension.name} (lang: ${extension.lang}; package: ${extension.pkgName})
+                Extension version: ${extension.versionName} (lib: ${extension.libVersion}; version code: ${extension.versionCode})
+                Content warning: ${extension.contentWarning}
+                """.trimIndent(),
             )
 
-            Text(
-                text = extension.name,
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-            )
-
-            Text(
-                text = extension.pkgName,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            extension.store?.let { store ->
-                Text(
-                    text = store.name,
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable(enabled = onClickStore != null) { onClickStore?.invoke() }
-                        .padding(
-                            horizontal = MaterialTheme.padding.extraSmall,
-                            vertical = MaterialTheme.padding.extraSmall / 2,
-                        ),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+            if (extension is MangaExtension.Loaded) {
+                append("\n\n")
+                appendLine(
+                    """
+                    Update available: ${extension.hasUpdate}
+                    Orphaned: ${extension.isObsolete}
+                    Shared: ${extension.isShared}
+                    """.trimIndent(),
                 )
-            }
-
-            if ((extension as? MangaExtension.Loaded)?.isShared == false) {
-                ExtensionPill(
-                    text = stringResource(MR.strings.ext_installer_private),
-                    modifier = Modifier.padding(top = MaterialTheme.padding.small),
-                )
+                val store = extension.store
+                if (store != null) {
+                    append("Repository: ${store.indexUrl}")
+                }
             }
         }
+        context.copyToClipboard("Extension Debug information", extDebugInfo)
+    }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = MaterialTheme.padding.medium,
-                    vertical = MaterialTheme.padding.small,
-                ),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
+    Column(modifier = Modifier.padding(bottom = 12.dp)) {
+        ExtensionInfoCard(
+            icon = {
+                MangaExtensionIcon(
+                    modifier = Modifier.size(76.dp),
+                    extension = extension,
+                    density = DisplayMetrics.DENSITY_XXXHIGH,
+                )
+            },
+            name = extension.name,
+            packageName = extension.pkgName,
+            storeName = extension.store?.name,
+            onClickStore = onClickStore,
+            onClick = copyDebugInfo,
+            onClickUninstall = onClickUninstall,
+            onClickAppInfo = onClickAppInfo,
         ) {
-            InfoText(
-                modifier = Modifier.weight(1f),
-                primaryText = extension.versionName,
-                secondaryText = stringResource(MR.strings.ext_info_version),
-            )
-
-            InfoDivider()
-
-            InfoText(
-                modifier = Modifier.weight(1f),
-                primaryText = LocaleHelper.getSourceDisplayName(extension.lang, context),
-                secondaryText = stringResource(MR.strings.ext_info_language),
-            )
-
+            ExtensionInfoChip(text = "${stringResource(MR.strings.ext_info_version)} ${extension.versionName}")
+            ExtensionInfoChip(text = LocaleHelper.getSourceDisplayName(extension.lang, context))
             if (contentWarning != null) {
-                InfoDivider()
-
-                InfoText(
-                    modifier = Modifier.weight(1f),
-                    primaryText = stringResource(contentWarning.title),
-                    primaryTextColor = contentWarning.color,
-                    secondaryText = stringResource(MR.strings.ext_info_warning),
+                ExtensionInfoChip(
+                    text = stringResource(contentWarning.title),
+                    color = contentWarning.color,
                     onClick = onClickContentWarning,
                 )
             }
-        }
-
-        Row(
-            modifier = Modifier
-                .padding(horizontal = MaterialTheme.padding.medium)
-                .padding(top = MaterialTheme.padding.small),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
-        ) {
-            OutlinedButton(
-                modifier = Modifier.weight(1f),
-                onClick = onClickUninstall,
-            ) {
-                Text(stringResource(MR.strings.ext_uninstall))
-            }
-
-            if (onClickAppInfo != null) {
-                FilledTonalButton(
-                    modifier = Modifier.weight(1f),
-                    onClick = onClickAppInfo,
-                ) {
-                    Text(stringResource(MR.strings.ext_app_info))
-                }
+            if ((extension as? MangaExtension.Loaded)?.isShared == false) {
+                ExtensionInfoChip(text = stringResource(MR.strings.ext_installer_private))
             }
         }
-
-        TextPreferenceWidget(
-            modifier = Modifier.padding(horizontal = MaterialTheme.padding.small),
+        ExtensionSwitchRow(
             title = stringResource(MR.strings.pref_incognito_mode),
             subtitle = stringResource(MR.strings.pref_incognito_mode_extension_summary),
             icon = ImageVector.vectorResource(R.drawable.ic_glasses_24dp),
-            widget = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Switch(
-                        checked = extIncognitoMode,
-                        onCheckedChange = onExtIncognitoChange,
-                        modifier = Modifier.padding(start = TrailingWidgetBuffer),
-                    )
-                }
-            },
-        )
-
-        HorizontalDivider()
-    }
-}
-
-@Composable
-private fun InfoText(
-    primaryText: String,
-    secondaryText: String,
-    modifier: Modifier = Modifier,
-    primaryTextColor: Color = Color.Unspecified,
-    onClick: (() -> Unit)? = null,
-) {
-    val clickableModifier = if (onClick != null) {
-        Modifier.clickable(interactionSource = null, indication = null, onClick = onClick)
-    } else {
-        Modifier
-    }
-
-    Column(
-        modifier = modifier.then(clickableModifier),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = primaryText,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.titleSmall,
-            color = primaryTextColor,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-
-        Text(
-            text = secondaryText + if (onClick != null) " ⓘ" else "",
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+            checked = extIncognitoMode,
+            shape = groupedRowShape(isFirst = true, isLast = true),
+            onClick = { onExtIncognitoChange(!extIncognitoMode) },
         )
     }
-}
-
-@Composable
-private fun InfoDivider() {
-    VerticalDivider(
-        modifier = Modifier
-            .padding(horizontal = MaterialTheme.padding.small)
-            .height(24.dp),
-    )
 }
 
 @Composable
 private fun SourceSwitchPreference(
     source: MangaExtensionSourceItem,
+    shape: Shape,
     onClickSourcePreferences: (sourceId: Long) -> Unit,
     onClickSource: (sourceId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
 
-    TextPreferenceWidget(
+    ExtensionSwitchRow(
         modifier = modifier,
         title = if (source.labelAsName) {
             source.source.toString()
         } else {
             LocaleHelper.getSourceDisplayName(source.source.lang, context)
         },
-        widget = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (source.source is ConfigurableSource) {
-                    FilledTonalIconButton(onClick = { onClickSourcePreferences(source.source.id) }) {
-                        Icon(
-                            imageVector = MaterialSymbols.Rounded.Settings,
-                            contentDescription = stringResource(MR.strings.label_settings),
-                        )
-                    }
-                }
-
-                Switch(
-                    checked = source.enabled,
-                    onCheckedChange = null,
-                    modifier = Modifier.padding(start = TrailingWidgetBuffer),
-                )
-            }
-        },
-        onPreferenceClick = { onClickSource(source.source.id) },
+        checked = source.enabled,
+        shape = shape,
+        onClick = { onClickSource(source.source.id) },
+        onClickSettings = { onClickSourcePreferences(source.source.id) }
+            .takeIf { source.source is ConfigurableSource },
     )
 }
 
