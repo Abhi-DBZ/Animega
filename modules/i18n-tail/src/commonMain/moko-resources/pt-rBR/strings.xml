@@ -909,4 +909,8 @@
     <string name="tracking_one_more">Mais um</string>
     <string name="duplicate_title">Já está na sua biblioteca</string>
     <string name="action_enable">Ativar</string>
+    <string name="migration_sources_title">Onde pesquisar</string>
+    <string name="migration_sources_count">%1$d de %2$d fontes</string>
+    <string name="migration_sources_used">Pesquisadas nesta ordem</string>
+    <string name="migration_sources_unused">Não usadas</string>
 </resources>

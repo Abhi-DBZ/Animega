@@ -909,4 +909,8 @@
     <string name="tracking_one_more">Tambah satu</string>
     <string name="duplicate_title">Sudah ada di pustaka Anda</string>
     <string name="action_enable">Aktifkan</string>
+    <string name="migration_sources_title">Tempat mencari</string>
+    <string name="migration_sources_count">%1$d dari %2$d sumber</string>
+    <string name="migration_sources_used">Dicari dengan urutan ini</string>
+    <string name="migration_sources_unused">Tidak dipakai</string>
 </resources>

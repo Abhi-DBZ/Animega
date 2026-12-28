@@ -103,6 +103,7 @@ internal fun GlobalSearchContent(
                             "▶ ${source.name}".takeIf { source.id == fromSourceId }
                         } ?: source.name,
                         subtitle = LocaleHelper.getLocalizedDisplayName(source.lang),
+                        resultCount = (result as? MangaSearchItemResult.Success)?.result?.size,
                         onClick = { onClickSource(source) },
                         modifier = Modifier.animateItem(),
                     ) {

@@ -909,4 +909,8 @@
     <string name="tracking_one_more">एक ज़्यादा</string>
     <string name="duplicate_title">पहले से आपकी लाइब्रेरी में है</string>
     <string name="action_enable">चालू करें</string>
+    <string name="migration_sources_title">कहाँ खोजें</string>
+    <string name="migration_sources_count">%2$d में से %1$d स्रोत</string>
+    <string name="migration_sources_used">इस क्रम में खोजे जाते हैं</string>
+    <string name="migration_sources_unused">उपयोग में नहीं</string>
 </resources>

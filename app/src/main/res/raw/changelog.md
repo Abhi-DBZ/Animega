@@ -16,6 +16,8 @@
 - New pages to edit a title and its tracking, with buttons to add one episode or chapter
 - New statistics and storage pages
 - Drag categories, feeds and extension stores into the order you like
+- Search shows how many titles each source found
+- Pick the sources for a migration and drag them into the order they are searched
 - New look for the details of an extension, download issues, migration, filters and every list to pick from
 - The updates widgets show their text again when they are empty or the app is locked
 

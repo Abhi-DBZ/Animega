@@ -1175,4 +1175,8 @@
     <string name="tracking_one_more">One more</string>
     <string name="duplicate_title">Already in your library</string>
     <string name="action_enable">Enable</string>
+    <string name="migration_sources_title">Where to search</string>
+    <string name="migration_sources_count">%1$d of %2$d sources</string>
+    <string name="migration_sources_used">Searched in this order</string>
+    <string name="migration_sources_unused">Not used</string>
 </resources>
