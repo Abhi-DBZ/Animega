@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -125,10 +126,12 @@ fun MangaNotesTextArea(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(vertical = MaterialTheme.padding.small),
+                .padding(bottom = MaterialTheme.padding.small)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+                .padding(horizontal = MaterialTheme.padding.small, vertical = MaterialTheme.padding.extraSmall),
         ) {
             LazyRow(
+                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -190,7 +193,7 @@ fun MangaNotesTextArea(
                     } else {
                         Color.Unspecified
                     },
-                    modifier = Modifier.padding(MaterialTheme.padding.extraSmall),
+                    modifier = Modifier.padding(horizontal = MaterialTheme.padding.small),
                 )
             }
         }
@@ -206,7 +209,8 @@ fun MangaNotesTextAreaButton(
 ) {
     Box(
         modifier = modifier
-            .clip(MaterialTheme.shapes.small)
+            .clip(CircleShape)
+            .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
             .clickable(
                 onClick = onClick,
                 enabled = true,
@@ -217,16 +221,12 @@ fun MangaNotesTextAreaButton(
         Icon(
             imageVector = icon,
             contentDescription = icon.name,
-            tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .background(
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.onBackground
-                    } else {
-                        Color.Transparent
-                    },
-                )
-                .padding(MaterialTheme.padding.extraSmall),
+            tint = if (isSelected) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier.padding(MaterialTheme.padding.small),
         )
     }
 }

@@ -1,22 +1,22 @@
 package eu.kanade.presentation.more.settings.screen.advanced
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FlipToBack
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -31,7 +31,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastMap
 import androidx.lifecycle.ViewModel
@@ -46,6 +48,9 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.anime.components.AnimeSourceIcon
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.RowText
+import eu.kanade.presentation.more.settings.widget.PreferenceCard
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.data.cache.AnimeBackgroundCache
 import eu.kanade.tachiyomi.data.cache.AnimeCoverCache
@@ -53,7 +58,6 @@ import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import mihon.app.di.appGraph
@@ -77,7 +81,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.collectAsState
-import tachiyomi.presentation.core.util.selectedBackground
 
 @Composable
 fun ClearAnimeDatabaseScreen() {
@@ -192,11 +195,12 @@ fun ClearAnimeDatabaseScreen() {
                         LazyColumn(
                             modifier = Modifier.weight(1f),
                         ) {
-                            items(s.items) { sourceWithCount ->
+                            itemsIndexed(s.items) { index, sourceWithCount ->
                                 ClearDatabaseItem(
                                     source = sourceWithCount.source,
                                     count = sourceWithCount.count,
                                     isSelected = s.selection.contains(sourceWithCount.id),
+                                    shape = groupedRowShape(isFirst = index == 0, isLast = index == s.items.lastIndex),
                                     onClickSelect = {
                                         viewModel.toggleSelection(
                                             sourceWithCount.source,
@@ -205,8 +209,6 @@ fun ClearAnimeDatabaseScreen() {
                                 )
                             }
                         }
-
-                        HorizontalDivider()
 
                         Button(
                             modifier = Modifier
@@ -240,32 +242,26 @@ private fun ClearDatabaseItem(
     source: AnimeSource,
     count: Long,
     isSelected: Boolean,
+    shape: Shape,
     onClickSelect: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .selectedBackground(isSelected)
-            .clickable(onClick = onClickSelect)
-            .padding(horizontal = 8.dp)
-            .height(56.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AnimeSourceIcon(source = source)
-        Column(
+    PreferenceCard(shape = shape) {
+        Row(
             modifier = Modifier
-                .padding(start = 8.dp)
-                .weight(1f),
+                .toggleable(value = isSelected, role = Role.Checkbox, onValueChange = { onClickSelect() })
+                .heightIn(min = 60.dp)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = source.visualName,
-                style = MaterialTheme.typography.bodyMedium,
+            AnimeSourceIcon(source = source)
+            RowText(
+                title = source.visualName,
+                subtitle = stringResource(MR.strings.clear_database_source_item_count, count),
+                modifier = Modifier.weight(1f),
             )
-            Text(text = stringResource(MR.strings.clear_database_source_item_count, count))
+            Checkbox(checked = isSelected, onCheckedChange = null)
         }
-        Checkbox(
-            checked = isSelected,
-            onCheckedChange = { onClickSelect() },
-        )
     }
 }
 

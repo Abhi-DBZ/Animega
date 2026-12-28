@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
@@ -141,7 +142,7 @@ internal fun ExtensionSwitchRow(
     PreferenceCard(shape = shape, modifier = modifier) {
         Row(
             modifier = Modifier
-                .clickable(role = Role.Switch, onClick = onClick)
+                .toggleable(value = checked, role = Role.Switch, onValueChange = { onClick() })
                 .heightIn(min = 60.dp)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -154,7 +155,12 @@ internal fun ExtensionSwitchRow(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            RowText(title = title, subtitle = subtitle, modifier = Modifier.weight(1f))
+            RowText(
+                title = title,
+                subtitle = subtitle,
+                modifier = Modifier.weight(1f),
+                subtitleMaxLines = 4,
+            )
             if (onClickSettings != null) {
                 IconButton(onClick = onClickSettings) {
                     Icon(

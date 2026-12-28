@@ -1,32 +1,27 @@
 package eu.kanade.presentation.more.settings.widget
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import tachiyomi.i18n.MR
+import eu.kanade.presentation.components.AdaptiveSheet
+import eu.kanade.presentation.components.SheetRow
+import eu.kanade.presentation.components.SheetTitle
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Check
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
-import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 fun <T> ListPreferenceWidget(
@@ -68,72 +63,46 @@ fun <T> ListPreferenceDialog(
     onDismissRequest: () -> Unit,
     message: String? = null,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        title = title?.let { { Text(text = it) } },
-        text = {
-            Column {
-                if (message != null) PreferenceDialogMessage(message)
-                Box(modifier = Modifier.weight(1f, fill = false)) {
-                    val state = rememberLazyListState()
-                    ScrollbarLazyColumn(state = state) {
-                        entries.forEach { current ->
-                            val isSelected = value == current.key
-                            item {
-                                DialogRow(
-                                    label = current.value,
-                                    isSelected = isSelected,
-                                    onSelected = {
-                                        onValueChange(current.key)
-                                        onDismissRequest()
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    if (state.canScrollBackward) HorizontalDivider(modifier = Modifier.align(Alignment.TopCenter))
-                    if (state.canScrollForward) HorizontalDivider(modifier = Modifier.align(Alignment.BottomCenter))
+    val options = remember(entries) { entries.toList() }
+    val selectedIndex = options.indexOfFirst { it.first == value }
+    // Starts at the selected one, with a few before it to show there are more
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = (selectedIndex - 2).coerceAtLeast(0))
+
+    AdaptiveSheet(onDismissRequest = onDismissRequest) {
+        Column(modifier = Modifier.padding(vertical = 20.dp)) {
+            PickerHeading(title = title, message = message)
+            ScrollbarLazyColumn(modifier = Modifier.weight(1f, fill = false), state = state) {
+                itemsIndexed(options) { index, (key, label) ->
+                    val isSelected = index == selectedIndex
+                    SheetRow(
+                        title = label,
+                        shape = groupedRowShape(isFirst = index == 0, isLast = index == options.lastIndex),
+                        onClick = {
+                            if (!isSelected) onValueChange(key)
+                            onDismissRequest()
+                        },
+                        isSelected = isSelected,
+                        role = Role.RadioButton,
+                        trailing = {
+                            if (isSelected) Icon(imageVector = MaterialSymbols.Rounded.Check, contentDescription = null)
+                        },
+                    )
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-    )
+        }
+    }
+}
+
+@Composable
+internal fun PickerHeading(title: String?, message: String?) {
+    if (title != null) {
+        SheetTitle(title = title, subtitle = message)
+    } else if (message != null) {
+        Text(text = message, modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 14.dp))
+    }
 }
 
 @Composable
 internal fun PreferenceDialogMessage(message: String) {
     Text(text = message, modifier = Modifier.padding(bottom = 8.dp))
-}
-
-@Composable
-private fun DialogRow(
-    label: String,
-    isSelected: Boolean,
-    onSelected: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.small)
-            .selectable(
-                selected = isSelected,
-                onClick = { if (!isSelected) onSelected() },
-            )
-            .fillMaxWidth()
-            .minimumInteractiveComponentSize(),
-    ) {
-        RadioButton(
-            selected = isSelected,
-            onClick = null,
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge.merge(),
-            modifier = Modifier.padding(start = 24.dp),
-        )
-    }
 }

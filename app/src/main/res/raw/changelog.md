@@ -12,6 +12,12 @@
 - One Downloads entry in More, with what is left in the queue
 - The same bold title on every page
 - The message after an update is gone
+- Bigger covers with rounder corners and names you can read in every theme
+- New pages to edit a title and its tracking, with buttons to add one episode or chapter
+- New statistics and storage pages
+- Drag categories, feeds and extension stores into the order you like
+- New look for the details of an extension, download issues, migration, filters and every list to pick from
+- The updates widgets show their text again when they are empty or the app is locked
 
 ## 0.21.10.0
 

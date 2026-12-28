@@ -16,8 +16,8 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import eu.kanade.tachiyomi.core.common.Constants
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 fun LockedMangaWidget(
@@ -34,7 +34,7 @@ fun LockedMangaWidget(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = stringResource(MR.strings.appwidget_unavailable_locked),
+            text = LocalContext.current.stringResource(MR.strings.appwidget_unavailable_locked),
             style = TextStyle(
                 color = foreground,
                 fontSize = 12.sp,

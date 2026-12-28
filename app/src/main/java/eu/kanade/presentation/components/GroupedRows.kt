@@ -22,6 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,9 +41,10 @@ internal fun RowSheet(
     title: String,
     onDismissRequest: () -> Unit,
     subtitle: String? = null,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AdaptiveSheet(onDismissRequest = onDismissRequest) {
+    AdaptiveSheet(onDismissRequest = onDismissRequest, modifier = modifier) {
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
@@ -95,6 +100,12 @@ internal fun SheetRow(
     ) {
         Row(
             modifier = Modifier
+                .semantics {
+                    when (role) {
+                        Role.RadioButton -> selected = isSelected
+                        Role.Checkbox -> toggleableState = ToggleableState(isSelected)
+                    }
+                }
                 .clickable(role = role, onClick = onClick)
                 .heightIn(min = 54.dp)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -148,7 +159,12 @@ internal fun ReorderableCollectionItemScope.DraggableRow(
 }
 
 @Composable
-internal fun RowText(title: String, subtitle: String?, modifier: Modifier = Modifier) {
+internal fun RowText(
+    title: String,
+    subtitle: String?,
+    modifier: Modifier = Modifier,
+    subtitleMaxLines: Int = 1,
+) {
     Column(modifier = modifier) {
         Text(
             text = title,
@@ -161,7 +177,7 @@ internal fun RowText(title: String, subtitle: String?, modifier: Modifier = Modi
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = LocalContentColor.current.copy(alpha = 0.7f),
-                maxLines = 1,
+                maxLines = subtitleMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }

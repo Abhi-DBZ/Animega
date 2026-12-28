@@ -1,34 +1,24 @@
 package eu.kanade.tachiyomi.ui.browse.manga.source.browse
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.components.AdaptiveSheet
+import eu.kanade.presentation.browse.components.CheckFilterChip
+import eu.kanade.presentation.browse.components.FilterChips
+import eu.kanade.presentation.browse.components.FilterSheet
+import eu.kanade.presentation.browse.components.SelectFilter
+import eu.kanade.presentation.browse.components.SortFilter
+import eu.kanade.presentation.browse.components.TriStateFilterChip
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import tachiyomi.core.common.preference.TriState
-import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.CollapsibleBox
 import tachiyomi.presentation.core.components.HeadingItem
-import tachiyomi.presentation.core.components.SelectItem
-import tachiyomi.presentation.core.components.SortItem
 import tachiyomi.presentation.core.components.TextItem
 import tachiyomi.presentation.core.components.TriStateItem
-import tachiyomi.presentation.core.components.material.Button
-import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 fun SourceFilterMangaDialog(
@@ -40,38 +30,13 @@ fun SourceFilterMangaDialog(
 ) {
     val updateFilters = { onUpdate(filters) }
 
-    AdaptiveSheet(onDismissRequest = onDismissRequest) {
-        LazyColumn {
-            stickyHeader {
-                Row(
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.background)
-                        .padding(8.dp),
-                ) {
-                    TextButton(onClick = onReset) {
-                        Text(
-                            text = stringResource(MR.strings.action_reset),
-                            style = LocalTextStyle.current.copy(
-                                color = MaterialTheme.colorScheme.primary,
-                            ),
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    Button(onClick = {
-                        onFilter()
-                        onDismissRequest()
-                    }) {
-                        Text(stringResource(MR.strings.action_filter))
-                    }
-                }
-                HorizontalDivider()
-            }
-
-            items(filters) {
-                FilterItem(it, updateFilters)
-            }
+    FilterSheet(
+        onDismissRequest = onDismissRequest,
+        onReset = onReset,
+        onFilter = onFilter,
+    ) {
+        items(filters) {
+            FilterItem(it, updateFilters)
         }
     }
 }
@@ -118,7 +83,7 @@ private fun FilterItem(filter: Filter<*>, onUpdate: () -> Unit) {
         }
 
         is Filter.Select<*> -> {
-            SelectItem(
+            SelectFilter(
                 label = filter.name,
                 options = filter.values,
                 selectedIndex = filter.state,
@@ -130,29 +95,14 @@ private fun FilterItem(filter: Filter<*>, onUpdate: () -> Unit) {
         }
 
         is Filter.Sort -> {
-            CollapsibleBox(
-                heading = filter.name,
-            ) {
-                Column {
-                    filter.values.mapIndexed { index, item ->
-                        SortItem(
-                            label = item,
-                            sortDescending = filter.state?.ascending?.not()
-                                ?.takeIf { index == filter.state?.index },
-                        ) {
-                            val ascending = if (index == filter.state?.index) {
-                                !filter.state!!.ascending
-                            } else {
-                                filter.state!!.ascending
-                            }
-                            filter.state = Filter.Sort.Selection(
-                                index = index,
-                                ascending = ascending,
-                            )
-                            onUpdate()
-                        }
-                    }
-                }
+            SortFilter(
+                label = filter.name,
+                options = filter.values,
+                selectedIndex = filter.state?.index,
+                ascending = filter.state?.ascending ?: false,
+            ) { index, ascending ->
+                filter.state = Filter.Sort.Selection(index = index, ascending = ascending)
+                onUpdate()
             }
         }
 
@@ -160,13 +110,43 @@ private fun FilterItem(filter: Filter<*>, onUpdate: () -> Unit) {
             CollapsibleBox(
                 heading = filter.name,
             ) {
-                Column {
-                    filter.state
-                        .filterIsInstance<Filter<*>>()
-                        .map { FilterItem(filter = it, onUpdate = onUpdate) }
+                val filters = filter.state.filterIsInstance<Filter<*>>()
+                if (filters.all { it is Filter.CheckBox || it is Filter.TriState }) {
+                    FilterChips {
+                        filters.forEach { FilterChipItem(filter = it, onUpdate = onUpdate) }
+                    }
+                } else {
+                    Column {
+                        filters.forEach { FilterItem(filter = it, onUpdate = onUpdate) }
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FilterChipItem(filter: Filter<*>, onUpdate: () -> Unit) {
+    when (filter) {
+        is Filter.CheckBox -> CheckFilterChip(
+            label = filter.name,
+            checked = filter.state,
+            onClick = {
+                filter.state = !filter.state
+                onUpdate()
+            },
+        )
+
+        is Filter.TriState -> TriStateFilterChip(
+            label = filter.name,
+            state = filter.state.toTriStateFilter(),
+            onClick = {
+                filter.state = filter.state.toTriStateFilter().next().toTriStateInt()
+                onUpdate()
+            },
+        )
+
+        else -> Unit
     }
 }
 
