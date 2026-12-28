@@ -76,4 +76,20 @@
         <item quantity="one">%1$s अध्याय गायब है</item>
         <item quantity="other">%1$s अध्याय गायब हैं</item>
     </plurals>
+    <plurals name="migrationListScreen.migrateDialog.migrateTitle">
+        <item quantity="one">%1$d प्रविष्टि माइग्रेट करें?</item>
+        <item quantity="other">%1$d प्रविष्टियाँ माइग्रेट करें?</item>
+    </plurals>
+    <plurals name="migrationListScreen.migrateDialog.copyTitle">
+        <item quantity="one">%1$d प्रविष्टि कॉपी करें?</item>
+        <item quantity="other">%1$d प्रविष्टियाँ कॉपी करें?</item>
+    </plurals>
+    <plurals name="migrationListScreen.migrateDialog.skipText">
+        <item quantity="one">एक प्रविष्टि छोड़ दी गई</item>
+        <item quantity="other">%1$d प्रविष्टियाँ छोड़ दी गईं</item>
+    </plurals>
+    <plurals name="history_day_titles">
+        <item quantity="one">%1$d शीर्षक</item>
+        <item quantity="other">%1$d शीर्षक</item>
+    </plurals>
 </resources>

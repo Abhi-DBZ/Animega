@@ -111,7 +111,7 @@ android {
 
     androidResources {
         // Keep in sync with GenerateLocalesConfigTask
-        localeFilters += listOf("en", "hi")
+        localeFilters += listOf("en", "de", "es", "fr", "hi", "in", "pt-rBR")
     }
 
     packaging {

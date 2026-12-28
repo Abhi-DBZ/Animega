@@ -387,7 +387,7 @@
     <string name="unseen">Sin ver</string>
     <string name="label_manga_extension_repos">Repositorios de extensiones de manga</string>
     <string name="label_anime_extension_repos">Repositorios de extensiones de anime</string>
-    <string name="onboarding_storage_action_create_folder">Crear carpeta de Aniyomi por defecto</string>
+    <string name="onboarding_storage_action_create_folder">Crear carpeta de Animega por defecto</string>
     <string name="download_speed_limit">Límite de velocidad de la descarga</string>
     <string name="download_speed_limit_hint">Establezca en 0 para desactivar el límite de velocidad de descarga.</string>
     <string name="action_display_unseen_badge">Episodios sin ver</string>
@@ -415,7 +415,7 @@
     <string name="manga_from_library">Manga en la biblioteca</string>
     <string name="also_set_chapter_settings_for_library">Aplicar también a todo el manga en mi biblioteca</string>
     <string name="download_insufficient_space">No se podía descargar debido al poco espacio de almacenamiento</string>
-    <string name="download_queue_size_warning">Advertencia: Las descargas grandes pueden llevar a que las fuentes se vuelvan cada vez más lentas y en casos extremos que los servidores limiten o impidan el acceso a Aniyomi. Toca aquí para más información.</string>
+    <string name="download_queue_size_warning">Advertencia: Las descargas grandes pueden llevar a que las fuentes se vuelvan cada vez más lentas y en casos extremos que los servidores limiten o impidan el acceso a Animega. Toca aquí para más información.</string>
     <string name="pref_invalidate_download_cache_summary">Forzar a la aplicación a volver a comprobar los capítulos descargados</string>
     <string name="label_player">Reproductor</string>
     <string name="pref_player_settings_summary">Reproductor interno, gestos, decodificadores, subtítulos</string>
@@ -611,4 +611,11 @@
     <string name="history_remaining_minutes">%1$d min</string>
     <string name="history_remaining_hours">%1$d h %2$02d min</string>
     <string name="history_seen">Visto</string>
+    <string name="pref_player_subtitle_black_bars">Mostrar sobre las barras negras</string>
+    <string name="pref_player_subtitle_black_bars_summary">Muestra los subtítulos sobre las barras negras cuando las haya</string>
+    <string name="pref_http_server_name">Servidor HTTP</string>
+    <string name="http_server_is_running">El servidor HTTP se está ejecutando</string>
+    <string name="http_server_start_failure">No se pudo iniciar el servidor HTTP</string>
+    <string name="upcoming">Próximamente</string>
+    <string name="downloading">Descargando…</string>
 </resources>

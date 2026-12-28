@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="eh_retry_toast">
+        <item quantity="other">Mencoba lagi %1$d halaman yang gagal…</item>
+    </plurals>
+    <plurals name="notification_new_episodes_downloaded">
+        <item quantity="other">%1$d episode baru telah diunduh</item>
+    </plurals>
+    <plurals name="pref_download_slots_any_source_summary">
+        <item quantity="other">Hingga %1$d episode diunduh bersamaan, dari sumber mana pun</item>
+    </plurals>
+    <plurals name="pref_download_slots_per_source_summary">
+        <item quantity="other">Hingga %1$d episode diunduh bersamaan, masing-masing dari sumber berbeda. Episode dari sumber yang sama diunduh satu per satu</item>
+    </plurals>
+    <plurals name="cast_queue_upcoming_count">
+        <item quantity="other">%1$d episode akan diputar</item>
+    </plurals>
+    <plurals name="cast_queue_history_count">
+        <item quantity="other">%1$d dalam riwayat</item>
+    </plurals>
+    <plurals name="library_update_skipped">
+        <item quantity="other">%1$d entri dilewati</item>
+    </plurals>
+    <plurals name="downloads_episode_count">
+        <item quantity="other">%d episode</item>
+    </plurals>
+    <plurals name="downloads_chapter_count">
+        <item quantity="other">%d bab</item>
+    </plurals>
+    <plurals name="downloads_title_count">
+        <item quantity="other">%d judul</item>
+    </plurals>
+    <plurals name="cast_devices_available">
+        <item quantity="other">%1$d perangkat tersedia</item>
+    </plurals>
+    <plurals name="updates_subtitle_new">
+        <item quantity="other">%1$d baru</item>
+    </plurals>
+    <plurals name="updates_group_more_episodes">
+        <item quantity="other">+%1$d episode</item>
+    </plurals>
+    <plurals name="updates_group_more_chapters">
+        <item quantity="other">+%1$d bab</item>
+    </plurals>
+    <plurals name="browse_source_count">
+        <item quantity="other">%d sumber</item>
+    </plurals>
+    <plurals name="extensions_installed_count">
+        <item quantity="other">%d terpasang</item>
+    </plurals>
+    <plurals name="extensions_update_count">
+        <item quantity="other">%d pembaruan</item>
+    </plurals>
+</resources>

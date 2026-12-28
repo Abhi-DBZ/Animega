@@ -115,4 +115,9 @@
         <item quantity="many">%1$d mises à jour échouées</item>
         <item quantity="other">%1$d mises à jour échouées</item>
     </plurals>
+    <plurals name="history_day_titles">
+        <item quantity="one">%1$d titre</item>
+        <item quantity="many">%1$d titres</item>
+        <item quantity="other">%1$d titres</item>
+    </plurals>
 </resources>

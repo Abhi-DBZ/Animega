@@ -52,4 +52,24 @@
     <item quantity="one">+%1$d capítulo</item>
     <item quantity="other">+%1$d capítulos</item>
   </plurals>
+    <plurals name="notification_new_episodes_downloaded">
+        <item quantity="one">%1$d episodio nuevo descargado</item>
+        <item quantity="many">%1$d episodios nuevos descargados</item>
+        <item quantity="other">%1$d episodios nuevos descargados</item>
+    </plurals>
+    <plurals name="browse_source_count">
+        <item quantity="one">%d fuente</item>
+        <item quantity="many">%d fuentes</item>
+        <item quantity="other">%d fuentes</item>
+    </plurals>
+    <plurals name="extensions_installed_count">
+        <item quantity="one">%d instalada</item>
+        <item quantity="many">%d instaladas</item>
+        <item quantity="other">%d instaladas</item>
+    </plurals>
+    <plurals name="extensions_update_count">
+        <item quantity="one">%d actualización</item>
+        <item quantity="many">%d actualizaciones</item>
+        <item quantity="other">%d actualizaciones</item>
+    </plurals>
 </resources>

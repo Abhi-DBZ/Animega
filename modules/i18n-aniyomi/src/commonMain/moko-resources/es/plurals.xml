@@ -70,4 +70,19 @@
         <item quantity="many">En %1$d minutos</item>
         <item quantity="other">En %1$d minutos</item>
     </plurals>
+    <plurals name="missing_items">
+        <item quantity="one">Falta %1$s elemento</item>
+        <item quantity="many">Faltan %1$s elementos</item>
+        <item quantity="other">Faltan %1$s elementos</item>
+    </plurals>
+    <plurals name="anime_num_seasons">
+        <item quantity="one">%d temporada</item>
+        <item quantity="many">%d temporadas</item>
+        <item quantity="other">%d temporadas</item>
+    </plurals>
+    <plurals name="hoster_video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="many">%d videos</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
 </resources>

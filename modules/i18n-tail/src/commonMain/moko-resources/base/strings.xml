@@ -1157,4 +1157,13 @@
     <string name="airing_week_summary">See what comes out each day</string>
     <string name="airing_week_out_now">Out now</string>
     <string name="airing_week_empty">Nothing from your library airs this week.</string>
+    <string name="home_suggestions">Suggestions for you</string>
+    <string name="home_edit">Edit Home</string>
+    <string name="home_edit_move_up">Move %1$s up</string>
+    <string name="home_edit_move_down">Move %1$s down</string>
+    <string name="home_day_empty">Nothing airs on this day</string>
+    <string name="home_day_empty_library">Nothing from your library airs on this day</string>
+    <string name="continue_widget_label">Continue</string>
+    <string name="continue_widget_description">Go on with the last episode or chapter</string>
+    <string name="continue_widget_empty">What you watch or read last shows up here</string>
 </resources>

@@ -4,4 +4,68 @@
     <item quantity="one">Retrying %1$d failed page…</item>
     <item quantity="other">Retrying %1$d failed pages…</item>
   </plurals>
+    <plurals name="notification_new_episodes_downloaded">
+        <item quantity="one">%1$d neue Folge heruntergeladen</item>
+        <item quantity="other">%1$d neue Folgen heruntergeladen</item>
+    </plurals>
+    <plurals name="pref_download_slots_any_source_summary">
+        <item quantity="one">%1$d Folge wird gleichzeitig heruntergeladen</item>
+        <item quantity="other">Bis zu %1$d Folgen werden gleichzeitig heruntergeladen, aus beliebigen Quellen</item>
+    </plurals>
+    <plurals name="pref_download_slots_per_source_summary">
+        <item quantity="one">%1$d Folge wird gleichzeitig heruntergeladen</item>
+        <item quantity="other">Bis zu %1$d Folgen werden gleichzeitig heruntergeladen, jede aus einer anderen Quelle. Folgen derselben Quelle werden nacheinander heruntergeladen</item>
+    </plurals>
+    <plurals name="cast_queue_upcoming_count">
+        <item quantity="one">%1$d Folge ausstehend</item>
+        <item quantity="other">%1$d Folgen ausstehend</item>
+    </plurals>
+    <plurals name="cast_queue_history_count">
+        <item quantity="one">%1$d im Verlauf</item>
+        <item quantity="other">%1$d im Verlauf</item>
+    </plurals>
+    <plurals name="library_update_skipped">
+        <item quantity="one">%1$d Eintrag übersprungen</item>
+        <item quantity="other">%1$d Einträge übersprungen</item>
+    </plurals>
+    <plurals name="downloads_episode_count">
+        <item quantity="one">%d Folge</item>
+        <item quantity="other">%d Folgen</item>
+    </plurals>
+    <plurals name="downloads_chapter_count">
+        <item quantity="one">%d Kapitel</item>
+        <item quantity="other">%d Kapitel</item>
+    </plurals>
+    <plurals name="downloads_title_count">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+    <plurals name="cast_devices_available">
+        <item quantity="one">%1$d Gerät verfügbar</item>
+        <item quantity="other">%1$d Geräte verfügbar</item>
+    </plurals>
+    <plurals name="updates_subtitle_new">
+        <item quantity="one">%1$d neu</item>
+        <item quantity="other">%1$d neu</item>
+    </plurals>
+    <plurals name="updates_group_more_episodes">
+        <item quantity="one">+%1$d Folge</item>
+        <item quantity="other">+%1$d Folgen</item>
+    </plurals>
+    <plurals name="updates_group_more_chapters">
+        <item quantity="one">+%1$d Kapitel</item>
+        <item quantity="other">+%1$d Kapitel</item>
+    </plurals>
+    <plurals name="browse_source_count">
+        <item quantity="one">%d Quelle</item>
+        <item quantity="other">%d Quellen</item>
+    </plurals>
+    <plurals name="extensions_installed_count">
+        <item quantity="one">%d installiert</item>
+        <item quantity="other">%d installiert</item>
+    </plurals>
+    <plurals name="extensions_update_count">
+        <item quantity="one">%d Update</item>
+        <item quantity="other">%d Updates</item>
+    </plurals>
 </resources>

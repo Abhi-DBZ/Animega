@@ -4,4 +4,84 @@
     <item quantity="one">Réessayer la page %1$d a échoué…</item>
     <item quantity="other">Réessayer %1$d pages échouées…</item>
   </plurals>
+    <plurals name="notification_new_episodes_downloaded">
+        <item quantity="one">%1$d nouvel épisode téléchargé</item>
+        <item quantity="many">%1$d nouveaux épisodes téléchargés</item>
+        <item quantity="other">%1$d nouveaux épisodes téléchargés</item>
+    </plurals>
+    <plurals name="pref_download_slots_any_source_summary">
+        <item quantity="one">%1$d épisode téléchargé à la fois</item>
+        <item quantity="many">Jusqu\'à %1$d épisodes téléchargés en même temps, de n\'importe quelle source</item>
+        <item quantity="other">Jusqu\'à %1$d épisodes téléchargés en même temps, de n\'importe quelle source</item>
+    </plurals>
+    <plurals name="pref_download_slots_per_source_summary">
+        <item quantity="one">%1$d épisode téléchargé à la fois</item>
+        <item quantity="many">Jusqu\'à %1$d épisodes téléchargés en même temps, chacun d\'une source différente. Les épisodes d\'une même source sont téléchargés un par un</item>
+        <item quantity="other">Jusqu\'à %1$d épisodes téléchargés en même temps, chacun d\'une source différente. Les épisodes d\'une même source sont téléchargés un par un</item>
+    </plurals>
+    <plurals name="cast_queue_upcoming_count">
+        <item quantity="one">%1$d épisode à lire</item>
+        <item quantity="many">%1$d épisodes à lire</item>
+        <item quantity="other">%1$d épisodes à lire</item>
+    </plurals>
+    <plurals name="cast_queue_history_count">
+        <item quantity="one">%1$d dans l\'historique</item>
+        <item quantity="many">%1$d dans l\'historique</item>
+        <item quantity="other">%1$d dans l\'historique</item>
+    </plurals>
+    <plurals name="library_update_skipped">
+        <item quantity="one">%1$d série ignorée</item>
+        <item quantity="many">%1$d séries ignorées</item>
+        <item quantity="other">%1$d séries ignorées</item>
+    </plurals>
+    <plurals name="downloads_episode_count">
+        <item quantity="one">%d épisode</item>
+        <item quantity="many">%d épisodes</item>
+        <item quantity="other">%d épisodes</item>
+    </plurals>
+    <plurals name="downloads_chapter_count">
+        <item quantity="one">%d chapitre</item>
+        <item quantity="many">%d chapitres</item>
+        <item quantity="other">%d chapitres</item>
+    </plurals>
+    <plurals name="downloads_title_count">
+        <item quantity="one">%d titre</item>
+        <item quantity="many">%d titres</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
+    <plurals name="cast_devices_available">
+        <item quantity="one">%1$d appareil disponible</item>
+        <item quantity="many">%1$d appareils disponibles</item>
+        <item quantity="other">%1$d appareils disponibles</item>
+    </plurals>
+    <plurals name="updates_subtitle_new">
+        <item quantity="one">%1$d nouveau</item>
+        <item quantity="many">%1$d nouveaux</item>
+        <item quantity="other">%1$d nouveaux</item>
+    </plurals>
+    <plurals name="updates_group_more_episodes">
+        <item quantity="one">+%1$d épisode</item>
+        <item quantity="many">+%1$d épisodes</item>
+        <item quantity="other">+%1$d épisodes</item>
+    </plurals>
+    <plurals name="updates_group_more_chapters">
+        <item quantity="one">+%1$d chapitre</item>
+        <item quantity="many">+%1$d chapitres</item>
+        <item quantity="other">+%1$d chapitres</item>
+    </plurals>
+    <plurals name="browse_source_count">
+        <item quantity="one">%d source</item>
+        <item quantity="many">%d sources</item>
+        <item quantity="other">%d sources</item>
+    </plurals>
+    <plurals name="extensions_installed_count">
+        <item quantity="one">%d installée</item>
+        <item quantity="many">%d installées</item>
+        <item quantity="other">%d installées</item>
+    </plurals>
+    <plurals name="extensions_update_count">
+        <item quantity="one">%d mise à jour</item>
+        <item quantity="many">%d mises à jour</item>
+        <item quantity="other">%d mises à jour</item>
+    </plurals>
 </resources>

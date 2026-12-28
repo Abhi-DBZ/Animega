@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="hoster_cache_minutes">
+        <item quantity="one">%1$d मिनट</item>
+        <item quantity="other">%1$d मिनट</item>
+    </plurals>
+    <plurals name="hoster_cache_days">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
+    <plurals name="hoster_cache_hours">
+        <item quantity="one">%1$d घंटा</item>
+        <item quantity="other">%1$d घंटे</item>
+    </plurals>
+    <plurals name="relative_time_hours">
+        <item quantity="one">1 घंटा पहले</item>
+        <item quantity="other">%1$d घंटे पहले</item>
+    </plurals>
+    <plurals name="relative_time_minutes">
+        <item quantity="one">1 मिनट पहले</item>
+        <item quantity="other">%1$d मिनट पहले</item>
+    </plurals>
+    <plurals name="upcoming_relative_time_hours">
+        <item quantity="one">1 घंटे में</item>
+        <item quantity="other">%1$d घंटे में</item>
+    </plurals>
+    <plurals name="upcoming_relative_time_minutes">
+        <item quantity="one">1 मिनट में</item>
+        <item quantity="other">%1$d मिनट में</item>
+    </plurals>
+    <plurals name="missing_items">
+        <item quantity="one">%1$s आइटम गायब है</item>
+        <item quantity="other">%1$s आइटम गायब हैं</item>
+    </plurals>
+    <plurals name="next_unseen_episodes">
+        <item quantity="one">अगला अनदेखा एपिसोड</item>
+        <item quantity="other">अगले %d अनदेखे एपिसोड</item>
+    </plurals>
+    <plurals name="anime_num_episodes">
+        <item quantity="one">%1$s एपिसोड</item>
+        <item quantity="other">%1$s एपिसोड</item>
+    </plurals>
+    <plurals name="anime_num_seasons">
+        <item quantity="one">%d सीज़न</item>
+        <item quantity="other">%d सीज़न</item>
+    </plurals>
+    <plurals name="download_amount_anime">
+        <item quantity="one">अगला एपिसोड</item>
+        <item quantity="other">अगले %d एपिसोड</item>
+    </plurals>
+    <plurals name="notification_new_episodes_summary">
+        <item quantity="one">%d शीर्षक के लिए</item>
+        <item quantity="other">%d शीर्षकों के लिए</item>
+    </plurals>
+    <plurals name="notification_episodes_generic">
+        <item quantity="one">%d नया एपिसोड</item>
+        <item quantity="other">%1$d नए एपिसोड</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d सेकंड</item>
+        <item quantity="other">%d सेकंड</item>
+    </plurals>
+    <plurals name="notification_episodes_multiple_and_more">
+        <item quantity="one">एपिसोड %1$s और %2$d अन्य</item>
+        <item quantity="other">एपिसोड %1$s और %2$d अन्य</item>
+    </plurals>
+    <plurals name="hoster_video_count">
+        <item quantity="one">%d वीडियो</item>
+        <item quantity="other">%d वीडियो</item>
+    </plurals>
+</resources>

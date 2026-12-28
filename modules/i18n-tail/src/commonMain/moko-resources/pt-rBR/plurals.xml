@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="eh_retry_toast">
+        <item quantity="one">Tentando novamente %1$d página com falha…</item>
+        <item quantity="many">Tentando novamente %1$d páginas com falha…</item>
+        <item quantity="other">Tentando novamente %1$d páginas com falha…</item>
+    </plurals>
+    <plurals name="notification_new_episodes_downloaded">
+        <item quantity="one">%1$d novo episódio baixado</item>
+        <item quantity="many">%1$d novos episódios baixados</item>
+        <item quantity="other">%1$d novos episódios baixados</item>
+    </plurals>
+    <plurals name="pref_download_slots_any_source_summary">
+        <item quantity="one">%1$d episódio é baixado por vez</item>
+        <item quantity="many">Até %1$d episódios são baixados ao mesmo tempo, de qualquer fonte</item>
+        <item quantity="other">Até %1$d episódios são baixados ao mesmo tempo, de qualquer fonte</item>
+    </plurals>
+    <plurals name="pref_download_slots_per_source_summary">
+        <item quantity="one">%1$d episódio é baixado por vez</item>
+        <item quantity="many">Até %1$d episódios são baixados ao mesmo tempo, cada um de uma fonte diferente. Episódios da mesma fonte são baixados um por vez</item>
+        <item quantity="other">Até %1$d episódios são baixados ao mesmo tempo, cada um de uma fonte diferente. Episódios da mesma fonte são baixados um por vez</item>
+    </plurals>
+    <plurals name="cast_queue_upcoming_count">
+        <item quantity="one">%1$d episódio para reproduzir</item>
+        <item quantity="many">%1$d episódios para reproduzir</item>
+        <item quantity="other">%1$d episódios para reproduzir</item>
+    </plurals>
+    <plurals name="cast_queue_history_count">
+        <item quantity="one">%1$d no histórico</item>
+        <item quantity="many">%1$d no histórico</item>
+        <item quantity="other">%1$d no histórico</item>
+    </plurals>
+    <plurals name="library_update_skipped">
+        <item quantity="one">%1$d item pulado</item>
+        <item quantity="many">%1$d itens pulados</item>
+        <item quantity="other">%1$d itens pulados</item>
+    </plurals>
+    <plurals name="downloads_episode_count">
+        <item quantity="one">%d episódio</item>
+        <item quantity="many">%d episódios</item>
+        <item quantity="other">%d episódios</item>
+    </plurals>
+    <plurals name="downloads_chapter_count">
+        <item quantity="one">%d capítulo</item>
+        <item quantity="many">%d capítulos</item>
+        <item quantity="other">%d capítulos</item>
+    </plurals>
+    <plurals name="downloads_title_count">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
+    <plurals name="cast_devices_available">
+        <item quantity="one">%1$d dispositivo disponível</item>
+        <item quantity="many">%1$d dispositivos disponíveis</item>
+        <item quantity="other">%1$d dispositivos disponíveis</item>
+    </plurals>
+    <plurals name="updates_subtitle_new">
+        <item quantity="one">%1$d novo</item>
+        <item quantity="many">%1$d novos</item>
+        <item quantity="other">%1$d novos</item>
+    </plurals>
+    <plurals name="updates_group_more_episodes">
+        <item quantity="one">+%1$d episódio</item>
+        <item quantity="many">+%1$d episódios</item>
+        <item quantity="other">+%1$d episódios</item>
+    </plurals>
+    <plurals name="updates_group_more_chapters">
+        <item quantity="one">+%1$d capítulo</item>
+        <item quantity="many">+%1$d capítulos</item>
+        <item quantity="other">+%1$d capítulos</item>
+    </plurals>
+    <plurals name="browse_source_count">
+        <item quantity="one">%d fonte</item>
+        <item quantity="many">%d fontes</item>
+        <item quantity="other">%d fontes</item>
+    </plurals>
+    <plurals name="extensions_installed_count">
+        <item quantity="one">%d instalada</item>
+        <item quantity="many">%d instaladas</item>
+        <item quantity="other">%d instaladas</item>
+    </plurals>
+    <plurals name="extensions_update_count">
+        <item quantity="one">%d atualização</item>
+        <item quantity="many">%d atualizações</item>
+        <item quantity="other">%d atualizações</item>
+    </plurals>
+</resources>

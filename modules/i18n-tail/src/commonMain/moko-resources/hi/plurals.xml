@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="eh_retry_toast">
+        <item quantity="one">%1$d विफल पृष्ठ फिर से लोड हो रहा है…</item>
+        <item quantity="other">%1$d विफल पृष्ठ फिर से लोड हो रहे हैं…</item>
+    </plurals>
+    <plurals name="notification_new_episodes_downloaded">
+        <item quantity="one">%1$d नया एपिसोड डाउनलोड हुआ</item>
+        <item quantity="other">%1$d नए एपिसोड डाउनलोड हुए</item>
+    </plurals>
+    <plurals name="pref_download_slots_any_source_summary">
+        <item quantity="one">एक बार में %1$d एपिसोड डाउनलोड होता है</item>
+        <item quantity="other">किसी भी सोर्स से एक साथ अधिकतम %1$d एपिसोड डाउनलोड होते हैं</item>
+    </plurals>
+    <plurals name="pref_download_slots_per_source_summary">
+        <item quantity="one">एक बार में %1$d एपिसोड डाउनलोड होता है</item>
+        <item quantity="other">एक साथ अधिकतम %1$d एपिसोड डाउनलोड होते हैं, हर एक अलग सोर्स से। एक ही सोर्स के एपिसोड एक-एक करके डाउनलोड होते हैं</item>
+    </plurals>
+    <plurals name="cast_queue_upcoming_count">
+        <item quantity="one">%1$d एपिसोड चलना बाकी</item>
+        <item quantity="other">%1$d एपिसोड चलने बाकी</item>
+    </plurals>
+    <plurals name="cast_queue_history_count">
+        <item quantity="one">इतिहास में %1$d</item>
+        <item quantity="other">इतिहास में %1$d</item>
+    </plurals>
+    <plurals name="library_update_skipped">
+        <item quantity="one">%1$d प्रविष्टि छोड़ी गई</item>
+        <item quantity="other">%1$d प्रविष्टियाँ छोड़ी गईं</item>
+    </plurals>
+    <plurals name="downloads_episode_count">
+        <item quantity="one">%d एपिसोड</item>
+        <item quantity="other">%d एपिसोड</item>
+    </plurals>
+    <plurals name="downloads_chapter_count">
+        <item quantity="one">%d चैप्टर</item>
+        <item quantity="other">%d चैप्टर</item>
+    </plurals>
+    <plurals name="downloads_title_count">
+        <item quantity="one">%d शीर्षक</item>
+        <item quantity="other">%d शीर्षक</item>
+    </plurals>
+    <plurals name="cast_devices_available">
+        <item quantity="one">%1$d डिवाइस उपलब्ध है</item>
+        <item quantity="other">%1$d डिवाइस उपलब्ध हैं</item>
+    </plurals>
+    <plurals name="updates_subtitle_new">
+        <item quantity="one">%1$d नया</item>
+        <item quantity="other">%1$d नए</item>
+    </plurals>
+    <plurals name="updates_group_more_episodes">
+        <item quantity="one">+%1$d एपिसोड</item>
+        <item quantity="other">+%1$d एपिसोड</item>
+    </plurals>
+    <plurals name="updates_group_more_chapters">
+        <item quantity="one">+%1$d चैप्टर</item>
+        <item quantity="other">+%1$d चैप्टर</item>
+    </plurals>
+    <plurals name="browse_source_count">
+        <item quantity="one">%d सोर्स</item>
+        <item quantity="other">%d सोर्स</item>
+    </plurals>
+    <plurals name="extensions_installed_count">
+        <item quantity="one">%d इंस्टॉल किया गया</item>
+        <item quantity="other">%d इंस्टॉल किए गए</item>
+    </plurals>
+    <plurals name="extensions_update_count">
+        <item quantity="one">%d अपडेट</item>
+        <item quantity="other">%d अपडेट</item>
+    </plurals>
+</resources>
