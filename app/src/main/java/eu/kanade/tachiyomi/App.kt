@@ -11,6 +11,7 @@ import android.content.IntentFilter
 import android.os.Build
 import android.webkit.WebView
 import androidx.core.content.ContextCompat
+import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -80,6 +81,7 @@ import eu.kanade.domain.track.manga.store.DelayedMangaTrackingStore
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
+import eu.kanade.presentation.widget.ContinueWidget
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.crash.CrashActivity
@@ -503,6 +505,18 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         SecureActivityDelegate.onApplicationStopped(this)
         // On older APIs the screen lock prompt is a separate activity, which stops the app
         if (!AuthenticatorUtil.isAuthenticating) SecretCategoryLock.lock()
+        updateContinueWidget()
+    }
+
+    /** What was just watched or read is what the widget goes on with. */
+    private fun updateContinueWidget() {
+        ProcessLifecycleOwner.get().lifecycleScope.launchIO {
+            try {
+                ContinueWidget().updateAll(this@App)
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Failed to update the widget to continue" }
+            }
+        }
     }
 
     override fun getPackageName(): String {

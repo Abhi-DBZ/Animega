@@ -641,7 +641,7 @@ private val HistoryMedia.icon: ImageVector
 
 /** "Episode 14 • 12 min left" */
 @Composable
-private fun progressLine(item: ContinueEntry): String {
+internal fun progressLine(item: ContinueEntry): String {
     return listOfNotNull(
         item.media.itemLabel(item.entry),
         item.entry.progress?.let { item.media.progressLabel(it) },

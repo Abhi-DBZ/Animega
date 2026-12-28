@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.21.11.0
+
+- Spanish, Portuguese (Brazil), French, German, Indonesian and Hindi are complete
+- Home opens on what you used last and can be edited: hide its parts or move them up and down
+- Home has a calendar for the week and suggestions based on what you watched or read last
+- On tablets Home has two columns
+- A widget for your home screen to go on with the last episode or chapter, in two sizes
+- Covers move into the page they open
+- Tap a genre on a title page to see the most popular titles of it
+- One Downloads entry in More, with what is left in the queue
+- The same bold title on every page
+- The message after an update is gone
+
 ## 0.21.10.0
 
 - Browse, Extensions, Migrate and Downloads have two cards to change between anime and manga

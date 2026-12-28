@@ -258,6 +258,7 @@ dependencies {
     implementation(libs.androidx.recyclerView)
     implementation(libs.androidx.viewPager)
     implementation(libs.androidx.window)
+    implementation(libs.androidx.glance.appWidget)
     implementation(libs.androidx.profileInstaller)
     implementation(aniyomilibs.mediasession)
 

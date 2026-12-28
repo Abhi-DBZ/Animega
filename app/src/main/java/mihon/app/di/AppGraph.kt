@@ -106,6 +106,7 @@ import eu.kanade.tachiyomi.network.JavaScriptEngine
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
 import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegateImpl
+import eu.kanade.tachiyomi.ui.home.GetContinueEntries
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.player.PlayerActivity
 import eu.kanade.tachiyomi.ui.player.cast.direct.DirectCastController
@@ -293,6 +294,7 @@ interface AppGraph : ViewModelGraph {
     val updatesPreferences: UpdatesPreferences
 
     val airingReminders: AiringReminders
+    val getContinueEntries: GetContinueEntries
     val libraryJobProgress: LibraryJobProgress
     val sourcePreferences: SourcePreferences
     val trackPreferences: TrackPreferences
