@@ -64,7 +64,7 @@ fun AnimeMigrationConfigScreen(animeIds: Collection<Long>) {
 
     val used = remember(state) {
         val sources = state.sources.associateBy { it.id }
-        state.includedSourceIds.mapNotNull { sources[it]?.toOption(context) }
+        state.includedSourceIds.distinct().mapNotNull { sources[it]?.toOption(context) }
     }
     val unused = remember(state) {
         state.sources.filter { it.id !in state.includedSourceIds }.map { it.toOption(context) }
