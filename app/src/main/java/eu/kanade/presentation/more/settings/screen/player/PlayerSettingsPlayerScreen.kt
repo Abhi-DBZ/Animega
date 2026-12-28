@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.ui.player.MX_PLAYER
 import eu.kanade.tachiyomi.ui.player.MX_PLAYER_FREE
 import eu.kanade.tachiyomi.ui.player.MX_PLAYER_PRO
 import eu.kanade.tachiyomi.ui.player.NEXT_PLAYER
+import eu.kanade.tachiyomi.ui.player.PlayerLook
 import eu.kanade.tachiyomi.ui.player.PlayerOrientation
 import eu.kanade.tachiyomi.ui.player.VLC_PLAYER
 import eu.kanade.tachiyomi.ui.player.WEB_VIDEO_CASTER
@@ -90,6 +91,11 @@ data object PlayerSettingsPlayerScreen : SearchableSettings {
         val localHttpServerHolder = remember { appGraph.localHttpServerHolder }
 
         return listOfNotNull(
+            Preference.PreferenceItem.ListPreference(
+                preference = playerPreferences.playerLook(),
+                entries = PlayerLook.entries.associateWith { stringResource(it.titleRes) }.toPersistentMap(),
+                title = stringResource(TLMR.strings.pref_player_look),
+            ),
             Preference.PreferenceItem.ListPreference(
                 preference = playerPreferences.progressPreference(),
                 entries = persistentMapOf(

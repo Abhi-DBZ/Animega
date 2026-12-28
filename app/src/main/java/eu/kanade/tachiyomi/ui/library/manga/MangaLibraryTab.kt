@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +35,7 @@ import eu.kanade.presentation.components.SwipeableSnackbar
 import eu.kanade.presentation.entries.components.LibraryBottomActionMenu
 import eu.kanade.presentation.library.DeleteLibraryEntryDialog
 import eu.kanade.presentation.library.DeleteRemovedDownloadsDialog
+import eu.kanade.presentation.library.components.LibraryActionBar
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.NothingDueSnackbarEffect
 import eu.kanade.presentation.library.manga.MangaLibraryContent
@@ -151,7 +153,6 @@ fun MangaLibraryTab() {
             )
             val tabVisible = state.showCategoryTabs && state.categories.size > 1
             LibraryToolbar(
-                hasActiveFilters = state.hasActiveFilters,
                 selectedCount = state.selection.size,
                 title = title,
                 onClickUnselectAll = viewModel::clearSelection,
@@ -160,56 +161,6 @@ fun MangaLibraryTab() {
                     viewModel.invertSelection(
                         viewModel.activeCategoryIndex,
                     )
-                },
-                onClickFilter = viewModel::showSettingsDialog,
-                onClickReshuffle = if (state.isRandomSortActive(viewModel.activeCategoryIndex)) {
-                    viewModel::reshuffle
-                } else {
-                    null
-                },
-                categoryName = state.categories.takeIf { it.size > 1 }
-                    ?.getOrNull(viewModel.activeCategoryIndex)
-                    ?.visualName,
-                onClickRefresh = {
-                    onClickRefresh(
-                        state.categories[viewModel.activeCategoryIndex],
-                    )
-                },
-                onClickGlobalUpdate = { onClickRefresh(null) },
-                // Only offered while plain updates skip the entries not predicted to release today
-                onClickCheckEveryEntry = if (
-                    ENTRY_OUTSIDE_RELEASE_PERIOD in updateRestrictions && !manualUpdateChecksEverything
-                ) {
-                    { startUpdate(null, checkEveryEntry = true) }
-                } else {
-                    null
-                },
-                onClickOpenRandomEntry = {
-                    scope.launch {
-                        val randomItem = viewModel.getRandomLibraryItemForCurrentCategory()
-                        if (randomItem != null) {
-                            navigator.push(MangaRoute(randomItem.libraryManga.manga.id))
-                        } else {
-                            snackbarHostState.showSnackbar(
-                                context.stringResource(MR.strings.information_no_entries_found),
-                            )
-                        }
-                    }
-                },
-                onClickSyncNow = if (context.appGraph.syncPreferences.isSyncEnabled()) {
-                    {
-                        if (!SyncDataJob.isRunning(context)) {
-                            SyncDataJob.startNow(context)
-                        } else {
-                            context.toast(TLMR.strings.sync_in_progress)
-                        }
-                    }
-                } else {
-                    null
-                },
-                onClickReindexDownloads = {
-                    context.appGraph.mangaDownloadCache.invalidateCache()
-                    context.toast(MR.strings.download_cache_invalidated)
                 },
                 searchQuery = state.searchQuery,
                 onSearchQueryChange = viewModel::search,
@@ -246,6 +197,65 @@ fun MangaLibraryTab() {
                 isManga = true,
             )
         },
+        floatingActionButton = {
+            if (!state.isLoading && !state.selectionMode) {
+                LibraryActionBar(
+                    hasActiveFilters = state.hasActiveFilters,
+                    onClickSearch = { viewModel.search("") }.takeIf { state.searchQuery == null },
+                    onClickFilter = viewModel::showSettingsDialog,
+                    onClickReshuffle = if (state.isRandomSortActive(viewModel.activeCategoryIndex)) {
+                        viewModel::reshuffle
+                    } else {
+                        null
+                    },
+                    categoryName = state.categories.takeIf { it.size > 1 }
+                        ?.getOrNull(viewModel.activeCategoryIndex)
+                        ?.visualName,
+                    onClickRefresh = {
+                        onClickRefresh(
+                            state.categories[viewModel.activeCategoryIndex],
+                        )
+                    },
+                    onClickGlobalUpdate = { onClickRefresh(null) },
+                    // Only offered while plain updates skip the entries not predicted to release today
+                    onClickCheckEveryEntry = if (
+                        ENTRY_OUTSIDE_RELEASE_PERIOD in updateRestrictions && !manualUpdateChecksEverything
+                    ) {
+                        { startUpdate(null, checkEveryEntry = true) }
+                    } else {
+                        null
+                    },
+                    onClickOpenRandomEntry = {
+                        scope.launch {
+                            val randomItem = viewModel.getRandomLibraryItemForCurrentCategory()
+                            if (randomItem != null) {
+                                navigator.push(MangaRoute(randomItem.libraryManga.manga.id))
+                            } else {
+                                snackbarHostState.showSnackbar(
+                                    context.stringResource(MR.strings.information_no_entries_found),
+                                )
+                            }
+                        }
+                    },
+                    onClickSyncNow = if (context.appGraph.syncPreferences.isSyncEnabled()) {
+                        {
+                            if (!SyncDataJob.isRunning(context)) {
+                                SyncDataJob.startNow(context)
+                            } else {
+                                context.toast(TLMR.strings.sync_in_progress)
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                    onClickReindexDownloads = {
+                        context.appGraph.mangaDownloadCache.invalidateCache()
+                        context.toast(MR.strings.download_cache_invalidated)
+                    },
+                )
+            }
+        },
+        floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = {
             AppSnackbarHost(hostState = snackbarHostState, modifier = Modifier.padding(horizontal = 8.dp)) {
                 SwipeableSnackbar(it)

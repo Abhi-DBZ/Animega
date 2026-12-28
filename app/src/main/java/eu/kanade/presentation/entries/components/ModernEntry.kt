@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -42,6 +43,8 @@ import coil3.request.crossfade
 import eu.kanade.tachiyomi.data.coil.useBackground
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
+
+private val TopShadeHeight = 140.dp
 
 /**
  * The artwork behind the title, fading into the page.
@@ -75,6 +78,18 @@ fun EntryArtwork(
                     0.55f to pageColor.copy(alpha = 0.75f),
                     1f to pageColor,
                 ),
+            )
+            // Bright artwork would hide the clock and the buttons at the top otherwise
+            val shadeHeight = TopShadeHeight.toPx()
+            drawRect(
+                brush = Brush.verticalGradient(
+                    0f to pageColor.copy(alpha = 0.85f),
+                    0.55f to pageColor.copy(alpha = 0.55f),
+                    1f to pageColor.copy(alpha = 0f),
+                    startY = 0f,
+                    endY = shadeHeight,
+                ),
+                size = Size(size.width, shadeHeight.coerceAtMost(size.height)),
             )
         },
     )

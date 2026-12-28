@@ -1,14 +1,24 @@
 package eu.kanade.presentation.library.manga
 
 import android.content.res.Configuration
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.ViewList
+import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.GridOn
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,13 +27,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import eu.kanade.presentation.components.TabbedDialog
-import eu.kanade.presentation.components.TabbedDialogPaddings
+import eu.kanade.presentation.library.components.LibraryChips
+import eu.kanade.presentation.library.components.LibraryFilterRow
+import eu.kanade.presentation.library.components.LibraryGroupRow
+import eu.kanade.presentation.library.components.LibraryModeTile
+import eu.kanade.presentation.library.components.LibrarySettingsPage
+import eu.kanade.presentation.library.components.LibrarySettingsSheet
+import eu.kanade.presentation.library.components.LibrarySortRow
+import eu.kanade.presentation.library.components.LibraryToggleChip
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.library.manga.MangaLibrarySettingsViewModel
 import eu.kanade.tachiyomi.util.system.isReleaseBuildType
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.ArrowDownward
+import mihon.icons.materialsymbols.rounded.ArrowUpward
 import mihon.icons.materialsymbols.rounded.Refresh
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.category.model.Category
@@ -35,19 +54,12 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
-import tachiyomi.presentation.core.components.BaseSortItem
-import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.HeadingItem
-import tachiyomi.presentation.core.components.IconItem
-import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
-import tachiyomi.presentation.core.components.SortItem
-import tachiyomi.presentation.core.components.TriStateItem
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
-@Suppress("MagicNumber")
 fun MangaLibrarySettingsDialog(
     onDismissRequest: () -> Unit,
     viewModel: MangaLibrarySettingsViewModel,
@@ -56,57 +68,47 @@ fun MangaLibrarySettingsDialog(
     hasCategories: Boolean,
     // SY <--
 ) {
-    TabbedDialog(
+    val trackers by viewModel.trackersFlow.collectAsState()
+    LibrarySettingsSheet(
         onDismissRequest = onDismissRequest,
-        tabTitles = listOf(
-            stringResource(MR.strings.action_filter),
-            stringResource(MR.strings.action_sort),
-            stringResource(MR.strings.action_display),
-            // SY -->
-            stringResource(TLMR.strings.group),
-            // SY <--
-        ),
+        onResetFilters = {
+            val preferences = viewModel.libraryPreferences
+            val filters = listOf(
+                preferences.filterDownloadedManga,
+                preferences.filterUnread,
+                preferences.filterStarted,
+                preferences.filterBookmarked,
+                preferences.filterCompleted,
+                preferences.filterIntervalCustom,
+            ) + trackers.map { preferences.filterTrackedManga(it.id.toInt()) }
+            filters.forEach { it.delete() }
+        },
     ) { page ->
-        Column(
-            modifier = Modifier
-                .padding(vertical = TabbedDialogPaddings.Vertical)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            when (page) {
-                0 -> FilterPage(
-                    viewModel = viewModel,
-                )
+        when (page) {
+            LibrarySettingsPage.Filter -> FilterPage(viewModel = viewModel)
 
-                1 -> SortPage(
-                    category = category,
-                    viewModel = viewModel,
-                )
+            LibrarySettingsPage.Sort -> SortPage(category = category, viewModel = viewModel)
 
-                2 -> DisplayPage(
-                    viewModel = viewModel,
-                )
+            LibrarySettingsPage.Display -> DisplayPage(viewModel = viewModel)
 
-                // SY -->
-                3 -> GroupPage(
-                    viewModel = viewModel,
-                    hasCategories = hasCategories,
-                )
-                // SY <--
-            }
+            // SY -->
+            LibrarySettingsPage.Group -> GroupPage(viewModel = viewModel, hasCategories = hasCategories)
+            // SY <--
         }
     }
 }
 
 @Composable
-private fun ColumnScope.FilterPage(
+private fun FilterPage(
     viewModel: MangaLibrarySettingsViewModel,
 ) {
     val filterDownloaded by viewModel.libraryPreferences.filterDownloadedManga.collectAsState()
     val downloadedOnly by viewModel.preferences.downloadedOnly.collectAsState()
     val autoUpdateMangaRestrictions by viewModel.libraryPreferences.autoUpdateMangaRestrictions.collectAsState()
 
-    TriStateItem(
+    LibraryFilterRow(
         label = stringResource(MR.strings.label_downloaded),
+        icon = Icons.Outlined.Download,
         state = if (downloadedOnly) {
             TriState.ENABLED_IS
         } else {
@@ -116,26 +118,30 @@ private fun ColumnScope.FilterPage(
         onClick = { viewModel.toggleFilter(LibraryPreferences::filterDownloadedManga) },
     )
     val filterUnread by viewModel.libraryPreferences.filterUnread.collectAsState()
-    TriStateItem(
+    LibraryFilterRow(
         label = stringResource(MR.strings.action_filter_unread),
+        icon = Icons.Outlined.VisibilityOff,
         state = filterUnread,
         onClick = { viewModel.toggleFilter { it.filterUnread } },
     )
     val filterStarted by viewModel.libraryPreferences.filterStarted.collectAsState()
-    TriStateItem(
+    LibraryFilterRow(
         label = stringResource(MR.strings.label_started),
+        icon = Icons.AutoMirrored.Outlined.MenuBook,
         state = filterStarted,
         onClick = { viewModel.toggleFilter(LibraryPreferences::filterStarted) },
     )
     val filterBookmarked by viewModel.libraryPreferences.filterBookmarked.collectAsState()
-    TriStateItem(
+    LibraryFilterRow(
         label = stringResource(MR.strings.action_filter_bookmarked),
+        icon = Icons.Outlined.Bookmarks,
         state = filterBookmarked,
         onClick = { viewModel.toggleFilter(LibraryPreferences::filterBookmarked) },
     )
     val filterCompleted by viewModel.libraryPreferences.filterCompleted.collectAsState()
-    TriStateItem(
+    LibraryFilterRow(
         label = stringResource(MR.strings.completed),
+        icon = Icons.Outlined.CheckCircle,
         state = filterCompleted,
         onClick = { viewModel.toggleFilter(LibraryPreferences::filterCompleted) },
     )
@@ -143,8 +149,9 @@ private fun ColumnScope.FilterPage(
     // TODO: re-enable when custom intervals are ready for stable
     if ((!isReleaseBuildType) && LibraryPreferences.ENTRY_OUTSIDE_RELEASE_PERIOD in autoUpdateMangaRestrictions) {
         val filterIntervalCustom by viewModel.libraryPreferences.filterIntervalCustom.collectAsState()
-        TriStateItem(
+        LibraryFilterRow(
             label = stringResource(MR.strings.action_filter_interval_custom),
+            icon = Icons.Outlined.Schedule,
             state = filterIntervalCustom,
             onClick = { viewModel.toggleFilter { it.filterIntervalCustom } },
         )
@@ -161,8 +168,9 @@ private fun ColumnScope.FilterPage(
             val filterTracker by viewModel.libraryPreferences.filterTrackedManga(
                 service.id.toInt(),
             ).collectAsState()
-            TriStateItem(
+            LibraryFilterRow(
                 label = stringResource(MR.strings.action_filter_tracked),
+                icon = Icons.Outlined.Sync,
                 state = filterTracker,
                 onClick = { viewModel.toggleTracker(service.id.toInt()) },
             )
@@ -174,8 +182,9 @@ private fun ColumnScope.FilterPage(
                 val filterTracker by viewModel.libraryPreferences.filterTrackedManga(
                     service.id.toInt(),
                 ).collectAsState()
-                TriStateItem(
+                LibraryFilterRow(
                     label = service.name,
+                    icon = Icons.Outlined.Sync,
                     state = filterTracker,
                     onClick = { viewModel.toggleTracker(service.id.toInt()) },
                 )
@@ -185,7 +194,7 @@ private fun ColumnScope.FilterPage(
 }
 
 @Composable
-private fun ColumnScope.SortPage(
+private fun SortPage(
     category: Category?,
     viewModel: MangaLibrarySettingsViewModel,
 ) {
@@ -203,6 +212,11 @@ private fun ColumnScope.SortPage(
         globalSortMode.isAscending
     }.not()
     // SY <--
+    val directionIcon = if (sortDescending) {
+        MaterialSymbols.Rounded.ArrowDownward
+    } else {
+        MaterialSymbols.Rounded.ArrowUpward
+    }
 
     val options = remember(trackers.isEmpty()) {
         val trackerMeanPair = if (trackers.isNotEmpty()) {
@@ -226,7 +240,7 @@ private fun ColumnScope.SortPage(
 
     options.map { (titleRes, mode) ->
         if (mode == MangaLibrarySort.Type.Random) {
-            BaseSortItem(
+            LibrarySortRow(
                 label = stringResource(titleRes),
                 icon = MaterialSymbols.Rounded.Refresh
                     .takeIf { sortingMode == MangaLibrarySort.Type.Random },
@@ -236,9 +250,9 @@ private fun ColumnScope.SortPage(
             )
             return@map
         }
-        SortItem(
+        LibrarySortRow(
             label = stringResource(titleRes),
-            sortDescending = sortDescending.takeIf { sortingMode == mode },
+            icon = directionIcon.takeIf { sortingMode == mode },
             onClick = {
                 val isTogglingDirection = sortingMode == mode
                 val direction = when {
@@ -261,23 +275,29 @@ private fun ColumnScope.SortPage(
 }
 
 private val displayModes = listOf(
-    MR.strings.action_display_grid to LibraryDisplayMode.CompactGrid,
-    MR.strings.action_display_comfortable_grid to LibraryDisplayMode.ComfortableGrid,
-    MR.strings.action_display_cover_only_grid to LibraryDisplayMode.CoverOnlyGrid,
-    MR.strings.action_display_list to LibraryDisplayMode.List,
+    Triple(MR.strings.action_display_grid, LibraryDisplayMode.CompactGrid, Icons.Outlined.GridOn),
+    Triple(MR.strings.action_display_comfortable_grid, LibraryDisplayMode.ComfortableGrid, Icons.Outlined.GridView),
+    Triple(MR.strings.action_display_cover_only_grid, LibraryDisplayMode.CoverOnlyGrid, Icons.Outlined.Image),
+    Triple(MR.strings.action_display_list, LibraryDisplayMode.List, Icons.AutoMirrored.Outlined.ViewList),
 )
 
 @Composable
-private fun ColumnScope.DisplayPage(
+private fun DisplayPage(
     viewModel: MangaLibrarySettingsViewModel,
 ) {
     val displayMode by viewModel.libraryPreferences.displayMode.collectAsState()
-    SettingsChipRow(MR.strings.action_display_mode) {
-        displayModes.map { (titleRes, mode) ->
-            FilterChip(
-                selected = displayMode == mode,
+    Row(
+        modifier = Modifier
+            .padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        displayModes.forEach { (titleRes, mode, icon) ->
+            LibraryModeTile(
+                label = stringResource(titleRes),
+                icon = icon,
+                isSelected = displayMode == mode,
                 onClick = { viewModel.setDisplayMode(mode) },
-                label = { Text(stringResource(titleRes)) },
             )
         }
     }
@@ -320,37 +340,53 @@ private fun ColumnScope.DisplayPage(
         )
     }
 
+    if (displayMode != LibraryDisplayMode.CoverOnlyGrid) {
+        val titleSizePreference = viewModel.libraryPreferences.titleTextSize
+        val titleSize by titleSizePreference.collectAsState()
+        SliderItem(
+            value = titleSize,
+            valueRange = 10..20,
+            label = stringResource(TLMR.strings.library_title_size),
+            onChange = titleSizePreference::set,
+            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        )
+    }
+
     HeadingItem(MR.strings.overlay_header)
-    CheckboxItem(
-        label = stringResource(MR.strings.action_display_download_badge),
-        pref = viewModel.libraryPreferences.downloadBadge,
-    )
-    CheckboxItem(
-        label = stringResource(MR.strings.action_display_unread_badge),
-        pref = viewModel.libraryPreferences.unreadBadge,
-    )
-    CheckboxItem(
-        label = stringResource(MR.strings.action_display_local_badge),
-        pref = viewModel.libraryPreferences.localBadge,
-    )
-    CheckboxItem(
-        label = stringResource(MR.strings.action_display_language_badge),
-        pref = viewModel.libraryPreferences.languageBadge,
-    )
-    CheckboxItem(
-        label = stringResource(AYMR.strings.action_display_show_continue_reading_button),
-        pref = viewModel.libraryPreferences.showContinueReadingButton,
-    )
+    LibraryChips {
+        LibraryToggleChip(
+            label = stringResource(MR.strings.action_display_download_badge),
+            pref = viewModel.libraryPreferences.downloadBadge,
+        )
+        LibraryToggleChip(
+            label = stringResource(MR.strings.action_display_unread_badge),
+            pref = viewModel.libraryPreferences.unreadBadge,
+        )
+        LibraryToggleChip(
+            label = stringResource(MR.strings.action_display_local_badge),
+            pref = viewModel.libraryPreferences.localBadge,
+        )
+        LibraryToggleChip(
+            label = stringResource(MR.strings.action_display_language_badge),
+            pref = viewModel.libraryPreferences.languageBadge,
+        )
+        LibraryToggleChip(
+            label = stringResource(AYMR.strings.action_display_show_continue_reading_button),
+            pref = viewModel.libraryPreferences.showContinueReadingButton,
+        )
+    }
 
     HeadingItem(MR.strings.tabs_header)
-    CheckboxItem(
-        label = stringResource(MR.strings.action_display_show_tabs),
-        pref = viewModel.libraryPreferences.categoryTabs,
-    )
-    CheckboxItem(
-        label = stringResource(MR.strings.action_display_show_number_of_items),
-        pref = viewModel.libraryPreferences.categoryNumberOfItems,
-    )
+    LibraryChips {
+        LibraryToggleChip(
+            label = stringResource(MR.strings.action_display_show_tabs),
+            pref = viewModel.libraryPreferences.categoryTabs,
+        )
+        LibraryToggleChip(
+            label = stringResource(MR.strings.action_display_show_number_of_items),
+            pref = viewModel.libraryPreferences.categoryNumberOfItems,
+        )
+    }
 }
 
 data class GroupMode(
@@ -371,7 +407,7 @@ private fun groupTypeDrawableRes(type: Int): Int {
 }
 
 @Composable
-private fun ColumnScope.GroupPage(
+private fun GroupPage(
     viewModel: MangaLibrarySettingsViewModel,
     hasCategories: Boolean,
 ) {
@@ -399,10 +435,10 @@ private fun ColumnScope.GroupPage(
     }
 
     groups.fastForEach {
-        IconItem(
+        LibraryGroupRow(
             label = stringResource(it.nameRes),
             icon = painterResource(it.drawableRes),
-            selected = it.int == viewModel.grouping,
+            isSelected = it.int == viewModel.grouping,
             onClick = {
                 viewModel.setGrouping(it.int)
             },

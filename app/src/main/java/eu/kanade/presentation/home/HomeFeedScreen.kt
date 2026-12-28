@@ -66,6 +66,7 @@ import eu.kanade.presentation.more.profile.ProfileAvatar
 import eu.kanade.presentation.more.profile.rememberAniListAccount
 import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
 import eu.kanade.presentation.more.settings.screen.openSettings
+import eu.kanade.presentation.more.settings.widget.MenuItemWidget
 import eu.kanade.tachiyomi.data.home.AniListMedia
 import eu.kanade.tachiyomi.ui.home.ContinueEntry
 import eu.kanade.tachiyomi.ui.home.HomeFeedScreenModel
@@ -163,7 +164,28 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
         )
     }
 
-    fun LazyListScope.homeSection(section: HomeSection, content: State) {
+    // Rows below each other form a group
+    fun LazyListScope.menuSection(section: HomeSection, shown: List<HomeSection>, onClick: () -> Unit) {
+        val index = shown.indexOf(section)
+        val isFirst = shown.getOrNull(index - 1) !in MenuSections
+        item(key = section.name) {
+            val isUpdates = section == HomeSection.LibraryUpdates
+            MenuItemWidget(
+                title = stringResource(section.titleRes),
+                subtitle = stringResource(
+                    if (isUpdates) TLMR.strings.library_updates_summary else TLMR.strings.home_history_summary,
+                ),
+                icon = section.icon,
+                badgeCount = if (isUpdates) newUpdatesCount() else 0,
+                isFirst = isFirst,
+                isLast = shown.getOrNull(index + 1) !in MenuSections,
+                onClick = onClick,
+                modifier = Modifier.padding(top = if (isFirst) 20.dp else 0.dp),
+            )
+        }
+    }
+
+    fun LazyListScope.homeSection(section: HomeSection, shown: List<HomeSection>, content: State) {
         val openUpdates: () -> Unit = { resultEventBus.sendResult<TabEvent>(TabEvent.Updates) }
         when (section) {
             HomeSection.KeepGoing -> rowSection(section, content.otherEntries) { items ->
@@ -190,6 +212,12 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
                         it.toPoster(HistoryMedia.Manga) { openTitle(HistoryMedia.Manga, it.titleId) }
                     },
                 )
+            }
+
+            HomeSection.LibraryUpdates -> menuSection(section, shown, openUpdates)
+
+            HomeSection.History -> menuSection(section, shown) {
+                resultEventBus.sendResult<TabEvent>(TabEvent.History)
             }
 
             HomeSection.TrendingAnime -> if (content.charts.data == null && content.charts.isLoading) {
@@ -320,12 +348,12 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
                                     )
                                 }
                             }
-                            main.forEach { homeSection(it, content) }
+                            main.forEach { homeSection(it, main, content) }
                             if (side.isEmpty()) editButton(onClick = { isEditing = true })
                         }
                         if (side.isNotEmpty()) {
                             SideColumn(listState = sideListState) {
-                                side.forEach { homeSection(it, content) }
+                                side.forEach { homeSection(it, side, content) }
                                 editButton(onClick = { isEditing = true })
                             }
                         }
@@ -361,6 +389,9 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
 
 /** On a tablet these are next to the rest, where they need less scrolling to. */
 private val SideSections = setOf(HomeSection.Calendar, HomeSection.NewEpisodes, HomeSection.TrendingManga)
+
+/** These are a single row that opens a page. */
+private val MenuSections = setOf(HomeSection.LibraryUpdates, HomeSection.History)
 
 private const val MAIN_WEIGHT = 1.25f
 

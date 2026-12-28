@@ -6,9 +6,14 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import mihon.app.di.appGraph
 import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
+import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -26,6 +31,14 @@ internal fun LazyLibraryGrid(
         horizontalArrangement = Arrangement.spacedBy(CommonEntryItemDefaults.GridHorizontalSpacer),
         content = content,
     )
+}
+
+/** The size the user chose for the titles, in sp. */
+@Composable
+internal fun libraryTitleSize(): Int {
+    val context = LocalContext.current
+    val size by remember(context) { context.appGraph.libraryPreferences.titleTextSize }.collectAsState()
+    return size
 }
 
 fun LazyGridScope.globalSearchItem(

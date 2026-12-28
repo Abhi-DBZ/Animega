@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.21.14.0
+
+- The player has four looks: floating bars, one panel, clean with a wave, and classic. You find them in the player settings
+- Search all settings with the round button next to your profile in More
+- "Library updates" shows new episodes and chapters, and "App update" checks for a new version
+- The library has its search, menu and filter floating at the bottom, where your thumb reaches them
+- New filter, sort, display and group page for the library, with a size for the text of titles
+- New look for editing Home: drag its parts to change their order
+- Library updates and History can be shown on Home. They are off until you turn them on
+- New look for Network stream
+- The buttons at the top of a title page stay readable on bright covers
+
 ## 0.21.13.0
 
 - The covers of a source fill the whole page, with the name, Popular and Latest floating at the top

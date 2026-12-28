@@ -915,4 +915,19 @@
     <string name="migration_sources_unused">उपयोग में नहीं</string>
     <string name="filter_any">कोई भी</string>
     <string name="filter_show_results">नतीजे दिखाएँ</string>
+    <string name="library_updates">लाइब्रेरी अपडेट</string>
+    <string name="library_updates_summary">नए एपिसोड और अध्याय</string>
+    <string name="app_update">ऐप अपडेट</string>
+    <string name="app_update_check">जाँचें</string>
+    <string name="home_history_summary">जो आपने देखा और पढ़ा</string>
+    <string name="home_edit_drag">क्रम बदलने के लिए खींचें</string>
+    <string name="library_title_size">शीर्षक के टेक्स्ट का आकार</string>
+    <string name="filter_only">केवल</string>
+    <string name="filter_without">बिना</string>
+    <string name="network_stream_video">वीडियो</string>
+    <string name="pref_player_look">प्लेयर का रूप</string>
+    <string name="player_look_classic">क्लासिक</string>
+    <string name="player_look_floating">तैरती पट्टियाँ</string>
+    <string name="player_look_panel">एक पैनल</string>
+    <string name="player_look_wave">लहर के साथ सादा</string>
 </resources>

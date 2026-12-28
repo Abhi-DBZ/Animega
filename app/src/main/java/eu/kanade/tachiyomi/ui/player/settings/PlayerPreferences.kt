@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.player.settings
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.ui.player.PlayerLook
 import eu.kanade.tachiyomi.ui.player.PlayerOrientation
 import eu.kanade.tachiyomi.ui.player.VideoAspect
 import eu.kanade.tachiyomi.ui.player.cast.CastBackend
@@ -37,6 +38,7 @@ class PlayerPreferences(
 
     // Controls
 
+    fun playerLook() = preferenceStore.getEnum("pref_player_look", PlayerLook.Floating)
     fun allowGestures() = preferenceStore.getBoolean("pref_allow_gestures_in_panels", false)
     fun showLoadingCircle() = preferenceStore.getBoolean("pref_show_loading", true)
     fun showCurrentChapter() = preferenceStore.getBoolean("pref_show_current_chapter", true)

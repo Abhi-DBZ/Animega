@@ -12,6 +12,7 @@ import eu.kanade.presentation.library.components.LanguageBadge
 import eu.kanade.presentation.library.components.LazyLibraryGrid
 import eu.kanade.presentation.library.components.UnviewedBadge
 import eu.kanade.presentation.library.components.globalSearchItem
+import eu.kanade.presentation.library.components.libraryTitleSize
 import eu.kanade.tachiyomi.ui.library.manga.MangaLibraryItem
 import tachiyomi.domain.entries.manga.model.MangaCover
 import tachiyomi.domain.library.manga.LibraryManga
@@ -28,6 +29,7 @@ internal fun MangaLibraryComfortableGrid(
     searchQuery: String?,
     onGlobalSearchClicked: () -> Unit,
 ) {
+    val titleSize = libraryTitleSize()
     LazyLibraryGrid(
         modifier = Modifier.fillMaxSize(),
         columns = columns,
@@ -43,6 +45,7 @@ internal fun MangaLibraryComfortableGrid(
             EntryComfortableGridItem(
                 isSelected = selection.fastAny { it.id == libraryItem.libraryManga.id },
                 title = manga.title,
+                titleSize = titleSize,
                 coverPlace = "library${libraryItem.libraryManga.category}",
                 coverData = MangaCover(
                     mangaId = manga.id,

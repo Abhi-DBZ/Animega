@@ -74,6 +74,10 @@ fun TopRightPlayerControls(
     isSendingToCast: Boolean,
 
     modifier: Modifier = Modifier,
+    // Whether subtitles, audio and quality are here, and not somewhere else
+    showTracks: Boolean = true,
+    // In front of the last button
+    extraButtons: @Composable () -> Unit = {},
 ) {
     Row(
         modifier,
@@ -114,19 +118,21 @@ fun TopRightPlayerControls(
                 )
             }
         }
-        ControlsButton(
-            icon = Icons.Default.Subtitles,
-            onClick = onSubtitlesClick,
-            onLongClick = onSubtitlesLongClick,
-            horizontalSpacing = MaterialTheme.padding.mediumSmall,
-        )
-        ControlsButton(
-            icon = Icons.Default.Audiotrack,
-            onClick = onAudioClick,
-            onLongClick = onAudioLongClick,
-            horizontalSpacing = MaterialTheme.padding.mediumSmall,
-        )
-        if (isEpisodeOnline == true) {
+        if (showTracks) {
+            ControlsButton(
+                icon = Icons.Default.Subtitles,
+                onClick = onSubtitlesClick,
+                onLongClick = onSubtitlesLongClick,
+                horizontalSpacing = MaterialTheme.padding.mediumSmall,
+            )
+            ControlsButton(
+                icon = Icons.Default.Audiotrack,
+                onClick = onAudioClick,
+                onLongClick = onAudioLongClick,
+                horizontalSpacing = MaterialTheme.padding.mediumSmall,
+            )
+        }
+        if (showTracks && isEpisodeOnline == true) {
             ControlsButton(
                 icon = Icons.Default.HighQuality,
                 onClick = onQualityClick,
@@ -134,6 +140,7 @@ fun TopRightPlayerControls(
                 horizontalSpacing = MaterialTheme.padding.mediumSmall,
             )
         }
+        extraButtons()
         ControlsButton(
             icon = Icons.Default.MoreVert,
             onClick = onMoreClick,

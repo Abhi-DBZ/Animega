@@ -1181,4 +1181,19 @@
     <string name="migration_sources_unused">Not used</string>
     <string name="filter_any">Any</string>
     <string name="filter_show_results">Show results</string>
+    <string name="library_updates">Library updates</string>
+    <string name="library_updates_summary">New episodes and chapters</string>
+    <string name="app_update">App update</string>
+    <string name="app_update_check">Check</string>
+    <string name="home_history_summary">What you watched and read</string>
+    <string name="home_edit_drag">Drag to change the order</string>
+    <string name="library_title_size">Title text size</string>
+    <string name="filter_only">Only</string>
+    <string name="filter_without">Without</string>
+    <string name="network_stream_video">Video</string>
+    <string name="pref_player_look">Player look</string>
+    <string name="player_look_classic">Classic</string>
+    <string name="player_look_floating">Floating bars</string>
+    <string name="player_look_panel">One panel</string>
+    <string name="player_look_wave">Clean with wave</string>
 </resources>

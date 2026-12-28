@@ -13,6 +13,7 @@ import eu.kanade.presentation.library.components.EntryListItem
 import eu.kanade.presentation.library.components.GlobalSearchItem
 import eu.kanade.presentation.library.components.LanguageBadge
 import eu.kanade.presentation.library.components.UnviewedBadge
+import eu.kanade.presentation.library.components.libraryTitleSize
 import eu.kanade.tachiyomi.ui.library.manga.MangaLibraryItem
 import tachiyomi.domain.entries.manga.model.MangaCover
 import tachiyomi.domain.library.manga.LibraryManga
@@ -32,6 +33,7 @@ internal fun MangaLibraryList(
     searchQuery: String?,
     onGlobalSearchClicked: () -> Unit,
 ) {
+    val titleSize = libraryTitleSize()
     FastScrollLazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding + PaddingValues(vertical = 8.dp),
@@ -54,6 +56,7 @@ internal fun MangaLibraryList(
             EntryListItem(
                 isSelected = selection.fastAny { it.id == libraryItem.libraryManga.id },
                 title = manga.title,
+                titleSize = titleSize,
                 coverPlace = "library${libraryItem.libraryManga.category}",
                 coverData = MangaCover(
                     mangaId = manga.id,

@@ -6,11 +6,14 @@ import org.junit.jupiter.api.Test
 class HomeSectionTest {
 
     @Test
-    fun `everything is shown in the default order until something is chosen`() {
+    fun `the default order and parts are used until something is chosen`() {
         val choices = parseHomeSections("")
 
         assertEquals(HomeSection.entries.toList(), choices.map { it.section })
-        assertEquals(true, choices.all { it.isShown })
+        assertEquals(
+            listOf(HomeSection.LibraryUpdates, HomeSection.History),
+            choices.filterNot { it.isShown }.map { it.section },
+        )
     }
 
     @Test
@@ -36,11 +39,16 @@ class HomeSectionTest {
                 HomeSection.KeepGoing,
                 HomeSection.NewEpisodes,
                 HomeSection.NewChapters,
+                HomeSection.LibraryUpdates,
+                HomeSection.History,
                 HomeSection.TrendingAnime,
             ),
             choices.map { it.section },
         )
-        assertEquals(listOf(HomeSection.Calendar), choices.filterNot { it.isShown }.map { it.section })
+        assertEquals(
+            listOf(HomeSection.Calendar, HomeSection.LibraryUpdates, HomeSection.History),
+            choices.filterNot { it.isShown }.map { it.section },
+        )
     }
 
     @Test

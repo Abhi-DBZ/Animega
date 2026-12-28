@@ -48,6 +48,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.domain.entries.anime.model.AnimeCover
 import tachiyomi.domain.entries.manga.model.MangaCover
+import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.BadgeGroup
 import tachiyomi.presentation.core.i18n.stringResource
@@ -87,6 +88,7 @@ private val GridItemShape = RoundedCornerShape(GridCoverCorner + GridItemPadding
  * Accepts null [title] for a cover-only view.
  *
  * @param coverPlace where the item is, if its cover should move into the page it opens.
+ * @param titleSize the size of the title in sp.
  */
 @Composable
 fun EntryCompactGridItem(
@@ -98,6 +100,7 @@ fun EntryCompactGridItem(
     onClickContinueViewing: (() -> Unit)? = null,
     coverAlpha: Float = 1f,
     coverPlace: String? = null,
+    titleSize: Int = LibraryPreferences.DEFAULT_TITLE_TEXT_SIZE,
     coverBadgeStart: @Composable (RowScope.() -> Unit)? = null,
     coverBadgeEnd: @Composable (RowScope.() -> Unit)? = null,
 ) {
@@ -124,6 +127,7 @@ fun EntryCompactGridItem(
                 if (title != null) {
                     CoverTextOverlay(
                         title = title,
+                        titleSize = titleSize,
                         onClickContinueViewing = onClickContinueViewing,
                     )
                 } else if (onClickContinueViewing != null) {
@@ -147,6 +151,7 @@ fun EntryCompactGridItem(
 @Composable
 private fun BoxScope.CoverTextOverlay(
     title: String,
+    titleSize: Int,
     onClickContinueViewing: (() -> Unit)? = null,
 ) {
     Box(
@@ -172,6 +177,7 @@ private fun BoxScope.CoverTextOverlay(
                 .weight(1f)
                 .padding(start = 12.dp, top = 8.dp, end = 8.dp, bottom = 12.dp),
             title = title,
+            titleSize = titleSize,
             style = MaterialTheme.typography.titleSmall.copy(
                 color = Color.White,
                 shadow = Shadow(
@@ -208,6 +214,7 @@ fun EntryComfortableGridItem(
     coverData: EntryCoverModel,
     coverAlpha: Float = 1f,
     coverPlace: String? = null,
+    titleSize: Int = LibraryPreferences.DEFAULT_TITLE_TEXT_SIZE,
     coverBadgeStart: (@Composable RowScope.() -> Unit)? = null,
     coverBadgeEnd: (@Composable RowScope.() -> Unit)? = null,
     onClickContinueViewing: (() -> Unit)? = null,
@@ -248,6 +255,7 @@ fun EntryComfortableGridItem(
             GridItemTitle(
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
                 title = title,
+                titleSize = titleSize,
                 style = MaterialTheme.typography.titleSmall,
                 minLines = 2,
                 maxLines = titleMaxLines,
@@ -299,6 +307,7 @@ private fun EntryGridCover(
 @Composable
 private fun GridItemTitle(
     title: String,
+    titleSize: Int,
     style: TextStyle,
     minLines: Int,
     modifier: Modifier = Modifier,
@@ -307,8 +316,8 @@ private fun GridItemTitle(
     Text(
         modifier = modifier,
         text = title,
-        fontSize = 14.sp,
-        lineHeight = 18.sp,
+        fontSize = titleSize.sp,
+        lineHeight = (titleSize + 4).sp,
         fontWeight = FontWeight.SemiBold,
         minLines = minLines,
         maxLines = maxLines,
@@ -367,6 +376,7 @@ fun EntryListItem(
     coverData: EntryCoverModel,
     coverAlpha: Float = 1f,
     coverPlace: String? = null,
+    titleSize: Int = LibraryPreferences.DEFAULT_TITLE_TEXT_SIZE,
     onLongClick: () -> Unit,
     onClick: () -> Unit,
     badge: @Composable (RowScope.() -> Unit),
@@ -409,6 +419,8 @@ fun EntryListItem(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .weight(1f),
+            // There is more room than in a grid
+            fontSize = (titleSize + 2).sp,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.bodyLarge,
         )

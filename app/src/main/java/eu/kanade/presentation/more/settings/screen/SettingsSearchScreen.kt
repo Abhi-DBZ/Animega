@@ -2,27 +2,30 @@ package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.paddingFromBaseline
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -30,22 +33,20 @@ import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
+import eu.kanade.presentation.components.RowText
 import eu.kanade.presentation.components.UpIcon
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAdvancedScreen
@@ -54,6 +55,8 @@ import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsDecoderS
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsGesturesScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsPlayerScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsSubtitleScreen
+import eu.kanade.presentation.more.settings.widget.PreferenceCard
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import mihon.core.navigation.LocalBackButtonVisibility
 import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -95,60 +98,19 @@ fun SettingsSearchScreen(isPlayer: Boolean = false) {
     val textFieldState = rememberTextFieldState()
     Scaffold(
         topBar = {
-            Column {
-                TopAppBar(
-                    navigationIcon = {
-                        if (LocalBackButtonVisibility.current) {
-                            IconButton(onClick = navigator::pop) {
-                                UpIcon()
-                            }
-                        }
-                    },
-                    title = {
-                        BasicTextField(
-                            state = textFieldState,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequester)
-                                .runOnEnterKeyPressed(action = focusManager::clearFocus),
-                            textStyle = MaterialTheme.typography.bodyLarge
-                                .copy(color = MaterialTheme.colorScheme.onSurface),
-                            lineLimits = TextFieldLineLimits.SingleLine,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            onKeyboardAction = { focusManager.clearFocus() },
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            decorator = {
-                                if (textFieldState.text.isEmpty()) {
-                                    Text(
-                                        text = stringResource(
-                                            resource = if (isPlayer) {
-                                                AYMR.strings.action_search_player_settings
-                                            } else {
-                                                MR.strings.action_search_settings
-                                            },
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                    )
-                                }
-                                it()
-                            },
-                        )
-                    },
-                    actions = {
-                        if (textFieldState.text.isNotEmpty()) {
-                            IconButton(onClick = { textFieldState.clearText() }) {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.Close,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    },
-                )
-                HorizontalDivider()
-            }
+            SearchField(
+                state = textFieldState,
+                placeholder = stringResource(
+                    if (isPlayer) AYMR.strings.action_search_player_settings else MR.strings.action_search_settings,
+                ),
+                onClose = if (LocalBackButtonVisibility.current) {
+                    { navigator.pop() }
+                } else {
+                    null
+                },
+                onSearch = focusManager::clearFocus,
+                modifier = Modifier.focusRequester(focusRequester),
+            )
         },
     ) { contentPadding ->
         SearchResult(
@@ -159,6 +121,68 @@ fun SettingsSearchScreen(isPlayer: Boolean = false) {
         ) { result ->
             SearchableSettings.highlightKey = result.highlightKey
             navigator.replace(result.route)
+        }
+    }
+}
+
+/** @param modifier for the text field itself. */
+@Composable
+private fun SearchField(
+    state: TextFieldState,
+    placeholder: String,
+    onClose: (() -> Unit)?,
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val textStyle = MaterialTheme.typography.bodyLarge
+    Surface(
+        modifier = Modifier
+            .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier
+                .heightIn(min = 52.dp)
+                .padding(start = if (onClose != null) 4.dp else 20.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onClose != null) {
+                IconButton(onClick = onClose) { UpIcon() }
+            }
+            BasicTextField(
+                state = state,
+                modifier = modifier
+                    .weight(1f)
+                    .runOnEnterKeyPressed(action = onSearch),
+                textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                onKeyboardAction = { onSearch() },
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                decorator = { field ->
+                    if (state.text.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = textStyle,
+                        )
+                    }
+                    field()
+                },
+            )
+            if (state.text.isNotEmpty()) {
+                IconButton(onClick = { state.clearText() }) {
+                    Icon(
+                        imageVector = MaterialSymbols.Rounded.Close,
+                        contentDescription = stringResource(MR.strings.action_reset),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }
@@ -175,7 +199,6 @@ private fun SearchResult(
     if (searchKey.isEmpty()) return
 
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
-    val context = LocalContext.current
 
     val index = if (isPlayer) getPlayerIndex() else getIndex() + getPlayerIndex()
     val result by produceState<List<SearchResultItem>?>(initialValue = null, searchKey) {
@@ -215,19 +238,17 @@ private fun SearchResult(
                             title = p.title,
                             breadcrumbs = getLocalizedBreadcrumb(
                                 nodes = buildList {
-                                    if (!isPlayer && settingsData.playerSettings) {
-                                        add(AYMR.strings.label_player_settings.getString(context))
-                                    }
                                     add(settingsData.title)
                                     if (categoryTitle != null) add(categoryTitle)
                                 },
                                 isLtr = isLtr,
                             ),
                             highlightKey = p.title,
+                            isPlayerSetting = settingsData.playerSettings,
                         )
                     }
             }
-            .take(10) // Just take top 10 result for quicker result
+            .take(MAX_RESULTS)
             .toList()
     }
 
@@ -247,32 +268,35 @@ private fun SearchResult(
                     modifier = modifier.fillMaxSize(),
                     state = listState,
                     contentPadding = contentPadding,
-                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    items(
-                        items = it,
-                        key = { i -> i.hashCode() },
-                    ) { item ->
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onItemClick(item) }
-                                .padding(horizontal = 24.dp, vertical = 14.dp),
-                        ) {
+                    it.groupBy(SearchResultItem::isPlayerSetting).forEach { (isPlayerSetting, items) ->
+                        item(key = "header-$isPlayerSetting") {
                             Text(
-                                text = item.title,
-                                overflow = TextOverflow.Ellipsis,
-                                maxLines = 1,
-                                fontWeight = FontWeight.Normal,
-                                style = MaterialTheme.typography.titleMedium,
+                                text = stringResource(
+                                    if (isPlayerSetting) {
+                                        AYMR.strings.label_player_settings
+                                    } else {
+                                        MR.strings.label_settings
+                                    },
+                                ),
+                                modifier = Modifier.padding(start = 24.dp, top = 12.dp, end = 24.dp, bottom = 8.dp),
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.titleSmall,
                             )
-                            Text(
-                                text = item.breadcrumbs,
-                                modifier = Modifier.paddingFromBaseline(top = 16.dp),
-                                maxLines = 1,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                        }
+                        itemsIndexed(items) { index, item ->
+                            PreferenceCard(
+                                shape = groupedRowShape(isFirst = index == 0, isLast = index == items.lastIndex),
+                            ) {
+                                RowText(
+                                    title = item.title,
+                                    subtitle = item.breadcrumbs,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onItemClick(item) }
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -307,10 +331,10 @@ private fun getPlayerIndex() = playerSettingScreens
 private fun getLocalizedBreadcrumb(nodes: List<String>, isLtr: Boolean): String {
     return if (isLtr) {
         // This locale reads left to right.
-        nodes.joinToString(" > ")
+        nodes.joinToString(" › ")
     } else {
         // This locale reads right to left.
-        nodes.reversed().joinToString(" < ")
+        nodes.reversed().joinToString(" ‹ ")
     }
 }
 
@@ -347,4 +371,7 @@ private data class SearchResultItem(
     val title: String,
     val breadcrumbs: String,
     val highlightKey: String,
+    val isPlayerSetting: Boolean,
 )
+
+private const val MAX_RESULTS = 30

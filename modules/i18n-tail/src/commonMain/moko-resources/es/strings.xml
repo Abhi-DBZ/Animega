@@ -1039,4 +1039,19 @@
     <string name="migration_sources_unused">Sin usar</string>
     <string name="filter_any">Cualquiera</string>
     <string name="filter_show_results">Ver resultados</string>
+    <string name="library_updates">Novedades de la biblioteca</string>
+    <string name="library_updates_summary">Episodios y capítulos nuevos</string>
+    <string name="app_update">Actualización de la app</string>
+    <string name="app_update_check">Comprobar</string>
+    <string name="home_history_summary">Lo que has visto y leído</string>
+    <string name="home_edit_drag">Arrastra para cambiar el orden</string>
+    <string name="library_title_size">Tamaño del texto de los títulos</string>
+    <string name="filter_only">Solo</string>
+    <string name="filter_without">Sin</string>
+    <string name="network_stream_video">Vídeo</string>
+    <string name="pref_player_look">Aspecto del reproductor</string>
+    <string name="player_look_classic">Clásico</string>
+    <string name="player_look_floating">Barras flotantes</string>
+    <string name="player_look_panel">Un panel</string>
+    <string name="player_look_wave">Limpio con onda</string>
 </resources>

@@ -95,7 +95,7 @@ internal fun MenuItemWidget(
 }
 
 @Composable
-private fun MenuItemArrow(selected: Boolean) {
+internal fun MenuItemArrow(selected: Boolean) {
     val colors = MaterialTheme.colorScheme
     Icon(
         imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,

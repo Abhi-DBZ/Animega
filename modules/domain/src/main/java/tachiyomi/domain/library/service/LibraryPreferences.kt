@@ -116,6 +116,9 @@ class LibraryPreferences(
     val showContinueReadingButton: Preference<Boolean> =
         preferenceStore.getBoolean("display_continue_reading_button", false)
 
+    /** The size of the titles in the library, in sp. */
+    val titleTextSize: Preference<Int> = preferenceStore.getInt("library_title_text_size", DEFAULT_TITLE_TEXT_SIZE)
+
     // Common Category
 
     val categoryTabs: Preference<Boolean> = preferenceStore.getBoolean("display_category_tabs", true)
@@ -536,6 +539,8 @@ class LibraryPreferences(
     // SY <--
 
     companion object {
+        const val DEFAULT_TITLE_TEXT_SIZE = 14
+
         const val DEVICE_ONLY_ON_WIFI = "wifi"
         const val DEVICE_NETWORK_NOT_METERED = "network_not_metered"
         const val DEVICE_CHARGING = "ac"

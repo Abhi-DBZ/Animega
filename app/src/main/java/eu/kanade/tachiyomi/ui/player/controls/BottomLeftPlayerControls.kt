@@ -68,23 +68,11 @@ fun BottomLeftPlayerControls(
             icon = Icons.Default.ScreenRotation,
             onClick = onCycleRotation,
         )
-        var speedMenuExpanded by remember { mutableStateOf(false) }
-        Box {
-            ControlsButton(
-                text = stringResource(AYMR.strings.player_speed, playbackSpeed),
-                onClick = { speedMenuExpanded = true },
-                onLongClick = { onOpenSheet(Sheets.PlaybackSpeed) },
-            )
-            PlaybackSpeedDropdown(
-                expanded = speedMenuExpanded,
-                speed = playbackSpeed,
-                onSpeedChange = {
-                    onPlaybackSpeedChange(it)
-                    playerPreferences.playerSpeed().set(it)
-                },
-                onDismissRequest = { speedMenuExpanded = false },
-            )
-        }
+        SpeedButton(
+            speed = playbackSpeed,
+            onSpeedChange = onPlaybackSpeedChange,
+            onLongClick = { onOpenSheet(Sheets.PlaybackSpeed) },
+        )
         AnimatedVisibility(
             currentChapter != null && playerPreferences.showCurrentChapter().get(),
             enter = fadeIn(),
@@ -95,5 +83,34 @@ fun BottomLeftPlayerControls(
                 onClick = { onOpenSheet(Sheets.Chapters) },
             )
         }
+    }
+}
+
+/** Opens a small slider for the speed above it. */
+@Composable
+internal fun SpeedButton(
+    speed: Float,
+    onSpeedChange: (Float) -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val playerPreferences = remember { context.appGraph.playerPreferences }
+    var isMenuExpanded by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        ControlsButton(
+            text = stringResource(AYMR.strings.player_speed, speed),
+            onClick = { isMenuExpanded = true },
+            onLongClick = onLongClick,
+        )
+        PlaybackSpeedDropdown(
+            expanded = isMenuExpanded,
+            speed = speed,
+            onSpeedChange = {
+                onSpeedChange(it)
+                playerPreferences.playerSpeed().set(it)
+            },
+            onDismissRequest = { isMenuExpanded = false },
+        )
     }
 }

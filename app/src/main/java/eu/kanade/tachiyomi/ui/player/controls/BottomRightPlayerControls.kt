@@ -43,18 +43,13 @@ fun BottomRightPlayerControls(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier) {
-        if (skipIntroButton != null) {
-            FilledControlsButton(
-                text = skipIntroButton,
-                onClick = onPressSkipIntroButton,
-            )
-        } else if (customButton != null) {
-            FilledControlsButton(
-                text = customButtonTitle,
-                onClick = { customButton.execute(mpv) },
-                onLongClick = { customButton.executeLongPress(mpv) },
-            )
-        }
+        SkipButton(
+            mpv = mpv,
+            customButton = customButton,
+            customButtonTitle = customButtonTitle,
+            skipIntroButton = skipIntroButton,
+            onPressSkipIntroButton = onPressSkipIntroButton,
+        )
 
         if (isPipAvailable) {
             ControlsButton(
@@ -66,6 +61,32 @@ fun BottomRightPlayerControls(
         ControlsButton(
             Icons.Default.AspectRatio,
             onClick = onAspectClick,
+        )
+    }
+}
+
+/** Skips the opening or ending while there is one, and is the button chosen by the user otherwise. */
+@Composable
+internal fun SkipButton(
+    mpv: MPV,
+    customButton: CustomButton?,
+    customButtonTitle: String,
+    skipIntroButton: String?,
+    onPressSkipIntroButton: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (skipIntroButton != null) {
+        FilledControlsButton(
+            text = skipIntroButton,
+            onClick = onPressSkipIntroButton,
+            modifier = modifier,
+        )
+    } else if (customButton != null) {
+        FilledControlsButton(
+            text = customButtonTitle,
+            onClick = { customButton.execute(mpv) },
+            onLongClick = { customButton.executeLongPress(mpv) },
+            modifier = modifier,
         )
     }
 }

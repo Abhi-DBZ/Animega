@@ -19,11 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,16 +40,12 @@ import eu.kanade.tachiyomi.util.lang.toDateTimestampString
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.isFossBuildType
 import eu.kanade.tachiyomi.util.system.isNightlyBuildType
-import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.updaterEnabled
-import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.core.navigation.LocalBackButtonVisibility
 import mihon.core.navigation.LocalNavigator
-import mihon.core.navigation.NewUpdateRoute
 import mihon.core.navigation.OpenSourceLicensesRoute
 import mihon.core.navigation.WhatsNewRoute
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -61,10 +53,6 @@ import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.simpleicons.Github
 import mihon.icons.simpleicons.SimpleIcons
-import tachiyomi.core.common.util.lang.withIOContext
-import tachiyomi.core.common.util.lang.withUIContext
-import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -74,12 +62,11 @@ import kotlin.time.Instant
 
 @Composable
 fun AboutScreen() {
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val navigator = LocalNavigator.current
     val backButtonVisible = LocalBackButtonVisibility.current
-    var isCheckingUpdates by remember { mutableStateOf(false) }
+    val updateCheck = rememberUpdateCheck()
     val crashLogUtil = remember { context.appGraph.crashLogUtil }
     val uiPreferences = remember { context.appGraph.uiPreferences }
     val is24HourSystem = rememberIs24HourSystem()
@@ -124,31 +111,9 @@ fun AboutScreen() {
                         icon = MaterialSymbols.Rounded.Refresh,
                         isFirst = false,
                         isLast = false,
-                        onClick = {
-                            if (!isCheckingUpdates) {
-                                scope.launch {
-                                    isCheckingUpdates = true
-
-                                    checkVersion(
-                                        context = context,
-                                        onAvailableUpdate = { result ->
-                                            val updateScreen = NewUpdateRoute(
-                                                versionName = result.release.version,
-                                                changelogInfo = result.release.info,
-                                                releaseLink = result.release.releaseLink,
-                                                downloadLink = result.release.downloadLink,
-                                            )
-                                            navigator.push(updateScreen)
-                                        },
-                                        onFinish = {
-                                            isCheckingUpdates = false
-                                        },
-                                    )
-                                }
-                            }
-                        },
+                        onClick = updateCheck::start,
                         trailing = {
-                            AnimatedVisibility(visible = isCheckingUpdates) {
+                            AnimatedVisibility(visible = updateCheck.isRunning) {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(24.dp),
                                     strokeWidth = 3.dp,
@@ -229,39 +194,6 @@ private fun AboutHeader() {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-/**
- * Checks version and shows a user prompt if an update is available.
- */
-private suspend fun checkVersion(
-    context: Context,
-    onAvailableUpdate: (GetApplicationRelease.Result.NewUpdate) -> Unit,
-    onFinish: () -> Unit,
-) {
-    val updateChecker = context.appGraph.updateChecker
-    withUIContext {
-        try {
-            when (val result = withIOContext { updateChecker.checkForUpdate(forceCheck = true) }) {
-                is GetApplicationRelease.Result.NewUpdate -> {
-                    onAvailableUpdate(result)
-                }
-
-                is GetApplicationRelease.Result.NoNewUpdate -> {
-                    context.toast(MR.strings.update_check_no_new_updates)
-                }
-
-                is GetApplicationRelease.Result.OsTooOld -> {
-                    context.toast(MR.strings.update_check_eol)
-                }
-            }
-        } catch (e: Exception) {
-            context.toast(e.message)
-            logcat(LogPriority.ERROR, e)
-        } finally {
-            onFinish()
-        }
     }
 }
 

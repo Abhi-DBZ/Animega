@@ -56,6 +56,23 @@ enum class VideoAspect(val titleRes: StringResource) {
 }
 
 /**
+ * How the controls of the player look.
+ */
+enum class PlayerLook(val titleRes: StringResource) {
+    /** The controls lie right on the video. */
+    Classic(TLMR.strings.player_look_classic),
+
+    /** Groups of buttons in rounded bars. */
+    Floating(TLMR.strings.player_look_floating),
+
+    /** Nearly everything in one panel at the bottom. */
+    Panel(TLMR.strings.player_look_panel),
+
+    /** No bars, and a wave for what was watched. */
+    Wave(TLMR.strings.player_look_wave),
+}
+
+/**
  * What a horizontal swipe on the player does.
  */
 enum class HorizontalSwipeGesture(val stringRes: StringResource) {
