@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.jpg" width="100%" alt="Animega, a manga reader and anime player for Android, with its Home, Anime and manga pages">
+  <img src="docs/banner.jpg" width="100%" alt="Animega, a manga reader and anime player for Android, with its Home, Anime and Downloads pages">
 </p>
 
 <p align="center">
@@ -33,16 +33,16 @@ The app comes without any content or extensions; you choose what to add.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screens/home.jpg" width="200" alt="Home with a resume button, a week calendar and new episodes"><br><sub>Home: continue and what airs next</sub></td>
+    <td align="center"><img src="docs/screens/home.jpg" width="200" alt="Home with a resume button, trending anime and a week calendar"><br><sub>Home: continue and what airs next</sub></td>
     <td align="center"><img src="docs/screens/anime.jpg" width="200" alt="Anime library as a cover grid with category tabs"><br><sub>Anime library, with categories</sub></td>
     <td align="center"><img src="docs/screens/anime-page.jpg" width="200" alt="Anime page with resume button and episode list"><br><sub>Anime page</sub></td>
     <td align="center"><img src="docs/screens/manga-page.jpg" width="200" alt="Manga page with resume button and chapter list"><br><sub>Manga page</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screens/manga.jpg" width="200" alt="Manga library as a cover grid"><br><sub>Manga has its own tab</sub></td>
-    <td align="center"><img src="docs/screens/library-menu.jpg" width="200" alt="Library actions in a sheet"><br><sub>Library actions</sub></td>
-    <td align="center"><img src="docs/screens/appearance.jpg" width="200" alt="Setting to choose the New or Classic page layout"><br><sub>New or Classic page layout</sub></td>
-    <td align="center"><img src="docs/screens/more.jpg" width="200" alt="More page with settings, downloads and history"><br><sub>More: downloads, statistics, settings</sub></td>
+    <td align="center"><img src="docs/screens/browse.jpg" width="200" alt="Browse with cards for anime and manga, the sources, and Extensions, Migrate and Downloads"><br><sub>Browse: sources and extensions</sub></td>
+    <td align="center"><img src="docs/screens/downloads.jpg" width="200" alt="Downloads with the storage used, the running download and the downloaded titles as covers"><br><sub>Downloads, as covers or a list</sub></td>
+    <td align="center"><img src="docs/screens/appearance.jpg" width="200" alt="Appearance settings with themes and the New or Classic page layout"><br><sub>Themes and page layout</sub></td>
+    <td align="center"><img src="docs/screens/more.jpg" width="200" alt="More page with profile, settings, downloads and history"><br><sub>More: profile, downloads, settings</sub></td>
   </tr>
 </table>
 
@@ -140,6 +140,11 @@ Without them the build is signed with a throwaway key and no release is made.
 ## Disclaimer
 
 The developers of this app have no affiliation with the content providers. The app contains no content or extensions.
+
+## Credits
+
+Animega is based on [Aniyomi](https://github.com/aniyomiorg/aniyomi) and [Animetail](https://github.com/Animetailapp/Animetail).
+Thanks to everyone who worked on them.
 
 ## License
 
