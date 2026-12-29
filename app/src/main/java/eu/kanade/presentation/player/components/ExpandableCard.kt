@@ -46,7 +46,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
+import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.i18n.stringResource
 
 @SuppressLint("UnrememberedMutableState")
 @Composable
@@ -81,7 +83,12 @@ fun ExpandableCard(
                 modifier = Modifier.rotate(rotationState),
                 onClick = { onExpand(!isExpanded) },
             ) {
-                Icon(Icons.Default.ArrowDropDown, null)
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = stringResource(
+                        if (isExpanded) MR.strings.manga_info_collapse else MR.strings.manga_info_expand,
+                    ),
+                )
             }
         }
         Box(Modifier.animateContentSize()) {

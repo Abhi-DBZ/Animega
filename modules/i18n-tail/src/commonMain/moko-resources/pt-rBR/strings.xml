@@ -890,4 +890,19 @@
     <string name="pref_entry_header">Topo da página</string>
     <string name="entry_header_card">Cartão da capa</string>
     <string name="entry_header_artwork">Imagem grande</string>
+    <string name="update_finishing_summary">Só um momento. Isso acontece apenas uma vez após uma atualização.</string>
+    <string name="player_button_lock">Bloquear controles</string>
+    <string name="player_button_unlock">Desbloquear controles</string>
+    <string name="player_button_rotate">Girar tela</string>
+    <string name="player_button_pip">Picture-in-picture</string>
+    <string name="player_button_aspect">Proporção da tela</string>
+    <string name="player_button_autoplay">Reprodução automática</string>
+    <string name="player_button_decrease">Diminuir</string>
+    <string name="player_button_increase">Aumentar</string>
+    <string name="player_timer_input">Alternar entre relógio e teclado</string>
+    <string name="custom_button_primary">Botão principal</string>
+    <string name="pref_anime4k">Vídeo mais nítido (Anime4K)</string>
+    <string name="pref_anime4k_summary">Linhas mais limpas para anime em 480p e 720p. Precisa de um celular potente e gasta mais bateria. Se o vídeo travar, escolha um mais leve ou desative.</string>
+    <string name="anime4k_light">Leve</string>
+    <string name="anime4k_strong">Forte</string>
 </resources>

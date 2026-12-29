@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.21.21.0
+
+### New
+
+- Sharper video with Anime4K: cleaner lines for anime in 480p and 720p. Choose Light or Strong in the player under More, or in the decoder settings. It is off at first, as it needs a strong phone and more battery
+- Chapters button for the reader, which opens a list to jump to any chapter. Turn it on in the reader settings
+
+### Better
+
+- The buttons of the reader all fit, even with every one of them turned on
+- Screen readers say the names of the smaller player buttons too
+- The new texts of the last version are translated
+
+### Fixed
+
+- The Share button of the reader turned the screen instead of sharing
+
 ## 0.21.20.0
 
 ### New

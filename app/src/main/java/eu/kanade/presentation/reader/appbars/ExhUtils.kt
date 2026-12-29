@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
@@ -201,7 +202,9 @@ fun ExhUtils(
                 } else {
                     Icons.Outlined.KeyboardArrowDown
                 },
-                contentDescription = null,
+                contentDescription = stringResource(
+                    if (isVisible) MR.strings.manga_info_collapse else MR.strings.manga_info_expand,
+                ),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

@@ -793,6 +793,14 @@ class ReaderViewModel(
     }
 
     /**
+     * Called from the activity to load the [chapter] picked in the list of chapters and set it as active.
+     */
+    suspend fun loadPickedChapter(chapter: ReaderChapter) {
+        if (chapter == state.value.currentChapter) return
+        loadAdjacent(chapter)
+    }
+
+    /**
      * Returns the currently active chapter.
      */
     private fun getCurrentChapter(): ReaderChapter? {
@@ -1063,6 +1071,12 @@ class ReaderViewModel(
 
     fun showMenus(visible: Boolean) {
         mutableState.update { it.copy(menuVisible = visible) }
+    }
+
+    fun openChapterListDialog() {
+        // The list is ready once a chapter was loaded, and must not be made on the main thread
+        if (state.value.viewerChapters == null) return
+        mutableState.update { it.copy(dialog = Dialog.ChapterList(chapterList)) }
     }
 
     fun openReadingModeSelectDialog() {
@@ -1350,6 +1364,7 @@ class ReaderViewModel(
 
     sealed interface Dialog {
         data object Settings : Dialog
+        data class ChapterList(val chapters: List<ReaderChapter>) : Dialog
         data object ReadingModeSelect : Dialog
         data object OrientationModeSelect : Dialog
         data class PageActions(

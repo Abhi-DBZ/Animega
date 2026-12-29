@@ -225,4 +225,19 @@
   <string name="player_sheets_subtitles_ass_strip">Вырезать</string>
   <string name="action_set_date" comment="action_set_date Tracking">Установить дату</string>
   <string name="action_set_date_title">Установить дату загрузки</string>
+    <string name="update_finishing_summary">Один момент. Это происходит только один раз после обновления.</string>
+    <string name="player_button_lock">Заблокировать управление</string>
+    <string name="player_button_unlock">Разблокировать управление</string>
+    <string name="player_button_rotate">Повернуть экран</string>
+    <string name="player_button_pip">Картинка в картинке</string>
+    <string name="player_button_aspect">Соотношение сторон</string>
+    <string name="player_button_autoplay">Автовоспроизведение</string>
+    <string name="player_button_decrease">Уменьшить</string>
+    <string name="player_button_increase">Увеличить</string>
+    <string name="player_timer_input">Переключить часы и клавиатуру</string>
+    <string name="custom_button_primary">Главная кнопка</string>
+    <string name="pref_anime4k">Более чёткое видео (Anime4K)</string>
+    <string name="pref_anime4k_summary">Более чистые линии для аниме в 480p и 720p. Нужен мощный телефон, расходует больше заряда. Если видео тормозит, выберите лёгкий режим или отключите.</string>
+    <string name="anime4k_light">Лёгкий</string>
+    <string name="anime4k_strong">Сильный</string>
 </resources>

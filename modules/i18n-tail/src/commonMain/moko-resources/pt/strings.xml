@@ -223,4 +223,19 @@
   <string name="player_sheets_subtitles_ass_strip">Tirar</string>
   <string name="action_set_date" comment="action_set_date Tracking">Definir data</string>
   <string name="action_set_date_title">Definir data de envio</string>
+    <string name="update_finishing_summary">Só um momento. Isto acontece apenas uma vez após uma atualização.</string>
+    <string name="player_button_lock">Bloquear controlos</string>
+    <string name="player_button_unlock">Desbloquear controlos</string>
+    <string name="player_button_rotate">Rodar ecrã</string>
+    <string name="player_button_pip">Imagem na imagem</string>
+    <string name="player_button_aspect">Proporção do ecrã</string>
+    <string name="player_button_autoplay">Reprodução automática</string>
+    <string name="player_button_decrease">Diminuir</string>
+    <string name="player_button_increase">Aumentar</string>
+    <string name="player_timer_input">Alternar entre relógio e teclado</string>
+    <string name="custom_button_primary">Botão principal</string>
+    <string name="pref_anime4k">Vídeo mais nítido (Anime4K)</string>
+    <string name="pref_anime4k_summary">Linhas mais limpas para anime em 480p e 720p. Precisa de um telemóvel potente e gasta mais bateria. Se o vídeo falhar, escolhe um mais leve ou desativa.</string>
+    <string name="anime4k_light">Leve</string>
+    <string name="anime4k_strong">Forte</string>
 </resources>

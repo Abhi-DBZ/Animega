@@ -320,7 +320,7 @@ fun TimePickerDialog(
                             } else {
                                 Icons.Default.KeyboardAlt
                             },
-                            contentDescription = null,
+                            contentDescription = stringResource(TLMR.strings.player_timer_input),
                         )
                     }
                     Row {

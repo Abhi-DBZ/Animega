@@ -890,4 +890,19 @@
     <string name="pref_entry_header">पेज का ऊपरी भाग</string>
     <string name="entry_header_card">कवर कार्ड</string>
     <string name="entry_header_artwork">बड़ा चित्र</string>
+    <string name="update_finishing_summary">बस एक पल। यह अपडेट के बाद सिर्फ़ एक बार होता है।</string>
+    <string name="player_button_lock">कंट्रोल लॉक करें</string>
+    <string name="player_button_unlock">कंट्रोल अनलॉक करें</string>
+    <string name="player_button_rotate">स्क्रीन घुमाएँ</string>
+    <string name="player_button_pip">पिक्चर-इन-पिक्चर</string>
+    <string name="player_button_aspect">आस्पेक्ट रेशियो</string>
+    <string name="player_button_autoplay">ऑटोप्ले</string>
+    <string name="player_button_decrease">घटाएँ</string>
+    <string name="player_button_increase">बढ़ाएँ</string>
+    <string name="player_timer_input">घड़ी और कीबोर्ड के बीच बदलें</string>
+    <string name="custom_button_primary">मुख्य बटन</string>
+    <string name="pref_anime4k">ज़्यादा साफ़ वीडियो (Anime4K)</string>
+    <string name="pref_anime4k_summary">480p और 720p एनीमे में ज़्यादा साफ़ रेखाएँ। इसके लिए दमदार फ़ोन चाहिए और बैटरी ज़्यादा खर्च होती है। अगर वीडियो अटके, तो हल्का विकल्प चुनें या इसे बंद करें।</string>
+    <string name="anime4k_light">हल्का</string>
+    <string name="anime4k_strong">तेज़</string>
 </resources>

@@ -106,6 +106,7 @@ fun ReaderAppBars(
     onClickRetryAllHelp: () -> Unit,
     currentPageText: String,
     enabledButtons: Set<String>,
+    onClickChapters: () -> Unit,
     dualPageSplitEnabled: Boolean,
     doublePages: Boolean,
     onClickPageLayout: () -> Unit,
@@ -295,6 +296,7 @@ fun ReaderAppBars(
                     // SY -->
                     dualPageSplitEnabled = dualPageSplitEnabled,
                     doublePages = doublePages,
+                    onClickChapters = onClickChapters,
                     onClickWebView = onOpenInWebView,
                     onClickShare = onShare,
                     onClickPageLayout = onClickPageLayout,

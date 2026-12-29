@@ -222,4 +222,19 @@
   <string name="player_sheets_subtitles_ass_strip">Strip</string>
   <string name="action_set_date" comment="action_set_date Tracking">Set date</string>
   <string name="action_set_date_title">Set upload date</string>
+    <string name="update_finishing_summary">잠시만 기다려 주세요. 업데이트 후 한 번만 진행됩니다.</string>
+    <string name="player_button_lock">컨트롤 잠금</string>
+    <string name="player_button_unlock">컨트롤 잠금 해제</string>
+    <string name="player_button_rotate">화면 회전</string>
+    <string name="player_button_pip">화면 속 화면</string>
+    <string name="player_button_aspect">화면 비율</string>
+    <string name="player_button_autoplay">자동 재생</string>
+    <string name="player_button_decrease">줄이기</string>
+    <string name="player_button_increase">늘리기</string>
+    <string name="player_timer_input">시계와 키보드 전환</string>
+    <string name="custom_button_primary">기본 버튼</string>
+    <string name="pref_anime4k">더 선명한 영상 (Anime4K)</string>
+    <string name="pref_anime4k_summary">480p와 720p 애니메이션의 선을 더 깔끔하게 만듭니다. 고성능 휴대폰이 필요하고 배터리를 더 사용합니다. 영상이 끊기면 더 가벼운 단계를 선택하거나 끄세요.</string>
+    <string name="anime4k_light">약하게</string>
+    <string name="anime4k_strong">강하게</string>
 </resources>

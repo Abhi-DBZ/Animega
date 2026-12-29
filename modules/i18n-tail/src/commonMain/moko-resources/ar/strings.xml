@@ -227,4 +227,19 @@
   <string name="player_sheets_subtitles_ass_strip">قطاع</string>
   <string name="action_set_date" comment="action_set_date Tracking">تعيين التاريخ</string>
   <string name="action_set_date_title">تعيين تاريخ التحميل</string>
+    <string name="update_finishing_summary">لحظة من فضلك. يحدث هذا مرة واحدة فقط بعد التحديث.</string>
+    <string name="player_button_lock">قفل عناصر التحكم</string>
+    <string name="player_button_unlock">إلغاء قفل عناصر التحكم</string>
+    <string name="player_button_rotate">تدوير الشاشة</string>
+    <string name="player_button_pip">صورة داخل صورة</string>
+    <string name="player_button_aspect">نسبة العرض إلى الارتفاع</string>
+    <string name="player_button_autoplay">تشغيل تلقائي</string>
+    <string name="player_button_decrease">تقليل</string>
+    <string name="player_button_increase">زيادة</string>
+    <string name="player_timer_input">التبديل بين الساعة ولوحة المفاتيح</string>
+    <string name="custom_button_primary">الزر الرئيسي</string>
+    <string name="pref_anime4k">فيديو أوضح (Anime4K)</string>
+    <string name="pref_anime4k_summary">خطوط أنقى للأنمي بدقة 480p و720p. يحتاج إلى هاتف قوي ويستهلك بطارية أكثر. إذا تقطع الفيديو، فاختر مستوى أخف أو أوقفه.</string>
+    <string name="anime4k_light">خفيف</string>
+    <string name="anime4k_strong">قوي</string>
 </resources>

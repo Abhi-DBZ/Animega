@@ -14,6 +14,7 @@ import eu.kanade.presentation.components.DraggableRow
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 import tachiyomi.domain.custombuttons.model.CustomButton
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -37,7 +38,7 @@ fun ReorderableCollectionItemScope.CustomButtonListItem(
             Icon(
                 imageVector = if (isFavorite) Icons.Outlined.Star else Icons.Outlined.StarOutline,
                 tint = StarColor,
-                contentDescription = null,
+                contentDescription = stringResource(TLMR.strings.custom_button_primary),
             )
         }
         IconButton(onClick = onDelete) {

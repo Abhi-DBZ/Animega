@@ -223,4 +223,19 @@
   <string name="player_sheets_subtitles_ass_strip">Striscia</string>
   <string name="action_set_date" comment="action_set_date Tracking">Imposta data</string>
   <string name="action_set_date_title">Imposta data di caricamento</string>
+    <string name="update_finishing_summary">Un momento. Succede solo una volta dopo un aggiornamento.</string>
+    <string name="player_button_lock">Blocca comandi</string>
+    <string name="player_button_unlock">Sblocca comandi</string>
+    <string name="player_button_rotate">Ruota schermo</string>
+    <string name="player_button_pip">Picture-in-picture</string>
+    <string name="player_button_aspect">Proporzioni</string>
+    <string name="player_button_autoplay">Riproduzione automatica</string>
+    <string name="player_button_decrease">Diminuisci</string>
+    <string name="player_button_increase">Aumenta</string>
+    <string name="player_timer_input">Passa tra orologio e tastiera</string>
+    <string name="custom_button_primary">Pulsante principale</string>
+    <string name="pref_anime4k">Video più nitido (Anime4K)</string>
+    <string name="pref_anime4k_summary">Linee più pulite per anime in 480p e 720p. Serve un telefono potente e consuma più batteria. Se il video va a scatti, scegli un livello più leggero o disattivalo.</string>
+    <string name="anime4k_light">Leggero</string>
+    <string name="anime4k_strong">Forte</string>
 </resources>

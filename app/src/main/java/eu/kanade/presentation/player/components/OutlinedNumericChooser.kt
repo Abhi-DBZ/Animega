@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -58,7 +59,7 @@ fun OutlinedNumericChooser(
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {
         RepeatingIconButton(onClick = { onChange(value - step) }) {
-            Icon(Icons.Filled.RemoveCircle, null)
+            Icon(Icons.Filled.RemoveCircle, stringResource(TLMR.strings.player_button_decrease))
         }
         var valueString by remember { mutableStateOf("$value") }
         LaunchedEffect(value) {
@@ -89,7 +90,7 @@ fun OutlinedNumericChooser(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
         RepeatingIconButton(onClick = { onChange(value + step) }) {
-            Icon(Icons.Filled.AddCircle, null)
+            Icon(Icons.Filled.AddCircle, stringResource(TLMR.strings.player_button_increase))
         }
     }
 }
@@ -112,7 +113,7 @@ fun OutlinedNumericChooser(
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {
         RepeatingIconButton(onClick = { onChange(value - step) }) {
-            Icon(Icons.Filled.RemoveCircle, null)
+            Icon(Icons.Filled.RemoveCircle, stringResource(TLMR.strings.player_button_decrease))
         }
         var valueString by remember { mutableStateOf("$value") }
         LaunchedEffect(value) {
@@ -145,7 +146,7 @@ fun OutlinedNumericChooser(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
         RepeatingIconButton(onClick = { onChange(value + step) }) {
-            Icon(Icons.Filled.AddCircle, null)
+            Icon(Icons.Filled.AddCircle, stringResource(TLMR.strings.player_button_increase))
         }
     }
 }

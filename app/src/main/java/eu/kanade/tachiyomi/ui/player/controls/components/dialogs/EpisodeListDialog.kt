@@ -171,7 +171,13 @@ private fun EpisodeListItem(
         IconButton(onClick = { clickBookmark(!isBookmarked) }) {
             Icon(
                 imageVector = Icons.Filled.Bookmark,
-                contentDescription = null,
+                contentDescription = stringResource(
+                    if (isBookmarked) {
+                        AYMR.strings.action_remove_bookmark_episode
+                    } else {
+                        AYMR.strings.action_bookmark_episode
+                    },
+                ),
                 tint = bookmarkColor,
                 modifier = Modifier
                     .sizeIn(maxHeight = with(LocalDensity.current) { textHeight.toDp() - 2.dp })
@@ -182,7 +188,13 @@ private fun EpisodeListItem(
         IconButton(onClick = { clickFillermark(!isFillermarked) }) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Label,
-                contentDescription = null,
+                contentDescription = stringResource(
+                    if (isFillermarked) {
+                        AYMR.strings.action_remove_fillermark_episode
+                    } else {
+                        AYMR.strings.action_fillermark_episode
+                    },
+                ),
                 tint = fillermarkColor,
                 modifier = Modifier
                     .sizeIn(maxHeight = with(LocalDensity.current) { textHeight.toDp() - 2.dp })

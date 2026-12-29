@@ -50,6 +50,7 @@ import eu.kanade.presentation.player.components.SliderItem
 import eu.kanade.presentation.player.components.SwitchPreference
 import `is`.xyz.mpv.MPV
 import mihon.app.di.appGraph
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -94,7 +95,7 @@ fun PlaybackSpeedSheet(
                 FilledTonalIconButton(onClick = {
                     preferences.speedPresets().delete()
                 }) {
-                    Icon(Icons.Default.RestartAlt, null)
+                    Icon(Icons.Default.RestartAlt, stringResource(MR.strings.action_reset))
                 }
                 LazyRow(
                     modifier = Modifier
@@ -115,7 +116,7 @@ fun PlaybackSpeedSheet(
                             trailingIcon = {
                                 Icon(
                                     Icons.Default.Close,
-                                    null,
+                                    stringResource(MR.strings.action_remove),
                                     modifier = Modifier
                                         .clickable {
                                             preferences.speedPresets().set(
@@ -132,7 +133,7 @@ fun PlaybackSpeedSheet(
                         preferences.speedPresets().set(playbackSpeedPresets.plus(speed.toFixed(2).toString()))
                     },
                 ) {
-                    Icon(Icons.Default.Add, null)
+                    Icon(Icons.Default.Add, stringResource(MR.strings.action_add))
                 }
             }
             val pitchCorrection by audioPreferences.enablePitchCorrection().collectAsState()
@@ -171,7 +172,10 @@ fun PlaybackSpeedSheet(
                         onSpeedChange(1f)
                     },
                 ) {
-                    Icon(imageVector = Icons.Default.RestartAlt, contentDescription = null)
+                    Icon(
+                        imageVector = Icons.Default.RestartAlt,
+                        contentDescription = stringResource(MR.strings.action_reset),
+                    )
                 }
             }
         }

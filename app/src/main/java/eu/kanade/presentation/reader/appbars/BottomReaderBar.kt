@@ -1,15 +1,18 @@
 package eu.kanade.presentation.reader.appbars
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -44,6 +47,7 @@ fun BottomReaderBar(
     // SY -->
     dualPageSplitEnabled: Boolean,
     doublePages: Boolean,
+    onClickChapters: () -> Unit,
     onClickWebView: (() -> Unit)?,
     onClickShare: (() -> Unit)?,
     onClickPageLayout: () -> Unit,
@@ -58,12 +62,20 @@ fun BottomReaderBar(
             .clip(CircleShape)
             .background(backgroundColor)
             .padding(horizontal = 8.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // SY -->
+        if (ReaderBottomButton.ViewChapters.isIn(enabledButtons)) {
+            BarButton(onClick = onClickChapters) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.FormatListBulleted,
+                    contentDescription = stringResource(MR.strings.action_view_chapters),
+                )
+            }
+        }
+
         if (ReaderBottomButton.WebView.isIn(enabledButtons) && onClickWebView != null) {
-            IconButton(onClick = onClickWebView) {
+            BarButton(onClick = onClickWebView) {
                 Icon(
                     imageVector = Icons.Outlined.Public,
                     contentDescription = stringResource(MR.strings.action_open_in_web_view),
@@ -72,16 +84,16 @@ fun BottomReaderBar(
         }
 
         if (ReaderBottomButton.Share.isIn(enabledButtons) && onClickShare != null) {
-            IconButton(onClick = onClickOrientation) {
+            BarButton(onClick = onClickShare) {
                 Icon(
-                    imageVector = orientation.icon,
-                    contentDescription = stringResource(MR.strings.rotation_type),
+                    imageVector = Icons.Outlined.Share,
+                    contentDescription = stringResource(MR.strings.action_share),
                 )
             }
         }
 
         if (ReaderBottomButton.ReadingMode.isIn(enabledButtons)) {
-            IconButton(onClick = onClickReadingMode) {
+            BarButton(onClick = onClickReadingMode) {
                 Icon(
                     painter = painterResource(readingMode.iconRes),
                     contentDescription = stringResource(MR.strings.viewer),
@@ -90,7 +102,7 @@ fun BottomReaderBar(
         }
 
         if (ReaderBottomButton.Crop.isIn(enabledButtons)) {
-            IconButton(onClick = onClickCropBorder) {
+            BarButton(onClick = onClickCropBorder) {
                 Icon(
                     painter = painterResource(
                         if (cropEnabled) R.drawable.ic_crop_24dp else R.drawable.ic_crop_off_24dp,
@@ -101,7 +113,7 @@ fun BottomReaderBar(
         }
 
         if (ReaderBottomButton.Rotation.isIn(enabledButtons)) {
-            IconButton(onClick = onClickOrientation) {
+            BarButton(onClick = onClickOrientation) {
                 Icon(
                     imageVector = orientation.icon,
                     contentDescription = stringResource(MR.strings.pref_rotation_type),
@@ -114,7 +126,7 @@ fun BottomReaderBar(
             ReaderBottomButton.PageLayout.isIn(enabledButtons)
             // && ReadingMode.isPagerType(readingMode.flagValue) Leave it for now
         ) {
-            IconButton(onClick = onClickPageLayout) {
+            BarButton(onClick = onClickPageLayout) {
                 Icon(
                     painter = painterResource(R.drawable.ic_book_open_variant_24dp),
                     contentDescription = stringResource(TLMR.strings.page_layout),
@@ -123,7 +135,7 @@ fun BottomReaderBar(
         }
 
         if (doublePages) {
-            IconButton(onClick = onClickShiftPage) {
+            BarButton(onClick = onClickShiftPage) {
                 Icon(
                     painter = painterResource(R.drawable.ic_page_next_outline_24dp),
                     contentDescription = stringResource(TLMR.strings.shift_double_pages),
@@ -131,12 +143,20 @@ fun BottomReaderBar(
             }
         }
 
-        IconButton(onClick = onClickSettings) {
+        BarButton(onClick = onClickSettings) {
             Icon(
                 imageVector = Icons.Outlined.Settings,
                 contentDescription = stringResource(MR.strings.action_settings),
             )
         }
         // SY <--
+    }
+}
+
+/** All buttons share the width, so that they still fit when every one of them is turned on. */
+@Composable
+private fun RowScope.BarButton(onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+        IconButton(onClick = onClick, content = content)
     }
 }

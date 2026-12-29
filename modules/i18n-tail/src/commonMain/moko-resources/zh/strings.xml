@@ -222,4 +222,19 @@
   <string name="player_sheets_subtitles_ass_strip">Strip</string>
   <string name="action_set_date" comment="action_set_date Tracking">Set date</string>
   <string name="action_set_date_title">Set upload date</string>
+    <string name="update_finishing_summary">请稍等。更新后只会出现这一次。</string>
+    <string name="player_button_lock">锁定控件</string>
+    <string name="player_button_unlock">解锁控件</string>
+    <string name="player_button_rotate">旋转屏幕</string>
+    <string name="player_button_pip">画中画</string>
+    <string name="player_button_aspect">宽高比</string>
+    <string name="player_button_autoplay">自动播放</string>
+    <string name="player_button_decrease">减少</string>
+    <string name="player_button_increase">增加</string>
+    <string name="player_timer_input">切换时钟和键盘</string>
+    <string name="custom_button_primary">主按钮</string>
+    <string name="pref_anime4k">更清晰的视频 (Anime4K)</string>
+    <string name="pref_anime4k_summary">让 480p 和 720p 动画的线条更清晰。需要性能较强的手机，耗电更多。如果视频卡顿，请选择较轻的档位或关闭。</string>
+    <string name="anime4k_light">轻度</string>
+    <string name="anime4k_strong">强力</string>
 </resources>

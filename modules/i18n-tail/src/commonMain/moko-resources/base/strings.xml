@@ -1035,4 +1035,12 @@
     <string name="player_button_pip">Picture-in-picture</string>
     <string name="player_button_aspect">Aspect ratio</string>
     <string name="player_button_autoplay">Autoplay</string>
+    <string name="player_button_decrease">Decrease</string>
+    <string name="player_button_increase">Increase</string>
+    <string name="player_timer_input">Switch between clock and keyboard</string>
+    <string name="custom_button_primary">Main button</string>
+    <string name="pref_anime4k">Sharper video (Anime4K)</string>
+    <string name="pref_anime4k_summary">Cleaner lines for anime in 480p and 720p. Needs a strong phone and uses more battery. If the video stutters, choose a lighter one or turn it off.</string>
+    <string name="anime4k_light">Light</string>
+    <string name="anime4k_strong">Strong</string>
 </resources>

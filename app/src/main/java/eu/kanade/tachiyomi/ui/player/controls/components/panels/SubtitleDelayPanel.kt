@@ -64,6 +64,7 @@ import eu.kanade.tachiyomi.ui.player.controls.panelCardsColors
 import `is`.xyz.mpv.MPV
 import kotlinx.coroutines.delay
 import mihon.app.di.appGraph
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.PopupMenu
 import tachiyomi.presentation.core.components.material.padding
@@ -316,7 +317,7 @@ fun DelayCard(
                     onClick = onReset,
                     enabled = isDirectionPositive == null,
                 ) {
-                    Icon(Icons.Default.Refresh, null)
+                    Icon(Icons.Default.Refresh, stringResource(MR.strings.action_reset))
                 }
             }
         }
@@ -367,7 +368,7 @@ fun SubtitleDelayTitle(
         IconButton(onClose) {
             Icon(
                 Icons.Default.Close,
-                null,
+                stringResource(MR.strings.action_close),
                 modifier = Modifier.size(32.dp),
             )
         }

@@ -890,4 +890,19 @@
     <string name="pref_entry_header">Bagian atas halaman</string>
     <string name="entry_header_card">Kartu sampul</string>
     <string name="entry_header_artwork">Gambar besar</string>
+    <string name="update_finishing_summary">Tunggu sebentar. Ini hanya terjadi sekali setelah pembaruan.</string>
+    <string name="player_button_lock">Kunci kontrol</string>
+    <string name="player_button_unlock">Buka kunci kontrol</string>
+    <string name="player_button_rotate">Putar layar</string>
+    <string name="player_button_pip">Gambar dalam gambar</string>
+    <string name="player_button_aspect">Rasio aspek</string>
+    <string name="player_button_autoplay">Putar otomatis</string>
+    <string name="player_button_decrease">Kurangi</string>
+    <string name="player_button_increase">Tambah</string>
+    <string name="player_timer_input">Beralih antara jam dan papan ketik</string>
+    <string name="custom_button_primary">Tombol utama</string>
+    <string name="pref_anime4k">Video lebih tajam (Anime4K)</string>
+    <string name="pref_anime4k_summary">Garis lebih bersih untuk anime 480p dan 720p. Perlu ponsel yang kuat dan lebih banyak baterai. Jika video tersendat, pilih yang lebih ringan atau matikan.</string>
+    <string name="anime4k_light">Ringan</string>
+    <string name="anime4k_strong">Kuat</string>
 </resources>

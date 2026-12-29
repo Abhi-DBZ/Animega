@@ -222,4 +222,19 @@
   <string name="player_sheets_subtitles_ass_strip">ストリップ</string>
   <string name="action_set_date" comment="action_set_date Tracking">日付を設定</string>
   <string name="action_set_date_title">アップロード日を設定</string>
+    <string name="update_finishing_summary">少々お待ちください。アップデート後に一度だけ行われます。</string>
+    <string name="player_button_lock">操作をロック</string>
+    <string name="player_button_unlock">操作のロックを解除</string>
+    <string name="player_button_rotate">画面を回転</string>
+    <string name="player_button_pip">ピクチャーインピクチャー</string>
+    <string name="player_button_aspect">アスペクト比</string>
+    <string name="player_button_autoplay">自動再生</string>
+    <string name="player_button_decrease">減らす</string>
+    <string name="player_button_increase">増やす</string>
+    <string name="player_timer_input">時計とキーボードを切り替え</string>
+    <string name="custom_button_primary">メインボタン</string>
+    <string name="pref_anime4k">映像をくっきり (Anime4K)</string>
+    <string name="pref_anime4k_summary">480pと720pのアニメの線をきれいにします。高性能な端末が必要で、電池の消費も増えます。映像がカクつく場合は、軽い設定にするかオフにしてください。</string>
+    <string name="anime4k_light">軽め</string>
+    <string name="anime4k_strong">強め</string>
 </resources>

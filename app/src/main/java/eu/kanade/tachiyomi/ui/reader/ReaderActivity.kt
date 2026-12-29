@@ -71,6 +71,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.presentation.reader.ChapterListDialog
 import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.presentation.reader.OrientationSelectDialog
 import eu.kanade.presentation.reader.PageIndicatorText
@@ -645,6 +646,7 @@ class ReaderActivity : BaseActivity() {
             onClickRetryAllHelp = viewModel::openRetryAllHelp,
             currentPageText = state.currentPageText,
             enabledButtons = readerBottomButtons,
+            onClickChapters = viewModel::openChapterListDialog,
             dualPageSplitEnabled = dualPageSplitPaged,
             doublePages = state.doublePages,
             onClickPageLayout = {
@@ -683,7 +685,19 @@ class ReaderActivity : BaseActivity() {
                 },
             )
         }
-        when (state.dialog) {
+        when (val dialog = state.dialog) {
+            is ReaderViewModel.Dialog.ChapterList -> {
+                ChapterListDialog(
+                    onDismissRequest = onDismissRequest,
+                    chapters = dialog.chapters,
+                    currentChapter = state.currentChapter,
+                    onClickChapter = {
+                        onDismissRequest()
+                        loadPickedChapter(it)
+                    },
+                )
+            }
+
             is ReaderViewModel.Dialog.Settings -> {
                 ReaderSettingsDialog(
                     onDismissRequest = onDismissRequest,
@@ -1057,6 +1071,17 @@ class ReaderActivity : BaseActivity() {
         lifecycleScope.launch {
             viewModel.loadPreviousChapter()
             moveToPageIndex(0)
+        }
+    }
+
+    /**
+     * Loads a chapter from the list of chapters, at the page where the user stopped.
+     */
+    private fun loadPickedChapter(chapter: ReaderChapter) {
+        if (chapter == viewModel.state.value.currentChapter) return
+        lifecycleScope.launch {
+            viewModel.loadPickedChapter(chapter)
+            moveToPageIndex(chapter.requestedPage)
         }
     }
 
