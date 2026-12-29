@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.28.0
+
+### Better
+
+- Episode downloads: every part gets a connection of its own, and one that slows down is replaced after 3 seconds instead of 10
+
 ## 0.21.27.0
 
 ### Better

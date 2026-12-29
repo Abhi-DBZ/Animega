@@ -72,7 +72,8 @@ class DownloadStreamRelay(
         .readTimeout(0, TimeUnit.SECONDS)
         .build()
 
-    // HTTP/2 would send every range over one connection, and slow hosts limit each connection.
+    // HTTP/2 would send every range and segment over one connection. Slow hosts limit each connection,
+    // and on a mobile network one that slows down would take all of them with it.
     private val rangeClient = this.client.newBuilder()
         .protocols(listOf(Protocol.HTTP_1_1))
         .build()
@@ -81,6 +82,8 @@ class DownloadStreamRelay(
 
     // Named once each in the log, which tells what a slow download was read from
     private val knownHosts = ConcurrentHashMap<String, Unit>()
+
+    private val hostsRefusingOwnConnections = ConcurrentHashMap<String, Unit>()
 
     private val readAheadExecutor: ExecutorService = Executors.newFixedThreadPool(READ_AHEAD_THREADS) { task ->
         Thread(task, "DownloadReadAhead").apply { isDaemon = true }
@@ -168,7 +171,7 @@ class DownloadStreamRelay(
             }
         }
 
-        val upstream = fetch(url, range)
+        val upstream = if (segmentReadAhead.isSegment(url)) fetchSegment(url, range) else fetch(url, range)
         val code = upstream.code
         if (code != 200 && code != 206) {
             upstream.close()
@@ -258,9 +261,23 @@ class DownloadStreamRelay(
         throw lastError!!
     }
 
+    /** Requests a segment over a connection of its own, or like anything else from a host that refuses that. */
+    private fun fetchSegment(url: HttpUrl, range: String?): okhttp3.Response {
+        if (url.host in LOOPBACK_HOSTS || hostsRefusingOwnConnections.containsKey(url.host)) return fetch(url, range)
+        val response = fetch(url, range, rangeClient)
+        if (response.code !in REFUSED_CODES) return response
+        response.close()
+        val shared = fetch(url, range)
+        if (shared.code !in REFUSED_CODES) {
+            logcat(LogPriority.INFO) { "Download relay shares a connection to ${url.host} (HTTP ${response.code})" }
+            hostsRefusingOwnConnections[url.host] = Unit
+        }
+        return shared
+    }
+
     /** Downloads a whole HLS segment ahead. A failure isn't reported: FFmpeg's own request retries it. */
     private fun fetchWhole(url: HttpUrl): ByteArray {
-        val response = fetch(url, null)
+        val response = fetchSegment(url, null)
         if (response.code != 200 && response.code != 206) {
             response.close()
             throw IOException("HTTP ${response.code}")
@@ -333,7 +350,10 @@ class DownloadStreamRelay(
         // Absolute offsets in the resource of the next byte to read and of the end (exclusive),
         // when known.
         private var position: Long = startOffset(first, requestedRange)
-        private val end: Long? = endOffset(first, position)
+        private var end: Long? = endOffset(first, position)
+
+        // OkHttp decompresses it, so the position isn't one in what the host would send
+        private val isCompressed = first.networkResponse?.header("Content-Encoding") != null
 
         private var resumes = 0
 
@@ -362,8 +382,9 @@ class DownloadStreamRelay(
                         if (isCrawling(n, nanos)) replaceConnection()
                         return n
                     }
-                    if (end == null || position >= end) return -1
-                    IOException("Stream ended at $position of $end")
+                    val knownEnd = end
+                    if (knownEnd == null || position >= knownEnd) return -1
+                    IOException("Stream ended at $position of $knownEnd")
                 } catch (e: IOException) {
                     e
                 }
@@ -372,8 +393,8 @@ class DownloadStreamRelay(
         }
 
         private fun isCrawling(bytes: Int, nanos: Long): Boolean {
-            if (end == null || position >= end || replacements >= MAX_REPLACEMENTS) return false
-            if (url.host in LOOPBACK_HOSTS) return false
+            if (isCompressed || replacements >= MAX_REPLACEMENTS || url.host in LOOPBACK_HOSTS) return false
+            if (end?.let { position >= it } == true) return false
             readBytes += bytes
             readNanos += nanos
             val millis = TimeUnit.NANOSECONDS.toMillis(readNanos)
@@ -386,16 +407,16 @@ class DownloadStreamRelay(
 
         /** Goes on over a new connection, or over the slow one if the host doesn't give a new one. */
         private fun replaceConnection() {
-            val lastByte = (end ?: return) - 1
             replacements++
             val response = try {
                 // Over HTTP/2 it would be the same connection again
-                rangeClient.newCall(request(url, "bytes=$position-$lastByte")).execute()
+                rangeClient.newCall(request(url, missingRange())).execute()
             } catch (e: IOException) {
                 logcat(LogPriority.INFO) { "Download relay keeps slow ${url.redacted()} (${e.message})" }
                 return
             }
             if (response.code != 206 || response.header("Content-Range")?.let(::contentRangeStart) != position) {
+                logcat(LogPriority.INFO) { "Download relay keeps slow ${url.redacted()} (HTTP ${response.code})" }
                 response.close()
                 replacements = MAX_REPLACEMENTS
                 return
@@ -404,7 +425,10 @@ class DownloadStreamRelay(
             current.close()
             current = response
             input = response.body.byteStream()
+            end = end ?: endOffset(response, position)
         }
+
+        private fun missingRange() = "bytes=$position-${end?.minus(1) ?: ""}"
 
         private fun resume(cause: IOException) {
             current.close()
@@ -420,7 +444,7 @@ class DownloadStreamRelay(
             }
             Thread.sleep(retryDelayMillis(resumes))
             val response = try {
-                fetch(url, "bytes=$position-${end - 1}")
+                fetchSegment(url, missingRange())
             } catch (e: IOException) {
                 resume(e)
                 return
@@ -467,9 +491,9 @@ class DownloadStreamRelay(
         // Waiting this long for a host is worth a line in the log
         private const val LOGGED_WAIT_MILLIS = 5_000L
 
-        // Far below what a video needs. On a slow network every connection is slow, so only a few are replaced.
-        private const val SLOW_AFTER_MILLIS = 10_000L
-        private const val SLOW_BYTES_PER_SECOND = 32L * 1024
+        // For each of the parts read at the same time. On a slow network all are slow, so only a few are replaced.
+        private const val SLOW_AFTER_MILLIS = 3_000L
+        private const val SLOW_BYTES_PER_SECOND = 256L * 1024
         private const val MAX_REPLACEMENTS = 2
 
         // FFmpeg may pause reading while it writes; the relay waits as long as the download's
@@ -483,6 +507,7 @@ class DownloadStreamRelay(
         private const val CAUTIOUS_PARALLEL_RANGES = 4
         private const val RANGE_CHUNK_BYTES = 1024L * 1024
         private const val TOO_MANY_REQUESTS = 429
+        private val REFUSED_CODES = setOf(400, 403, 421, 505)
         private val TOO_MANY_CONNECTIONS_CODES = setOf(403, TOO_MANY_REQUESTS)
 
         // Smaller responses, such as the index at the end of an MP4, aren't worth splitting

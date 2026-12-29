@@ -100,6 +100,16 @@ class DownloadStreamRelayTest {
         host.requests.size shouldBe 2
     }
 
+    @Test
+    fun `a segment of unknown length that only trickles goes on over a new connection`() {
+        host.trickleFirstResponse = true
+        host.hideFirstLength = true
+
+        downloadSlowSegment().contentEquals(segment) shouldBe true
+
+        host.requests.size shouldBe 2
+    }
+
     /** The host isn't reached as one on the device, whose connections are never replaced. */
     private fun downloadSlowSegment(): ByteArray {
         host.start(NanoHTTPD.SOCKET_READ_TIMEOUT, true)
@@ -355,6 +365,8 @@ class DownloadStreamRelayTest {
 
         @Volatile var limitFirstRequest = false
 
+        @Volatile var hideFirstLength = false
+
         val url get() = "http://127.0.0.1:$listeningPort"
 
         override fun serve(session: IHTTPSession): Response {
@@ -390,6 +402,9 @@ class DownloadStreamRelayTest {
                 else -> bytes.inputStream()
             }
 
+            if (hideFirstLength && requests.size == 1) {
+                return newChunkedResponse(Response.Status.OK, "video/mp2t", body)
+            }
             val response = if (start > 0) {
                 newFixedLengthResponse(Response.Status.PARTIAL_CONTENT, "video/mp2t", body, bytes.size.toLong())
                     .apply { addHeader("Content-Range", "bytes $start-${segment.size - 1}/${segment.size}") }

@@ -33,6 +33,8 @@ internal class HlsSegmentReadAhead(
         }
     }
 
+    fun isSegment(url: HttpUrl): Boolean = nextSegments.containsKey(url)
+
     /**
      * Starts downloading the segments after [segment] that aren't downloaded yet, and returns
      * [segment] itself if it was downloaded ahead, waiting for it when it is still downloading.
