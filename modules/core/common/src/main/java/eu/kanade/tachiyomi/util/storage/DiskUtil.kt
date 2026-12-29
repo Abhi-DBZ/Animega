@@ -92,7 +92,7 @@ object DiskUtil {
      * the system picker are. Null for documents of other providers.
      *
      * [StatFs] needs a path on the device, and the path of a document URI
-     * (e.g. /tree/primary:Animetail/document/...) isn't one.
+     * (e.g. /tree/primary:Animega/document/...) isn't one.
      */
     private fun getStorageVolume(f: UniFile): File? {
         val uri = f.uri
@@ -119,8 +119,8 @@ object DiskUtil {
 
     /**
      * Returns the root of the storage volume of a document of the external storage provider from
-     * its id, e.g. "primary:Animetail/downloads" (the shared storage, [primaryPath]) or
-     * "1A2B-3C4D:Animetail" (an SD card or USB drive, mounted in /storage).
+     * its id, e.g. "primary:Animega/downloads" (the shared storage, [primaryPath]) or
+     * "1A2B-3C4D:Animega" (an SD card or USB drive, mounted in /storage).
      */
     internal fun getVolumePath(documentId: String, primaryPath: String): String? {
         val volume = documentId.substringBefore(':', missingDelimiterValue = "")

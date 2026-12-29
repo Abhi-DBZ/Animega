@@ -16,7 +16,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import animetail.feature.mpvfiles.MpvConfig
+import animega.feature.mpvfiles.MpvConfig
 import aniyomi.core.common.torrent.TorrentServerApi
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import coil3.ImageLoader

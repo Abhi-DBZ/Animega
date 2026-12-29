@@ -24,7 +24,7 @@ import android.util.AttributeSet
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.SurfaceHolder
-import animetail.feature.mpvfiles.MpvConfig
+import animega.feature.mpvfiles.MpvConfig
 import eu.kanade.tachiyomi.network.NetworkPreferences
 import eu.kanade.tachiyomi.ui.player.controls.components.panels.toColorHexString
 import eu.kanade.tachiyomi.ui.player.settings.AdvancedPlayerPreferences
@@ -33,7 +33,9 @@ import eu.kanade.tachiyomi.ui.player.settings.DecoderPreferences
 import eu.kanade.tachiyomi.ui.player.settings.PlayerPreferences
 import eu.kanade.tachiyomi.ui.player.settings.SubtitleAssOverride
 import eu.kanade.tachiyomi.ui.player.settings.SubtitlePreferences
+import eu.kanade.tachiyomi.ui.player.utils.Anime4KMode
 import eu.kanade.tachiyomi.ui.player.utils.LanguageTags
+import eu.kanade.tachiyomi.ui.player.utils.applyAnime4K
 import eu.kanade.tachiyomi.ui.player.utils.applyVideoAspect
 import eu.kanade.tachiyomi.ui.player.utils.displayedAspect
 import `is`.xyz.mpv.BaseMPVView
@@ -200,6 +202,9 @@ class AniyomiMPVView(context: Context, attributes: AttributeSet?) : BaseMPVView(
             Debanding.CPU -> mpv?.setOptionString("vf", "gradfun=radius=12")
             Debanding.GPU -> mpv?.setOptionString("deband", "yes")
         }
+
+        val anime4K = decoderPreferences.anime4K().get()
+        if (anime4K != Anime4KMode.Off) mpv?.applyAnime4K(context, anime4K)
 
         advancedPreferences.playerStatisticsPage().get().let {
             if (it != 0) {

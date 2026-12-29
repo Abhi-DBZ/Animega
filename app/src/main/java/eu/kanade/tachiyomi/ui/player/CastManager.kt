@@ -299,7 +299,7 @@ class CastManager(
                 android.content.Context.WIFI_SERVICE,
             ) as? android.net.wifi.WifiManager
             if (multicastLock == null) {
-                multicastLock = wifiManager?.createMulticastLock("animetail_cast_multicast_lock")?.apply {
+                multicastLock = wifiManager?.createMulticastLock("animega_cast_multicast_lock")?.apply {
                     setReferenceCounted(false)
                 }
             }

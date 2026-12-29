@@ -29,11 +29,11 @@ class DiskUtilVolumeTest {
 
         @JvmStatic
         fun cases() = listOf(
-            Case("Folder on the shared storage, the usual pick", "primary:Animetail/downloads", PRIMARY),
+            Case("Folder on the shared storage, the usual pick", "primary:Animega/downloads", PRIMARY),
             Case("Root of the shared storage", "primary:", PRIMARY),
-            Case("Documents shortcut of the shared storage", "home:Animetail", PRIMARY),
-            Case("SD card or USB drive, named by its volume id", "1A2B-3C4D:Animetail", "/storage/1A2B-3C4D"),
-            Case("No volume prefix, so there is nothing to map", "Animetail/downloads", null),
+            Case("Documents shortcut of the shared storage", "home:Animega", PRIMARY),
+            Case("SD card or USB drive, named by its volume id", "1A2B-3C4D:Animega", "/storage/1A2B-3C4D"),
+            Case("No volume prefix, so there is nothing to map", "Animega/downloads", null),
             Case("A volume id that is a path must not leave /storage", "../data:x", null),
         )
     }

@@ -70,7 +70,7 @@ internal object DlnaClient {
         val locations = withContext(Dispatchers.IO) {
             val address = CastVideoUrl.localIpAddress(context) ?: return@withContext emptyList()
             val lock = context.applicationContext.getSystemService(WifiManager::class.java)
-                ?.createMulticastLock("animetail_dlna")
+                ?.createMulticastLock("animega_dlna")
             lock?.acquire()
             try {
                 DatagramSocket(InetSocketAddress(address, 0)).use { socket ->

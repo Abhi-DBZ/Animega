@@ -146,7 +146,7 @@ class PlayerPreferences(
 
     fun castPlaybackSpeed() = preferenceStore.getFloat("pref_cast_playback_speed", 1f)
 
-    /** Google Cast picks devices in Animetail's sheet instead of the Cast SDK's dialog. */
+    /** Google Cast picks devices in Animega's sheet instead of the Cast SDK's dialog. */
     fun googleCastCustomPicker() = preferenceStore.getBoolean("pref_google_cast_custom_picker", true)
 
     /** Keeps the cast speed for the next connection instead of starting each one at 1x. */

@@ -1,7 +1,7 @@
 package mihon.app.di
 
 import android.content.Context
-import animetail.feature.mpvfiles.MpvConfig
+import animega.feature.mpvfiles.MpvConfig
 import aniyomi.core.common.torrent.TorrentServerApi
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph

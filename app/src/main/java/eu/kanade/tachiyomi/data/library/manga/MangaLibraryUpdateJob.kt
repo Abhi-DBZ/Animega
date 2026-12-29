@@ -551,7 +551,7 @@ class MangaLibraryUpdateJob(private val context: Context, workerParams: WorkerPa
 
     /** Writes the titles an update skipped, by reason, to the cache dir. */
     private fun writeSkippedFile(skipped: List<Pair<Manga, String?>>): File? = runCatching {
-        context.createFileInCacheDir("animetail_manga_update_skipped.txt").apply {
+        context.createFileInCacheDir("animega_manga_update_skipped.txt").apply {
             bufferedWriter().use { out ->
                 skipped.groupBy({ it.second }, { it.first.title }).forEach { (reason, titles) ->
                     out.write("! $reason\n")
@@ -632,7 +632,7 @@ class MangaLibraryUpdateJob(private val context: Context, workerParams: WorkerPa
     private suspend fun writeErrorFile(errors: List<Pair<Manga, String?>>): File {
         try {
             if (errors.isNotEmpty()) {
-                val file = context.createFileInCacheDir("animetail_update_errors.txt")
+                val file = context.createFileInCacheDir("animega_update_errors.txt")
                 file.bufferedWriter().use { out ->
                     // Error file format:
                     // ! Error

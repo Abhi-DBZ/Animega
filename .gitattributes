@@ -1,3 +1,4 @@
+# How Git stores the files of Animega
 * text=auto
 * text eol=lf
 
@@ -26,4 +27,3 @@
 # Android build binaries
 *.aar binary
 *.so binary
-

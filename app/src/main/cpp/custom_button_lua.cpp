@@ -6,7 +6,7 @@
 struct lua_State;
 
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_animetail_feature_mpvfiles_CustomButtonLua_nativeSyntaxError(
+Java_animega_feature_mpvfiles_CustomButtonLua_nativeSyntaxError(
         JNIEnv *env, jobject, jbyteArray source) {
     // Use the same Lua compiler as the player without running the script or loading any libraries.
     static void *const mpv = dlopen("libmpv.so", RTLD_NOW | RTLD_LOCAL);

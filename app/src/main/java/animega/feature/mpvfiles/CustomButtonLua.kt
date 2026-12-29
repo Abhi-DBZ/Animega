@@ -1,11 +1,11 @@
-package animetail.feature.mpvfiles
+package animega.feature.mpvfiles
 
 import androidx.annotation.Keep
 
 @Keep
 internal object CustomButtonLua {
     private val loaded = try {
-        System.loadLibrary("animetail_lua")
+        System.loadLibrary("animega_lua")
         true
     } catch (_: UnsatisfiedLinkError) {
         false

@@ -133,7 +133,7 @@ class LibraryPreferences(
 
     val hideHiddenCategoriesSettings = preferenceStore.getBoolean("hidden_categories", false)
 
-    // Animetail: ask for the screen lock after the secret category unlock gesture
+    // Animega: ask for the screen lock after the secret category unlock gesture
     val secretCategoriesRequireAuth: Preference<Boolean> = preferenceStore.getBoolean(
         "secret_categories_require_auth",
         false,

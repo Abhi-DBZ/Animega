@@ -23,7 +23,7 @@ class CastStreamLocks(context: Context, private val tag: String) {
     }.orEmpty()
 
     private val wakeLock = context.getSystemService<PowerManager>()
-        ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "animetail:$tag")
+        ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "animega:$tag")
         ?.apply { setReferenceCounted(false) }
 
     // Without a timeout because a video can last hours; the services release it when nothing streams.

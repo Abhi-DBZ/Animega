@@ -1,3 +1,4 @@
+// Plugins and tasks shared by all modules of Animega
 buildscript {
     dependencies {
         classpath(libs.kotlin.gradle)
