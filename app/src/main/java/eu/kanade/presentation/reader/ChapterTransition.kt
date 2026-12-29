@@ -94,6 +94,7 @@ fun ChapterTransition(
                         )
                     }
                 }
+
                 is ChapterTransition.Next -> {
                     if (currChapter != null) {
                         CurrentChapter(
@@ -320,7 +321,6 @@ private val CardColor: CardColors
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
     )
-
 
 private fun previewChapter(name: String, scanlator: String, chapterNumber: Double) = Chapter.create().copy(
     id = 0L,
