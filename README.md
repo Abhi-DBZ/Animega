@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/banner.jpg" width="100%" alt="Animega, a manga reader and anime player for Android, with its Home, Anime and Downloads pages">
+  <img src="docs/banner.jpg" width="100%" alt="Animega, a manga reader and anime player for Android, with its Anime library, Home and manga reader">
 </p>
 
 <p align="center">
   <b>Manga and anime in one Android app.</b><br>
   One library for each, a Home page that knows where you stopped, and a calendar of what airs next.<br>
-  Free and open source, with a clean Material look and a black theme.
+  Free and open source, with a clean Material look in black, white and red.
 </p>
 
 <p align="center">
@@ -33,16 +33,20 @@ The app comes without any content or extensions; you choose what to add.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screens/home.jpg" width="200" alt="Home with a resume button, trending anime and a week calendar"><br><sub>Home: continue and what airs next</sub></td>
-    <td align="center"><img src="docs/screens/anime.jpg" width="200" alt="Anime library as a cover grid with category tabs"><br><sub>Anime library, with categories</sub></td>
-    <td align="center"><img src="docs/screens/anime-page.jpg" width="200" alt="Anime page with resume button and episode list"><br><sub>Anime page</sub></td>
-    <td align="center"><img src="docs/screens/manga-page.jpg" width="200" alt="Manga page with resume button and chapter list"><br><sub>Manga page</sub></td>
+    <td align="center"><img src="docs/screens/home.jpg" width="200" alt="Home with a large resume button, titles to keep going with and new episodes"><br><sub>Home: carry on where you stopped</sub></td>
+    <td align="center"><img src="docs/screens/anime.jpg" width="200" alt="Anime library as a cover grid with category tabs and floating search and filter buttons"><br><sub>Anime library, with categories</sub></td>
+    <td align="center"><img src="docs/screens/anime-page.jpg" width="200" alt="Anime page with score, resume button and numbered episodes"><br><sub>Anime page</sub></td>
+    <td align="center"><img src="docs/screens/manga-page.jpg" width="200" alt="Manga page with score, resume button and numbered chapters"><br><sub>Manga page</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screens/browse.jpg" width="200" alt="Browse with cards for anime and manga, the sources, and Extensions, Migrate and Downloads"><br><sub>Browse: sources and extensions</sub></td>
+    <td align="center" colspan="2"><img src="docs/screens/player.jpg" width="410" alt="Anime player with round buttons, a brightness bar and a skip opening button"><br><sub>Anime player</sub></td>
+    <td align="center" colspan="2"><img src="docs/screens/filters.jpg" width="410" alt="Video filters in the player with sliders that fill from the middle"><br><sub>Video filters in the player</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screens/reader.jpg" width="200" alt="Manga reader with floating bars and a page slider"><br><sub>Manga reader</sub></td>
+    <td align="center"><img src="docs/screens/browse.jpg" width="200" alt="Browse with pinned sources, all sources, and Extensions, Migrate and Downloads"><br><sub>Browse: sources and extensions</sub></td>
     <td align="center"><img src="docs/screens/downloads.jpg" width="200" alt="Downloads with the storage used, the running download and the downloaded titles as covers"><br><sub>Downloads, as covers or a list</sub></td>
-    <td align="center"><img src="docs/screens/appearance.jpg" width="200" alt="Appearance settings with themes and the New or Classic page layout"><br><sub>Themes and page layout</sub></td>
-    <td align="center"><img src="docs/screens/more.jpg" width="200" alt="More page with profile, settings, downloads and history"><br><sub>More: profile, downloads, settings</sub></td>
+    <td align="center"><img src="docs/screens/appearance.jpg" width="200" alt="Appearance settings with the Animega theme and the layouts of the pages"><br><sub>Themes and page layouts</sub></td>
   </tr>
 </table>
 
@@ -53,12 +57,12 @@ The app comes without any content or extensions; you choose what to add.
 | | |
 |---|---|
 | **Home** | Resume button, upcoming episodes for the next 7 days, new episodes and chapters, trending titles from AniList |
-| **Anime player** | Built-in mpv player with gestures, subtitle and audio settings, intro skipping, sleep timer, picture-in-picture and Cast |
+| **Anime player** | Built-in mpv player with gestures, subtitle and audio settings, video filters, intro skipping, sleep timer, picture-in-picture and Cast |
 | **Manga reader** | Paged and long-strip (webtoon) reading in either direction |
 | **Library** | Categories, filters, statistics, and separate tabs for anime and manga |
 | **Offline** | Download episodes and chapters, or open files already on your device |
 | **Tracking** | AniList and MyAnimeList |
-| **Look** | Material design, black theme, colours taken from the cover, New or Classic page layout |
+| **Look** | Material design with the Animega theme in black, white and red, more themes to choose from, light and dark mode, colours taken from the cover, New or Classic page layout |
 | **Private** | Incognito mode and app lock |
 | **Backup** | Back up your whole library and restore it on another phone |
 
@@ -121,7 +125,7 @@ watch or read, and download in smaller parts.
 <details>
 <summary><b>I liked the old anime and manga page more</b></summary><br>
 
-Go to **Settings > Appearance > Entry Info Theme** and choose **Classic**.
+Go to **Settings > Appearance > Entry Info Theme > Page layout** and choose **Classic**.
 </details>
 
 Something not working? [Open an issue](../../issues) here, with your app version and the name of the source.
