@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.ui.player.controls
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
@@ -129,9 +132,16 @@ internal fun ModernTitle(
     }
 }
 
-/** What is in the middle of the video: how far a swipe goes, or that it's loading. */
+/**
+ * What is in the middle of the video: the buttons for the playback, or how far a swipe goes, or that it's loading.
+ *
+ * @param showButtons false while the other buttons are hidden too.
+ */
 @Composable
 internal fun ModernMiddleControls(
+    look: PlayerLook,
+    playback: PlaybackButtons,
+    showButtons: Boolean,
     isLoading: Boolean,
     gestureSeekAmount: Pair<Int, Int>?,
     modifier: Modifier = Modifier,
@@ -149,8 +159,48 @@ internal fun ModernMiddleControls(
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.headlineMedium.copy(shadow = Shadow(Color.Black, blurRadius = 5f)),
         )
-    } else if (isLoading) {
-        CircularProgressIndicator(modifier = modifier.size(56.dp))
+        return
+    }
+    val enter = fadeIn(playerControlsEnterAnimationSpec())
+    val exit = fadeOut(playerControlsExitAnimationSpec())
+    val hasBars = look == PlayerLook.Floating || look == PlayerLook.Panel
+    val skipModifier = if (hasBars) Modifier.playerBar() else Modifier
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AnimatedVisibility(visible = showButtons, enter = enter, exit = exit) {
+            ControlsButton(
+                icon = Icons.Filled.SkipPrevious,
+                onClick = playback.onPrevious,
+                title = stringResource(AYMR.strings.action_previous_episode),
+                horizontalSpacing = 12.dp,
+                verticalSpacing = 12.dp,
+                iconSize = 24.dp,
+                enabled = playback.hasPrevious,
+                modifier = skipModifier,
+            )
+        }
+        if (isLoading) {
+            CircularProgressIndicator(modifier = Modifier.size(56.dp))
+        } else {
+            AnimatedVisibility(visible = showButtons, enter = enter, exit = exit) {
+                PlayButton(playback = playback, isFilled = look != PlayerLook.Classic)
+            }
+        }
+        AnimatedVisibility(visible = showButtons, enter = enter, exit = exit) {
+            ControlsButton(
+                icon = Icons.Filled.SkipNext,
+                onClick = playback.onNext,
+                title = stringResource(AYMR.strings.action_next_episode),
+                horizontalSpacing = 12.dp,
+                verticalSpacing = 12.dp,
+                iconSize = 24.dp,
+                enabled = playback.hasNext,
+                modifier = skipModifier,
+            )
+        }
     }
 }
 
@@ -204,7 +254,7 @@ internal class BottomButtons(
 )
 
 /**
- * One bar with the playback, the seek bar and the buttons. In portrait the buttons are below the seek bar.
+ * One bar with the seek bar and the buttons. In portrait the buttons are below the seek bar.
  *
  * @param showButtons false while only the seek bar is shown, like during a swipe.
  * @param skipButton skips the opening, or something else the user chose. It can be empty.
@@ -214,7 +264,7 @@ internal fun ModernBottomControls(
     look: PlayerLook,
     seek: SeekState,
     buttons: BottomButtons,
-    playback: PlaybackButtons,
+    isPaused: Boolean,
     showButtons: Boolean,
     reduceMotion: Boolean,
     modifier: Modifier = Modifier,
@@ -236,7 +286,7 @@ internal fun ModernBottomControls(
             },
             onValueChangeFinished = { seek.onSeekFinished(draggedPosition) },
             isWavy = look == PlayerLook.Wave,
-            isMoving = !playback.isPaused && !seek.isSeeking && !reduceMotion,
+            isMoving = !isPaused && !seek.isSeeking && !reduceMotion,
             modifier = barModifier,
         )
     }
@@ -268,17 +318,13 @@ internal fun ModernBottomControls(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Playback(playback = playback, look = look, isNarrow = true)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            BarButtons(buttons = buttons, isNarrow = true)
-                        }
+                        BarButtons(buttons = buttons)
                     }
                 }
             } else {
                 Row(modifier = barModifier, verticalAlignment = Alignment.CenterVertically) {
-                    Playback(playback = playback, look = look, isNarrow = false)
                     seekBar(Modifier.weight(1f).padding(horizontal = 4.dp))
-                    BarButtons(buttons = buttons, isNarrow = false)
+                    BarButtons(buttons = buttons)
                 }
             }
         }
@@ -292,35 +338,7 @@ private fun PlayerLook.barModifier(): Modifier = when (this) {
 }
 
 @Composable
-private fun Playback(playback: PlaybackButtons, look: PlayerLook, isNarrow: Boolean) {
-    val spacing = if (isNarrow) 5.dp else 8.dp
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        PlayButton(
-            playback = playback,
-            width = if (isNarrow) 50.dp else 56.dp,
-            isFilled = look != PlayerLook.Classic,
-        )
-        ControlsButton(
-            icon = Icons.Filled.SkipPrevious,
-            onClick = playback.onPrevious,
-            title = stringResource(AYMR.strings.action_previous_episode),
-            horizontalSpacing = spacing,
-            iconSize = 24.dp,
-            enabled = playback.hasPrevious,
-        )
-        ControlsButton(
-            icon = Icons.Filled.SkipNext,
-            onClick = playback.onNext,
-            title = stringResource(AYMR.strings.action_next_episode),
-            horizontalSpacing = spacing,
-            iconSize = 24.dp,
-            enabled = playback.hasNext,
-        )
-    }
-}
-
-@Composable
-private fun PlayButton(playback: PlaybackButtons, width: Dp, isFilled: Boolean) {
+private fun PlayButton(playback: PlaybackButtons, isFilled: Boolean) {
     val clickEvent = LocalPlayerButtonsClickEvent.current
     val icon = AnimatedImageVector.animatedVectorResource(R.drawable.anim_play_to_pause)
     Surface(
@@ -328,8 +346,8 @@ private fun PlayButton(playback: PlaybackButtons, width: Dp, isFilled: Boolean) 
             clickEvent()
             playback.onPlayPause()
         },
-        modifier = Modifier.size(width = width, height = 40.dp),
-        shape = CircleShape,
+        modifier = Modifier.size(width = 72.dp, height = 56.dp),
+        shape = RoundedCornerShape(22.dp),
         color = if (isFilled) MaterialTheme.colorScheme.primary else Color.Transparent,
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -338,7 +356,7 @@ private fun PlayButton(playback: PlaybackButtons, width: Dp, isFilled: Boolean) 
                 contentDescription = stringResource(
                     if (playback.isPaused) TLMR.strings.cast_play else TLMR.strings.cast_pause,
                 ),
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(32.dp),
                 colorFilter = ColorFilter.tint(
                     if (isFilled) MaterialTheme.colorScheme.onPrimary else Color.White,
                 ),
@@ -435,8 +453,8 @@ private fun TimeText(text: String, onClick: (() -> Unit)? = null) {
 }
 
 @Composable
-private fun BarButtons(buttons: BottomButtons, isNarrow: Boolean) {
-    val spacing = if (isNarrow) 7.dp else 11.dp
+private fun BarButtons(buttons: BottomButtons) {
+    val spacing = 11.dp
     SpeedButton(
         speed = buttons.speed,
         onSpeedChange = buttons.onSpeedChange,

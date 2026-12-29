@@ -474,8 +474,9 @@ fun PlayerControls(
                         title = stringResource(TLMR.strings.player_button_unlock),
                     )
                 }
+                val arePlaybackButtonsShown = controlsShown && !areControlsLocked
                 AnimatedVisibility(
-                    visible = gestureSeekAmount != null || isCircleShown,
+                    visible = arePlaybackButtonsShown || gestureSeekAmount != null || isCircleShown,
                     enter = fadeIn(controlsFadeInSpec),
                     exit = fadeOut(playerControlsExitAnimationSpec()),
                     modifier = Modifier.constrainAs(centerControls) {
@@ -485,7 +486,13 @@ fun PlayerControls(
                         bottom.linkTo(parent.bottom)
                     },
                 ) {
-                    ModernMiddleControls(isLoading = isCircleShown, gestureSeekAmount = gestureSeekAmount)
+                    ModernMiddleControls(
+                        look = look,
+                        playback = playbackButtons,
+                        showButtons = arePlaybackButtonsShown,
+                        isLoading = isCircleShown,
+                        gestureSeekAmount = gestureSeekAmount,
+                    )
                 }
 
                 AnimatedVisibility(
@@ -557,7 +564,7 @@ fun PlayerControls(
                             onAudioLongClick = { viewModel.showPanel(Panels.AudioDelay) },
                             onQuality = { viewModel.showSheet(Sheets.QualityTracks) },
                         ),
-                        playback = playbackButtons,
+                        isPaused = paused,
                         showButtons = areButtonsShown.value,
                         reduceMotion = reduceMotion,
                     ) {

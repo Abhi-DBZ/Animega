@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.23.0
+
+### Better
+
+- Previous, play and next are back in the middle of the video
+
 ## 0.21.22.0
 
 ### New
