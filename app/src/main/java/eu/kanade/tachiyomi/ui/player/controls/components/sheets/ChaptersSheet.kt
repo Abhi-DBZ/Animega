@@ -75,6 +75,7 @@ fun ChapterTrack(
         shape = shape,
         onClick = onClick,
         modifier = modifier,
+        minHeight = PlayerSheetRowHeight,
         isSelected = selected,
         role = Role.RadioButton,
         trailing = {

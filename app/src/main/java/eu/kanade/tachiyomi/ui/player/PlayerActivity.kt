@@ -39,7 +39,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Rational
 import android.view.KeyEvent
-import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
@@ -99,11 +98,10 @@ import eu.kanade.tachiyomi.util.system.toShareIntent
 import eu.kanade.tachiyomi.util.system.toast
 import `is`.xyz.mpv.MPV
 import `is`.xyz.mpv.MPVNode
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -201,6 +199,8 @@ class PlayerActivity : BaseActivity() {
     }
 
     companion object {
+        private const val BACKGROUND_CHECK_MILLIS = 250L
+
         fun newIntent(
             context: Context,
             animeId: Long?,
@@ -813,6 +813,8 @@ class PlayerActivity : BaseActivity() {
         player.isExiting = false
         viewModel.resumeStallWatchdog()
         super.onResume()
+        if (!viewModel.isLoadingEpisode.value) updateIsLoading()
+        replayMissedEvents()
 
         viewModel.currentVolume.update {
             audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).also {
@@ -863,6 +865,8 @@ class PlayerActivity : BaseActivity() {
         if (player.isExiting) return
         when (property) {
             "time-pos" -> {
+                // The end of the loading can be missed, for example while the app is in the background
+                if (viewModel.isLoading.value) updateIsLoading()
                 // A jump mpv made by itself must not reach the chapter skipper either: in the
                 // ending it would play the next episode.
                 if (viewModel.updatePlayBackPos(value.toFloat())) viewModel.setChapter(value.toFloat())
@@ -882,6 +886,13 @@ class PlayerActivity : BaseActivity() {
 
             "user-data/current-anime/intro-length" -> viewModel.setAnimeSkipIntroLength(value)
         }
+    }
+
+    /** Asks mpv itself, as waiting for data and seeking overlap and report their ends separately. */
+    private fun updateIsLoading() {
+        val isLoading = mpv.getPropertyBoolean("paused-for-cache") == true ||
+            mpv.getPropertyBoolean("seeking") == true
+        viewModel.isLoading.update { isLoading }
     }
 
     internal fun onObserverEvent(property: String) {
@@ -913,13 +924,7 @@ class PlayerActivity : BaseActivity() {
                 }
             }
 
-            "paused-for-cache" -> {
-                viewModel.isLoading.update { value }
-            }
-
-            "seeking" -> {
-                viewModel.isLoading.update { value }
-            }
+            "paused-for-cache", "seeking" -> updateIsLoading()
 
             "eof-reached" -> {
                 endFile(value)
@@ -979,11 +984,29 @@ class PlayerActivity : BaseActivity() {
         logcat(LogPriority.ERROR) { "Failed to load track: $url" }
     }
 
+    /** What mpv said about a video that opened while the app was in the background, with its playback id. */
+    private val missedEvents = linkedMapOf<Int, Pair<MPVNode, Int>>()
+
+    private fun replayMissedEvents() {
+        missedEvents.forEach { (eventId, missed) ->
+            val (data, playbackId) = missed
+            if (playbackId == viewModel.playbackId) event(eventId, data, playbackId)
+        }
+        missedEvents.clear()
+    }
+
     internal fun event(eventId: Int, data: MPVNode, playbackId: Int) {
-        if (player.isExiting) return
+        if (player.isExiting) {
+            if (eventId == MPV.mpvEvent.MPV_EVENT_FILE_LOADED ||
+                eventId == MPV.mpvEvent.MPV_EVENT_PLAYBACK_RESTART
+            ) {
+                missedEvents[eventId] = data to playbackId
+            }
+            return
+        }
         when (eventId) {
             MPV.mpvEvent.MPV_EVENT_FILE_LOADED -> {
-                viewModel.viewModelScope.launchIO { fileLoaded() }
+                viewModel.viewModelScope.launchIO { fileLoaded(playbackId) }
             }
 
             MPV.mpvEvent.MPV_EVENT_SEEK -> viewModel.isLoading.update { true }
@@ -1595,7 +1618,7 @@ class PlayerActivity : BaseActivity() {
     // at void eu.kanade.tachiyomi.ui.player.PlayerActivity.fileLoaded() (PlayerActivity.kt:1874)
     // at void eu.kanade.tachiyomi.ui.player.PlayerActivity.event(int) (PlayerActivity.kt:1566)
     // at void is.xyz.mpv.MPV.event(int, MPVNode) (MPV.java)
-    private suspend fun fileLoaded() {
+    private suspend fun fileLoaded(playbackId: Int) {
         if (player.isExiting) return
         viewModel.onFileLoaded()
         setMpvOptions()
@@ -1603,7 +1626,7 @@ class PlayerActivity : BaseActivity() {
         setupChapters()
         // A downloaded file has none of the source's timestamps; use the ones saved at download
         setupDownloadSegments(EpisodeSegment.Source.Source)
-        setupTracks()
+        setupTracks(playbackId)
 
         // aniSkip stuff
         if (
@@ -1683,35 +1706,39 @@ class PlayerActivity : BaseActivity() {
         }
     }
 
-    private fun setupTracks() {
+    private suspend fun setupTracks(playbackId: Int) {
         if (player.isExiting) return
-        viewModel.isLoadingTracks.update { _ -> true }
 
-        val audioTracks = viewModel.currentVideo.value?.audioTracks?.takeIf { it.isNotEmpty() }
-        val subtitleTracks = viewModel.currentVideo.value?.subtitleTracks?.takeIf { it.isNotEmpty() }
-
-        // If no external audio or subtitle tracks are present, loadTracks() won't be
-        // called and we need to call onFinishLoadingTracks() manually
-        if (audioTracks == null && subtitleTracks == null) {
+        val audioTracks = viewModel.currentVideo.value?.audioTracks.orEmpty()
+        val subtitleTracks = viewModel.currentVideo.value?.subtitleTracks.orEmpty()
+        if (audioTracks.isEmpty() && subtitleTracks.isEmpty()) {
             viewModel.onFinishLoadingTracks()
             return
         }
 
-        // Each track is downloaded before the next one and the video waits paused meanwhile, which
-        // takes a while when a source offers dozens of subtitles: that time isn't a stall.
+        // Each track is downloaded before the next one and the video waits paused meanwhile: that time isn't
+        // a stall. As a source can offer dozens of subtitles, only the ones to show are waited for.
         viewModel.suspendStallWatchdog()
-        try {
-            audioTracks?.forEach { audio ->
+        val firstSubtitle = try {
+            audioTracks.forEach { audio ->
                 executeMPVCommand(arrayOf("audio-add", proxiedTrackUrl(audio.url), "auto", audio.lang))
             }
-            subtitleTracks?.forEach { sub ->
-                executeMPVCommand(arrayOf("sub-add", sub.url, "auto", sub.lang))
+            viewModel.subtitleToStartWith(subtitleTracks.map { it.lang })?.also { index ->
+                val subtitle = subtitleTracks[index]
+                executeMPVCommand(arrayOf("sub-add", subtitle.url, "auto", subtitle.lang))
             }
         } finally {
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) viewModel.resumeStallWatchdog()
         }
+        // In the background it stays paused until the user comes back
+        while (player.isExiting) {
+            if (lifecycle.currentState == Lifecycle.State.DESTROYED) return
+            delay(BACKGROUND_CHECK_MILLIS)
+        }
+        if (playbackId != viewModel.playbackId) return
 
-        viewModel.isLoadingTracks.update { _ -> false }
+        viewModel.onFinishLoadingTracks()
+        viewModel.loadOtherSubtitles(playbackId, subtitleTracks, firstSubtitle)
     }
 
     // An HLS audio track needs the same playlist fixes as the video (disguised segment names), so it

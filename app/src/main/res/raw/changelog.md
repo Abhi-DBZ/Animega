@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.21.22.0
+
+### New
+
+- One slim bar at the bottom of the player, so the middle of the video stays free. All four player looks have it
+- More, Qualities, subtitles and audio open as a small menu next to the video in landscape
+
+### Better
+
+- Autoplay is a round button: red when it is on
+- More is a short list that shows what is set, with the options one tap behind it
+- Smaller rows for qualities and tracks, so more of them fit
+- Manga reader: in landscape the pages and the buttons share one line
+- Manga reader: reading mode and rotation are set with one tap
+- Manga reader: the settings leave more of the page visible
+
+### Fixed
+
+- Videos start as soon as the subtitles you use are there, instead of waiting for all of them
+- The loading circle could stay although the video was loaded, for example after a short look at another app
+
 ## 0.21.21.0
 
 ### New

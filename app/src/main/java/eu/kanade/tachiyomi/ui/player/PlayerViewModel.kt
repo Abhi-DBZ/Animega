@@ -21,19 +21,14 @@
  */
 package eu.kanade.tachiyomi.ui.player
 
-import android.app.Application
 import android.content.Context
-import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.media.AudioManager
 import android.net.Uri
 import android.provider.Settings
-import android.util.DisplayMetrics
-import android.view.inputmethod.InputMethodManager
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -69,6 +64,7 @@ import eu.kanade.tachiyomi.animesource.model.SerializableHoster.Companion.toHost
 import eu.kanade.tachiyomi.animesource.model.ThumbnailInfo
 import eu.kanade.tachiyomi.animesource.model.TileInfo
 import eu.kanade.tachiyomi.animesource.model.TimeStamp
+import eu.kanade.tachiyomi.animesource.model.Track
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.data.cache.AnimeBackgroundCache
@@ -146,6 +142,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -350,7 +347,6 @@ class PlayerViewModel(
     private val _selectedAudio = MutableStateFlow(-1)
     val selectedAudio = _selectedAudio.asStateFlow()
 
-    val isLoadingTracks = MutableStateFlow(true)
     val isCasting = MutableStateFlow(false)
 
     private val _hosterList = MutableStateFlow<List<Hoster>>(emptyList())
@@ -554,13 +550,7 @@ class PlayerViewModel(
     private var trackLoadingJob: Job? = null
     fun loadTracks() {
         trackLoadingJob?.cancel()
-        trackLoadingJob = viewModelScope.launch {
-            if (!populateTracks()) return@launch
-
-            if (!isLoadingTracks.value) {
-                onFinishLoadingTracks()
-            }
-        }
+        trackLoadingJob = viewModelScope.launch { populateTracks() }
     }
 
     private fun populateTracks(): Boolean {
@@ -590,45 +580,14 @@ class PlayerViewModel(
     }
 
     /**
-     * When all subtitle/audio tracks are loaded, select the preferred one based on preferences,
-     * or select the first one in the list if trackSelect fails.
+     * The tracks needed to start the video are loaded: select the preferred ones based on preferences,
+     * or the first ones in the list if trackSelect fails.
      */
     fun onFinishLoadingTracks() {
         if (!populateTracks()) return
 
-        val remembered = rememberedTracks()
-        if (remembered.subtitle?.off == true && subtitleTracks.value.isNotEmpty()) {
-            mpv.setPropertyBoolean("sid", false)
-            mpv.setPropertyBoolean("secondary-sid", false)
-            updateSubtitle(-1, -1)
-        } else {
-            val subtitles = if (playerPreferences.rememberTrackChoices().get()) {
-                PartialSubtitles.completeFirst(subtitleTracks.value)
-            } else {
-                subtitleTracks.value
-            }
-            val preferredSubtitle = remembered.subtitle?.findIn(subtitles)
-                ?: trackSelect.getPreferredTrackIndex(subtitles)
-            (preferredSubtitle ?: subtitles.firstOrNull())?.let {
-                if (mpv.getPropertyInt("sid") != it.id) {
-                    mpv.setPropertyInt("sid", it.id)
-                } else {
-                    updateSubtitle(it.id, selectedSubtitles.value.second)
-                }
-                mpv.setPropertyBoolean("secondary-sid", false)
-            }
-        }
-
-        // The audio set for this anime or its show, if any, comes first through audioTarget
-        val rememberedAudio = remembered.audio
-            ?.takeIf { audioTarget?.setForAnime != true }
-            ?.findIn(audioTracks.value.filter { it.id != -1 })
-        val preferredAudio = rememberedAudio ?: trackSelect.getPreferredTrackIndex(
-            audioTracks.value,
-            subtitle = false,
-            audioLanguages = audioTarget?.languages,
-        )
-        (preferredAudio ?: audioTracks.value.getOrNull(1))?.let {
+        selectPreferredSubtitle()
+        preferredAudio()?.let {
             if (mpv.getPropertyInt("aid") != it.id) {
                 mpv.setPropertyInt("aid", it.id)
             } else {
@@ -637,9 +596,84 @@ class PlayerViewModel(
             followAudioWithSubtitles(it.id)
         }
 
-        isLoadingTracks.update { _ -> true }
         updateIsLoadingEpisode(false)
         setPausedState()
+    }
+
+    private fun selectPreferredSubtitle() {
+        if (rememberedTracks().subtitle?.off == true && subtitleTracks.value.isNotEmpty()) {
+            mpv.setPropertyBoolean("sid", false)
+            mpv.setPropertyBoolean("secondary-sid", false)
+            updateSubtitle(-1, -1)
+            return
+        }
+        preferredSubtitle(subtitleTracks.value)?.let {
+            if (mpv.getPropertyInt("sid") != it.id) {
+                mpv.setPropertyInt("sid", it.id)
+            } else {
+                updateSubtitle(it.id, selectedSubtitles.value.second)
+            }
+            mpv.setPropertyBoolean("secondary-sid", false)
+        }
+    }
+
+    private fun preferredSubtitle(tracks: List<VideoTrack>): VideoTrack? {
+        val subtitles = if (playerPreferences.rememberTrackChoices().get()) {
+            PartialSubtitles.completeFirst(tracks)
+        } else {
+            tracks
+        }
+        return rememberedTracks().subtitle?.findIn(subtitles)
+            ?: trackSelect.getPreferredTrackIndex(subtitles)
+            ?: subtitles.firstOrNull()
+    }
+
+    private fun preferredAudio(): VideoTrack? {
+        // The audio set for this anime or its show, if any, comes first through audioTarget
+        val rememberedAudio = rememberedTracks().audio
+            ?.takeIf { audioTarget?.setForAnime != true }
+            ?.findIn(audioTracks.value.filter { it.id != -1 })
+        return rememberedAudio
+            ?: trackSelect.getPreferredTrackIndex(
+                audioTracks.value,
+                subtitle = false,
+                audioLanguages = audioTarget?.languages,
+            )
+            ?: audioTracks.value.getOrNull(1)
+    }
+
+    /**
+     * Which of the subtitles that come in files of their own is shown when the video starts, so it doesn't
+     * have to wait for all of them.
+     *
+     * @param names what the files are called in the list of subtitles.
+     * @return the index in [names], or null if none of them is.
+     */
+    fun subtitleToStartWith(names: List<String>): Int? {
+        if (names.isEmpty() || !populateTracks() || rememberedTracks().subtitle?.off == true) return null
+        // mpv counts from 1, so these ids can't be the ones of the subtitles in the video
+        val files = names.mapIndexed { index, name -> VideoTrack(-index, name, "") }
+        val tracks = subtitleTracks.value + files
+        val preferred = preferredSubtitle(tracks) ?: return null
+        val forAudio = preferredAudio()?.let { SubtitlesForAudio.subtitleFor(tracks, preferred.id, it) }
+        return files.indexOf(forAudio ?: preferred).takeIf { it != -1 }
+    }
+
+    /** Loads [subtitles] while the video handed to mpv as [playbackId] plays, except the one at [loadedIndex]. */
+    fun loadOtherSubtitles(playbackId: Int, subtitles: List<Track>, loadedIndex: Int?) {
+        viewModelScope.launchIO {
+            subtitles.forEachIndexed { index, subtitle ->
+                ensureActive()
+                if (playbackId != this@PlayerViewModel.playbackId) return@launchIO
+                if (index != loadedIndex) mpv.command("sub-add", subtitle.url, "auto", subtitle.lang)
+            }
+            if (loadedIndex == null || playbackId != this@PlayerViewModel.playbackId || !populateTracks()) {
+                return@launchIO
+            }
+            // The file to start with may be gone from the server, so another one is shown
+            val isMissing = subtitleTracks.value.none { it.name == subtitles[loadedIndex].lang }
+            if (isMissing && selectedSubtitles.value.first == -1) selectPreferredSubtitle()
+        }
     }
 
     @Immutable

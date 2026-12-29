@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.PreferenceCard
 import eu.kanade.presentation.more.settings.widget.groupedRowPadding
@@ -89,6 +90,7 @@ internal fun SheetRow(
     subtitle: String? = null,
     isSelected: Boolean = false,
     role: Role = Role.Button,
+    minHeight: Dp = 54.dp,
     trailing: @Composable (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -109,8 +111,8 @@ internal fun SheetRow(
                     }
                 }
                 .clickable(role = role, onClick = onClick)
-                .heightIn(min = 54.dp)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .heightIn(min = minHeight)
+                .padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -97,7 +97,6 @@ import eu.kanade.tachiyomi.ui.player.controls.components.BrightnessSlider
 import eu.kanade.tachiyomi.ui.player.controls.components.ControlsButton
 import eu.kanade.tachiyomi.ui.player.controls.components.MAX_SPEED
 import eu.kanade.tachiyomi.ui.player.controls.components.MIN_SPEED
-import eu.kanade.tachiyomi.ui.player.controls.components.SeekbarWithTimers
 import eu.kanade.tachiyomi.ui.player.controls.components.SpeedSlider
 import eu.kanade.tachiyomi.ui.player.controls.components.TextPlayerUpdate
 import eu.kanade.tachiyomi.ui.player.controls.components.ThumbnailPreview
@@ -105,7 +104,6 @@ import eu.kanade.tachiyomi.ui.player.controls.components.VolumeSlider
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.toFixed
 import eu.kanade.tachiyomi.ui.player.loader.HosterPriority
 import eu.kanade.tachiyomi.ui.player.utils.PlayerWindowLayout
-import `is`.xyz.mpv.MPV
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -153,12 +151,15 @@ fun PlayerControls(
     val currentPlayerUpdate by viewModel.playerUpdate.collectAsState()
     val aspectRatio by playerPreferences.aspectState().collectAsState()
     val look by remember { playerPreferences.playerLook() }.collectAsState()
-    val isClassic = look == PlayerLook.Classic
+    // Where the screen is wide enough, the bar at the bottom has the tracks too
+    val hasPanel = look == PlayerLook.Panel && LocalConfiguration.current.screenWidthDp >= PANEL_MIN_WIDTH_DP
     val areControlsLocked by viewModel.areControlsLocked.collectAsState()
     val seekBarShown by viewModel.seekBarShown.collectAsState()
     val isSendingToCast by castManager.isLoading.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val isLoadingEpisode by viewModel.isLoadingEpisode.collectAsState()
+    val showLoadingCircle by playerPreferences.showLoadingCircle().collectAsState()
+    val isCircleShown = (isLoading || isLoadingEpisode) && showLoadingCircle
     val duration by viewModel.duration.collectAsState()
     val position by viewModel.pos.collectAsState()
     val seekPosition by viewModel.seekPosition.collectAsState()
@@ -259,7 +260,6 @@ fun PlayerControls(
                     topLeftControls, topRightControls, castButton,
                     volumeSlider, brightnessSlider, speedSlider,
                     unlockControlsButton,
-                    bottomRightControls, bottomLeftControls,
                     centerControls, thumbnail, seekbar, playerUpdates,
                 ) = createRefs()
 
@@ -412,9 +412,9 @@ fun PlayerControls(
                     isSpeedSliderShown,
                     enter = fadeIn(playerControlsEnterAnimationSpec()),
                     exit = fadeOut(playerControlsExitAnimationSpec()),
-                    // Beside the play/pause row rather than over it, as controls may be shown while swiping.
+                    // Beside the middle, where it may say that the video is loading
                     modifier = Modifier.constrainAs(speedSlider) {
-                        linkTo(centerControls.end, parent.end)
+                        linkTo(parent.start, parent.end, bias = 0.75f)
                         top.linkTo(parent.top)
                         bottom.linkTo(parent.bottom)
                     },
@@ -475,10 +475,7 @@ fun PlayerControls(
                     )
                 }
                 AnimatedVisibility(
-                    visible =
-                    ((controlsShown && !areControlsLocked) || gestureSeekAmount != null) ||
-                        isLoading ||
-                        isLoadingEpisode,
+                    visible = gestureSeekAmount != null || isCircleShown,
                     enter = fadeIn(controlsFadeInSpec),
                     exit = fadeOut(playerControlsExitAnimationSpec()),
                     modifier = Modifier.constrainAs(centerControls) {
@@ -488,35 +485,7 @@ fun PlayerControls(
                         bottom.linkTo(parent.bottom)
                     },
                 ) {
-                    val showLoadingCircle by playerPreferences.showLoadingCircle().collectAsState()
-                    if (isClassic) {
-                        MiddlePlayerControls(
-                            hasPrevious = hasPreviousEpisode,
-                            onSkipPrevious = { viewModel.changeEpisode(true) },
-                            hasNext = hasNextEpisode,
-                            onSkipNext = { viewModel.changeEpisode(false) },
-                            isLoading = isLoading,
-                            isLoadingEpisode = isLoadingEpisode,
-                            controlsShown = controlsShown,
-                            areControlsLocked = areControlsLocked,
-                            showLoadingCircle = showLoadingCircle,
-                            paused = paused,
-                            gestureSeekAmount = gestureSeekAmount,
-                            onPlayPauseClick = viewModel::pauseUnpause,
-                            enter = fadeIn(playerControlsEnterAnimationSpec()),
-                            exit = fadeOut(playerControlsExitAnimationSpec()),
-                        )
-                    } else {
-                        ModernMiddleControls(
-                            look = look,
-                            showButtons = look != PlayerLook.Panel && controlsShown && !areControlsLocked,
-                            playback = playbackButtons,
-                            isLoading = (isLoading || isLoadingEpisode) && showLoadingCircle,
-                            gestureSeekAmount = gestureSeekAmount,
-                            enter = fadeIn(playerControlsEnterAnimationSpec()),
-                            exit = fadeOut(playerControlsExitAnimationSpec()),
-                        )
-                    }
+                    ModernMiddleControls(isLoading = isCircleShown, gestureSeekAmount = gestureSeekAmount)
                 }
 
                 AnimatedVisibility(
@@ -550,79 +519,62 @@ fun PlayerControls(
                         viewModel.updateIsSeeking(false)
                     }
                     val onToggleRemaining = { playerPreferences.invertDuration().set(!invertDuration) }
-                    if (isClassic) {
-                        SeekbarWithTimers(
+                    // Stays as it was while it goes away
+                    val areButtonsShown = remember { mutableStateOf(controlsShown) }
+                    if (controlsShown || seekBarShown) areButtonsShown.value = controlsShown
+                    val showChapter by playerPreferences.showCurrentChapter().collectAsState()
+                    ModernBottomControls(
+                        look = look,
+                        seek = SeekState(
                             playerPosition = position,
                             seekPosition = seekPosition,
                             isGestureSeeking = gestureSeekAmount != null,
                             isSeeking = isSeeking,
                             duration = duration,
-                            readAheadValue = readAhead,
-                            onValueChange = onSeek,
-                            onValueChangeFinished = onSeekFinished,
-                            timersInverted = Pair(false, invertDuration),
-                            durationTimerOnCLick = onToggleRemaining,
-                            positionTimerOnClick = {},
+                            readAhead = readAhead,
                             chapters = chapters,
+                            showsRemaining = invertDuration,
+                            onToggleRemaining = onToggleRemaining,
+                            onSeek = onSeek,
+                            onSeekFinished = onSeekFinished,
+                        ),
+                        buttons = BottomButtons(
+                            speed = playbackSpeed,
+                            chapter = currentChapter?.toSegment()?.takeIf { showChapter },
+                            isPipAvailable = activity.isPipSupportedAndEnabled,
+                            isEpisodeOnline = isEpisodeOnline == true,
+                            hasTracks = hasPanel,
+                            onSpeedChange = { viewModel.mpv.setPropertyDouble("speed", it.toDouble()) },
+                            onSpeedLongClick = { viewModel.showSheet(Sheets.PlaybackSpeed) },
+                            onChapterClick = { viewModel.showSheet(Sheets.Chapters) },
+                            onLock = viewModel::lockControls,
+                            onRotate = viewModel::cycleScreenRotations,
+                            onPip = enterPip,
+                            onAspect = changeAspect,
+                            onSubtitles = { viewModel.showSheet(Sheets.SubtitleTracks) },
+                            onSubtitlesLongClick = { viewModel.showPanel(Panels.SubtitleSettings) },
+                            onAudio = { viewModel.showSheet(Sheets.AudioTracks) },
+                            onAudioLongClick = { viewModel.showPanel(Panels.AudioDelay) },
+                            onQuality = { viewModel.showSheet(Sheets.QualityTracks) },
+                        ),
+                        playback = playbackButtons,
+                        showButtons = areButtonsShown.value,
+                        reduceMotion = reduceMotion,
+                    ) {
+                        SkipButton(
+                            mpv = viewModel.mpv,
+                            customButton = customButton,
+                            customButtonTitle = customButtonTitle,
+                            skipIntroButton = skipIntroButton,
+                            onPressSkipIntroButton = viewModel::onSkipIntro,
                         )
-                    } else {
-                        // Stays as it was while it goes away
-                        val areButtonsShown = remember { mutableStateOf(controlsShown) }
-                        if (controlsShown || seekBarShown) areButtonsShown.value = controlsShown
-                        val showChapter by playerPreferences.showCurrentChapter().collectAsState()
-                        ModernBottomControls(
-                            look = look,
-                            seek = SeekState(
-                                playerPosition = position,
-                                seekPosition = seekPosition,
-                                isGestureSeeking = gestureSeekAmount != null,
-                                isSeeking = isSeeking,
-                                duration = duration,
-                                readAhead = readAhead,
-                                chapters = chapters,
-                                showsRemaining = invertDuration,
-                                onToggleRemaining = onToggleRemaining,
-                                onSeek = onSeek,
-                                onSeekFinished = onSeekFinished,
-                            ),
-                            buttons = BottomButtons(
-                                speed = playbackSpeed,
-                                chapter = currentChapter?.toSegment()?.takeIf { showChapter },
-                                isPipAvailable = activity.isPipSupportedAndEnabled,
-                                isEpisodeOnline = isEpisodeOnline == true,
-                                onSpeedChange = { viewModel.mpv.setPropertyDouble("speed", it.toDouble()) },
-                                onSpeedLongClick = { viewModel.showSheet(Sheets.PlaybackSpeed) },
-                                onChapterClick = { viewModel.showSheet(Sheets.Chapters) },
-                                onLock = viewModel::lockControls,
-                                onRotate = viewModel::cycleScreenRotations,
-                                onPip = enterPip,
-                                onAspect = changeAspect,
-                                onSubtitles = { viewModel.showSheet(Sheets.SubtitleTracks) },
-                                onSubtitlesLongClick = { viewModel.showPanel(Panels.SubtitleSettings) },
-                                onAudio = { viewModel.showSheet(Sheets.AudioTracks) },
-                                onAudioLongClick = { viewModel.showPanel(Panels.AudioDelay) },
-                                onQuality = { viewModel.showSheet(Sheets.QualityTracks) },
-                            ),
-                            playback = playbackButtons,
-                            showButtons = areButtonsShown.value,
-                            reduceMotion = reduceMotion,
-                        ) {
-                            SkipButton(
-                                mpv = viewModel.mpv,
-                                customButton = customButton,
-                                customButtonTitle = customButtonTitle,
-                                skipIntroButton = skipIntroButton,
-                                onPressSkipIntroButton = viewModel::onSkipIntro,
-                            )
-                        }
                     }
                 }
 
                 val mediaTitle by viewModel.mediaTitle.collectAsState()
                 val animeTitle by viewModel.animeTitle.collectAsState()
                 // There is no room for the title between the buttons in portrait
-                val isTitleBelow = !isClassic &&
-                    LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+                val isTitleBelow = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
                 AnimatedVisibility(
                     controlsShown && !areControlsLocked,
                     enter = if (slideControls) {
@@ -644,24 +596,15 @@ fun PlayerControls(
                         end.linkTo(if (isTitleBelow) parent.end else topRightControls.start)
                     },
                 ) {
-                    if (isClassic) {
-                        TopLeftPlayerControls(
-                            animeTitle = animeTitle,
-                            mediaTitle = mediaTitle,
-                            onTitleClick = { viewModel.showEpisodeListDialog() },
-                            onBackClick = onBackPress,
-                        )
-                    } else {
-                        ModernTitle(
-                            look = look,
-                            animeTitle = animeTitle,
-                            mediaTitle = mediaTitle,
-                            isNarrow = isTitleBelow,
-                            onTitleClick = { viewModel.showEpisodeListDialog() },
-                            onBackClick = onBackPress,
-                            modifier = Modifier.padding(end = 8.dp),
-                        )
-                    }
+                    ModernTitle(
+                        look = look,
+                        animeTitle = animeTitle,
+                        mediaTitle = mediaTitle,
+                        isNarrow = isTitleBelow,
+                        onTitleClick = { viewModel.showEpisodeListDialog() },
+                        onBackClick = onBackPress,
+                        modifier = Modifier.padding(end = 8.dp),
+                    )
                 }
                 // Top right controls
                 val autoPlayEnabled by playerPreferences.autoplayEnabled().collectAsState()
@@ -704,9 +647,9 @@ fun PlayerControls(
                         onSendToCastClick = { castManager.loadRemoteMedia() },
                         isSendingToCast = isSendingToCast,
                         modifier = if (look == PlayerLook.Floating) Modifier.playerBar() else Modifier,
-                        showTracks = look != PlayerLook.Panel,
+                        showTracks = !hasPanel,
                         extraButtons = {
-                            if (look == PlayerLook.Panel) {
+                            if (hasPanel) {
                                 PanelTopButtons(
                                     isPipAvailable = activity.isPipSupportedAndEnabled,
                                     onLock = viewModel::lockControls,
@@ -716,71 +659,6 @@ fun PlayerControls(
                         },
                     )
                 }
-                // Bottom right controls
-                AnimatedVisibility(
-                    isClassic && controlsShown && !areControlsLocked,
-                    enter = if (slideControls) {
-                        slideInHorizontally(playerControlsEnterAnimationSpec()) { it } +
-                            fadeIn(playerControlsEnterAnimationSpec())
-                    } else {
-                        fadeIn(controlsFadeInSpec)
-                    },
-                    exit = if (slideControls) {
-                        slideOutHorizontally(playerControlsExitAnimationSpec()) { it } +
-                            fadeOut(playerControlsExitAnimationSpec())
-                    } else {
-                        fadeOut(playerControlsExitAnimationSpec())
-                    },
-                    modifier = Modifier.constrainAs(bottomRightControls) {
-                        bottom.linkTo(seekbar.top)
-                        end.linkTo(seekbar.end)
-                    },
-                ) {
-                    BottomRightPlayerControls(
-                        mpv = viewModel.mpv,
-                        customButton = customButton,
-                        customButtonTitle = customButtonTitle,
-                        skipIntroButton = skipIntroButton,
-                        onPressSkipIntroButton = viewModel::onSkipIntro,
-                        isPipAvailable = activity.isPipSupportedAndEnabled,
-                        onPipClick = enterPip,
-                        onAspectClick = changeAspect,
-                    )
-                }
-                // Bottom left controls
-                AnimatedVisibility(
-                    isClassic && controlsShown && !areControlsLocked,
-                    enter = if (slideControls) {
-                        slideInHorizontally(playerControlsEnterAnimationSpec()) { -it } +
-                            fadeIn(playerControlsEnterAnimationSpec())
-                    } else {
-                        fadeIn(controlsFadeInSpec)
-                    },
-                    exit = if (slideControls) {
-                        slideOutHorizontally(playerControlsExitAnimationSpec()) { -it } +
-                            fadeOut(playerControlsExitAnimationSpec())
-                    } else {
-                        fadeOut(playerControlsExitAnimationSpec())
-                    },
-                    modifier = Modifier.constrainAs(bottomLeftControls) {
-                        bottom.linkTo(seekbar.top)
-                        start.linkTo(seekbar.start)
-                        width = Dimension.fillToConstraints
-                        end.linkTo(bottomRightControls.start)
-                    },
-                ) {
-                    BottomLeftPlayerControls(
-                        playbackSpeed,
-                        currentChapter = currentChapter?.toSegment(),
-                        onLockControls = viewModel::lockControls,
-                        onCycleRotation = viewModel::cycleScreenRotations,
-                        onPlaybackSpeedChange = {
-                            viewModel.mpv.setPropertyDouble("speed", it.toDouble())
-                        },
-                        onOpenSheet = viewModel::showSheet,
-                    )
-                }
-
                 val thumbnailImage by viewModel.thumbnailImage.collectAsState()
                 ThumbnailPreview(
                     visible = isSeeking && !(swipeSeekLiveVideo && gestureSeekAmount != null),

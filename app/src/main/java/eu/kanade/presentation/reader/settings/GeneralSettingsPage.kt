@@ -1,11 +1,10 @@
 package eu.kanade.presentation.reader.settings
 
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import eu.kanade.presentation.browse.components.CheckFilterChip
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
@@ -48,10 +47,10 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
 
     SettingsChipRow(MR.strings.pref_reader_theme) {
         themes.map { (labelRes, value) ->
-            FilterChip(
-                selected = readerTheme == value,
+            CheckFilterChip(
+                label = stringResource(labelRes),
+                checked = readerTheme == value,
                 onClick = { viewModel.preferences.readerTheme.set(value) },
-                label = { Text(stringResource(labelRes)) },
             )
         }
     }
@@ -65,8 +64,9 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
 
     SettingsChipRow(MR.strings.pref_vertical_navigator) {
         ReadingMode.entries.filter { it != ReadingMode.DEFAULT }.forEach { mode ->
-            FilterChip(
-                selected = verticalNavigatorModes.contains(mode),
+            CheckFilterChip(
+                label = stringResource(mode.stringRes),
+                checked = verticalNavigatorModes.contains(mode),
                 onClick = {
                     val newModes = if (verticalNavigatorModes.contains(mode)) {
                         verticalNavigatorModes - mode
@@ -75,7 +75,6 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
                     }
                     viewModel.preferences.verticalNavigator.set(newModes)
                 },
-                label = { Text(stringResource(mode.stringRes)) },
             )
         }
     }
@@ -156,10 +155,10 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
         )
         SettingsChipRow(MR.strings.pref_flash_with) {
             flashColors.map { (labelRes, value) ->
-                FilterChip(
-                    selected = flashColor == value,
+                CheckFilterChip(
+                    label = stringResource(labelRes),
+                    checked = flashColor == value,
                     onClick = { flashColorPref.set(value) },
-                    label = { Text(stringResource(labelRes)) },
                 )
             }
         }

@@ -1,33 +1,27 @@
 package eu.kanade.presentation.reader
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.entries.manga.model.readingMode
-import eu.kanade.presentation.components.AdaptiveSheet
-import eu.kanade.presentation.reader.components.ModeSelectionDialog
-import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import eu.kanade.presentation.components.RowSheet
+import eu.kanade.presentation.components.SheetRow
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Check
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.SettingsIconGrid
-import tachiyomi.presentation.core.components.material.IconToggleButton
 import tachiyomi.presentation.core.i18n.stringResource
 
-private val ReadingModesWithoutDefault = ReadingMode.entries - ReadingMode.DEFAULT
-
+/** A tap on one of the modes sets it for this manga. */
 @Composable
 fun ReadingModeSelectDialog(
     onDismissRequest: () -> Unit,
@@ -37,61 +31,28 @@ fun ReadingModeSelectDialog(
     val manga by viewModel.mangaFlow.collectAsState()
     val readingMode = remember(manga) { ReadingMode.fromPreference(manga?.readingMode?.toInt()) }
 
-    AdaptiveSheet(onDismissRequest = onDismissRequest) {
-        DialogContent(
-            readingMode = readingMode,
-            onChangeReadingMode = {
-                viewModel.setReadingMode(it)
-                onChange(it.stringRes)
-                onDismissRequest()
-            },
-        )
-    }
-}
-
-@Composable
-private fun DialogContent(
-    readingMode: ReadingMode,
-    onChangeReadingMode: (ReadingMode) -> Unit,
-) {
-    var selected by remember { mutableStateOf(readingMode) }
-
-    ModeSelectionDialog(
-        onUseDefault = { onChangeReadingMode(ReadingMode.DEFAULT) }.takeIf { readingMode != ReadingMode.DEFAULT },
-        onApply = { onChangeReadingMode(selected) },
-    ) {
-        SettingsIconGrid(MR.strings.pref_category_reading_mode) {
-            items(ReadingModesWithoutDefault) { mode ->
-                IconToggleButton(
-                    checked = mode == selected,
-                    onCheckedChange = {
-                        selected = (mode)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    imageVector = ImageVector.vectorResource(mode.iconRes),
-                    title = stringResource(mode.stringRes),
-                )
-            }
-        }
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun DialogContentPreview() {
-    TachiyomiPreviewTheme {
-        Surface {
-            Column {
-                DialogContent(
-                    readingMode = ReadingMode.DEFAULT,
-                    onChangeReadingMode = {},
-                )
-
-                DialogContent(
-                    readingMode = ReadingMode.LEFT_TO_RIGHT,
-                    onChangeReadingMode = {},
-                )
-            }
+    RowSheet(title = stringResource(MR.strings.pref_category_reading_mode), onDismissRequest = onDismissRequest) {
+        ReadingMode.entries.forEachIndexed { index, mode ->
+            SheetRow(
+                title = stringResource(mode.stringRes),
+                shape = groupedRowShape(isFirst = index == 0, isLast = index == ReadingMode.entries.lastIndex),
+                onClick = {
+                    if (mode != readingMode) {
+                        viewModel.setReadingMode(mode)
+                        onChange(mode.stringRes)
+                    }
+                    onDismissRequest()
+                },
+                icon = ImageVector.vectorResource(mode.iconRes),
+                isSelected = mode == readingMode,
+                role = Role.RadioButton,
+                minHeight = 46.dp,
+                trailing = {
+                    if (mode == readingMode) {
+                        Icon(imageVector = MaterialSymbols.Rounded.Check, contentDescription = null)
+                    }
+                },
+            )
         }
     }
 }

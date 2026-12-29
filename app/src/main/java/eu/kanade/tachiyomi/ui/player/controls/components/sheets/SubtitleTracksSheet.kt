@@ -51,12 +51,12 @@ fun SubtitlesSheet(
             TrackSheetTitle(
                 title = stringResource(AYMR.strings.pref_player_subtitle),
                 actions = {
-                    SheetActionButton(
+                    SheetIconButton(
                         icon = Icons.Default.Palette,
                         label = stringResource(AYMR.strings.player_sheets_track_palette),
                         onClick = onOpenSubtitleSettings,
                     )
-                    SheetActionButton(
+                    SheetIconButton(
                         icon = Icons.Default.MoreTime,
                         label = stringResource(AYMR.strings.player_sheets_track_delay),
                         onClick = onOpenSubtitleDelay,
@@ -96,6 +96,7 @@ fun SubtitleTrackRow(
         shape = shape,
         onClick = onClick,
         modifier = modifier,
+        minHeight = PlayerSheetRowHeight,
         isSelected = selected > -1,
         role = Role.Checkbox,
         trailing = {

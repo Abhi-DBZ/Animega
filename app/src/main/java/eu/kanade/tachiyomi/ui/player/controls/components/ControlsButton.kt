@@ -53,6 +53,7 @@ fun ControlsButton(
     title: String? = null,
     color: Color = Color.White,
     horizontalSpacing: Dp = MaterialTheme.padding.medium,
+    verticalSpacing: Dp = MaterialTheme.padding.medium,
     iconSize: Dp = 20.dp,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
@@ -80,7 +81,7 @@ fun ControlsButton(
                 ripple(),
             )
             .padding(
-                vertical = MaterialTheme.padding.medium,
+                vertical = verticalSpacing,
                 horizontal = horizontalSpacing,
             ),
     ) {
@@ -100,6 +101,7 @@ fun ControlsButton(
     modifier: Modifier = Modifier,
     onLongClick: () -> Unit = {},
     color: Color = Color.White,
+    horizontalSpacing: Dp = MaterialTheme.padding.medium,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -122,7 +124,7 @@ fun ControlsButton(
                 interactionSource,
                 ripple(),
             )
-            .padding(MaterialTheme.padding.medium),
+            .padding(vertical = MaterialTheme.padding.medium, horizontal = horizontalSpacing),
     ) {
         Text(
             text,
@@ -146,7 +148,7 @@ fun FilledControlsButton(
             clickEvent()
             onClick()
         },
-        modifier = modifier.padding(end = MaterialTheme.padding.small),
+        modifier = modifier,
         onLongClick = onLongClick,
     ) {
         Text(text = text)

@@ -17,57 +17,13 @@
 
 package eu.kanade.tachiyomi.ui.player.controls
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AspectRatio
-import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import eu.kanade.tachiyomi.ui.player.controls.components.ControlsButton
 import eu.kanade.tachiyomi.ui.player.controls.components.FilledControlsButton
 import eu.kanade.tachiyomi.ui.player.execute
 import eu.kanade.tachiyomi.ui.player.executeLongPress
 import `is`.xyz.mpv.MPV
 import tachiyomi.domain.custombuttons.model.CustomButton
-import tachiyomi.i18n.tail.TLMR
-import tachiyomi.presentation.core.i18n.stringResource
-
-@Composable
-fun BottomRightPlayerControls(
-    mpv: MPV,
-    customButton: CustomButton?,
-    customButtonTitle: String,
-    skipIntroButton: String?,
-    onPressSkipIntroButton: () -> Unit,
-    isPipAvailable: Boolean,
-    onAspectClick: () -> Unit,
-    onPipClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(modifier) {
-        SkipButton(
-            mpv = mpv,
-            customButton = customButton,
-            customButtonTitle = customButtonTitle,
-            skipIntroButton = skipIntroButton,
-            onPressSkipIntroButton = onPressSkipIntroButton,
-        )
-
-        if (isPipAvailable) {
-            ControlsButton(
-                Icons.Default.PictureInPictureAlt,
-                onClick = onPipClick,
-                title = stringResource(TLMR.strings.player_button_pip),
-            )
-        }
-
-        ControlsButton(
-            Icons.Default.AspectRatio,
-            onClick = onAspectClick,
-            title = stringResource(TLMR.strings.player_button_aspect),
-        )
-    }
-}
 
 /** Skips the opening or ending while there is one, and is the button chosen by the user otherwise. */
 @Composable

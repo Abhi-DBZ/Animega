@@ -29,11 +29,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,10 +49,10 @@ import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import eu.kanade.presentation.player.components.PlayerSheet
 import eu.kanade.tachiyomi.ui.player.PlayerViewModel.VideoTrack
 import kotlinx.collections.immutable.ImmutableList
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.accent
 
 /** @param track a row with the shape it has in the group of all tracks. */
 @Composable
@@ -92,6 +92,7 @@ fun AddTrackRow(
         onClick = onClick,
         modifier = modifier.padding(bottom = 6.dp),
         icon = Icons.Default.Add,
+        minHeight = PlayerSheetRowHeight,
     )
 }
 
@@ -118,63 +119,57 @@ fun getTrackTitle(track: VideoTrack): String {
     }
 }
 
+/** @param onBack shows a button for it, if the sheet was at something else before. */
 @Composable
 fun TrackSheetTitle(
     title: String,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 24.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)
+            .padding(start = if (onBack == null) 20.dp else 8.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)
             .heightIn(min = 40.dp),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (onBack != null) {
+            SheetIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                label = stringResource(MR.strings.action_bar_up_description),
+                onClick = onBack,
+            )
+        }
         Text(
             text = title,
             modifier = Modifier.weight(1f),
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
         )
         actions()
     }
 }
 
-/** A round button that opens something else from a sheet. */
+/** A small button next to the title of a sheet, or in one of its rows. */
 @Composable
-fun SheetActionButton(
+fun SheetIconButton(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
-    FilledTonalButton(
-        onClick = onClick,
-        modifier = modifier,
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-        contentPadding = PaddingValues(horizontal = 14.dp),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.accent,
-        )
-        Text(
-            text = label,
-            modifier = Modifier.padding(start = 8.dp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    IconButton(onClick = onClick, modifier = modifier.size(36.dp), enabled = enabled) {
+        Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(20.dp))
     }
 }
+
+/** The height of the rows in the sheets of the player. */
+internal val PlayerSheetRowHeight = 44.dp
 
 /** Something to know about what is above it. */
 @Composable
@@ -182,7 +177,7 @@ fun SheetNote(text: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(

@@ -19,8 +19,14 @@ package eu.kanade.presentation.player.components
 
 import android.content.res.Configuration.ORIENTATION_LANDSCAPE
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.AnchoredDraggableState
@@ -35,8 +41,11 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -70,7 +80,13 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private val sheetAnimationSpec = tween<Float>(350)
+private val menuAnimationSpec = tween<Float>(200)
+private const val MENU_SMALL_SCALE = 0.92f
 
+/** The corner of the screen that the menu is in. */
+private val MenuOrigin = TransformOrigin(1f, 0f)
+
+/** What the player offers for the video: a small menu next to it in landscape, a sheet from the bottom otherwise. */
 @Composable
 fun PlayerSheet(
     onDismissRequest: () -> Unit,
@@ -78,14 +94,89 @@ fun PlayerSheet(
     dismissEvent: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    if (LocalConfiguration.current.orientation == ORIENTATION_LANDSCAPE) {
+        PlayerMenu(
+            onDismissRequest = onDismissRequest,
+            dismissEvent = dismissEvent,
+            modifier = modifier,
+            content = content,
+        )
+    } else {
+        PlayerBottomSheet(
+            onDismissRequest = onDismissRequest,
+            dismissEvent = dismissEvent,
+            modifier = modifier,
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun PlayerMenu(
+    onDismissRequest: () -> Unit,
+    dismissEvent: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val latestOnDismissRequest by rememberUpdatedState(onDismissRequest)
+    val visibility = remember { MutableTransitionState(false).apply { targetState = true } }
+    val close = { visibility.targetState = false }
+
+    LaunchedEffect(dismissEvent) {
+        if (dismissEvent) close()
+    }
+    LaunchedEffect(visibility) {
+        snapshotFlow { visibility.isIdle && !visibility.currentState }
+            .filter { it }
+            .collectLatest { latestOnDismissRequest() }
+    }
+
+    Box(
+        modifier = Modifier
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = close,
+            )
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .padding(12.dp),
+        contentAlignment = Alignment.TopEnd,
+    ) {
+        AnimatedVisibility(
+            visibleState = visibility,
+            enter = fadeIn(menuAnimationSpec) + scaleIn(menuAnimationSpec, MENU_SMALL_SCALE, MenuOrigin),
+            exit = fadeOut(menuAnimationSpec) + scaleOut(menuAnimationSpec, MENU_SMALL_SCALE, MenuOrigin),
+        ) {
+            Surface(
+                modifier = Modifier
+                    .width(340.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {},
+                    )
+                    .then(modifier),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                BackHandler(enabled = visibility.targetState, onBack = close)
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerBottomSheet(
+    onDismissRequest: () -> Unit,
+    dismissEvent: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val latestOnDismissRequest by rememberUpdatedState(onDismissRequest)
-    val maxWidth = if (LocalConfiguration.current.orientation == ORIENTATION_LANDSCAPE) {
-        720.dp
-    } else {
-        420.dp
-    }
     val maxHeight = LocalConfiguration.current.screenHeightDp.dp * .95f
 
     var backgroundAlpha by remember { mutableFloatStateOf(0f) }
@@ -137,7 +228,7 @@ fun PlayerSheet(
     ) {
         Surface(
             modifier = Modifier
-                .sizeIn(maxWidth = maxWidth, maxHeight = maxHeight)
+                .sizeIn(maxWidth = 420.dp, maxHeight = maxHeight)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

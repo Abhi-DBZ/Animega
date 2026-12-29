@@ -18,7 +18,9 @@
 package eu.kanade.tachiyomi.ui.player.controls.components.sheets
 
 import android.text.format.DateUtils
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,17 +31,24 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardAlt
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.SurroundSound
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -59,11 +68,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import eu.kanade.presentation.browse.components.CheckFilterChip
 import eu.kanade.presentation.player.components.PlayerSheet
 import eu.kanade.tachiyomi.ui.player.Decoder
 import eu.kanade.tachiyomi.ui.player.execute
@@ -81,6 +93,7 @@ import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.components.material.Surface as LongClickSurface
 
@@ -98,191 +111,319 @@ fun MoreSheet(
     onOpenScreenshot: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val appGraph = remember(context) { context.appGraph }
-    val advancedPreferences = remember { appGraph.advancedPlayerPreferences }
-    val audioPreferences = remember { appGraph.audioPreferences }
-    val decoderPreferences = remember { appGraph.decoderPreferences }
-    val statisticsPage by advancedPreferences.playerStatisticsPage().collectAsState()
+    var openChoice by rememberSaveable { mutableStateOf<MoreChoice?>(null) }
 
     PlayerSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
     ) {
+        BackHandler(enabled = openChoice != null) { openChoice = null }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(MaterialTheme.padding.medium)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                .animateContentSize()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 10.dp),
         ) {
-            Text(
-                text = stringResource(AYMR.strings.player_sheets_more_title),
-                modifier = Modifier.padding(horizontal = 8.dp),
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            ) {
-                var isSleepTimerDialogShown by remember { mutableStateOf(false) }
-                SheetActionButton(
-                    icon = Icons.Outlined.Timer,
-                    label = if (remainingTime == 0) {
-                        stringResource(AYMR.strings.timer_title)
-                    } else {
-                        stringResource(
-                            AYMR.strings.timer_remaining,
-                            DateUtils.formatElapsedTime(remainingTime.toLong()),
+            val onBack = { openChoice = null }
+            when (openChoice) {
+                null -> {
+                    TrackSheetTitle(title = stringResource(AYMR.strings.player_sheets_more_title))
+                    SleepTimerRow(remainingTime = remainingTime, onStartTimer = onStartTimer)
+                    MenuRow(
+                        icon = Icons.Default.Tune,
+                        title = stringResource(AYMR.strings.player_sheets_filters_title),
+                        onClick = onEnterFiltersPanel,
+                    )
+                    if (showScreenshotButton) {
+                        MenuRow(
+                            icon = Icons.Outlined.PhotoCamera,
+                            title = stringResource(TLMR.strings.player_sheets_more_screenshot),
+                            onClick = onOpenScreenshot,
                         )
-                    },
-                    onClick = { isSleepTimerDialogShown = true },
-                    modifier = Modifier.weight(1f),
-                )
-                if (isSleepTimerDialogShown) {
-                    TimePickerDialog(
-                        remainingTime = remainingTime,
-                        onDismissRequest = { isSleepTimerDialogShown = false },
-                        onTimeSelect = onStartTimer,
-                    )
-                }
-                SheetActionButton(
-                    icon = Icons.Default.Tune,
-                    label = stringResource(AYMR.strings.player_sheets_filters_title),
-                    onClick = onEnterFiltersPanel,
-                    modifier = Modifier.weight(1f),
-                )
-                if (showScreenshotButton) {
-                    SheetActionButton(
-                        icon = Icons.Outlined.PhotoCamera,
-                        label = stringResource(TLMR.strings.player_sheets_more_screenshot),
-                        onClick = onOpenScreenshot,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-
-            SheetLabel(stringResource(AYMR.strings.player_hwdec_mode))
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            ) {
-                items(Decoder.entries.minus(Decoder.Auto)) { decoder ->
-                    CheckFilterChip(
-                        label = decoder.title,
-                        checked = decoder == selectedDecoder,
-                        onClick = { onSelectDecoder(decoder) },
-                    )
-                }
-            }
-
-            val anime4K by decoderPreferences.anime4K().collectAsState()
-            SheetLabel(stringResource(TLMR.strings.pref_anime4k))
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            ) {
-                items(Anime4KMode.entries) { mode ->
-                    CheckFilterChip(
-                        label = stringResource(mode.titleRes),
-                        checked = mode == anime4K,
-                        onClick = {
-                            decoderPreferences.anime4K().set(mode)
-                            mpv.applyAnime4K(context, mode)
-                        },
-                    )
-                }
-            }
-            Text(
-                text = stringResource(TLMR.strings.pref_anime4k_summary),
-                modifier = Modifier.padding(horizontal = 8.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-
-            SheetLabel(stringResource(AYMR.strings.player_sheets_stats_page_title))
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            ) {
-                items(6) { page ->
-                    CheckFilterChip(
-                        label = if (page == 0) {
-                            stringResource(AYMR.strings.player_sheets_tracks_off)
-                        } else {
-                            stringResource(AYMR.strings.player_sheets_stats_page_chip, page)
-                        },
-                        checked = statisticsPage == page,
-                        onClick = {
-                            if ((page == 0) xor (statisticsPage == 0)) {
-                                mpv.command("script-binding", "stats/display-stats-toggle")
-                            }
-                            if (page != 0) {
-                                mpv.command("script-binding", "stats/display-page-$page")
-                            }
-                            advancedPreferences.playerStatisticsPage().set(page)
-                        },
-                    )
-                }
-            }
-
-            if (customButtons.isNotEmpty()) {
-                SheetLabel(stringResource(AYMR.strings.player_sheets_custom_buttons_title))
-                FlowRow(
-                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.mediumSmall),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-                    maxItemsInEachRow = Int.MAX_VALUE,
-                ) {
-                    customButtons.forEach { button ->
-                        LongClickSurface(
-                            onClick = { button.execute(mpv) },
-                            onLongClick = { button.executeLongPress(mpv) },
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ) {
-                            Box(
-                                modifier = Modifier.heightIn(min = 32.dp).padding(horizontal = 14.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(text = button.name, style = MaterialTheme.typography.labelLarge)
-                            }
-                        }
                     }
+                    MoreChoiceRows(selectedDecoder = selectedDecoder, onOpen = { openChoice = it })
+                    if (customButtons.isNotEmpty()) CustomButtons(mpv = mpv, buttons = customButtons)
                 }
+
+                MoreChoice.Decoding -> DecodingChoice(
+                    selected = selectedDecoder,
+                    onSelect = onSelectDecoder,
+                    onBack = onBack,
+                )
+
+                MoreChoice.Sharpness -> SharpnessChoice(mpv = mpv, onBack = onBack)
+
+                MoreChoice.AudioChannels -> AudioChannelsChoice(mpv = mpv, onBack = onBack)
+
+                MoreChoice.Statistics -> StatisticsChoice(mpv = mpv, onBack = onBack)
             }
-            SheetLabel(stringResource(AYMR.strings.pref_audio_channels))
-            val audioChannels by audioPreferences.audioChannels().collectAsState()
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        }
+    }
+}
+
+/** What opens its options in place of the list. */
+private enum class MoreChoice { Decoding, Sharpness, AudioChannels, Statistics }
+
+@Composable
+private fun SleepTimerRow(remainingTime: Int, onStartTimer: (Int) -> Unit) {
+    var isDialogShown by remember { mutableStateOf(false) }
+    MenuRow(
+        icon = Icons.Outlined.Timer,
+        title = stringResource(AYMR.strings.timer_title),
+        value = remainingTime.takeIf { it > 0 }?.let { DateUtils.formatElapsedTime(it.toLong()) },
+        onClick = { isDialogShown = true },
+    )
+    if (isDialogShown) {
+        TimePickerDialog(
+            remainingTime = remainingTime,
+            onDismissRequest = { isDialogShown = false },
+            onTimeSelect = onStartTimer,
+        )
+    }
+}
+
+@Composable
+private fun MoreChoiceRows(selectedDecoder: Decoder, onOpen: (MoreChoice) -> Unit) {
+    val context = LocalContext.current
+    val appGraph = remember(context) { context.appGraph }
+    val anime4K by remember { appGraph.decoderPreferences.anime4K() }.collectAsState()
+    val audioChannels by remember { appGraph.audioPreferences.audioChannels() }.collectAsState()
+    val statisticsPage by remember { appGraph.advancedPlayerPreferences.playerStatisticsPage() }.collectAsState()
+
+    MenuRow(
+        icon = Icons.Outlined.Memory,
+        title = stringResource(AYMR.strings.player_hwdec_mode),
+        value = selectedDecoder.title,
+        opensMore = true,
+        onClick = { onOpen(MoreChoice.Decoding) },
+    )
+    MenuRow(
+        icon = Icons.Outlined.AutoAwesome,
+        title = stringResource(TLMR.strings.pref_anime4k),
+        value = stringResource(anime4K.titleRes),
+        opensMore = true,
+        onClick = { onOpen(MoreChoice.Sharpness) },
+    )
+    MenuRow(
+        icon = Icons.Outlined.SurroundSound,
+        title = stringResource(AYMR.strings.pref_audio_channels),
+        value = stringResource(audioChannels.titleRes),
+        opensMore = true,
+        onClick = { onOpen(MoreChoice.AudioChannels) },
+    )
+    MenuRow(
+        icon = Icons.Outlined.BarChart,
+        title = stringResource(AYMR.strings.player_sheets_stats_page_title),
+        value = statisticsPageName(statisticsPage),
+        opensMore = true,
+        onClick = { onOpen(MoreChoice.Statistics) },
+    )
+}
+
+@Composable
+private fun DecodingChoice(selected: Decoder, onSelect: (Decoder) -> Unit, onBack: () -> Unit) {
+    TrackSheetTitle(title = stringResource(AYMR.strings.player_hwdec_mode), onBack = onBack)
+    Decoder.entries.minus(Decoder.Auto).forEach { decoder ->
+        OptionRow(
+            title = decoder.title,
+            isSelected = decoder == selected,
+            onClick = { onSelect(decoder) },
+        )
+    }
+}
+
+@Composable
+private fun SharpnessChoice(mpv: MPV, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val preference = remember(context) { context.appGraph.decoderPreferences.anime4K() }
+    val anime4K by preference.collectAsState()
+    TrackSheetTitle(title = stringResource(TLMR.strings.pref_anime4k), onBack = onBack)
+    Anime4KMode.entries.forEach { mode ->
+        OptionRow(
+            title = stringResource(mode.titleRes),
+            isSelected = mode == anime4K,
+            onClick = {
+                preference.set(mode)
+                mpv.applyAnime4K(context, mode)
+            },
+        )
+    }
+    SheetNote(text = stringResource(TLMR.strings.pref_anime4k_summary))
+}
+
+@Composable
+private fun AudioChannelsChoice(mpv: MPV, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val preference = remember(context) { context.appGraph.audioPreferences.audioChannels() }
+    val audioChannels by preference.collectAsState()
+    TrackSheetTitle(title = stringResource(AYMR.strings.pref_audio_channels), onBack = onBack)
+    AudioChannels.entries.forEach {
+        OptionRow(
+            title = stringResource(it.titleRes),
+            isSelected = audioChannels == it,
+            onClick = {
+                preference.set(it)
+                if (it == AudioChannels.ReverseStereo) {
+                    mpv.setPropertyString(AudioChannels.AutoSafe.property, AudioChannels.AutoSafe.value)
+                } else {
+                    mpv.setPropertyString(AudioChannels.ReverseStereo.property, "")
+                }
+                mpv.setPropertyString(it.property, it.value)
+            },
+        )
+    }
+}
+
+@Composable
+private fun StatisticsChoice(mpv: MPV, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val preference = remember(context) { context.appGraph.advancedPlayerPreferences.playerStatisticsPage() }
+    val statisticsPage by preference.collectAsState()
+    TrackSheetTitle(title = stringResource(AYMR.strings.player_sheets_stats_page_title), onBack = onBack)
+    repeat(STATISTICS_PAGES + 1) { page ->
+        OptionRow(
+            title = statisticsPageName(page),
+            isSelected = statisticsPage == page,
+            onClick = {
+                if ((page == 0) xor (statisticsPage == 0)) {
+                    mpv.command("script-binding", "stats/display-stats-toggle")
+                }
+                if (page != 0) {
+                    mpv.command("script-binding", "stats/display-page-$page")
+                }
+                preference.set(page)
+            },
+        )
+    }
+}
+
+/** @param page 0 if the statistics are off. */
+@Composable
+private fun statisticsPageName(page: Int): String = if (page == 0) {
+    stringResource(AYMR.strings.player_sheets_tracks_off)
+} else {
+    stringResource(AYMR.strings.player_sheets_stats_page_chip, page)
+}
+
+@Composable
+private fun CustomButtons(mpv: MPV, buttons: ImmutableList<CustomButton>) {
+    Text(
+        text = stringResource(AYMR.strings.player_sheets_custom_buttons_title),
+        modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 6.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelLarge,
+    )
+    FlowRow(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        maxItemsInEachRow = Int.MAX_VALUE,
+    ) {
+        buttons.forEach { button ->
+            LongClickSurface(
+                onClick = { button.execute(mpv) },
+                onLongClick = { button.executeLongPress(mpv) },
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
-                items(AudioChannels.entries) {
-                    CheckFilterChip(
-                        label = stringResource(it.titleRes),
-                        checked = audioChannels == it,
-                        onClick = {
-                            audioPreferences.audioChannels().set(it)
-                            if (it == AudioChannels.ReverseStereo) {
-                                mpv.setPropertyString(AudioChannels.AutoSafe.property, AudioChannels.AutoSafe.value)
-                            } else {
-                                mpv.setPropertyString(AudioChannels.ReverseStereo.property, "")
-                            }
-                            mpv.setPropertyString(it.property, it.value)
-                        },
-                    )
+                Box(
+                    modifier = Modifier.heightIn(min = 32.dp).padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = button.name, style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
     }
 }
 
+/**
+ * @param value what is set now.
+ * @param opensMore shows an arrow, as there are options behind it.
+ */
 @Composable
-private fun SheetLabel(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier.padding(start = 8.dp, top = 4.dp),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.titleSmall,
-    )
+private fun MenuRow(
+    icon: ImageVector,
+    title: String,
+    onClick: () -> Unit,
+    value: String? = null,
+    opensMore: Boolean = false,
+) {
+    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 44.dp)
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.accent,
+        )
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (value != null) {
+            Text(
+                text = value,
+                modifier = Modifier.widthIn(max = 110.dp),
+                color = secondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (opensMore) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = secondary,
+            )
+        }
+    }
 }
+
+@Composable
+private fun OptionRow(title: String, isSelected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+            .heightIn(min = 44.dp)
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.size(20.dp)) {
+            if (isSelected) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.accent,
+                )
+            }
+        }
+        Text(
+            text = title,
+            fontWeight = if (isSelected) FontWeight.SemiBold else null,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+private const val STATISTICS_PAGES = 5
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

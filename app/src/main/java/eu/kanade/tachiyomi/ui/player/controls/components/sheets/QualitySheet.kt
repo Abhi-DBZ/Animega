@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -31,10 +30,8 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.SwapVert
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -134,41 +131,25 @@ fun QualitySheet(
         modifier = modifier,
     ) {
         Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        top = MaterialTheme.padding.medium,
-                        start = MaterialTheme.padding.medium,
-                        end = MaterialTheme.padding.small,
-                        bottom = MaterialTheme.padding.extraSmall,
-                    ),
-            ) {
-                Text(
-                    text = stringResource(AYMR.strings.player_sheets_qualities_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = onReload, enabled = !isLoadingHosters) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = stringResource(AYMR.strings.player_hoster_reload),
+            TrackSheetTitle(
+                title = stringResource(AYMR.strings.player_sheets_qualities_title),
+                actions = {
+                    if (hosterState.priorityNames().isNotEmpty()) {
+                        SheetIconButton(
+                            icon = Icons.Outlined.SwapVert,
+                            label = stringResource(AYMR.strings.pref_hosters_priority),
+                            onClick = onEditPriority,
+                            enabled = !isLoadingHosters,
+                        )
+                    }
+                    SheetIconButton(
+                        icon = Icons.Default.Refresh,
+                        label = stringResource(AYMR.strings.player_hoster_reload),
+                        onClick = onReload,
+                        enabled = !isLoadingHosters,
                     )
-                }
-            }
-
-            if (hosterState.priorityNames().isNotEmpty()) {
-                AssistChip(
-                    onClick = onEditPriority,
-                    enabled = !isLoadingHosters,
-                    label = { Text(stringResource(AYMR.strings.pref_hosters_priority)) },
-                    leadingIcon = { Icon(Icons.Outlined.SwapVert, contentDescription = null) },
-                    shape = CircleShape,
-                    modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
-                )
-            }
+                },
+            )
 
             if (videoDownload != null) {
                 VideoDownloadStatus(
@@ -198,9 +179,9 @@ fun QualitySheet(
             }
 
             val qualitySheetPadding = PaddingValues(
-                bottom = MaterialTheme.padding.medium,
-                start = MaterialTheme.padding.medium,
-                end = MaterialTheme.padding.medium,
+                bottom = MaterialTheme.padding.small,
+                start = MaterialTheme.padding.small,
+                end = MaterialTheme.padding.small,
             )
 
             AnimatedVisibility(
@@ -390,7 +371,7 @@ internal fun LazyListScope.hosterContent(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = MaterialTheme.padding.medium),
+                            .padding(start = MaterialTheme.padding.small),
                     ) {
                         it.videoList.forEachIndexed { videoIdx, video ->
                             VideoTrack(
@@ -412,17 +393,17 @@ internal fun LazyListScope.hosterContent(
 
 private fun Modifier.trackCard(color: Color, onClick: () -> Unit): Modifier = this
     .fillMaxWidth()
-    .padding(vertical = 2.dp)
+    .padding(vertical = 1.dp)
     .clip(RoundedCornerShape(16.dp))
     .background(color)
     .clickable(onClick = onClick)
-    .padding(start = 12.dp)
+    .padding(start = 8.dp, end = 4.dp)
 
 @Composable
 private fun trackCardColor(isSelected: Boolean): Color = if (isSelected) {
     MaterialTheme.colorScheme.primaryContainer
 } else {
-    MaterialTheme.colorScheme.surfaceContainerHighest
+    Color.Transparent
 }
 
 @Composable
@@ -437,8 +418,8 @@ fun HosterTrack(
     // Same layout as a single-video row so names and state icons line up.
     Row(
         modifier = modifier
-            .trackCard(color = trackCardColor(selected), onClick = onClick)
-            .heightIn(min = 56.dp),
+            .trackCard(color = Color.Transparent, onClick = onClick)
+            .heightIn(min = 46.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {
@@ -468,7 +449,7 @@ fun HosterTrack(
                 text = hoster.name,
                 style = MaterialTheme.typography.titleSmall,
                 color = if (selected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                    MaterialTheme.colorScheme.accent
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 },
@@ -498,14 +479,13 @@ fun HosterTrack(
         }
 
         if (hoster.canReload) {
-            IconButton(onClick = onReload) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = stringResource(AYMR.strings.player_hoster_reload),
-                )
-            }
+            SheetIconButton(
+                icon = Icons.Default.Refresh,
+                label = stringResource(AYMR.strings.player_hoster_reload),
+                onClick = onReload,
+            )
         } else if (hoster is HosterState.Ready) {
-            Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                     contentDescription = null,
@@ -542,7 +522,7 @@ fun VideoTrack(
     Row(
         modifier = modifier
             .trackCard(color = trackCardColor(selected), onClick = onClick)
-            .heightIn(min = if (hosterName != null) 56.dp else 48.dp),
+            .heightIn(min = if (hosterName != null) 46.dp else 42.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {
@@ -571,7 +551,7 @@ fun VideoTrack(
                 Text(
                     text = video.videoTitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (selected) titleColor else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -579,21 +559,20 @@ fun VideoTrack(
         }
 
         if (failed && onCheck != null) {
-            IconButton(onClick = onCheck) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = stringResource(AYMR.strings.player_hoster_reload),
-                )
-            }
+            SheetIconButton(
+                icon = Icons.Default.Refresh,
+                label = stringResource(AYMR.strings.player_hoster_reload),
+                onClick = onCheck,
+            )
         }
 
         if (onDownload != null) {
-            IconButton(onClick = onDownload, enabled = downloadEnabled) {
-                Icon(
-                    imageVector = Icons.Outlined.Download,
-                    contentDescription = stringResource(MR.strings.action_download),
-                )
-            }
+            SheetIconButton(
+                icon = Icons.Outlined.Download,
+                label = stringResource(MR.strings.action_download),
+                onClick = onDownload,
+                enabled = downloadEnabled,
+            )
         }
     }
 }
@@ -622,7 +601,7 @@ private fun VideoStateIcon(
             selected -> Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.accent,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }

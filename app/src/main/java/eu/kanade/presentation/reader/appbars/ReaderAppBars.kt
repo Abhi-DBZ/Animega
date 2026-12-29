@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -47,8 +48,6 @@ import eu.kanade.presentation.reader.components.ChapterNavigator
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
-import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
-import eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
@@ -266,8 +265,9 @@ fun ReaderAppBars(
                     .padding(bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (chapterNavigatorType.isHorizontal()) {
+                val navigator = @Composable { navigatorModifier: Modifier ->
                     ChapterNavigator(
+                        modifier = navigatorModifier,
                         type = chapterNavigatorType,
                         onNextChapter = onNextChapter,
                         enabledNext = enabledNext,
@@ -279,29 +279,46 @@ fun ReaderAppBars(
                         onPageIndexChange = onPageIndexChange,
                         onPageIndexChangeFinished = onPageIndexChangeFinished,
                     )
-                    Spacer(Modifier.height(MaterialTheme.padding.small))
                 }
-                BottomReaderBar(
-                    // SY -->
-                    enabledButtons = enabledButtons,
-                    // SY <--
-                    backgroundColor = backgroundColor,
-                    readingMode = readingMode,
-                    onClickReadingMode = onClickReadingMode,
-                    orientation = orientation,
-                    onClickOrientation = onClickOrientation,
-                    cropEnabled = cropEnabled,
-                    onClickCropBorder = onClickCropBorder,
-                    onClickSettings = onClickSettings,
-                    // SY -->
-                    dualPageSplitEnabled = dualPageSplitEnabled,
-                    doublePages = doublePages,
-                    onClickChapters = onClickChapters,
-                    onClickWebView = onOpenInWebView,
-                    onClickShare = onShare,
-                    onClickPageLayout = onClickPageLayout,
-                    onClickShiftPage = onClickShiftPage,
-                )
+                val isOneLine = chapterNavigatorType.isHorizontal() &&
+                    LocalConfiguration.current.screenWidthDp >= ONE_LINE_MIN_WIDTH_DP
+                val buttons = @Composable {
+                    BottomReaderBar(
+                        // SY -->
+                        enabledButtons = enabledButtons,
+                        // SY <--
+                        backgroundColor = backgroundColor,
+                        readingMode = readingMode,
+                        onClickReadingMode = onClickReadingMode,
+                        orientation = orientation,
+                        onClickOrientation = onClickOrientation,
+                        cropEnabled = cropEnabled,
+                        onClickCropBorder = onClickCropBorder,
+                        onClickSettings = onClickSettings,
+                        // SY -->
+                        dualPageSplitEnabled = dualPageSplitEnabled,
+                        doublePages = doublePages,
+                        onClickChapters = onClickChapters,
+                        onClickWebView = onOpenInWebView,
+                        onClickShare = onShare,
+                        onClickPageLayout = onClickPageLayout,
+                        onClickShiftPage = onClickShiftPage,
+                        // SY <--
+                        isCompact = isOneLine,
+                    )
+                }
+                if (isOneLine) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        navigator(Modifier.weight(1f))
+                        buttons()
+                    }
+                } else {
+                    if (chapterNavigatorType.isHorizontal()) {
+                        navigator(Modifier)
+                        Spacer(Modifier.height(MaterialTheme.padding.small))
+                    }
+                    buttons()
+                }
                 if (fullscreen) {
                     Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
@@ -313,3 +330,6 @@ fun ReaderAppBars(
 /** Lets a little of the page through, so the bars look like they lie on it. */
 @Composable
 internal fun readerBarColor(): Color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f)
+
+/** From this width of the screen on, like in landscape, the pages and the buttons are next to each other. */
+private const val ONE_LINE_MIN_WIDTH_DP = 700

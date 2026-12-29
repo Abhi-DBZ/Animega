@@ -38,7 +38,7 @@ import com.google.android.gms.cast.framework.CastButtonFactory
 import eu.kanade.tachiyomi.ui.player.CastManager
 import eu.kanade.tachiyomi.ui.player.cast.CustomCastThemeFactory
 import eu.kanade.tachiyomi.ui.player.cast.components.CastButton
-import eu.kanade.tachiyomi.ui.player.controls.components.AutoPlaySwitch
+import eu.kanade.tachiyomi.ui.player.controls.components.AutoPlayButton
 import eu.kanade.tachiyomi.ui.player.controls.components.ControlsButton
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
@@ -87,18 +87,12 @@ fun TopRightPlayerControls(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Absolute.SpaceEvenly,
     ) {
-        AutoPlaySwitch(
-            isChecked = autoPlayEnabled,
-            onToggleAutoPlay = onToggleAutoPlay,
-            modifier = Modifier
-                .padding(vertical = MaterialTheme.padding.medium, horizontal = MaterialTheme.padding.mediumSmall)
-                .size(width = 48.dp, height = 24.dp),
-        )
+        AutoPlayButton(isChecked = autoPlayEnabled, onToggleAutoPlay = onToggleAutoPlay)
         if (isCastEnabled() && !useGoogleCastButton) {
             CastButton(
                 castState = castState,
                 onClick = onCastClick,
-                modifier = Modifier.padding(horizontal = MaterialTheme.padding.extraSmall),
+                modifier = Modifier.size(44.dp),
             )
         } else if (isCastEnabled()) {
             AndroidView(
@@ -109,7 +103,7 @@ fun TopRightPlayerControls(
                     }
                 },
                 modifier = Modifier
-                    .padding(vertical = MaterialTheme.padding.medium, horizontal = MaterialTheme.padding.mediumSmall),
+                    .padding(horizontal = MaterialTheme.padding.mediumSmall),
             )
             // The SDK's dialog has no way to resend, unlike the cast sheet.
             if (castState == CastManager.CastState.CONNECTED) {
@@ -117,7 +111,8 @@ fun TopRightPlayerControls(
                     icon = Icons.AutoMirrored.Filled.Send,
                     onClick = onSendToCastClick,
                     title = stringResource(TLMR.strings.cast_send_play_now),
-                    horizontalSpacing = MaterialTheme.padding.mediumSmall,
+                    horizontalSpacing = TopBarSpacing,
+                    verticalSpacing = TopBarSpacing,
                     enabled = !isSendingToCast,
                 )
             }
@@ -128,14 +123,16 @@ fun TopRightPlayerControls(
                 onClick = onSubtitlesClick,
                 title = stringResource(AYMR.strings.pref_player_subtitle),
                 onLongClick = onSubtitlesLongClick,
-                horizontalSpacing = MaterialTheme.padding.mediumSmall,
+                horizontalSpacing = TopBarSpacing,
+                verticalSpacing = TopBarSpacing,
             )
             ControlsButton(
                 icon = Icons.Default.Audiotrack,
                 onClick = onAudioClick,
                 title = stringResource(AYMR.strings.pref_player_audio),
                 onLongClick = onAudioLongClick,
-                horizontalSpacing = MaterialTheme.padding.mediumSmall,
+                horizontalSpacing = TopBarSpacing,
+                verticalSpacing = TopBarSpacing,
             )
         }
         if (showTracks && isEpisodeOnline == true) {
@@ -144,7 +141,8 @@ fun TopRightPlayerControls(
                 onClick = onQualityClick,
                 title = stringResource(TLMR.strings.cast_quality),
                 onLongClick = onQualityClick,
-                horizontalSpacing = MaterialTheme.padding.mediumSmall,
+                horizontalSpacing = TopBarSpacing,
+                verticalSpacing = TopBarSpacing,
             )
         }
         extraButtons()
@@ -153,7 +151,8 @@ fun TopRightPlayerControls(
             onClick = onMoreClick,
             title = stringResource(AYMR.strings.player_sheets_more_title),
             onLongClick = onMoreLongClick,
-            horizontalSpacing = MaterialTheme.padding.mediumSmall,
+            horizontalSpacing = TopBarSpacing,
+            verticalSpacing = TopBarSpacing,
         )
     }
 }

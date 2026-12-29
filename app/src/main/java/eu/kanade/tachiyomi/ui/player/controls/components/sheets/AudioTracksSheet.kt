@@ -49,7 +49,7 @@ fun AudioTracksSheet(
             TrackSheetTitle(
                 title = stringResource(AYMR.strings.pref_player_audio),
                 actions = {
-                    SheetActionButton(
+                    SheetIconButton(
                         icon = Icons.Default.MoreTime,
                         label = stringResource(AYMR.strings.player_sheets_track_delay),
                         onClick = onOpenDelayPanel,
@@ -87,6 +87,7 @@ fun AudioTrackRow(
         shape = shape,
         onClick = onClick,
         modifier = modifier,
+        minHeight = PlayerSheetRowHeight,
         isSelected = isSelected,
         role = Role.RadioButton,
         trailing = {

@@ -1,15 +1,14 @@
 package eu.kanade.presentation.reader.settings
 
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import eu.kanade.domain.entries.manga.model.readerOrientation
 import eu.kanade.domain.entries.manga.model.readingMode
+import eu.kanade.presentation.browse.components.CheckFilterChip
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
@@ -31,10 +30,10 @@ internal fun ColumnScope.ReadingModePage(viewModel: ReaderSettingsViewModel) {
     val readingMode = remember(manga) { ReadingMode.fromPreference(manga?.readingMode?.toInt()) }
     SettingsChipRow(MR.strings.pref_category_reading_mode) {
         ReadingMode.entries.map {
-            FilterChip(
-                selected = it == readingMode,
+            CheckFilterChip(
+                label = stringResource(it.stringRes),
+                checked = it == readingMode,
                 onClick = { viewModel.setReadingMode(it) },
-                label = { Text(stringResource(it.stringRes)) },
             )
         }
     }
@@ -42,10 +41,10 @@ internal fun ColumnScope.ReadingModePage(viewModel: ReaderSettingsViewModel) {
     val orientation = remember(manga) { ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt()) }
     SettingsChipRow(MR.strings.rotation_type) {
         ReaderOrientation.entries.map {
-            FilterChip(
-                selected = it == orientation,
+            CheckFilterChip(
+                label = stringResource(it.stringRes),
+                checked = it == orientation,
                 onClick = { viewModel.setOrientation(it) },
-                label = { Text(stringResource(it.stringRes)) },
             )
         }
     }
@@ -74,10 +73,10 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
     val imageScaleType by viewModel.preferences.imageScaleType.collectAsState()
     SettingsChipRow(MR.strings.pref_image_scale_type) {
         ReaderPreferences.ImageScaleType.mapIndexed { index, it ->
-            FilterChip(
-                selected = imageScaleType == index + 1,
+            CheckFilterChip(
+                label = stringResource(it),
+                checked = imageScaleType == index + 1,
                 onClick = { viewModel.preferences.imageScaleType.set(index + 1) },
-                label = { Text(stringResource(it)) },
             )
         }
     }
@@ -85,10 +84,10 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
     val zoomStart by viewModel.preferences.zoomStart.collectAsState()
     SettingsChipRow(MR.strings.pref_zoom_start) {
         ReaderPreferences.ZoomStart.mapIndexed { index, it ->
-            FilterChip(
-                selected = zoomStart == index + 1,
+            CheckFilterChip(
+                label = stringResource(it),
+                checked = zoomStart == index + 1,
                 onClick = { viewModel.preferences.zoomStart.set(index + 1) },
-                label = { Text(stringResource(it)) },
             )
         }
     }
@@ -97,10 +96,10 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
     val pageLayout by viewModel.preferences.pageLayout.collectAsState()
     SettingsChipRow(TLMR.strings.page_layout) {
         ReaderPreferences.PageLayouts.mapIndexed { index, text ->
-            FilterChip(
-                selected = pageLayout == index,
+            CheckFilterChip(
+                label = stringResource(text),
+                checked = pageLayout == index,
                 onClick = { viewModel.preferences.pageLayout.set(index) },
-                label = { Text(stringResource(text)) },
             )
         }
     }
@@ -161,10 +160,10 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
     val centerMarginType by viewModel.preferences.centerMarginType.collectAsState()
     SettingsChipRow(TLMR.strings.pref_center_margin) {
         ReaderPreferences.CenterMarginTypes.mapIndexed { index, text ->
-            FilterChip(
-                selected = centerMarginType == index,
+            CheckFilterChip(
+                label = stringResource(text),
+                checked = centerMarginType == index,
                 onClick = { viewModel.preferences.centerMarginType.set(index) },
-                label = { Text(stringResource(text)) },
             )
         }
     }
@@ -248,10 +247,10 @@ internal fun TapZonesItems(
 ) {
     SettingsChipRow(MR.strings.pref_viewer_nav) {
         ReaderPreferences.TapZones.mapIndexed { index, it ->
-            FilterChip(
-                selected = selected == index,
+            CheckFilterChip(
+                label = stringResource(it),
+                checked = selected == index,
                 onClick = { onSelect(index) },
-                label = { Text(stringResource(it)) },
             )
         }
     }
@@ -259,10 +258,10 @@ internal fun TapZonesItems(
     if (selected != 5) {
         SettingsChipRow(MR.strings.pref_read_with_tapping_inverted) {
             ReaderPreferences.TappingInvertMode.entries.map {
-                FilterChip(
-                    selected = it == invertMode,
+                CheckFilterChip(
+                    label = stringResource(it.titleRes),
+                    checked = it == invertMode,
                     onClick = { onSelectInvertMode(it) },
-                    label = { Text(stringResource(it.titleRes)) },
                 )
             }
         }

@@ -53,20 +53,22 @@ fun BottomReaderBar(
     onClickPageLayout: () -> Unit,
     onClickShiftPage: () -> Unit,
     // SY <--
+    modifier: Modifier = Modifier,
+    // Only as wide as its buttons, so something else fits next to it
+    isCompact: Boolean = false,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .padding(horizontal = 8.dp)
-            .widthIn(max = 480.dp)
-            .fillMaxWidth()
+            .then(if (isCompact) Modifier else Modifier.widthIn(max = 480.dp).fillMaxWidth())
             .clip(CircleShape)
             .background(backgroundColor)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // SY -->
         if (ReaderBottomButton.ViewChapters.isIn(enabledButtons)) {
-            BarButton(onClick = onClickChapters) {
+            BarButton(isCompact = isCompact, onClick = onClickChapters) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.FormatListBulleted,
                     contentDescription = stringResource(MR.strings.action_view_chapters),
@@ -75,7 +77,7 @@ fun BottomReaderBar(
         }
 
         if (ReaderBottomButton.WebView.isIn(enabledButtons) && onClickWebView != null) {
-            BarButton(onClick = onClickWebView) {
+            BarButton(isCompact = isCompact, onClick = onClickWebView) {
                 Icon(
                     imageVector = Icons.Outlined.Public,
                     contentDescription = stringResource(MR.strings.action_open_in_web_view),
@@ -84,7 +86,7 @@ fun BottomReaderBar(
         }
 
         if (ReaderBottomButton.Share.isIn(enabledButtons) && onClickShare != null) {
-            BarButton(onClick = onClickShare) {
+            BarButton(isCompact = isCompact, onClick = onClickShare) {
                 Icon(
                     imageVector = Icons.Outlined.Share,
                     contentDescription = stringResource(MR.strings.action_share),
@@ -93,7 +95,7 @@ fun BottomReaderBar(
         }
 
         if (ReaderBottomButton.ReadingMode.isIn(enabledButtons)) {
-            BarButton(onClick = onClickReadingMode) {
+            BarButton(isCompact = isCompact, onClick = onClickReadingMode) {
                 Icon(
                     painter = painterResource(readingMode.iconRes),
                     contentDescription = stringResource(MR.strings.viewer),
@@ -102,7 +104,7 @@ fun BottomReaderBar(
         }
 
         if (ReaderBottomButton.Crop.isIn(enabledButtons)) {
-            BarButton(onClick = onClickCropBorder) {
+            BarButton(isCompact = isCompact, onClick = onClickCropBorder) {
                 Icon(
                     painter = painterResource(
                         if (cropEnabled) R.drawable.ic_crop_24dp else R.drawable.ic_crop_off_24dp,
@@ -113,7 +115,7 @@ fun BottomReaderBar(
         }
 
         if (ReaderBottomButton.Rotation.isIn(enabledButtons)) {
-            BarButton(onClick = onClickOrientation) {
+            BarButton(isCompact = isCompact, onClick = onClickOrientation) {
                 Icon(
                     imageVector = orientation.icon,
                     contentDescription = stringResource(MR.strings.pref_rotation_type),
@@ -126,7 +128,7 @@ fun BottomReaderBar(
             ReaderBottomButton.PageLayout.isIn(enabledButtons)
             // && ReadingMode.isPagerType(readingMode.flagValue) Leave it for now
         ) {
-            BarButton(onClick = onClickPageLayout) {
+            BarButton(isCompact = isCompact, onClick = onClickPageLayout) {
                 Icon(
                     painter = painterResource(R.drawable.ic_book_open_variant_24dp),
                     contentDescription = stringResource(TLMR.strings.page_layout),
@@ -135,7 +137,7 @@ fun BottomReaderBar(
         }
 
         if (doublePages) {
-            BarButton(onClick = onClickShiftPage) {
+            BarButton(isCompact = isCompact, onClick = onClickShiftPage) {
                 Icon(
                     painter = painterResource(R.drawable.ic_page_next_outline_24dp),
                     contentDescription = stringResource(TLMR.strings.shift_double_pages),
@@ -143,7 +145,7 @@ fun BottomReaderBar(
             }
         }
 
-        BarButton(onClick = onClickSettings) {
+        BarButton(isCompact = isCompact, onClick = onClickSettings) {
             Icon(
                 imageVector = Icons.Outlined.Settings,
                 contentDescription = stringResource(MR.strings.action_settings),
@@ -155,8 +157,8 @@ fun BottomReaderBar(
 
 /** All buttons share the width, so that they still fit when every one of them is turned on. */
 @Composable
-private fun RowScope.BarButton(onClick: () -> Unit, content: @Composable () -> Unit) {
-    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+private fun RowScope.BarButton(isCompact: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(modifier = if (isCompact) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) {
         IconButton(onClick = onClick, content = content)
     }
 }
