@@ -69,6 +69,8 @@ import eu.kanade.tachiyomi.ui.player.Decoder
 import eu.kanade.tachiyomi.ui.player.execute
 import eu.kanade.tachiyomi.ui.player.executeLongPress
 import eu.kanade.tachiyomi.ui.player.settings.AudioChannels
+import eu.kanade.tachiyomi.ui.player.utils.Anime4KMode
+import eu.kanade.tachiyomi.ui.player.utils.applyAnime4K
 import `is`.xyz.mpv.MPV
 import kotlinx.collections.immutable.ImmutableList
 import mihon.app.di.appGraph
@@ -100,6 +102,7 @@ fun MoreSheet(
     val appGraph = remember(context) { context.appGraph }
     val advancedPreferences = remember { appGraph.advancedPlayerPreferences }
     val audioPreferences = remember { appGraph.audioPreferences }
+    val decoderPreferences = remember { appGraph.decoderPreferences }
     val statisticsPage by advancedPreferences.playerStatisticsPage().collectAsState()
 
     PlayerSheet(
@@ -172,6 +175,29 @@ fun MoreSheet(
                     )
                 }
             }
+
+            val anime4K by decoderPreferences.anime4K().collectAsState()
+            SheetLabel(stringResource(TLMR.strings.pref_anime4k))
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            ) {
+                items(Anime4KMode.entries) { mode ->
+                    CheckFilterChip(
+                        label = stringResource(mode.titleRes),
+                        checked = mode == anime4K,
+                        onClick = {
+                            decoderPreferences.anime4K().set(mode)
+                            mpv.applyAnime4K(context, mode)
+                        },
+                    )
+                }
+            }
+            Text(
+                text = stringResource(TLMR.strings.pref_anime4k_summary),
+                modifier = Modifier.padding(horizontal = 8.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
 
             SheetLabel(stringResource(AYMR.strings.player_sheets_stats_page_title))
             LazyRow(

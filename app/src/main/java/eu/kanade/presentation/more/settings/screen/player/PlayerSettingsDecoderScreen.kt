@@ -7,10 +7,12 @@ import androidx.compose.ui.platform.LocalContext
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.tachiyomi.ui.player.Debanding
+import eu.kanade.tachiyomi.ui.player.utils.Anime4KMode
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Serializable
@@ -28,6 +30,7 @@ data object PlayerSettingsDecoderScreen : SearchableSettings {
         val tryHw = decoderPreferences.tryHWDecoding()
         val useGpuNext = decoderPreferences.gpuNext()
         val debanding = decoderPreferences.videoDebanding()
+        val anime4K = decoderPreferences.anime4K()
         val yuv420p = decoderPreferences.useYUV420P()
 
         return listOf(
@@ -39,6 +42,12 @@ data object PlayerSettingsDecoderScreen : SearchableSettings {
                 preference = useGpuNext,
                 title = stringResource(AYMR.strings.pref_gpu_next_title),
                 subtitle = stringResource(AYMR.strings.pref_gpu_next_subtitle),
+            ),
+            Preference.PreferenceItem.ListPreference(
+                preference = anime4K,
+                entries = Anime4KMode.entries.associateWith { stringResource(it.titleRes) }.toImmutableMap(),
+                title = stringResource(TLMR.strings.pref_anime4k),
+                dialogMessage = stringResource(TLMR.strings.pref_anime4k_summary),
             ),
             Preference.PreferenceItem.ListPreference(
                 preference = debanding,
