@@ -64,6 +64,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.theme.header
 
 /** How many options are still shown next to each other, instead of in a menu. */
@@ -296,7 +297,7 @@ private fun OptionSearchField(query: TextFieldState) {
             .fillMaxWidth(),
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
         lineLimits = TextFieldLineLimits.SingleLine,
-        cursorBrush = SolidColor(colors.primary),
+        cursorBrush = SolidColor(colors.accent),
         decorator = { field ->
             Row(
                 modifier = Modifier

@@ -45,7 +45,6 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -95,9 +94,11 @@ import mihon.core.navigation.TitleInfoRoute
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
+import tachiyomi.presentation.core.theme.accent
 import java.time.format.DateTimeFormatter
 
 /** What AniList says about a title that doesn't have to be in the library or in any extension. */
@@ -288,7 +289,7 @@ private fun HeaderText(info: AniListInfo, media: HistoryMedia, modifier: Modifie
             Text(
                 text = status,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.accent,
             )
         }
         Text(

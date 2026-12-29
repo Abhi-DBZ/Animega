@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.theme.accent
 import kotlin.math.roundToInt
 
 private const val SCRIM_ALPHA = 0.38f
@@ -91,7 +92,7 @@ fun TabChromeOverlay(
         label = "chromeContent",
     )
     val accentColor by animateColorAsState(
-        targetValue = if (overArt) Color.White else MaterialTheme.colorScheme.primary,
+        targetValue = if (overArt) Color.White else MaterialTheme.colorScheme.accent,
         label = "chromeAccent",
     )
     val colors = TabChromeColors(contentColor, accentColor)

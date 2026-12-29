@@ -39,6 +39,7 @@ import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.PopupMenu
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 enum class CastQueueStage { PLAYED, REMOVED, CURRENT, UPCOMING }
 
@@ -91,7 +92,7 @@ internal fun CastQueueEntryRow(
                     } else if (inHistory) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
-                        MaterialTheme.colorScheme.primary
+                        MaterialTheme.colorScheme.accent
                     },
                 )
                 Text(

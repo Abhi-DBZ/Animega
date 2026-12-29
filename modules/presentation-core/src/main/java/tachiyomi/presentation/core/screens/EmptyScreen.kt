@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 data class EmptyScreenAction(
     val stringRes: StringResource,
@@ -126,7 +127,7 @@ private fun EmptyScreenIcon(icon: ImageVector) {
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.accent,
         )
     }
 }

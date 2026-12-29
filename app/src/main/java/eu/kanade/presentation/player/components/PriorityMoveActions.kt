@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 private val OuterCorner = 16.dp
 private val InnerCorner = 6.dp
@@ -110,7 +111,7 @@ private fun RankSummary(rank: Int, count: Int, onMoveToPosition: () -> Unit) {
                 Text(
                     text = "#$value",
                     style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accent,
                 )
             }
             Text(

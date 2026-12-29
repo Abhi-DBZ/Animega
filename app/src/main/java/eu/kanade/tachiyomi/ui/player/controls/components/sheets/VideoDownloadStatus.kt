@@ -22,6 +22,7 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /**
  * Download of the episode open in the player, as shown in the qualities sheet.
@@ -93,7 +94,7 @@ private fun DownloadProgress(
                 Text(
                     text = "${download.progress.percent}%",
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accent,
                 )
             }
         }

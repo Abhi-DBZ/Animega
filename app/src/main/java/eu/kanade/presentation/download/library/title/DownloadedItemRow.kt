@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.util.system.localizedItemName
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 @Composable
 internal fun DownloadedItemRow(
@@ -109,14 +110,14 @@ internal fun DownloadedItemRow(
                 Text(
                     status,
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (started) colors.primary else colors.onSurface,
+                    color = if (started) colors.accent else colors.onSurface,
                 )
                 if (item.bookmarked) {
                     Icon(
                         Icons.Outlined.Bookmark,
                         stringResource(MR.strings.action_filter_bookmarked),
                         modifier = Modifier.size(14.dp),
-                        tint = colors.primary,
+                        tint = colors.accent,
                     )
                 }
             }

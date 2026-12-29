@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -58,8 +57,10 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Refresh
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /** @param downloadSize in bytes, or 0 if it isn't known. */
 @Composable
@@ -172,7 +173,7 @@ internal fun ThemedLogo(modifier: Modifier = Modifier) {
             }
             drawPath(
                 path = letter,
-                color = colors.primary,
+                color = colors.accent,
                 style = Stroke(width = 9.5f, cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
             drawCircle(color = colors.tertiary, radius = 4.6f, center = Offset(36f, 46f))

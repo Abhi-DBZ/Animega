@@ -44,6 +44,7 @@ import mihon.icons.materialsymbols.rounded.VisibilityOff
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /** What can be shown and changed about a title on a tracker. A click that is null hides its field. */
 internal data class TrackDetails(
@@ -103,7 +104,7 @@ internal fun TrackCard(
                     Text(
                         text = tracker.name,
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.accent,
                     )
                     Text(
                         text = title,

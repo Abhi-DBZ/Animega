@@ -413,6 +413,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
     private fun initializeMigrator() {
         val preference = preferenceStore.getInt(Preference.appStateKey("last_version_code"), 0)
+        // Not a migration, as those run while the first screen is already drawn with the theme
+        if (preference.get() in 1 until ANIMEGA_THEME_VERSION) uiPreferences.keepFormerDefaultTheme()
         logcat {
             "Migration from ${preference.get()} to ${BuildConfig.VERSION_CODE} with ${migrations.size} migration(s)"
         }
@@ -577,3 +579,6 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 }
 
 private const val ACTION_DISABLE_INCOGNITO_MODE = "tachi.action.DISABLE_INCOGNITO_MODE"
+
+/** The first version with the Animega theme as the default. */
+private const val ANIMEGA_THEME_VERSION = 165

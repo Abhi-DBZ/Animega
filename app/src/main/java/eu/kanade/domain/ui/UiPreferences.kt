@@ -28,19 +28,12 @@ import java.util.Locale
 @Inject
 @SingleIn(AppScope::class)
 class UiPreferences(
-    preferenceStore: PreferenceStore,
+    private val preferenceStore: PreferenceStore,
 ) {
 
     val themeMode: Preference<ThemeMode> = preferenceStore.getEnum("pref_theme_mode_key", ThemeMode.SYSTEM)
 
-    val appTheme: Preference<AppTheme> = preferenceStore.getEnum(
-        "pref_app_theme",
-        if (DeviceUtil.isDynamicColorAvailable) {
-            AppTheme.MONET
-        } else {
-            AppTheme.DEFAULT
-        },
-    )
+    val appTheme: Preference<AppTheme> = preferenceStore.getEnum("pref_app_theme", AppTheme.ANIMEGA)
 
     val colorTheme: Preference<Int> = preferenceStore.getInt("pref_color_theme", 0)
 
@@ -114,6 +107,13 @@ class UiPreferences(
 
     val homeCalendarOnlyLibrary: Preference<Boolean> =
         preferenceStore.getBoolean("pref_home_calendar_only_library", false)
+
+    /** For those who used the app before [AppTheme.ANIMEGA] became the default and never chose a theme. */
+    fun keepFormerDefaultTheme() {
+        val name = preferenceStore.getString(appTheme.key(), "").get()
+        if (AppTheme.entries.any { it.name == name }) return
+        appTheme.set(if (DeviceUtil.isDynamicColorAvailable) AppTheme.MONET else AppTheme.DEFAULT)
+    }
 
     companion object {
         fun dateFormat(format: String, locale: Locale = Locale.getDefault()): DateTimeFormatter = when (format) {

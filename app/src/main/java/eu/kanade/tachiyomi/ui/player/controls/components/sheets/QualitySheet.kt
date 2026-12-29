@@ -50,6 +50,7 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 sealed class HosterState(open val name: String) {
     data class Idle(override val name: String) : HosterState(name)
@@ -445,7 +446,7 @@ fun HosterTrack(
             Text(
                 text = hoster.name,
                 style = MaterialTheme.typography.titleSmall,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                color = if (selected) MaterialTheme.colorScheme.accent else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -508,7 +509,7 @@ fun VideoTrack(
 ) {
     val failed = videoState == Video.State.ERROR
     val titleColor = when {
-        selected -> MaterialTheme.colorScheme.primary
+        selected -> MaterialTheme.colorScheme.accent
         failed -> MaterialTheme.colorScheme.onSurfaceVariant
         else -> MaterialTheme.colorScheme.onSurface
     }
@@ -597,7 +598,7 @@ private fun VideoStateIcon(
             selected -> Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.accent,
             )
         }
     }

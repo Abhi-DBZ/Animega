@@ -24,6 +24,7 @@ import mihon.icons.materialsymbols.rounded.RadioButtonUnchecked
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.PopupMenuDefaults
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import androidx.compose.material3.DropdownMenu as ComposeDropdownMenu
 
 /**
@@ -68,7 +69,7 @@ fun RadioMenuItem(
                 Icon(
                     imageVector = MaterialSymbols.Rounded.RadioButtonChecked,
                     contentDescription = stringResource(MR.strings.selected),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.accent,
                 )
             } else {
                 Icon(

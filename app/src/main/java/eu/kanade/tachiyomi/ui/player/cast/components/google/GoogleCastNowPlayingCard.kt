@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.ui.player.cast.direct.ui.CastPlaybackStatus
 import eu.kanade.tachiyomi.ui.player.cast.direct.ui.CastStatusPill
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /** The video on the TV, tappable to open the full controls, with play and pause at hand. */
 @Composable
@@ -59,7 +60,7 @@ internal fun GoogleCastNowPlayingCard(
                 Text(
                     text = stringResource(TLMR.strings.cast_playing_on, deviceName),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accent,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

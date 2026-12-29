@@ -26,6 +26,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.KeyboardArrowRight
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /**
  * Shortcut to the episode that airs next.
@@ -67,7 +68,7 @@ fun NextEpisodeCard(
                     text = "${stringResource(TLMR.strings.upcoming_next_release).uppercase()} · $whenText",
                     style = MaterialTheme.typography.labelSmall,
                     letterSpacing = 0.8.sp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accent,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

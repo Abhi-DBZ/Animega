@@ -34,6 +34,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.PopupMenu
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /** The "Downloaded titles" heading, with the switch between covers and list, the sorting and the filters. */
 @Composable
@@ -167,7 +168,7 @@ private fun HeaderMenu(
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (active) MaterialTheme.colorScheme.accent else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         PopupMenu(expanded = expanded, onDismissRequest = { expanded = false }) { options { expanded = false } }

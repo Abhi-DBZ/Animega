@@ -54,6 +54,7 @@ import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.accent
 
 /** Finds anime and manga on AniList. A result opens from the library, or else gets a page about it. */
 @Composable
@@ -205,7 +206,7 @@ private fun ResultRow(result: Result, onClick: () -> Unit) {
                 Text(
                     text = stringResource(TLMR.strings.title_search_in_library),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accent,
                     fontWeight = FontWeight.Bold,
                 )
             }

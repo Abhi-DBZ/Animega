@@ -15,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -29,8 +28,10 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.CheckBoxOutlineBlank
 import mihon.icons.materialsymbols.roundedfilled.DisabledByDefault
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 @Composable
 fun ScanlatorFilterDialog(
@@ -79,7 +80,7 @@ fun ScanlatorFilterDialog(
                                         MaterialSymbols.Rounded.CheckBoxOutlineBlank
                                     },
                                     tint = if (isExcluded) {
-                                        MaterialTheme.colorScheme.primary
+                                        MaterialTheme.colorScheme.accent
                                     } else {
                                         LocalContentColor.current
                                     },

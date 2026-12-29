@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.ui.download.library.model.DownloadedTitle
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 @Composable
 internal fun DownloadStorageSheet(
@@ -125,7 +126,7 @@ internal fun DownloadStorageSheet(
                             Icon(
                                 Icons.Outlined.Folder,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.accent,
                             )
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
@@ -255,7 +256,7 @@ private fun LargestDownload(title: DownloadedTitle, onClick: () -> Unit) {
             }
             Text(
                 downloadSizeText(title.bytes),
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.accent,
                 style = MaterialTheme.typography.labelLarge,
             )
         }

@@ -35,6 +35,7 @@ import kotlinx.datetime.toLocalDateTime
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import kotlin.time.Instant
 
 /**
@@ -107,7 +108,7 @@ internal fun AiringRow(
                 Text(
                     text = stringResource(TLMR.strings.title_search_in_library),
                     style = MaterialTheme.typography.labelSmall,
-                    color = colors.primary,
+                    color = colors.accent,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -116,7 +117,7 @@ internal fun AiringRow(
             text = airingAt?.let { timeText(it.toLocalDateTime(TimeZone.currentSystemDefault()).time) }
                 ?: stringResource(TLMR.strings.home_expected),
             style = MaterialTheme.typography.labelLarge,
-            color = if (isOut || airingAt == null) colors.onSurfaceVariant else colors.primary,
+            color = if (isOut || airingAt == null) colors.onSurfaceVariant else colors.accent,
         )
         if (isOut || onClickReminder == null) {
             // As wide as the bell, so the times stay below each other
@@ -133,7 +134,7 @@ internal fun AiringRow(
                         if (isReminded) TLMR.strings.reminder_added else TLMR.strings.reminder_add,
                     ),
                     modifier = Modifier.size(20.dp),
-                    tint = if (isReminded) colors.primary else colors.onSurfaceVariant,
+                    tint = if (isReminded) colors.accent else colors.onSurfaceVariant,
                 )
             }
         }

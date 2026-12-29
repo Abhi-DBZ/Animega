@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import mihon.core.navigation.Navigator
+import tachiyomi.presentation.core.theme.accent
 
 /** How much wider the open tab is than the others, to make room for its label. */
 private const val OPEN_TAB_WEIGHT = 2.5f
@@ -101,7 +102,7 @@ private fun RowScope.LabeledBottomBarItem(
         alwaysShowLabel = alwaysShowLabel,
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-            selectedTextColor = MaterialTheme.colorScheme.primary,
+            selectedTextColor = MaterialTheme.colorScheme.accent,
             indicatorColor = MaterialTheme.colorScheme.primary,
         ),
     )

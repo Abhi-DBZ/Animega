@@ -124,6 +124,7 @@ import tachiyomi.presentation.core.components.material.TextButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.util.clickableNoIndication
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.secondaryItemAlpha
@@ -289,7 +290,7 @@ fun MangaActionRow(
             modern = modern,
             title = libraryTitle,
             icon = if (favorite) MaterialSymbols.RoundedFilled.Favorite else MaterialSymbols.Rounded.Favorite,
-            color = if (favorite) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
+            color = if (favorite) MaterialTheme.colorScheme.accent else defaultActionButtonColor,
             onClick = onAddToLibraryClicked,
             onLongClick = onEditCategory,
         )
@@ -298,7 +299,7 @@ fun MangaActionRow(
                 modern = modern,
                 title = nextUpdateText(nextUpdateDays),
                 icon = MaterialSymbols.Rounded.HourglassEmpty,
-                color = if (isUserIntervalMode) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
+                color = if (isUserIntervalMode) MaterialTheme.colorScheme.accent else defaultActionButtonColor,
                 onClick = { onEditIntervalClicked?.invoke() },
             )
         }
@@ -306,7 +307,7 @@ fun MangaActionRow(
             modern = modern,
             title = trackingTitle,
             icon = if (trackingCount == 0) MaterialSymbols.Rounded.Sync else MaterialSymbols.Rounded.Done,
-            color = if (trackingCount == 0) defaultActionButtonColor else MaterialTheme.colorScheme.primary,
+            color = if (trackingCount == 0) defaultActionButtonColor else MaterialTheme.colorScheme.accent,
             onClick = onTrackingClicked,
         )
         if (onWebViewClicked != null) {

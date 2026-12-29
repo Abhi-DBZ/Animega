@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /** Shown below the storage card when there are no downloads at all, or none that fit the search and filters. */
 @Composable
@@ -41,7 +42,7 @@ internal fun DownloadedTitlesEmpty(noDownloads: Boolean, onOpenLibrary: () -> Un
                 imageVector = if (noDownloads) Icons.Outlined.Download else Icons.Outlined.SearchOff,
                 contentDescription = null,
                 modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.accent,
             )
         }
         Text(

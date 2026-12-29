@@ -48,6 +48,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.CheckCircle
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /** The app's colours as a row of small circles. */
 @Composable
@@ -119,7 +120,7 @@ private fun AppThemesList(
                 Text(
                     text = stringResource(appTheme.titleRes),
                     color = if (selected) {
-                        MaterialTheme.colorScheme.primary
+                        MaterialTheme.colorScheme.accent
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },

@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import dev.icerock.moko.resources.StringResource
 import mihon.domain.extension.model.ContentWarning
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.theme.accent
 
 internal data class ContentWarningLabel(
     val title: StringResource,
@@ -23,7 +24,7 @@ internal val ContentWarning.label: ContentWarningLabel?
         ContentWarning.MIXED -> ContentWarningLabel(
             title = MR.strings.ext_content_warning_mixed,
             description = MR.strings.ext_content_warning_mixed_description,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.accent,
         )
 
         ContentWarning.NSFW -> ContentWarningLabel(

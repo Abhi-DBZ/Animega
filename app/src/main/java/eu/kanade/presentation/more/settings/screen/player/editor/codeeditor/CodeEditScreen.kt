@@ -49,6 +49,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.accent
 
 @Composable
 fun CodeEditScreen(filePath: String) {
@@ -184,7 +185,7 @@ private fun CodeEditorContent(
                 lineCount = result.lineCount
             },
             textStyle = codeStyle,
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.accent),
         )
     }
 

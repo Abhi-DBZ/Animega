@@ -48,7 +48,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
@@ -78,8 +77,10 @@ import tachiyomi.domain.custombuttons.model.CustomButton
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.components.material.Surface as LongClickSurface
 
@@ -176,7 +177,7 @@ fun MoreSheet(
                                     Icon(
                                         imageVector = Icons.Outlined.PhotoCamera,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = MaterialTheme.colorScheme.accent,
                                     )
                                     Text(
                                         text = stringResource(TLMR.strings.player_sheets_more_screenshot),
@@ -191,7 +192,7 @@ fun MoreSheet(
                                 Icon(
                                     imageVector = Icons.Outlined.PhotoCamera,
                                     contentDescription = stringResource(TLMR.strings.player_sheets_more_screenshot),
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = MaterialTheme.colorScheme.accent,
                                 )
                             }
                         }

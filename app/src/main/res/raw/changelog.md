@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.21.19.0
+
+### New
+
+- Animega theme in the colours of the app icon: black, white and red, for dark and light mode. A fresh install starts with it
+
+### Better
+
+- The Auto button for the brightness in the player is a round icon
+
 ## 0.21.18.0
 
 ### New

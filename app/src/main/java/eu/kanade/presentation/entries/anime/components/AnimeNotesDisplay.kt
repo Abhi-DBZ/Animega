@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 import com.mohamedrejeb.richeditor.ui.material3.RichText
+import tachiyomi.presentation.core.theme.accent
 
 private val FADE_TIME = tween<Float>(500)
 
@@ -27,7 +28,7 @@ fun AnimeNotesDisplay(
     var contentUpdatedOnce by remember { mutableStateOf(false) }
 
     val richTextState = rememberRichTextState()
-    val primaryColor = MaterialTheme.colorScheme.primary
+    val primaryColor = MaterialTheme.colorScheme.accent
     LaunchedEffect(content) {
         richTextState.setMarkdown(content)
 

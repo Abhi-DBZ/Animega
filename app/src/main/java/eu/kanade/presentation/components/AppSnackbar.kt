@@ -9,6 +9,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.theme.accent
 
 val AppSnackbarShape = RoundedCornerShape(20.dp)
 
@@ -31,8 +32,8 @@ fun AppSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
         shape = AppSnackbarShape,
         containerColor = colors.surfaceContainerHighest,
         contentColor = colors.onSurface,
-        actionColor = colors.primary,
-        actionContentColor = colors.primary,
+        actionColor = colors.accent,
+        actionContentColor = colors.accent,
         dismissActionContentColor = colors.onSurfaceVariant,
     )
 }

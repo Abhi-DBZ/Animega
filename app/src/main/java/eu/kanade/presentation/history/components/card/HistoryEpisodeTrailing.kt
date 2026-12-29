@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.history.HistoryProgressState
+import tachiyomi.presentation.core.theme.accent
 
 /**
  * End of an episode row: a button on the newest row, which is the main action; a check once finished and a plain play
@@ -39,7 +40,7 @@ fun HistoryEpisodeTrailing(
             imageVector = Icons.Rounded.PlayArrow,
             contentDescription = null,
             modifier = modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.accent,
         )
     }
 }

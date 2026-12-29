@@ -30,6 +30,7 @@ import mihon.core.navigation.WorkerInfoRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Autorenew
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
@@ -90,7 +91,7 @@ private fun getAppInfoGroup(): Preference.PreferenceGroup {
                     ) {
                         Icon(
                             imageVector = MaterialSymbols.Rounded.Autorenew,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.accent,
                             contentDescription = "Regenerate installation ID",
                         )
                     }

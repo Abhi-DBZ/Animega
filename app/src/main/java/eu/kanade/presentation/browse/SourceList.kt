@@ -31,7 +31,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,10 +46,12 @@ import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
+import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.util.plus
 
 /**
@@ -219,7 +220,7 @@ private fun PinButton(source: SourceEntry) {
             ),
             modifier = Modifier.size(20.dp),
             tint = if (source.isPinned) {
-                MaterialTheme.colorScheme.primary
+                MaterialTheme.colorScheme.accent
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },

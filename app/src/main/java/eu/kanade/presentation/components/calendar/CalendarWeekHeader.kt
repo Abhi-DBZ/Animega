@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.theme.accent
 
 /** Section title for a week, e.g. "This week" next to its date range. */
 @Composable
@@ -32,7 +33,7 @@ fun CalendarWeekHeader(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.accent,
         )
         Text(
             text = range,

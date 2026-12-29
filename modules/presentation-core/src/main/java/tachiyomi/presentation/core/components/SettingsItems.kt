@@ -73,6 +73,7 @@ import tachiyomi.presentation.core.components.material.PopupMenuDefaults
 import tachiyomi.presentation.core.components.material.Slider
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.theme.header
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -116,7 +117,7 @@ fun IconItem(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.accent,
             )
         },
         onClick = onClick,
@@ -151,7 +152,7 @@ fun BaseSortItem(label: String, icon: ImageVector?, onClick: () -> Unit) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.accent,
                 )
             } else {
                 Spacer(modifier = Modifier.size(24.dp))
@@ -398,7 +399,7 @@ fun TriStateItem(
             } else {
                 when (onClick) {
                     null -> MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
-                    else -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.accent
                 }
             },
         )
@@ -654,7 +655,7 @@ fun IconItem(
                 painter = icon,
                 contentDescription = label,
                 tint = if (selected) {
-                    MaterialTheme.colorScheme.primary
+                    MaterialTheme.colorScheme.accent
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 },

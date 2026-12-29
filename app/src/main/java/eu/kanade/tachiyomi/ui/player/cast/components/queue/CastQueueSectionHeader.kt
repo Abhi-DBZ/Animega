@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /** A section title with its count; it folds the section when [onToggle] is given. */
 @Composable
@@ -39,7 +40,7 @@ internal fun CastQueueSectionHeader(
         Text(
             text = stringResource(title),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.accent,
             modifier = Modifier.weight(1f, fill = false),
         )
         count?.let {

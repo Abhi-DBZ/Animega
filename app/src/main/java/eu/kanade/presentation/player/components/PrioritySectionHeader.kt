@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /** Section title with its count; collapsible when [onToggle] is given. */
 @Composable
@@ -54,7 +55,7 @@ internal fun PrioritySectionHeader(
             text = title,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.accent,
         )
         Text(
             text = count.toString(),

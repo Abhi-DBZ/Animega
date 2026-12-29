@@ -66,6 +66,7 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 import tachiyomi.presentation.core.util.selectedBackground
 
@@ -350,7 +351,7 @@ fun NextEpisodeAiringListItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.alpha(SECONDARY_ALPHA),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accent,
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
@@ -362,7 +363,7 @@ fun NextEpisodeAiringListItem(
                         text = date,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.accent,
                     )
                 }
             }
@@ -489,7 +490,7 @@ private fun EpisodeInformation(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = if (highlightProgress) {
-                        MaterialTheme.colorScheme.primary
+                        MaterialTheme.colorScheme.accent
                     } else {
                         LocalContentColor.current.copy(alpha = DISABLED_ALPHA)
                     },
@@ -524,7 +525,7 @@ private fun BookmarkDownloadIcons(
                 modifier = Modifier
                     .secondaryItemAlpha()
                     .padding(start = 4.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.accent,
             )
         }
 

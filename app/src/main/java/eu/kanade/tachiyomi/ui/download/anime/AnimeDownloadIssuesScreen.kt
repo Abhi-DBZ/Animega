@@ -53,6 +53,7 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.theme.accent
 import kotlin.time.Instant
 
 /**
@@ -118,7 +119,7 @@ private fun DayHeading(date: LocalDate) {
         text = relativeDateText(date),
         modifier = Modifier.padding(start = PrefsHorizontalPadding + 4.dp, top = 16.dp, bottom = 8.dp),
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.accent,
     )
 }
 

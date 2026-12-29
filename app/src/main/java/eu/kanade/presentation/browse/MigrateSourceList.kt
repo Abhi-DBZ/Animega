@@ -40,6 +40,7 @@ import tachiyomi.presentation.core.components.material.PopupMenu
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.util.plus
 
 /**
@@ -119,7 +120,7 @@ private fun MigrateSourceRow(entry: MigrateSourceEntry) {
         Text(
             text = pluralStringResource(TLMR.plurals.downloads_title_count, entry.titleCount, entry.titleCount),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.accent,
         )
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,

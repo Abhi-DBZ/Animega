@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.ui.download.library.model.DownloadedTitleDetails
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 @Composable
 internal fun DownloadedTitleSynopsis(details: DownloadedTitleDetails) {
@@ -77,7 +78,7 @@ internal fun DownloadedTitleSynopsis(details: DownloadedTitleDetails) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 if (canToggle) {
-                    val accent = MaterialTheme.colorScheme.primary
+                    val accent = MaterialTheme.colorScheme.accent
                     Text(toggleLabel, color = accent, style = MaterialTheme.typography.labelLarge)
                     Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = accent)
                 }

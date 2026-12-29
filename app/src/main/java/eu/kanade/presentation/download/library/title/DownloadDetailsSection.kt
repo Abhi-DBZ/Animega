@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.theme.accent
 
 @Composable
 internal fun DownloadDetailsSection(title: String, rows: List<Pair<String, String>>) {
@@ -24,7 +25,7 @@ internal fun DownloadDetailsSection(title: String, rows: List<Pair<String, Strin
             title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = colors.primary,
+            color = colors.accent,
         )
         rows.forEachIndexed { index, (label, value) ->
             Row(

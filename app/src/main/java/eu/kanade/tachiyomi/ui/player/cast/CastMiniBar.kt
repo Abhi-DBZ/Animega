@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.player.CastManager
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /** The mini player layout shared by every cast backend; what it shows and does comes from the caller. */
 @Composable
@@ -146,7 +147,7 @@ internal fun CastMiniBar(
                         Icon(
                             imageVector = Icons.Default.SkipPrevious,
                             contentDescription = stringResource(TLMR.strings.cast_previous_video),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.accent,
                             modifier = Modifier.alpha(0.7f),
                         )
                     }
@@ -158,7 +159,7 @@ internal fun CastMiniBar(
                         Icon(
                             imageVector = Icons.Default.Replay10,
                             contentDescription = stringResource(TLMR.strings.cast_rewind_10s),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.accent,
                             modifier = Modifier.alpha(0.7f),
                         )
                     }
@@ -172,7 +173,7 @@ internal fun CastMiniBar(
                             contentDescription = stringResource(
                                 if (isPlaying) TLMR.strings.cast_pause else TLMR.strings.cast_play,
                             ),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.accent,
                         )
                     }
 
@@ -183,7 +184,7 @@ internal fun CastMiniBar(
                         Icon(
                             imageVector = Icons.Default.Forward10,
                             contentDescription = stringResource(TLMR.strings.cast_forward_10s),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.accent,
                             modifier = Modifier.alpha(0.7f),
                         )
                     }
@@ -195,7 +196,7 @@ internal fun CastMiniBar(
                         Icon(
                             imageVector = Icons.Default.SkipNext,
                             contentDescription = stringResource(TLMR.strings.cast_next_video),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.accent,
                             modifier = Modifier.alpha(0.7f),
                         )
                     }

@@ -71,6 +71,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -336,7 +337,7 @@ internal fun EntryDescriptionToggle(isExpanded: Boolean) {
             modifier = Modifier
                 .background(Brush.horizontalGradient(0f to pageColor.copy(alpha = 0f), 0.5f to pageColor))
                 .padding(start = 48.dp),
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.accent,
             style = MaterialTheme.typography.labelLarge,
         )
     }

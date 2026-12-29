@@ -52,6 +52,7 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.theme.accent
 
 @Composable
 fun SettingsSearchScreen(isPlayer: Boolean = false) {
@@ -198,7 +199,7 @@ private fun SearchResult(
                                     },
                                 ),
                                 modifier = Modifier.padding(start = 24.dp, top = 12.dp, end = 24.dp, bottom = 8.dp),
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.accent,
                                 style = MaterialTheme.typography.titleSmall,
                             )
                         }

@@ -35,6 +35,7 @@ import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 internal data class MigrationSourceOption(
     val id: Long,
@@ -164,7 +165,7 @@ private fun Heading(text: StringResource) {
         text = stringResource(text),
         modifier = Modifier.padding(start = PrefsHorizontalPadding + 4.dp, top = 16.dp, bottom = 8.dp),
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.accent,
     )
 }
 

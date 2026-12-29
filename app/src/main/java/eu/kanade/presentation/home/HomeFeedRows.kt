@@ -80,6 +80,7 @@ import kotlinx.coroutines.launch
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import kotlin.math.absoluteValue
@@ -216,7 +217,7 @@ private fun HeroPage(
                 Text(
                     text = media.continueTitle(),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accent,
                 )
                 Text(
                     text = entry.title,
@@ -360,7 +361,7 @@ private fun HeroTimeline(media: HistoryMedia, progress: HistoryProgress, onResum
                 HistoryMedia.Manga -> media.progressLabel(progress).orEmpty()
             },
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.accent,
         )
         LinearProgressIndicator(
             progress = { progress.fraction ?: 0f },
@@ -534,7 +535,7 @@ internal fun PosterCard(place: String, poster: Poster, modifier: Modifier = Modi
                 text = poster.subtitle,
                 modifier = Modifier.padding(horizontal = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.accent,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

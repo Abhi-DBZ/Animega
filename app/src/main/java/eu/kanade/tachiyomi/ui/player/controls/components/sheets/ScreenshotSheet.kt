@@ -26,6 +26,7 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.ActionButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import java.io.InputStream
 
 @Composable
@@ -102,7 +103,7 @@ fun ScreenshotSheet(
                         Text(
                             text = stringResource(AYMR.strings.screenshot_show_subs),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.accent,
                         )
                     },
                 )

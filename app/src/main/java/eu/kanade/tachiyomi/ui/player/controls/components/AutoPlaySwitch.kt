@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.ui.player.controls.LocalPlayerButtonsClickEvent
+import tachiyomi.presentation.core.theme.accent
 
 @Composable
 fun AutoPlaySwitch(
@@ -51,7 +52,7 @@ fun AutoPlaySwitch(
     val (thumbIcon, thumbColor, trackColor) = if (isChecked) {
         Triple(
             Icons.Filled.PlayCircle,
-            MaterialTheme.colorScheme.primary,
+            MaterialTheme.colorScheme.accent,
             MaterialTheme.colorScheme.secondaryContainer,
 
         )

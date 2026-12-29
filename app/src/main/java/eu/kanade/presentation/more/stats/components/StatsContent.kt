@@ -29,6 +29,7 @@ import eu.kanade.presentation.more.stats.data.StatsData
 import eu.kanade.presentation.util.toDurationString
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import java.util.Locale
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
@@ -144,7 +145,7 @@ private fun ItemsCard(numbers: StatsNumbers, labels: StatsLabels) {
                 Text(
                     text = "${(progress * 100).toInt()}%",
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accent,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -229,7 +230,7 @@ private fun StatsHeading(text: String) {
         text = text,
         modifier = Modifier.padding(start = PrefsHorizontalPadding + 4.dp, top = 10.dp, bottom = 8.dp),
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.accent,
     )
 }
 

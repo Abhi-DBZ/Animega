@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.materialkolor.PaletteStyle
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.library.components.LocalCoverCorner
+import eu.kanade.presentation.theme.colorscheme.AnimegaColorScheme
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
 import eu.kanade.presentation.theme.colorscheme.CalmColorScheme
 import eu.kanade.presentation.theme.colorscheme.CustomColorScheme
@@ -108,6 +109,7 @@ val playerRippleConfiguration
     )
 
 private val colorSchemes: Map<AppTheme, BaseColorScheme> = mapOf(
+    AppTheme.ANIMEGA to AnimegaColorScheme,
     AppTheme.DEFAULT to TachiyomiColorScheme,
     AppTheme.MONOCHROME to MonochromeColorScheme,
     AppTheme.GRAPHITE to CalmColorScheme(Color(0xFF7A7F87), PaletteStyle.Neutral),

@@ -1231,4 +1231,6 @@
     <string name="onboarding_connect_account">Connect an account</string>
     <string name="onboarding_connect_account_summary">AniList or MyAnimeList</string>
     <string name="onboarding_restore_summary">From another phone or an earlier install</string>
+    <string name="theme_animega">Animega</string>
+    <string name="player_auto_brightness">Auto brightness</string>
 </resources>

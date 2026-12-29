@@ -44,6 +44,7 @@ import tachiyomi.presentation.core.components.VerticalFastScroller
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -135,7 +136,7 @@ private fun EpisodeListItem(
 
     val defaultColor = MaterialTheme.colorScheme.onSurface
     val bookmarkAlpha = if (isBookmarked) 1f else DISABLED_ALPHA
-    val bookmarkColor = if (isBookmarked) MaterialTheme.colorScheme.primary else defaultColor
+    val bookmarkColor = if (isBookmarked) MaterialTheme.colorScheme.accent else defaultColor
     val fillermarkAlpha = if (isFillermarked) 1f else DISABLED_ALPHA
     val fillermarkColor = if (isFillermarked) MaterialTheme.colorScheme.tertiary else defaultColor
     val episodeColor = if (isBookmarked) {

@@ -45,6 +45,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 private const val SEEN_COVER_ALPHA = 0.5f
 private const val SUBTITLE_ALPHA = 0.8f
@@ -175,7 +176,7 @@ fun UpdateGridCard(
                     imageVector = Icons.Filled.Bookmark,
                     contentDescription = stringResource(MR.strings.action_filter_bookmarked),
                     modifier = Modifier.size(14.dp),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.accent,
                 )
             }
             if (fillermarked) {

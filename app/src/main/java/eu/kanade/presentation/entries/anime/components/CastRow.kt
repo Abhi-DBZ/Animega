@@ -53,6 +53,7 @@ import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import eu.kanade.tachiyomi.animesource.model.Credit
+import tachiyomi.presentation.core.theme.accent
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -226,7 +227,7 @@ fun CastRow(
                         Text(
                             text = credit.role ?: "",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.accent,
                             ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

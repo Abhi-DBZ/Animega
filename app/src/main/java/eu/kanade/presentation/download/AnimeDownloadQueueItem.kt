@@ -35,6 +35,7 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -78,7 +79,7 @@ fun AnimeDownloadItemBody(
             if (fraction != null && inProgress) {
                 Text(
                     text = stringResource(AYMR.strings.episode_download_progress, (fraction * 100).toInt()),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accent,
                     style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                 )
             }
@@ -131,7 +132,7 @@ private fun StatusText(state: AnimeDownloadItemState) {
         is AnimeDownloadItemState.Failed -> return FailureText(state.failure)
 
         AnimeDownloadItemState.Finished ->
-            stringResource(TLMR.strings.download_state_finished) to MaterialTheme.colorScheme.primary
+            stringResource(TLMR.strings.download_state_finished) to MaterialTheme.colorScheme.accent
     }
     Text(
         text = text,
@@ -227,7 +228,7 @@ fun AnimeDownloadQueueSummaryCard(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SummaryIcon(icon, MaterialTheme.colorScheme.primary)
+            SummaryIcon(icon, MaterialTheme.colorScheme.accent)
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),

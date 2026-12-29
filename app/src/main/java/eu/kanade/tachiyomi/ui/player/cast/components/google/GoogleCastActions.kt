@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /**
  * Quick actions for the connected device. Sending and picking a quality need the player's video, so
@@ -49,7 +50,7 @@ internal fun GoogleCastActions(
 
 @Composable
 private fun ActionChip(icon: ImageVector, label: StringResource, onClick: () -> Unit, destructive: Boolean = false) {
-    val tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    val tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.accent
     AssistChip(
         onClick = onClick,
         label = { Text(stringResource(label)) },

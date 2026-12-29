@@ -5,6 +5,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 
 enum class AppTheme(val titleRes: StringResource) {
+    ANIMEGA(TLMR.strings.theme_animega),
     DEFAULT(MR.strings.label_default),
     MONET(MR.strings.theme_monet),
     MONOCHROME(MR.strings.theme_monochrome),

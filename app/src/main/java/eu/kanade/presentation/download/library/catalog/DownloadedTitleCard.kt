@@ -36,6 +36,7 @@ import eu.kanade.presentation.download.library.components.downloadSizeText
 import eu.kanade.tachiyomi.ui.download.library.model.DownloadedTitle
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /** A downloaded title as a cover with its size on it and its name below. */
 @Composable
@@ -139,7 +140,7 @@ internal fun DownloadedTitleRow(
                 Text(
                     text = downloadSizeText(bytes),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accent,
                 )
             }
         }

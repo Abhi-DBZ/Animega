@@ -33,6 +33,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
@@ -111,7 +112,7 @@ private fun RowScope.StatusCounts(title: String, currentLabel: String, list: Ani
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.accent,
             )
             rows.forEach { (label, count) ->
                 Row {
@@ -147,7 +148,7 @@ internal fun ProfileActivity(activity: List<AniListUser.ActivityDay>) {
                 text = stringResource(TLMR.strings.profile_activity),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge,
-                color = colors.primary,
+                color = colors.accent,
             )
             Text(
                 text = stringResource(TLMR.strings.profile_active_days, activeDays.toString()),

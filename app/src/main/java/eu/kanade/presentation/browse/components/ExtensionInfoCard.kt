@@ -38,6 +38,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Settings
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 /** @param chips the details of the extension, each an [ExtensionInfoChip]. */
 @Composable
@@ -79,7 +80,7 @@ internal fun ExtensionInfoCard(
                                 .clickable(enabled = onClickStore != null) { onClickStore?.invoke() }
                                 .padding(vertical = 2.dp),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.accent,
                         )
                     }
                     Text(

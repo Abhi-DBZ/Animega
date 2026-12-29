@@ -24,6 +24,7 @@ import tachiyomi.presentation.core.components.material.Button
 import tachiyomi.presentation.core.components.material.ButtonDefaults
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 @Composable
 fun MangaNotesSection(
@@ -46,7 +47,7 @@ fun MangaNotesSection(
                 onClick = onEditNotes,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.accent,
                 ),
                 shape = RoundedCornerShape(8.dp),
                 modifier = Modifier

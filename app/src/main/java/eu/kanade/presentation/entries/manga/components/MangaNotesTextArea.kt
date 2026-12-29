@@ -53,6 +53,7 @@ import mihon.icons.materialsymbols.rounded.FormatUnderlined
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import kotlin.time.Duration.Companion.seconds
 
 private const val MAX_LENGTH = 250
@@ -67,7 +68,7 @@ fun MangaNotesTextArea(
 ) {
     val scope = rememberCoroutineScope()
     val richTextState = rememberRichTextState()
-    val primaryColor = MaterialTheme.colorScheme.primary
+    val primaryColor = MaterialTheme.colorScheme.accent
 
     DisposableEffect(scope, richTextState) {
         snapshotFlow { richTextState.annotatedString }

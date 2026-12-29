@@ -30,6 +30,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.R
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 @Composable
 fun AppLanguageScreen() {
@@ -72,7 +73,7 @@ fun AppLanguageScreen() {
                             Icon(
                                 imageVector = MaterialSymbols.Rounded.Check,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.accent,
                             )
                         }
                     },

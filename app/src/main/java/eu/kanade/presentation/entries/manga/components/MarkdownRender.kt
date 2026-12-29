@@ -67,6 +67,7 @@ import org.intellij.markdown.parser.markerblocks.providers.HorizontalRuleProvide
 import org.intellij.markdown.parser.markerblocks.providers.ListMarkerProvider
 import org.intellij.markdown.parser.markerblocks.providers.SetextHeaderProvider
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.theme.accent
 
 const val MARKDOWN_INLINE_IMAGE_TAG = "MARKDOWN_INLINE_IMAGE"
 
@@ -115,7 +116,7 @@ private fun getMarkdownColors(): MarkdownColors {
 @Composable
 @ReadOnlyComposable
 fun getMarkdownLinkStyle() = MaterialTheme.typography.bodyMedium.copy(
-    color = MaterialTheme.colorScheme.primary,
+    color = MaterialTheme.colorScheme.accent,
     fontWeight = FontWeight.Bold,
 )
 
@@ -248,7 +249,7 @@ private fun getMarkdownInlineContent() = DefaultMarkdownInlineContent(
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Image,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.accent,
                 )
             },
         ),

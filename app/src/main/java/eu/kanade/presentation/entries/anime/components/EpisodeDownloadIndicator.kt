@@ -46,6 +46,7 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.IconButtonTokens
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -110,7 +111,7 @@ fun EpisodeConversionText(downloadProgressProvider: () -> EpisodeDownloadProgres
         text = stringResource(TLMR.strings.download_converting_progress, downloadProgress.percent),
         maxLines = 1,
         style = MaterialTheme.typography.bodyMedium
-            .copy(color = MaterialTheme.colorScheme.primary, fontSize = 12.sp),
+            .copy(color = MaterialTheme.colorScheme.accent, fontSize = 12.sp),
         modifier = modifier.padding(start = 10.dp),
     )
 }
@@ -238,7 +239,7 @@ private fun DownloadedIndicator(
             text = formatFileSize(fileSize),
             maxLines = 1,
             style = MaterialTheme.typography.bodyMedium
-                .copy(color = MaterialTheme.colorScheme.primary, fontSize = 12.sp),
+                .copy(color = MaterialTheme.colorScheme.accent, fontSize = 12.sp),
             modifier = Modifier.padding(all = 10.dp),
         )
     }

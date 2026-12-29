@@ -47,6 +47,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.util.selectedBackground
 
 @Composable
@@ -126,7 +127,7 @@ fun MangaChapterListItem(
                             modifier = Modifier
                                 .height(8.dp)
                                 .padding(end = 4.dp),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.accent,
                         )
                     }
                     if (bookmark) {
@@ -135,7 +136,7 @@ fun MangaChapterListItem(
                             contentDescription = stringResource(MR.strings.action_filter_bookmarked),
                             modifier = Modifier
                                 .sizeIn(maxHeight = with(LocalDensity.current) { textHeight.toDp() - 2.dp }),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.accent,
                         )
                     }
                     Text(
@@ -169,7 +170,7 @@ fun MangaChapterListItem(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 color = if (cardShape != null) {
-                                    MaterialTheme.colorScheme.primary
+                                    MaterialTheme.colorScheme.accent
                                 } else {
                                     LocalContentColor.current.copy(alpha = DISABLED_ALPHA)
                                 },

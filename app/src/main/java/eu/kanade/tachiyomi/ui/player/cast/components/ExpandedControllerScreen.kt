@@ -57,7 +57,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -111,7 +110,9 @@ import logcat.LogPriority
 import logcat.logcat
 import mihon.app.di.appGraph
 import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 import kotlin.math.abs
 
 @SuppressLint("DefaultLocale")
@@ -719,7 +720,7 @@ fun ExpandedControllerScreen(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = MaterialTheme.colorScheme.accent,
                                 )
                             }
                         }
@@ -915,7 +916,7 @@ private fun TrackItem(
             text = name,
             style = MaterialTheme.typography.bodyMedium,
             color = if (isSelected) {
-                MaterialTheme.colorScheme.primary
+                MaterialTheme.colorScheme.accent
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
@@ -924,7 +925,7 @@ private fun TrackItem(
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.accent,
             )
         }
     }
