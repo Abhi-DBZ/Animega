@@ -112,7 +112,7 @@ internal fun FloatingSearchBar(
                     val content = fadeIn(tween(durationMillis = 120, delayMillis = 30)) togetherWith
                         fadeOut(tween(durationMillis = 60))
                     content using SizeTransform { _, _ ->
-                        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = SearchStiffness)
+                        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = SEARCH_STIFFNESS)
                     }
                 },
                 contentAlignment = Alignment.CenterStart,
@@ -274,4 +274,4 @@ private fun Modifier.aboveKeyboard(): Modifier {
 }
 
 private val MaxSearchWidth = 480.dp
-private const val SearchStiffness = 800f
+private const val SEARCH_STIFFNESS = 800f
