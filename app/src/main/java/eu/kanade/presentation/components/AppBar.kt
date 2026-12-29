@@ -331,6 +331,7 @@ fun AppBarActions(
  * @param searchEnabled Set to false if you don't want to show search action.
  * @param searchQuery If null, use normal toolbar.
  * @param placeholderText If null, [MR.strings.action_search_hint] is used.
+ * @param onClickCloseSearch for the arrow next to the text field, which is left out without it.
  */
 @Composable
 fun SearchToolbar(
@@ -342,7 +343,7 @@ fun SearchToolbar(
     searchEnabled: Boolean = true,
     placeholderText: String? = null,
     onSearch: (String) -> Unit = {},
-    onClickCloseSearch: () -> Unit = { onChangeSearchQuery(null) },
+    onClickCloseSearch: (() -> Unit)? = { onChangeSearchQuery(null) },
     actions: @Composable RowScope.() -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
@@ -394,16 +395,21 @@ fun SearchToolbar(
                     .focusRequester(focusRequester)
                     .runOnEnterKeyPressed(action = searchAndClearFocus)
                     .showSoftKeyboard(remember { searchQuery.isEmpty() })
-                    .clearFocusOnSoftKeyboardHide(),
+                    .clearFocusOnSoftKeyboardHide(
+                        // Nothing was searched for, so going back once is enough
+                        onFocusCleared = {
+                            if (searchOpen && searchFieldState.text.isBlank()) currentOnChangeSearchQuery(null)
+                        },
+                    ),
                 textStyle = MaterialTheme.typography.titleMedium.copy(
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = contentColor ?: MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight.Normal,
                     fontSize = 18.sp,
                 ),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 onKeyboardAction = { searchAndClearFocus() },
                 lineLimits = TextFieldLineLimits.SingleLine,
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
+                cursorBrush = SolidColor(contentColor ?: MaterialTheme.colorScheme.onBackground),
                 interactionSource = interactionSource,
                 decorator = TextFieldDefaults.decorator(
                     state = searchFieldState,
@@ -415,6 +421,7 @@ fun SearchToolbar(
                         Text(
                             modifier = Modifier.secondaryItemAlpha(),
                             text = (placeholderText ?: stringResource(MR.strings.action_search_hint)),
+                            color = contentColor ?: Color.Unspecified,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.titleMedium.copy(

@@ -29,6 +29,8 @@ class MigrateAnimeSearchViewModel(
     private val getAnime: GetAnime,
     private val preferences: SourcePreferences,
 ) : AnimeSearchViewModel(
+    // The title may well be in a source that isn't pinned
+    initialState = State(sourceFilter = AnimeSourceFilter.All),
     sourcePreferences = sourcePreferences,
     sourceManager = sourceManager,
     extensionManager = extensionManager,

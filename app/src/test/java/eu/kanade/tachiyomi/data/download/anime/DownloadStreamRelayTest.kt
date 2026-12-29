@@ -81,6 +81,50 @@ class DownloadStreamRelayTest {
     }
 
     @Test
+    fun `a segment that only trickles goes on over a new connection`() {
+        host.trickleFirstResponse = true
+
+        downloadSlowSegment().contentEquals(segment) shouldBe true
+
+        host.requests.size shouldBe 2
+        (host.requests.last().range.orEmpty().endsWith("-${segment.size - 1}")) shouldBe true
+    }
+
+    @Test
+    fun `a segment that only trickles is still read to its end when the host won't resume it`() {
+        host.trickleFirstResponse = true
+        host.ignoreRanges = true
+
+        downloadSlowSegment().contentEquals(segment) shouldBe true
+
+        host.requests.size shouldBe 2
+    }
+
+    /** The host isn't reached as one on the device, whose connections are never replaced. */
+    private fun downloadSlowSegment(): ByteArray {
+        host.start(NanoHTTPD.SOCKET_READ_TIMEOUT, true)
+        val client = OkHttpClient.Builder().dns { listOf(InetAddress.getByName("127.0.0.1")) }.build()
+        val slowRelay = DownloadStreamRelay(client, Headers.headersOf(), slowAfterMillis = 300).open()
+        try {
+            return relayGet(slowRelay, "http://cdn.example:${host.listeningPort}/seg005.ts")
+                .also { slowRelay.failure.shouldBeNull() }
+        } finally {
+            slowRelay.stop()
+        }
+    }
+
+    @Test
+    fun `a segment is asked for again after the host answered that there were too many requests`() {
+        startAll()
+        host.limitFirstRequest = true
+
+        get("${host.url}/seg005.ts").use { it.body.bytes() }.contentEquals(segment) shouldBe true
+
+        host.requests.size shouldBe 2
+        relay.failure.shouldBeNull()
+    }
+
+    @Test
     fun `browser headers that break relaying are not sent to the host`() {
         startAll()
 
@@ -307,6 +351,10 @@ class DownloadStreamRelayTest {
 
         @Volatile var ignoreRanges = false
 
+        @Volatile var trickleFirstResponse = false
+
+        @Volatile var limitFirstRequest = false
+
         val url get() = "http://127.0.0.1:$listeningPort"
 
         override fun serve(session: IHTTPSession): Response {
@@ -329,11 +377,18 @@ class DownloadStreamRelayTest {
             val range = session.headers["range"]
             requests +=
                 Received(range, session.headers["referer"], session.headers["accept-encoding"], session.headers["host"])
+            if (limitFirstRequest && requests.size == 1) {
+                return newFixedLengthResponse(Response.Status.TOO_MANY_REQUESTS, MIME_PLAINTEXT, "")
+            }
             val start =
                 range?.takeUnless { ignoreRanges }?.substringAfter("bytes=")?.substringBefore('-')?.toLong() ?: 0L
             val bytes = segment.copyOfRange(start.toInt(), segment.size)
             val cut = cutFirstResponse && requests.size == 1
-            val body: InputStream = if (cut) CutStream(bytes, segment.size / 2) else bytes.inputStream()
+            val body: InputStream = when {
+                cut -> CutStream(bytes, segment.size / 2)
+                trickleFirstResponse && requests.size == 1 -> TrickleStream(bytes.inputStream())
+                else -> bytes.inputStream()
+            }
 
             val response = if (start > 0) {
                 newFixedLengthResponse(Response.Status.PARTIAL_CONTENT, "video/mp2t", body, bytes.size.toLong())
@@ -343,6 +398,18 @@ class DownloadStreamRelayTest {
             }
             if (!ignoreRanges) response.addHeader("Accept-Ranges", "bytes")
             return response
+        }
+    }
+
+    /** Sends the first 16 KiB at 10 KiB per second, and the rest at once. */
+    private class TrickleStream(input: InputStream) : FilterInputStream(input) {
+        private var slowReads = 32
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            if (slowReads == 0) return super.read(b, off, len)
+            slowReads--
+            Thread.sleep(50)
+            return super.read(b, off, minOf(len, 512))
         }
     }
 

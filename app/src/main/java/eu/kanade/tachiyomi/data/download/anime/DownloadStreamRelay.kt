@@ -31,6 +31,9 @@ import java.util.concurrent.atomic.AtomicReference
  * stopped, so FFmpeg only ever reads complete responses. HLS playlists are rewritten so that their
  * segments, keys, init sections and renditions are fetched through the relay too.
  *
+ * A host that only trickles never runs into the read timeout, but holds up everything after it. So a
+ * connection that stays slow for [slowAfterMillis] is replaced by a new one from where it is.
+ *
  * With [readAhead] on, the relay also downloads ahead in parallel: the next HLS segments
  * ([HlsSegmentReadAhead]) and the next byte ranges of a plain video file ([ParallelRangeStream]).
  *
@@ -41,6 +44,7 @@ import java.util.concurrent.atomic.AtomicReference
 class DownloadStreamRelay(
     client: OkHttpClient,
     headers: Headers,
+    private val slowAfterMillis: Long = SLOW_AFTER_MILLIS,
 ) : NanoHTTPD(LOOPBACK, 0) {
 
     // Sources often copy browser headers. OkHttp only decompresses responses itself when the request
@@ -74,6 +78,9 @@ class DownloadStreamRelay(
         .build()
 
     private val connectionsByHost = ConcurrentHashMap<String, HostConnections>()
+
+    // Named once each in the log, which tells what a slow download was read from
+    private val knownHosts = ConcurrentHashMap<String, Unit>()
 
     private val readAheadExecutor: ExecutorService = Executors.newFixedThreadPool(READ_AHEAD_THREADS) { task ->
         Thread(task, "DownloadReadAhead").apply { isDaemon = true }
@@ -206,19 +213,42 @@ class DownloadStreamRelay(
         return response
     }
 
-    /** Requests [url], retrying network errors and server errors. */
-    private fun fetch(url: HttpUrl, range: String?, client: OkHttpClient = clientFor(url)): okhttp3.Response {
-        val request = Request.Builder()
-            .url(url)
-            .headers(headers)
-            .apply { range?.let { header("Range", it) } }
-            .build()
+    private fun request(url: HttpUrl, range: String?): Request = Request.Builder()
+        .url(url)
+        .headers(headers)
+        .apply { range?.let { header("Range", it) } }
+        .build()
+
+    /**
+     * Requests [url], retrying network errors and server errors.
+     *
+     * @param waitsWhenLimited also retries when the host answers that there were too many requests.
+     */
+    private fun fetch(
+        url: HttpUrl,
+        range: String?,
+        client: OkHttpClient = clientFor(url),
+        waitsWhenLimited: Boolean = true,
+    ): okhttp3.Response {
+        val request = request(url, range)
+        if (knownHosts.putIfAbsent(url.host, Unit) == null) {
+            logcat(LogPriority.INFO) { "Download relay reads from ${url.host}" }
+        }
         var lastError: IOException? = null
         repeat(MAX_ATTEMPTS) { attempt ->
-            if (attempt > 0) Thread.sleep(retryDelayMillis(attempt))
+            if (attempt > 0) {
+                logcat(LogPriority.INFO) { "Download relay asks ${url.host} again (${lastError?.message})" }
+                Thread.sleep(retryDelayMillis(attempt))
+            }
             try {
+                val startedAt = System.nanoTime()
                 val response = client.newCall(request).execute()
-                if (response.code < 500 || attempt == MAX_ATTEMPTS - 1) return response
+                val millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt)
+                if (millis >= LOGGED_WAIT_MILLIS) {
+                    logcat(LogPriority.INFO) { "Download relay waited $millis ms for ${url.host} to answer" }
+                }
+                val mayRecover = response.code >= 500 || (waitsWhenLimited && response.code == TOO_MANY_REQUESTS)
+                if (!mayRecover || attempt == MAX_ATTEMPTS - 1) return response
                 response.close()
                 lastError = IOException("HTTP ${response.code}")
             } catch (e: IOException) {
@@ -251,7 +281,7 @@ class DownloadStreamRelay(
     /** Null when the host refuses one more connection, unless it [isLastAttempt], which fails. */
     private fun fetchRange(url: HttpUrl, from: Long, to: Long, isLastAttempt: Boolean): ByteArray? {
         val range = "bytes=$from-$to"
-        val response = fetch(url, range, rangeClient)
+        val response = fetch(url, range, rangeClient, waitsWhenLimited = false)
         if (response.code in TOO_MANY_CONNECTIONS_CODES && !isLastAttempt) {
             response.close()
             return null
@@ -307,6 +337,14 @@ class DownloadStreamRelay(
 
         private var resumes = 0
 
+        // Reading since the speed was last looked at. Time the reader takes itself doesn't count.
+        private var readNanos = 0L
+        private var readBytes = 0L
+        private var replacements = 0
+
+        private val firstPosition = position
+        private var totalNanos = 0L
+
         override fun read(): Int {
             val buffer = ByteArray(1)
             return if (read(buffer, 0, 1) == -1) -1 else buffer[0].toInt() and 0xff
@@ -315,9 +353,13 @@ class DownloadStreamRelay(
         override fun read(b: ByteArray, off: Int, len: Int): Int {
             while (true) {
                 val error = try {
+                    val startedAt = System.nanoTime()
                     val n = input.read(b, off, len)
+                    val nanos = System.nanoTime() - startedAt
+                    totalNanos += nanos
                     if (n > 0) {
                         position += n
+                        if (isCrawling(n, nanos)) replaceConnection()
                         return n
                     }
                     if (end == null || position >= end) return -1
@@ -327,6 +369,41 @@ class DownloadStreamRelay(
                 }
                 resume(error)
             }
+        }
+
+        private fun isCrawling(bytes: Int, nanos: Long): Boolean {
+            if (end == null || position >= end || replacements >= MAX_REPLACEMENTS) return false
+            if (url.host in LOOPBACK_HOSTS) return false
+            readBytes += bytes
+            readNanos += nanos
+            val millis = TimeUnit.NANOSECONDS.toMillis(readNanos)
+            if (millis < slowAfterMillis) return false
+            val isSlow = readBytes * 1000 / millis < SLOW_BYTES_PER_SECOND
+            readBytes = 0
+            readNanos = 0
+            return isSlow
+        }
+
+        /** Goes on over a new connection, or over the slow one if the host doesn't give a new one. */
+        private fun replaceConnection() {
+            val lastByte = (end ?: return) - 1
+            replacements++
+            val response = try {
+                // Over HTTP/2 it would be the same connection again
+                rangeClient.newCall(request(url, "bytes=$position-$lastByte")).execute()
+            } catch (e: IOException) {
+                logcat(LogPriority.INFO) { "Download relay keeps slow ${url.redacted()} (${e.message})" }
+                return
+            }
+            if (response.code != 206 || response.header("Content-Range")?.let(::contentRangeStart) != position) {
+                response.close()
+                replacements = MAX_REPLACEMENTS
+                return
+            }
+            logcat(LogPriority.INFO) { "Download relay replaced slow ${url.redacted()} at $position of $end" }
+            current.close()
+            current = response
+            input = response.body.byteStream()
         }
 
         private fun resume(cause: IOException) {
@@ -360,6 +437,11 @@ class DownloadStreamRelay(
         }
 
         override fun close() {
+            val millis = TimeUnit.NANOSECONDS.toMillis(totalNanos)
+            if (millis >= LOGGED_WAIT_MILLIS) {
+                val kib = (position - firstPosition) / 1024
+                logcat(LogPriority.INFO) { "Download relay got $kib KiB from ${url.host} in $millis ms" }
+            }
             current.close()
         }
     }
@@ -382,6 +464,14 @@ class DownloadStreamRelay(
         // A host that sends nothing for this long is treated as a dropped connection and resumed.
         private const val READ_TIMEOUT_SECONDS = 20L
 
+        // Waiting this long for a host is worth a line in the log
+        private const val LOGGED_WAIT_MILLIS = 5_000L
+
+        // Far below what a video needs. On a slow network every connection is slow, so only a few are replaced.
+        private const val SLOW_AFTER_MILLIS = 10_000L
+        private const val SLOW_BYTES_PER_SECOND = 32L * 1024
+        private const val MAX_REPLACEMENTS = 2
+
         // FFmpeg may pause reading while it writes; the relay waits as long as the download's
         // stall timeout instead of closing the connection on it.
         private const val SOCKET_READ_TIMEOUT = 3 * 60 * 1000
@@ -392,7 +482,8 @@ class DownloadStreamRelay(
         private const val PARALLEL_RANGES = 16
         private const val CAUTIOUS_PARALLEL_RANGES = 4
         private const val RANGE_CHUNK_BYTES = 1024L * 1024
-        private val TOO_MANY_CONNECTIONS_CODES = setOf(403, 429)
+        private const val TOO_MANY_REQUESTS = 429
+        private val TOO_MANY_CONNECTIONS_CODES = setOf(403, TOO_MANY_REQUESTS)
 
         // Smaller responses, such as the index at the end of an MP4, aren't worth splitting
         private const val MIN_PARALLEL_BYTES = 8 * RANGE_CHUNK_BYTES

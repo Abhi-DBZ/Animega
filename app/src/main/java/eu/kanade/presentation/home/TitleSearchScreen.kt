@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -32,8 +31,8 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.history.HistoryMedia
-import eu.kanade.presentation.components.FloatingSearchBar
-import eu.kanade.presentation.components.StatusBarBackground
+import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.aboveKeyboard
 import eu.kanade.presentation.components.aniListCoverTitle
 import eu.kanade.presentation.components.coverDeparture
 import eu.kanade.presentation.components.departingCover
@@ -84,23 +83,21 @@ fun TitleSearchScreen() {
     }
 
     Scaffold(
-        topBar = { StatusBarBackground() },
-        floatingActionButton = {
-            FloatingSearchBar(
+        topBar = {
+            SearchToolbar(
                 searchQuery = query,
-                onSearchQueryChange = { screenModel.setQuery(it.orEmpty()) },
-                onClose = navigator::pop,
-                placeholder = stringResource(TLMR.strings.title_search_hint),
+                onChangeSearchQuery = { screenModel.setQuery(it.orEmpty()) },
+                onClickCloseSearch = navigator::pop,
+                placeholderText = stringResource(TLMR.strings.title_search_hint),
             )
         },
-        floatingActionButtonPosition = FabPosition.Center,
     ) { contentPadding ->
         val current = state
         if (current == State.Loading) {
             LoadingScreen(modifier = Modifier.padding(contentPadding))
             return@Scaffold
         }
-        LazyColumn(contentPadding = contentPadding) {
+        LazyColumn(contentPadding = contentPadding.aboveKeyboard()) {
             when (current) {
                 State.Empty -> item { SearchMessage(TLMR.strings.title_search_intro) }
 

@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,9 +28,9 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.presentation.components.FloatingSearchBar
 import eu.kanade.presentation.components.RowText
-import eu.kanade.presentation.components.StatusBarBackground
+import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.aboveKeyboard
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.appearance.SettingsCoversScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAdvancedScreen
@@ -77,28 +76,26 @@ fun SettingsSearchScreen(isPlayer: Boolean = false) {
 
     var query by rememberSaveable { mutableStateOf("") }
     Scaffold(
-        topBar = { StatusBarBackground() },
-        floatingActionButton = {
-            FloatingSearchBar(
+        topBar = {
+            SearchToolbar(
                 searchQuery = query,
-                onSearchQueryChange = { query = it.orEmpty() },
-                onClose = if (LocalBackButtonVisibility.current) {
+                onChangeSearchQuery = { query = it.orEmpty() },
+                onClickCloseSearch = if (LocalBackButtonVisibility.current) {
                     { navigator.pop() }
                 } else {
                     null
                 },
-                placeholder = stringResource(
+                placeholderText = stringResource(
                     if (isPlayer) AYMR.strings.action_search_player_settings else MR.strings.action_search_settings,
                 ),
             )
         },
-        floatingActionButtonPosition = FabPosition.Center,
     ) { contentPadding ->
         SearchResult(
             searchKey = query,
             isPlayer = isPlayer,
             listState = listState,
-            contentPadding = contentPadding,
+            contentPadding = contentPadding.aboveKeyboard(),
         ) { result ->
             SearchableSettings.highlightKey = result.highlightKey
             navigator.replace(result.route)

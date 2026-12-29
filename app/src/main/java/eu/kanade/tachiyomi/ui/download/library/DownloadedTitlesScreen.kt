@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.download.library
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.FabPosition
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,12 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.AppSnackbarHost
-import eu.kanade.presentation.components.FloatingSearchBar
 import eu.kanade.presentation.components.MediaCard
 import eu.kanade.presentation.components.MediaCardTabs
 import eu.kanade.presentation.components.MediaIcons
+import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.aboveKeyboard
 import eu.kanade.presentation.download.library.catalog.DeleteDownloadedTitlesDialog
 import eu.kanade.presentation.download.library.catalog.DownloadedTitlesGrid
 import eu.kanade.presentation.download.library.catalog.DownloadedTitlesOverflowMenu
@@ -65,6 +66,12 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
         val state by viewModel.titles(anime).collectAsStateWithLifecycle()
         val otherState by viewModel.titles(!anime).collectAsStateWithLifecycle()
         val gridState = rememberLazyGridState()
+        // The list starts at its top again, as the cards above it go away and come back
+        val changeQuery = { query: String? ->
+            if ((controller.query == null) != (query == null)) gridState.requestScrollToItem(0)
+            controller.changeQuery(query)
+        }
+        BackHandler(enabled = controller.query != null && !controller.selecting) { changeQuery(null) }
         val openQueue = { navigator.push(DownloadQueueRoute) }
         val openTitle = { id: Long -> navigator.push(DownloadedTitleRoute(anime, id)) }
 
@@ -89,8 +96,10 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
                         texts = downloadedItemTexts(anime),
                     )
                 } else {
-                    AppBar(
-                        title = stringResource(TLMR.strings.downloads_library_title),
+                    SearchToolbar(
+                        searchQuery = controller.query,
+                        onChangeSearchQuery = changeQuery,
+                        titleContent = { AppBarTitle(stringResource(TLMR.strings.downloads_library_title)) },
                         navigateUp = navigator::pop,
                         actions = {
                             DownloadedTitlesOverflowMenu(
@@ -109,21 +118,10 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
                     )
                 }
             },
-            floatingActionButton = {
-                if (!controller.selecting) {
-                    FloatingSearchBar(
-                        searchQuery = controller.query,
-                        onSearchQueryChange = {
-                            if ((controller.query == null) != (it == null)) gridState.requestScrollToItem(0)
-                            controller.changeQuery(it)
-                        },
-                    )
-                }
-            },
-            floatingActionButtonPosition = FabPosition.Center,
         ) { padding ->
-            // The covers reach under the search at the bottom
+            // The covers reach under the navigation bar
             val topPadding = PaddingValues(top = padding.calculateTopPadding())
+            val bottomPadding = padding.aboveKeyboard().calculateBottomPadding()
             Column(
                 Modifier
                     .fillMaxSize()
@@ -157,13 +155,10 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
                     is DownloadsState.Ready -> DownloadedTitlesGrid(
                         catalog = result.data,
                         gridState = gridState,
-                        bottomPadding = padding.calculateBottomPadding(),
+                        bottomPadding = bottomPadding,
                         anime = anime,
                         search = controller.query.orEmpty(),
-                        onResetSearch = {
-                            if (controller.query != null) gridState.requestScrollToItem(0)
-                            controller.changeQuery(null)
-                        },
+                        onResetSearch = { changeQuery(null) },
                         showAsList = showAsList,
                         onShowAsList = { uiPreferences.showDownloadsAsList.set(it) },
                         onOpenLibrary = openLibraryAction(isAnime = anime),

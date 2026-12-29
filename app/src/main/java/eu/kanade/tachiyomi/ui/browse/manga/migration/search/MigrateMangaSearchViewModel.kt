@@ -29,6 +29,8 @@ class MigrateMangaSearchViewModel(
     private val getManga: GetManga,
     private val preferences: SourcePreferences,
 ) : MangaSearchViewModel(
+    // The title may well be in a source that isn't pinned
+    initialState = State(sourceFilter = MangaSourceFilter.All),
     sourcePreferences = sourcePreferences,
     sourceManager = sourceManager,
     extensionManager = extensionManager,

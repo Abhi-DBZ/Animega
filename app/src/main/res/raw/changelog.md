@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.21.27.0
+
+### Better
+
+- The search of Downloads, Extensions and History is at the top now and opens in place of the title. Going back closes it first
+- The search of titles and of the settings has its text field at the top too
+- Migrating a title searches all your sources from the start, not only the pinned ones
+
+### Fixed
+
+- Episode downloads that slowed to a crawl or got stuck: a connection that gets very slow is replaced by a new one, and a server that asks to wait is asked again a little later
+
 ## 0.21.26.0
 
 ### Better

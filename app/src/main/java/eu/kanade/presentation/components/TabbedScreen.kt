@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -95,7 +94,10 @@ fun TabbedScreen(
 
     val toolbar: @Composable (chromeColors: TabChromeColors?) -> Unit = { chromeColors ->
         if (titleRes != null) {
-            AppBar(
+            SearchToolbar(
+                searchQuery = searchQuery,
+                onChangeSearchQuery = onChangeSearchQuery,
+                searchEnabled = currentTab.searchEnabled,
                 titleContent = {
                     AppBarTitle(
                         stringResource(titleRes),
@@ -128,12 +130,6 @@ fun TabbedScreen(
                 toolbar(null)
             }
         },
-        floatingActionButton = {
-            if (currentTab.searchEnabled) {
-                FloatingSearchBar(searchQuery = searchQuery, onSearchQueryChange = onChangeSearchQuery)
-            }
-        },
-        floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
         val layoutDirection = LocalLayoutDirection.current
@@ -141,7 +137,8 @@ fun TabbedScreen(
             start = contentPadding.calculateStartPadding(layoutDirection),
             end = contentPadding.calculateEndPadding(layoutDirection),
         )
-        val bottomPadding = contentPadding.calculateBottomPadding()
+        val listPadding = if (currentTab.searchEnabled) contentPadding.aboveKeyboard() else contentPadding
+        val bottomPadding = listPadding.calculateBottomPadding()
         if (topBarOpacity == null) {
             // In landscape the bars leave little room for the list, so the segmented tabs make way while
             // scrolling down.
