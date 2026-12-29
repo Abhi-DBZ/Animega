@@ -81,12 +81,16 @@ import eu.kanade.presentation.entries.anime.components.ExpandableAnimeDescriptio
 import eu.kanade.presentation.entries.anime.components.NextEpisodeAiringListItem
 import eu.kanade.presentation.entries.anime.components.OutlinedButtonWithArrow
 import eu.kanade.presentation.entries.anime.components.RelatedAnimesRow
+import eu.kanade.presentation.entries.components.EntryBadges
 import eu.kanade.presentation.entries.components.EntryBottomActionMenu
-import eu.kanade.presentation.entries.components.EntryContinueButton
+import eu.kanade.presentation.entries.components.EntryContinue
 import eu.kanade.presentation.entries.components.EntryToolbar
 import eu.kanade.presentation.entries.components.ItemHeader
 import eu.kanade.presentation.entries.components.MissingItemCountListItem
 import eu.kanade.presentation.entries.components.entryCardShape
+import eu.kanade.presentation.entries.components.entryScore
+import eu.kanade.presentation.entries.components.minutesLeft
+import eu.kanade.presentation.entries.components.titleWithoutNumber
 import eu.kanade.presentation.util.formatEpisodeNumber
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.ConfigurableAnimeSource
@@ -496,6 +500,9 @@ private fun AnimeScreenSmallImpl(
     val nextEpisode = remember(state) {
         state.episodes.getNextUnseen(state.anime, state.downloadedOnly)
     }
+    val score = remember(modern, state.anime.description) {
+        if (modern) entryScore(state.anime.description) else null
+    }
     val isContinueButtonGone by remember {
         derivedStateOf { itemListState.firstVisibleItemIndex > 1 }
     }
@@ -604,7 +611,7 @@ private fun AnimeScreenSmallImpl(
                     ExtendedFloatingActionButton(
                         text = {
                             val isWatching = remember(state.episodes) {
-                                state.episodes.fastAny { it.episode.seen }
+                                state.episodes.fastAny { it.episode.seen || it.episode.lastSecondSeen > 0L }
                             }
                             Text(
                                 text = stringResource(
@@ -654,6 +661,14 @@ private fun AnimeScreenSmallImpl(
                         AnimeInfoBox(
                             modern = modern,
                             onTagSearch = onTagSearch,
+                            badges = {
+                                EntryBadges(
+                                    score = score?.value,
+                                    nextUpdate = nextUpdate,
+                                    isUserIntervalMode = state.anime.fetchInterval < 0,
+                                    onClickInterval = onEditIntervalClicked,
+                                )
+                            },
                             isTabletUi = false,
                             appBarPadding = topPadding,
                             anime = state.anime,
@@ -666,41 +681,37 @@ private fun AnimeScreenSmallImpl(
                         // Cast is shown below the genres/tags. Moved to a separate item after DESCRIPTION_WITH_TAG.
                     }
 
-                    if (modern && nextEpisode != null) {
-                        item(
-                            key = "continue_button",
-                            contentType = "continue_button",
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) {
-                            val isStarted = remember(state.episodes) {
-                                state.episodes.fastAny { it.episode.seen }
-                            }
-                            EntryContinueButton(
-                                label = stringResource(
-                                    if (isStarted) MR.strings.action_resume else MR.strings.action_start,
-                                ),
-                                itemName = if (nextEpisode.episodeNumber >= 0) {
-                                    stringResource(
-                                        AYMR.strings.display_mode_episode,
-                                        formatEpisodeNumber(nextEpisode.episodeNumber),
-                                    )
-                                } else {
-                                    null
-                                },
-                                enabled = !isAnySelected,
-                                onClick = onContinueWatching,
-                                modifier = Modifier.ignorePadding(offsetGridPaddingPx),
-                            )
-                        }
-                    }
-
                     item(
                         key = EntryScreenItem.ACTION_ROW,
                         contentType = EntryScreenItem.ACTION_ROW,
                         span = { GridItemSpan(maxLineSpan) },
                     ) {
+                        val isStarted = remember(state.episodes) {
+                            state.episodes.fastAny { it.episode.seen || it.episode.lastSecondSeen > 0L }
+                        }
                         AnimeActionRow(
                             modern = modern,
+                            continueAction = nextEpisode?.let { next ->
+                                EntryContinue(
+                                    label = stringResource(
+                                        if (isStarted) MR.strings.action_resume else MR.strings.action_start,
+                                    ),
+                                    details = listOfNotNull(
+                                        next.episodeNumber
+                                            .takeIf { it >= 0 }
+                                            ?.let {
+                                                stringResource(
+                                                    AYMR.strings.history_episode_number,
+                                                    formatEpisodeNumber(it),
+                                                )
+                                            },
+                                        minutesLeft(next.lastSecondSeen, next.totalSeconds)
+                                            ?.let { stringResource(TLMR.strings.updates_time_left, it) },
+                                    ).joinToString(" · ").ifEmpty { null },
+                                    enabled = !isAnySelected,
+                                    onClick = onContinueWatching,
+                                )
+                            },
                             favorite = state.anime.favorite,
                             trackingCount = state.trackingCount,
                             // AM -->
@@ -726,7 +737,7 @@ private fun AnimeScreenSmallImpl(
                         ExpandableAnimeDescription(
                             hideCollapsedTags = modern,
                             defaultExpandState = false,
-                            description = state.anime.description,
+                            description = if (score != null) score.description else state.anime.description,
                             tagsProvider = { state.anime.genre },
                             notes = state.anime.notes,
                             onTagSearch = onTagSearch,
@@ -893,6 +904,7 @@ private fun AnimeScreenSmallImpl(
 
                             sharedEpisodeItems(
                                 modern = modern,
+                                nextEpisodeId = nextEpisode?.id,
                                 anime = state.anime,
                                 hideMissingChapters = hideMissingChapters,
                                 // AM (FILE_SIZE) -->
@@ -1008,6 +1020,9 @@ fun AnimeScreenLargeImpl(
     downloadProgressProvider: (Long) -> EpisodeDownloadProgress = { EpisodeDownloadProgress() },
 ) {
     val modern = isModernEntryLayout()
+    val nextEpisode = remember(state) {
+        state.episodes.getNextUnseen(state.anime, state.downloadedOnly)
+    }
     val layoutDirection = LocalLayoutDirection.current
     val density = LocalDensity.current
 
@@ -1137,7 +1152,7 @@ fun AnimeScreenLargeImpl(
                     ExtendedFloatingActionButton(
                         text = {
                             val isWatching = remember(state.episodes) {
-                                state.episodes.fastAny { it.episode.seen }
+                                state.episodes.fastAny { it.episode.seen || it.episode.lastSecondSeen > 0L }
                             }
                             Text(
                                 text = stringResource(
@@ -1369,6 +1384,7 @@ fun AnimeScreenLargeImpl(
 
                                     sharedEpisodeItems(
                                         modern = modern,
+                                        nextEpisodeId = nextEpisode?.id,
                                         anime = state.anime,
                                         hideMissingChapters = hideMissingChapters,
                                         // AM (FILE_SIZE) -->
@@ -1502,6 +1518,7 @@ private fun LazyGridScope.sharedSeasons(
 
 private fun LazyGridScope.sharedEpisodeItems(
     modern: Boolean,
+    nextEpisodeId: Long?,
     anime: Anime,
     hideMissingChapters: Boolean,
     // AM (FILE_SIZE) -->
@@ -1581,13 +1598,26 @@ private fun LazyGridScope.sharedEpisodeItems(
                     progress = episodeItem.episode
                         .takeIf { !it.seen && it.lastSecondSeen > 0L && it.totalSeconds > 0L }
                         ?.let { it.lastSecondSeen.toFloat() / it.totalSeconds },
+                    number = if (modern && episodeItem.episode.episodeNumber >= 0) {
+                        formatEpisodeNumber(episodeItem.episode.episodeNumber)
+                    } else {
+                        null
+                    },
+                    isNext = episodeItem.episode.id == nextEpisodeId,
                     title = if (anime.displayMode == Anime.EPISODE_DISPLAY_NUMBER) {
                         stringResource(
                             AYMR.strings.display_mode_episode,
                             formatEpisodeNumber(episodeItem.episode.episodeNumber),
                         )
                     } else {
-                        episodeItem.episode.name
+                        val name = episodeItem.episode.name
+                        // The preview is shown in place of the number
+                        val hasPreview = showPreviews && !episodeItem.episode.previewUrl.isNullOrBlank()
+                        if (modern && !hasPreview) {
+                            titleWithoutNumber(name, episodeItem.episode.episodeNumber)
+                        } else {
+                            name
+                        }
                     },
                     date = if (showEpisodeTimestamps) {
                         relativeDateTimeText(
@@ -1600,11 +1630,16 @@ private fun LazyGridScope.sharedEpisodeItems(
                     watchProgress = episodeItem.episode.lastSecondSeen
                         .takeIf { !episodeItem.episode.seen && it > 0L }
                         ?.let {
-                            stringResource(
-                                AYMR.strings.episode_progress,
-                                formatTime(it),
-                                formatTime(episodeItem.episode.totalSeconds),
-                            )
+                            val minutes = minutesLeft(it, episodeItem.episode.totalSeconds)
+                            if (modern && minutes != null) {
+                                stringResource(TLMR.strings.updates_time_left, minutes)
+                            } else {
+                                stringResource(
+                                    AYMR.strings.episode_progress,
+                                    formatTime(it),
+                                    formatTime(episodeItem.episode.totalSeconds),
+                                )
+                            }
                         },
                     scanlator = episodeItem.episode.scanlator.takeIf { !it.isNullOrBlank() },
                     summary = episodeItem.episode.summary.takeIf { !it.isNullOrBlank() && showSummaries },

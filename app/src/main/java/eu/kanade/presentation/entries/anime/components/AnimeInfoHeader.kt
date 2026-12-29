@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -72,6 +73,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -82,20 +85,27 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import eu.kanade.domain.history.HistoryMedia
+import eu.kanade.domain.ui.model.EntryHeader
+import eu.kanade.domain.ui.model.rememberEntryHeader
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.components.arrivingCover
 import eu.kanade.presentation.components.libraryCoverTitle
 import eu.kanade.presentation.entries.components.DotSeparatorText
 import eu.kanade.presentation.entries.components.EntryActionTile
+import eu.kanade.presentation.entries.components.EntryActions
 import eu.kanade.presentation.entries.components.EntryArtwork
+import eu.kanade.presentation.entries.components.EntryCircleButton
+import eu.kanade.presentation.entries.components.EntryContinue
+import eu.kanade.presentation.entries.components.EntryDescriptionToggle
+import eu.kanade.presentation.entries.components.EntryGenres
 import eu.kanade.presentation.entries.components.ItemCover
+import eu.kanade.presentation.entries.components.nextUpdateText
+import eu.kanade.presentation.entries.components.rememberDaysUntil
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.source.anime.getNameForAnimeInfo
 import eu.kanade.tachiyomi.util.system.copyToClipboard
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.daysUntil
 import mihon.app.di.appGraph
 import tachiyomi.domain.entries.anime.model.Anime
 import tachiyomi.domain.entries.anime.model.AnimeRelationGroup
@@ -111,7 +121,6 @@ import tachiyomi.presentation.core.util.clickableNoIndication
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 import kotlin.math.roundToInt
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 private val whitespaceLineRegex = Regex("[\\r\\n]{2,}", setOf(RegexOption.MULTILINE))
@@ -128,13 +137,17 @@ fun AnimeInfoBox(
     modifier: Modifier = Modifier,
     modern: Boolean = false,
     onTagSearch: ((String) -> Unit)? = null,
+    badges: @Composable () -> Unit = {},
 ) {
+    // On tablets there is room for the cover next to the list
+    val isArtworkHeader = modern && !isTabletUi && rememberEntryHeader() == EntryHeader.ARTWORK
     Box(modifier = modifier) {
         // Backdrop
         if (modern) {
             EntryArtwork(
                 data = anime,
-                hasBackground = !anime.backgroundUrl.isNullOrBlank(),
+                hasBackground = !isArtworkHeader && !anime.backgroundUrl.isNullOrBlank(),
+                isMain = isArtworkHeader,
                 modifier = Modifier.matchParentSize(),
             )
         } else {
@@ -168,6 +181,8 @@ fun AnimeInfoBox(
                 AnimeAndSourceTitlesSmall(
                     modern = modern,
                     onTagSearch = onTagSearch,
+                    isArtworkHeader = isArtworkHeader,
+                    badges = badges,
                     appBarPadding = appBarPadding,
                     anime = anime,
                     source = source,
@@ -177,6 +192,7 @@ fun AnimeInfoBox(
                 )
             } else {
                 AnimeAndSourceTitlesLarge(
+                    modern = modern,
                     appBarPadding = appBarPadding,
                     anime = anime,
                     source = source,
@@ -206,6 +222,7 @@ fun AnimeActionRow(
     onEditCategory: (() -> Unit)?,
     modifier: Modifier = Modifier,
     modern: Boolean = false,
+    continueAction: EntryContinue? = null,
 ) {
     val defaultActionButtonColor = if (modern) {
         MaterialTheme.colorScheme.onSurfaceVariant
@@ -213,15 +230,58 @@ fun AnimeActionRow(
         MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
     }
 
-    // TODO: show something better when using custom interval
-    val nextUpdateDays = remember(nextUpdate) {
-        return@remember if (nextUpdate != null) {
-            val now = Clock.System.now()
-            now.daysUntil(nextUpdate, TimeZone.currentSystemDefault()).coerceAtLeast(0)
-        } else {
-            null
-        }
+    val trackingTitle = if (trackingCount == 0) {
+        stringResource(MR.strings.manga_tracking_tab)
+    } else {
+        pluralStringResource(MR.plurals.num_trackers, count = trackingCount, trackingCount)
     }
+    val libraryTitle = stringResource(if (favorite) MR.strings.in_library else MR.strings.add_to_library)
+    if (modern && continueAction != null) {
+        EntryActions(continueAction = continueAction, modifier = modifier) {
+            EntryCircleButton(
+                title = libraryTitle,
+                isActive = favorite,
+                onClick = onAddToLibraryClicked,
+                onLongClick = onEditCategory,
+            ) {
+                CircleIcon(
+                    icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    isActive = favorite,
+                )
+            }
+            if (onTrackingClicked != null) {
+                EntryCircleButton(
+                    title = trackingTitle,
+                    isActive = trackingCount > 0,
+                    onClick = onTrackingClicked,
+                    onLongClick = null,
+                ) {
+                    if (isSyncingTrackers) {
+                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                    } else {
+                        CircleIcon(
+                            icon = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
+                            isActive = trackingCount > 0,
+                        )
+                    }
+                }
+            }
+            if (onWebViewClicked != null) {
+                EntryCircleButton(
+                    title = stringResource(MR.strings.action_web_view),
+                    isActive = false,
+                    onClick = onWebViewClicked,
+                    onLongClick = onWebViewLongClicked,
+                ) {
+                    CircleIcon(icon = Icons.Outlined.Public, isActive = false)
+                }
+            }
+        }
+        return
+    }
+
+    // TODO: show something better when using custom interval
+    val nextUpdateDays = rememberDaysUntil(nextUpdate)
 
     Row(
         modifier = modifier
@@ -231,42 +291,26 @@ fun AnimeActionRow(
     ) {
         AnimeActionButton(
             modern = modern,
-            title = if (favorite) {
-                stringResource(MR.strings.in_library)
-            } else {
-                stringResource(MR.strings.add_to_library)
-            },
+            title = libraryTitle,
             icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
             color = if (favorite) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
             onClick = onAddToLibraryClicked,
             onLongClick = onEditCategory,
         )
-        AnimeActionButton(
-            modern = modern,
-            title = when (nextUpdateDays) {
-                null -> stringResource(MR.strings.not_applicable)
-
-                0 -> stringResource(MR.strings.manga_interval_expected_update_soon)
-
-                else -> pluralStringResource(
-                    MR.plurals.day,
-                    count = nextUpdateDays,
-                    nextUpdateDays,
-                )
-            },
-            icon = Icons.Default.HourglassEmpty,
-            color = if (isUserIntervalMode) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
-            onClick = { onEditIntervalClicked?.invoke() },
-        )
+        if (!modern || nextUpdateDays != null) {
+            AnimeActionButton(
+                modern = modern,
+                title = nextUpdateText(nextUpdateDays),
+                icon = Icons.Default.HourglassEmpty,
+                color = if (isUserIntervalMode) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
+                onClick = { onEditIntervalClicked?.invoke() },
+            )
+        }
         if (onTrackingClicked != null) {
             // AM -->
             AnimeActionButton(
                 modern = modern,
-                title = if (trackingCount == 0) {
-                    stringResource(MR.strings.manga_tracking_tab)
-                } else {
-                    pluralStringResource(MR.plurals.num_trackers, count = trackingCount, trackingCount)
-                },
+                title = trackingTitle,
                 color = if (isSyncingTrackers) {
                     MaterialTheme.colorScheme.primary
                 } else if (trackingCount == 0) {
@@ -308,6 +352,20 @@ fun AnimeActionRow(
 }
 
 @Composable
+private fun CircleIcon(icon: ImageVector, isActive: Boolean) {
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        modifier = Modifier.size(22.dp),
+        tint = if (isActive) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
+    )
+}
+
+@Composable
 fun ExpandableAnimeDescription(
     defaultExpandState: Boolean,
     description: String?,
@@ -342,6 +400,7 @@ fun ExpandableAnimeDescription(
             expanded = expanded,
             notes = notes,
             onEditNotesClicked = onEditNotes,
+            isCompact = hideCollapsedTags,
             relations = relations,
             onRelatedClick = onRelatedClick,
             onRelatedLongClick = onRelatedLongClick,
@@ -421,6 +480,7 @@ fun ExpandableAnimeDescription(
 
 @Composable
 private fun AnimeAndSourceTitlesLarge(
+    modern: Boolean,
     appBarPadding: Dp,
     anime: Anime,
     source: AnimeSource,
@@ -431,7 +491,8 @@ private fun AnimeAndSourceTitlesLarge(
     // KMK -->
     val context = LocalContext.current
     val uiPreferences = remember { context.appGraph.uiPreferences }
-    val usePanoramaCover by uiPreferences.usePanoramaCoverMangaInfo.collectAsState()
+    val panoramaCover by uiPreferences.usePanoramaCoverMangaInfo.collectAsState()
+    val usePanoramaCover = panoramaCover && !modern
     // KMK <--
 
     Column(
@@ -483,6 +544,8 @@ private fun AnimeAndSourceTitlesLarge(
 private fun AnimeAndSourceTitlesSmall(
     modern: Boolean,
     onTagSearch: ((String) -> Unit)?,
+    isArtworkHeader: Boolean,
+    badges: @Composable () -> Unit,
     appBarPadding: Dp,
     anime: Anime,
     source: AnimeSource,
@@ -493,21 +556,23 @@ private fun AnimeAndSourceTitlesSmall(
     // KMK -->
     val context = LocalContext.current
     val uiPreferences = remember { context.appGraph.uiPreferences }
-    val usePanoramaCover by uiPreferences.usePanoramaCoverMangaInfo.collectAsState()
+    val panoramaCover by uiPreferences.usePanoramaCoverMangaInfo.collectAsState()
+    val usePanoramaCover = panoramaCover && !modern
     val topAlignCover by uiPreferences.topAlignCover.collectAsState()
     // KMK <--
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp),
+            .padding(top = appBarPadding + 16.dp),
     ) {
         // KMK -->
         if (usePanoramaCover) {
             // Show panoramic cover at full width first
             ItemCover.Thumb(
                 modifier = Modifier
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
                 data = ImageRequest.Builder(LocalContext.current)
                     .data(anime)
                     .crossfade(true)
@@ -520,18 +585,29 @@ private fun AnimeAndSourceTitlesSmall(
         // KMK <--
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .then(
+                    if (isArtworkHeader) {
+                        Modifier
+                            .heightIn(min = CardCoverWidth * 3 / 2)
+                            .clickableNoIndication(onClick = onCoverClick)
+                    } else {
+                        Modifier
+                    },
+                )
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = if (isArtworkHeader) Alignment.Bottom else Alignment.CenterVertically,
         ) {
             // KMK -->
-            if (!usePanoramaCover) {
+            if (!usePanoramaCover && !isArtworkHeader) {
                 // KMK <--
                 ItemCover.Book(
                     modifier = Modifier
                         .arrivingCover(libraryCoverTitle(HistoryMedia.Anime, anime.id))
-                        .sizeIn(maxWidth = if (modern) 108.dp else 100.dp)
-                        .align(if (topAlignCover) Alignment.Top else Alignment.CenterVertically),
+                        .sizeIn(maxWidth = if (modern) CardCoverWidth else 100.dp)
+                        .align(if (topAlignCover && !modern) Alignment.Top else Alignment.CenterVertically),
                     data = ImageRequest.Builder(LocalContext.current)
                         .data(anime)
                         .crossfade(true)
@@ -552,22 +628,20 @@ private fun AnimeAndSourceTitlesSmall(
                     source = source,
                     isStubSource = isStubSource,
                     doSearch = doSearch,
+                    modern = modern,
+                    titleStyle = if (isArtworkHeader) {
+                        MaterialTheme.typography.headlineSmall
+                    } else {
+                        MaterialTheme.typography.titleLarge
+                    },
                 )
-                val tags = anime.genre.orEmpty()
-                if (modern && onTagSearch != null && tags.isNotEmpty()) {
-                    LazyRow(
-                        modifier = Modifier.padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
-                    ) {
-                        items(items = tags) {
-                            TagsChip(
-                                text = it,
-                                onClick = { onTagSearch(it) },
-                            )
-                        }
-                    }
-                }
+                if (modern) badges()
             }
+        }
+
+        val genres = anime.genre.orEmpty()
+        if (modern && onTagSearch != null && genres.isNotEmpty()) {
+            EntryGenres(genres = genres, onClick = onTagSearch, modifier = Modifier.padding(top = 12.dp))
         }
     }
 }
@@ -582,11 +656,14 @@ private fun ColumnScope.AnimeContentInfo(
     isStubSource: Boolean,
     doSearch: (query: String, global: Boolean) -> Unit,
     textAlign: TextAlign? = LocalTextStyle.current.textAlign,
+    modern: Boolean = false,
+    titleStyle: TextStyle = MaterialTheme.typography.titleLarge,
 ) {
     val context = LocalContext.current
     Text(
         text = title.ifBlank { stringResource(MR.strings.unknown_title) },
-        style = MaterialTheme.typography.titleLarge,
+        style = titleStyle,
+        fontWeight = if (modern) FontWeight.Bold else null,
         modifier = Modifier.clickableNoIndication(
             onLongClick = {
                 if (title.isNotBlank()) {
@@ -608,11 +685,13 @@ private fun ColumnScope.AnimeContentInfo(
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = Icons.Filled.PersonOutline,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-        )
+        if (!modern) {
+            Icon(
+                imageVector = Icons.Filled.PersonOutline,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+        }
         Text(
             text = author?.takeIf { it.isNotBlank() }
                 ?: stringResource(MR.strings.unknown_author),
@@ -639,11 +718,13 @@ private fun ColumnScope.AnimeContentInfo(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = Icons.Filled.Brush,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-            )
+            if (!modern) {
+                Icon(
+                    imageVector = Icons.Filled.Brush,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
             Text(
                 text = artist,
                 style = MaterialTheme.typography.titleSmall,
@@ -663,22 +744,24 @@ private fun ColumnScope.AnimeContentInfo(
         modifier = Modifier.secondaryItemAlpha(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = when (status) {
-                SAnime.ONGOING.toLong() -> Icons.Outlined.Schedule
-                SAnime.COMPLETED.toLong() -> Icons.Outlined.DoneAll
-                SAnime.LICENSED.toLong() -> Icons.Outlined.AttachMoney
-                SAnime.PUBLISHING_FINISHED.toLong() -> Icons.Outlined.Done
-                SAnime.CANCELLED.toLong() -> Icons.Outlined.Close
-                SAnime.ON_HIATUS.toLong() -> Icons.Outlined.Pause
-                SAnime.UPCOMING.toLong() -> ImageVector.vectorResource(R.drawable.ic_calendar_clock_24dp)
-                else -> Icons.Outlined.Block
-            },
-            contentDescription = null,
-            modifier = Modifier
-                .padding(end = 4.dp)
-                .size(16.dp),
-        )
+        if (!modern) {
+            Icon(
+                imageVector = when (status) {
+                    SAnime.ONGOING.toLong() -> Icons.Outlined.Schedule
+                    SAnime.COMPLETED.toLong() -> Icons.Outlined.DoneAll
+                    SAnime.LICENSED.toLong() -> Icons.Outlined.AttachMoney
+                    SAnime.PUBLISHING_FINISHED.toLong() -> Icons.Outlined.Done
+                    SAnime.CANCELLED.toLong() -> Icons.Outlined.Close
+                    SAnime.ON_HIATUS.toLong() -> Icons.Outlined.Pause
+                    SAnime.UPCOMING.toLong() -> ImageVector.vectorResource(R.drawable.ic_calendar_clock_24dp)
+                    else -> Icons.Outlined.Block
+                },
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(end = 4.dp)
+                    .size(16.dp),
+            )
+        }
         ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
             Text(
                 text = when (status) {
@@ -731,6 +814,7 @@ private fun AnimeSummary(
     notes: String,
     expanded: Boolean,
     onEditNotesClicked: () -> Unit,
+    isCompact: Boolean,
     relations: List<AnimeRelationGroup>,
     onRelatedClick: (Anime) -> Unit,
     onRelatedLongClick: (Anime) -> Unit,
@@ -745,7 +829,11 @@ private fun AnimeSummary(
                 Text(
                     // Shows at least 3 lines if no notes
                     // when there are notes show 6
-                    text = if (notes.isBlank()) "\n\n" else "\n\n\n\n\n",
+                    text = when {
+                        notes.isNotBlank() -> "\n\n\n\n\n"
+                        isCompact -> "\n"
+                        else -> "\n\n"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
@@ -793,20 +881,24 @@ private fun AnimeSummary(
                 }
             },
             {
-                val colors = listOf(Color.Transparent, MaterialTheme.colorScheme.background)
-                Box(
-                    modifier = Modifier.background(Brush.verticalGradient(colors = colors)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_caret_down)
-                    Icon(
-                        painter = rememberAnimatedVectorPainter(image, !expanded),
-                        contentDescription = stringResource(
-                            if (expanded) MR.strings.manga_info_collapse else MR.strings.manga_info_expand,
-                        ),
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.background(Brush.radialGradient(colors = colors.asReversed())),
-                    )
+                if (isCompact) {
+                    EntryDescriptionToggle(isExpanded = expanded)
+                } else {
+                    val colors = listOf(Color.Transparent, MaterialTheme.colorScheme.background)
+                    Box(
+                        modifier = Modifier.background(Brush.verticalGradient(colors = colors)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_caret_down)
+                        Icon(
+                            painter = rememberAnimatedVectorPainter(image, !expanded),
+                            contentDescription = stringResource(
+                                if (expanded) MR.strings.manga_info_collapse else MR.strings.manga_info_expand,
+                            ),
+                            tint = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.background(Brush.radialGradient(colors = colors.asReversed())),
+                        )
+                    }
                 }
             },
         ),
@@ -844,6 +936,9 @@ private fun AnimeSummary(
         }
     }
 }
+
+/** Covers are 2:3. Without the card its height is kept, so the page below starts at the same place. */
+private val CardCoverWidth = 108.dp
 
 private val DefaultTagChipModifier = Modifier.padding(vertical = 4.dp)
 

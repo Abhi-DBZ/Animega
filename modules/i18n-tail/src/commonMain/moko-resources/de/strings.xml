@@ -1031,8 +1031,6 @@
     <string name="filter_show_results">Ergebnisse anzeigen</string>
     <string name="library_updates">Neu in der Bibliothek</string>
     <string name="library_updates_summary">Neue Folgen und Kapitel</string>
-    <string name="app_update">App-Update</string>
-    <string name="app_update_check">Prüfen</string>
     <string name="home_history_summary">Was du gesehen und gelesen hast</string>
     <string name="home_edit_drag">Ziehen, um die Reihenfolge zu ändern</string>
     <string name="library_title_size">Textgröße der Titel</string>
@@ -1044,4 +1042,7 @@
     <string name="player_look_floating">Schwebende Leisten</string>
     <string name="player_look_panel">Ein Feld</string>
     <string name="player_look_wave">Schlicht mit Welle</string>
+    <string name="pref_entry_header">Oberer Bereich</string>
+    <string name="entry_header_card">Cover-Karte</string>
+    <string name="entry_header_artwork">Großes Bild</string>
 </resources>

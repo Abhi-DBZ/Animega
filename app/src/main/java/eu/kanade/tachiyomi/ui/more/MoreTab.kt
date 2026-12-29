@@ -22,14 +22,12 @@ import eu.kanade.domain.ui.model.currentNavigationStyle
 import eu.kanade.presentation.more.MoreScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
-import eu.kanade.presentation.more.settings.screen.about.rememberUpdateCheck
 import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.presentation.more.settings.screen.player.openPlayerSettings
 import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadManager
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloadManager
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.main.MainActivity
-import eu.kanade.tachiyomi.util.system.updaterEnabled
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,7 +53,6 @@ fun MoreTab() {
     val downloadQueueState by viewModel.downloadQueueState.collectAsState()
     val navStyle = currentNavigationStyle()
     val twoPane = isTabletUi()
-    val updateCheck = rememberUpdateCheck()
 
     MoreScreen(
         downloadQueueStateProvider = { downloadQueueState },
@@ -71,8 +68,6 @@ fun MoreTab() {
         onClickTab = navigator::push,
         onClickProfile = { navigator.openSettings(SettingsTrackingScreen, twoPane = twoPane) },
         onClickSearch = { navigator.openSettings(SettingsSearchRoute(), twoPane = twoPane) },
-        onClickAppUpdate = updateCheck::start.takeIf { updaterEnabled },
-        isCheckingAppUpdate = updateCheck.isRunning,
         onClickDownloads = { navigator.push(DownloadedTitlesRoute(anime = true)) },
         onClickCategories = { navigator.push(CategoryRoute) },
         onClickStats = { navigator.push(StatsRoute) },

@@ -48,7 +48,7 @@ fun TrackingPreferenceWidget(
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(horizontal = PrefsHorizontalPadding, vertical = 8.dp),
+                .padding(horizontal = PrefsHorizontalPadding, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
@@ -66,19 +66,18 @@ fun TrackingPreferenceWidget(
                 ) {
                     Text(
                         text = tracker.name,
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp),
                         maxLines = 1,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontSize = TitleFontSize,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium,
                     )
                     val displayName = tracker.getDisplayUsername()
                     if (isLoggedIn && displayName.isNotBlank()) {
                         Text(
                             text = displayName,
-                            modifier = Modifier.padding(horizontal = 16.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp),
                             maxLines = 1,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -95,14 +94,12 @@ fun TrackingPreferenceWidget(
                         if (!isRefreshing) {
                             Icon(
                                 imageVector = MaterialSymbols.Rounded.Refresh,
-                                modifier = Modifier
-                                    .padding(4.dp)
-                                    .size(32.dp),
+                                modifier = Modifier.size(20.dp),
                                 contentDescription = stringResource(MR.strings.refresh_tracker_profile),
                             )
                         } else {
                             CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp,
                             )
                         }
@@ -127,7 +124,7 @@ private fun LoginState(isLoggedIn: Boolean, onClick: (() -> Unit)?) {
             .clip(CircleShape)
             .background(if (isLoggedIn) colors.secondaryContainer else colors.primary)
             .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         style = MaterialTheme.typography.labelLarge,
         color = if (isLoggedIn) colors.onSecondaryContainer else colors.onPrimary,
     )

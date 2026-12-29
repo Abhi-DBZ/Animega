@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.FabPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
@@ -12,6 +13,7 @@ import eu.kanade.presentation.browse.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.GlobalSearchResultItem
 import eu.kanade.presentation.browse.anime.components.GlobalAnimeSearchCardRow
 import eu.kanade.presentation.browse.anime.components.GlobalAnimeSearchToolbar
+import eu.kanade.presentation.browse.components.GlobalSearchBar
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.ui.browse.anime.source.globalsearch.AnimeSearchItemResult
 import eu.kanade.tachiyomi.ui.browse.anime.source.globalsearch.AnimeSearchViewModel
@@ -38,22 +40,27 @@ fun GlobalAnimeSearchScreen(
     onLongClickItem: (Anime) -> Unit,
 ) {
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             GlobalAnimeSearchToolbar(
-                searchQuery = state.searchQuery,
                 progress = state.progress,
                 total = state.total,
-                navigateUp = navigateUp,
-                onChangeSearchQuery = onChangeSearchQuery,
-                onSearch = onSearch,
                 sourceFilter = state.sourceFilter,
                 onChangeSearchFilter = onChangeSearchFilter,
                 onlyShowHasResults = state.onlyShowHasResults,
                 onToggleResults = onToggleResults,
-                onRefresh = onRefresh,
-                scrollBehavior = scrollBehavior,
             )
         },
+        floatingActionButton = {
+            GlobalSearchBar(
+                searchQuery = state.searchQuery,
+                onSearchQueryChange = onChangeSearchQuery,
+                onSearch = onSearch,
+                navigateUp = navigateUp,
+                canRefresh = state.total > 0,
+                onRefresh = onRefresh,
+            )
+        },
+        floatingActionButtonPosition = FabPosition.Center,
     ) { paddingValues ->
         if (state.filteredItems.isEmpty() && !state.isSearching && !state.searchQuery.isNullOrBlank()) {
             EmptyScreen(stringRes = MR.strings.no_results_found, modifier = Modifier.padding(paddingValues))

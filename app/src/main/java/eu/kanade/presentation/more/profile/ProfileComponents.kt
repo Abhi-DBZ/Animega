@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -104,16 +105,16 @@ fun ProfileCard(
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.padding(start = 8.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ProfileAvatar(account = account, size = 48.dp)
-            ProfileName(account = account, modifier = Modifier.weight(1f))
+            ProfileAvatar(account = account, size = 40.dp)
+            ProfileName(account = account, modifier = Modifier.weight(1f), isSmall = true)
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                 contentDescription = null,
@@ -127,32 +128,23 @@ fun ProfileCard(
 @Composable
 fun ProfileHeader(account: AniListAccount?, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth()) {
-        val banner = account?.user?.bannerImage
-        if (banner != null) {
+        val ownPicture by rememberProfilePicture()
+        val picture = account?.user?.bannerImage ?: ownPicture ?: account?.avatarUrl
+        if (picture != null) {
             AsyncImage(
-                model = banner,
+                model = picture,
                 contentDescription = null,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(BANNER_HEIGHT),
+                    .matchParentSize()
+                    .blur(HeaderBlur),
                 contentScale = ContentScale.Crop,
             )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(BANNER_HEIGHT)
-                    .background(
-                        Brush.verticalGradient(
-                            0f to Color.Transparent,
-                            1f to MaterialTheme.colorScheme.surfaceContainer,
-                        ),
-                    ),
-            )
+            // Dark in the light theme too, as the texts on it are white
+            Box(modifier = Modifier.matchParentSize().background(HeaderShade))
         } else {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(BANNER_HEIGHT)
+                    .matchParentSize()
                     .background(
                         Brush.verticalGradient(
                             0f to MaterialTheme.colorScheme.primaryContainer,
@@ -164,21 +156,26 @@ fun ProfileHeader(account: AniListAccount?, modifier: Modifier = Modifier) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, top = if (banner != null) 64.dp else 32.dp, end = 16.dp, bottom = 16.dp),
+                .padding(start = 16.dp, top = 24.dp, end = 16.dp, bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             ProfilePictureButton(account = account)
             Spacer(modifier = Modifier.height(12.dp))
-            ProfileName(account = account, horizontalAlignment = Alignment.CenterHorizontally)
+            ProfileName(
+                account = account,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                isOnPicture = picture != null,
+            )
             Spacer(modifier = Modifier.height(12.dp))
-            if (account != null) AccountDates(account) else LibraryTotalsRow()
+            if (account != null) AccountDates(account, isOnPicture = picture != null) else LibraryTotalsRow()
         }
     }
 }
 
 /** "Joined 2022", and "Log in again in 12 days" once that's soon. */
 @Composable
-private fun AccountDates(account: AniListAccount) {
+private fun AccountDates(account: AniListAccount, isOnPicture: Boolean) {
+    val colors = MaterialTheme.colorScheme
     val joined = account.user?.createdAt?.let { Instant.ofEpochSecond(it).atZone(ZoneId.systemDefault()).year }
     val daysLeft = account.loginEndsAt?.let { (it - System.currentTimeMillis()).milliseconds.inWholeDays }
     val texts = listOfNotNull(
@@ -192,8 +189,12 @@ private fun AccountDates(account: AniListAccount) {
             Text(
                 text = text,
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape)
+                    .background(
+                        color = if (isOnPicture) Color.White.copy(alpha = 0.18f) else colors.surfaceContainerHighest,
+                        shape = CircleShape,
+                    )
                     .padding(horizontal = 12.dp, vertical = 6.dp),
+                color = if (isOnPicture) Color.White else colors.onSurface,
                 style = MaterialTheme.typography.labelMedium,
             )
         }
@@ -218,11 +219,15 @@ private fun ProfileName(
     account: AniListAccount?,
     modifier: Modifier = Modifier,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    isSmall: Boolean = false,
+    isOnPicture: Boolean = false,
 ) {
+    val typography = MaterialTheme.typography
     Column(modifier = modifier, horizontalAlignment = horizontalAlignment) {
         Text(
             text = account?.name ?: stringResource(TLMR.strings.profile_title),
-            style = MaterialTheme.typography.titleLarge,
+            style = if (isSmall) typography.titleMedium else typography.titleLarge,
+            color = if (isOnPicture) Color.White else Color.Unspecified,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -231,8 +236,14 @@ private fun ProfileName(
             text = stringResource(
                 if (account != null) TLMR.strings.profile_connected else TLMR.strings.profile_not_connected,
             ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = if (isSmall) typography.bodySmall else typography.bodyMedium,
+            color = if (isOnPicture) {
+                Color.White.copy(alpha = 0.8f)
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            maxLines = if (isSmall) 1 else Int.MAX_VALUE,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -287,5 +298,6 @@ private fun rememberLibraryTotals(): State<LibraryTotals?> {
     }.collectAsState(initial = null)
 }
 
-private val BANNER_HEIGHT = 120.dp
+private val HeaderBlur = 20.dp
+private val HeaderShade = Color.Black.copy(alpha = 0.55f)
 private const val LOGIN_REMINDER_DAYS = 30

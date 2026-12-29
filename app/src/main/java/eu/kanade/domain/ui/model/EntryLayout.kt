@@ -13,6 +13,19 @@ enum class EntryLayout(val titleRes: StringResource) {
     CLASSIC(TLMR.strings.entry_layout_classic),
 }
 
+/** What the new layout has at its top. */
+enum class EntryHeader(val titleRes: StringResource) {
+    /** The cover as a card in front of blurred artwork. */
+    CARD(TLMR.strings.entry_header_card),
+
+    /** The cover fills the width, with the title on it. */
+    ARTWORK(TLMR.strings.entry_header_artwork),
+}
+
 @Composable
 fun isModernEntryLayout(): Boolean =
     LocalContext.current.appGraph.uiPreferences.entryLayout.collectAsState().value == EntryLayout.NEW
+
+@Composable
+fun rememberEntryHeader(): EntryHeader =
+    LocalContext.current.appGraph.uiPreferences.entryHeader.collectAsState().value

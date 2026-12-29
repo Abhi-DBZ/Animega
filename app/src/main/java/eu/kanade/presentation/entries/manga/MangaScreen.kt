@@ -55,12 +55,15 @@ import eu.kanade.presentation.components.relativeDateTimeText
 import eu.kanade.presentation.entries.DownloadAction
 import eu.kanade.presentation.entries.EntryScreenItem
 import eu.kanade.presentation.entries.anime.components.OutlinedButtonWithArrow
+import eu.kanade.presentation.entries.components.EntryBadges
 import eu.kanade.presentation.entries.components.EntryBottomActionMenu
-import eu.kanade.presentation.entries.components.EntryContinueButton
+import eu.kanade.presentation.entries.components.EntryContinue
 import eu.kanade.presentation.entries.components.EntryToolbar
 import eu.kanade.presentation.entries.components.ItemHeader
 import eu.kanade.presentation.entries.components.MissingItemCountListItem
 import eu.kanade.presentation.entries.components.entryCardShape
+import eu.kanade.presentation.entries.components.entryScore
+import eu.kanade.presentation.entries.components.titleWithoutNumber
 import eu.kanade.presentation.entries.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.entries.manga.components.ExpandableMangaDescription
 import eu.kanade.presentation.entries.manga.components.MangaActionRow
@@ -352,6 +355,9 @@ private fun MangaScreenSmallImpl(
     val nextChapter = remember(state) {
         state.chapters.getNextUnread(state.manga, state.downloadedOnly)
     }
+    val score = remember(modern, state.manga.description) {
+        if (modern) entryScore(state.manga.description) else null
+    }
     val isContinueButtonGone by remember {
         derivedStateOf { chapterListState.firstVisibleItemIndex > 1 }
     }
@@ -443,7 +449,7 @@ private fun MangaScreenSmallImpl(
             SmallExtendedFloatingActionButton(
                 text = {
                     val isReading = remember(state.chapters) {
-                        state.chapters.fastAny { it.chapter.read }
+                        state.chapters.fastAny { it.chapter.read || it.chapter.lastPageRead > 0L }
                     }
                     Text(
                         text = stringResource(if (isReading) MR.strings.action_resume else MR.strings.action_start),
@@ -489,6 +495,14 @@ private fun MangaScreenSmallImpl(
                         MangaInfoBox(
                             modern = modern,
                             onTagSearch = onTagSearch,
+                            badges = {
+                                EntryBadges(
+                                    score = score?.value,
+                                    nextUpdate = nextUpdate,
+                                    isUserIntervalMode = state.manga.fetchInterval < 0,
+                                    onClickInterval = onEditIntervalClicked,
+                                )
+                            },
                             isTabletUi = false,
                             appBarPadding = topPadding,
                             manga = state.manga,
@@ -499,38 +513,37 @@ private fun MangaScreenSmallImpl(
                         )
                     }
 
-                    if (modern && nextChapter != null) {
-                        item(
-                            key = "continue_button",
-                            contentType = "continue_button",
-                        ) {
-                            val isStarted = remember(state.chapters) {
-                                state.chapters.fastAny { it.chapter.read }
-                            }
-                            EntryContinueButton(
-                                label = stringResource(
-                                    if (isStarted) MR.strings.action_resume else MR.strings.action_start,
-                                ),
-                                itemName = if (nextChapter.chapterNumber >= 0) {
-                                    stringResource(
-                                        MR.strings.display_mode_chapter,
-                                        formatChapterNumber(nextChapter.chapterNumber),
-                                    )
-                                } else {
-                                    null
-                                },
-                                enabled = !isAnySelected,
-                                onClick = onContinueReading,
-                            )
-                        }
-                    }
-
                     item(
                         key = EntryScreenItem.ACTION_ROW,
                         contentType = EntryScreenItem.ACTION_ROW,
                     ) {
+                        val isStarted = remember(state.chapters) {
+                            state.chapters.fastAny { it.chapter.read || it.chapter.lastPageRead > 0L }
+                        }
                         MangaActionRow(
                             modern = modern,
+                            continueAction = nextChapter?.let { next ->
+                                EntryContinue(
+                                    label = stringResource(
+                                        if (isStarted) MR.strings.action_resume else MR.strings.action_start,
+                                    ),
+                                    details = listOfNotNull(
+                                        next.chapterNumber
+                                            .takeIf { it >= 0 }
+                                            ?.let {
+                                                stringResource(
+                                                    MR.strings.history_chapter_number,
+                                                    formatChapterNumber(it),
+                                                )
+                                            },
+                                        next.lastPageRead
+                                            .takeIf { it > 0L }
+                                            ?.let { stringResource(MR.strings.chapter_progress, it + 1) },
+                                    ).joinToString(" · ").ifEmpty { null },
+                                    enabled = !isAnySelected,
+                                    onClick = onContinueReading,
+                                )
+                            },
                             favorite = state.manga.favorite,
                             trackingCount = state.trackingCount,
                             nextUpdate = nextUpdate,
@@ -551,7 +564,7 @@ private fun MangaScreenSmallImpl(
                         ExpandableMangaDescription(
                             hideCollapsedTags = modern,
                             defaultExpandState = false,
-                            description = state.manga.description,
+                            description = if (score != null) score.description else state.manga.description,
                             tagsProvider = { state.manga.genre },
                             notes = state.manga.notes,
                             onTagSearch = onTagSearch,
@@ -628,6 +641,7 @@ private fun MangaScreenSmallImpl(
 
                     sharedChapterItems(
                         modern = modern,
+                        nextChapterId = nextChapter?.id,
                         manga = state.manga,
                         showChapterTimestamps = showChapterTimestamps,
                         chapters = listItem,
@@ -712,6 +726,9 @@ fun MangaScreenLargeImpl(
     downloadProgressProvider: (Long) -> Int = { 0 },
 ) {
     val modern = isModernEntryLayout()
+    val nextChapter = remember(state) {
+        state.chapters.getNextUnread(state.manga, state.downloadedOnly)
+    }
     val layoutDirection = LocalLayoutDirection.current
     val density = LocalDensity.current
 
@@ -809,7 +826,7 @@ fun MangaScreenLargeImpl(
             SmallExtendedFloatingActionButton(
                 text = {
                     val isReading = remember(state.chapters) {
-                        state.chapters.fastAny { it.chapter.read }
+                        state.chapters.fastAny { it.chapter.read || it.chapter.lastPageRead > 0L }
                     }
                     Text(
                         text = stringResource(
@@ -946,6 +963,7 @@ fun MangaScreenLargeImpl(
 
                             sharedChapterItems(
                                 modern = modern,
+                                nextChapterId = nextChapter?.id,
                                 manga = state.manga,
                                 showChapterTimestamps = showChapterTimestamps,
                                 chapters = listItem,
@@ -1015,6 +1033,7 @@ private fun SharedMangaBottomActionMenu(
 
 private fun LazyListScope.sharedChapterItems(
     modern: Boolean,
+    nextChapterId: Long?,
     manga: Manga,
     showChapterTimestamps: Boolean,
     chapters: List<ChapterList>,
@@ -1053,13 +1072,20 @@ private fun LazyListScope.sharedChapterItems(
                     } else {
                         null
                     },
+                    number = if (modern && item.chapter.chapterNumber >= 0) {
+                        formatChapterNumber(item.chapter.chapterNumber)
+                    } else {
+                        null
+                    },
+                    isNext = item.chapter.id == nextChapterId,
                     title = if (manga.displayMode == Manga.CHAPTER_DISPLAY_NUMBER) {
                         stringResource(
                             MR.strings.display_mode_chapter,
                             formatChapterNumber(item.chapter.chapterNumber),
                         )
                     } else {
-                        item.chapter.name
+                        val name = item.chapter.name
+                        if (modern) titleWithoutNumber(name, item.chapter.chapterNumber) else name
                     },
                     date = if (showChapterTimestamps) {
                         relativeDateTimeText(

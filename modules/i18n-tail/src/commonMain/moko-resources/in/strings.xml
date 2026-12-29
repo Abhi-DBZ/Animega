@@ -917,8 +917,6 @@
     <string name="filter_show_results">Tampilkan hasil</string>
     <string name="library_updates">Pembaruan pustaka</string>
     <string name="library_updates_summary">Episode dan bab baru</string>
-    <string name="app_update">Pembaruan aplikasi</string>
-    <string name="app_update_check">Periksa</string>
     <string name="home_history_summary">Yang sudah kamu tonton dan baca</string>
     <string name="home_edit_drag">Seret untuk mengubah urutan</string>
     <string name="library_title_size">Ukuran teks judul</string>
@@ -930,4 +928,7 @@
     <string name="player_look_floating">Bilah mengambang</string>
     <string name="player_look_panel">Satu panel</string>
     <string name="player_look_wave">Bersih dengan gelombang</string>
+    <string name="pref_entry_header">Bagian atas halaman</string>
+    <string name="entry_header_card">Kartu sampul</string>
+    <string name="entry_header_artwork">Gambar besar</string>
 </resources>

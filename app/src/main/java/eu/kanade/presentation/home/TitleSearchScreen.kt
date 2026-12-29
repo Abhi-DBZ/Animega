@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +32,8 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.history.HistoryMedia
-import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.FloatingSearchBar
+import eu.kanade.presentation.components.StatusBarBackground
 import eu.kanade.presentation.components.aniListCoverTitle
 import eu.kanade.presentation.components.coverDeparture
 import eu.kanade.presentation.components.departingCover
@@ -81,15 +83,16 @@ fun TitleSearchScreen() {
     }
 
     Scaffold(
-        topBar = { scrollBehavior ->
-            SearchToolbar(
+        topBar = { StatusBarBackground() },
+        floatingActionButton = {
+            FloatingSearchBar(
                 searchQuery = query,
-                onChangeSearchQuery = { screenModel.setQuery(it.orEmpty()) },
-                placeholderText = stringResource(TLMR.strings.title_search_hint),
-                onClickCloseSearch = navigator::pop,
-                scrollBehavior = scrollBehavior,
+                onSearchQueryChange = { screenModel.setQuery(it.orEmpty()) },
+                onClose = navigator::pop,
+                placeholder = stringResource(TLMR.strings.title_search_hint),
             )
         },
+        floatingActionButtonPosition = FabPosition.Center,
     ) { contentPadding ->
         val current = state
         if (current == State.Loading) {

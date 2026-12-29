@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.sp
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import eu.kanade.presentation.entries.components.DotSeparatorText
+import eu.kanade.presentation.entries.components.EntryNumber
+import eu.kanade.presentation.entries.components.EntryNumberTextStart
 import eu.kanade.presentation.entries.components.ItemCover
 import eu.kanade.presentation.entries.components.entryCard
 import eu.kanade.presentation.entries.components.entryProgress
@@ -95,7 +97,10 @@ fun AnimeEpisodeListItem(
     modifier: Modifier = Modifier,
     cardShape: Shape? = null,
     progress: Float? = null,
+    number: String? = null,
+    isNext: Boolean = false,
 ) {
+    val hasNumber = number != null && previewUrl.isNullOrBlank() && summary.isNullOrBlank()
     val start = getSwipeAction(
         action = episodeSwipeStartAction,
         seen = seen,
@@ -130,15 +135,22 @@ fun AnimeEpisodeListItem(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .entryProgress(progress.takeIf { cardShape != null })
-                .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
+                .entryProgress(
+                    progress = progress.takeIf { cardShape != null },
+                    startPadding = if (hasNumber) EntryNumberTextStart else 16.dp,
+                )
+                .padding(start = if (hasNumber) 12.dp else 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
         ) {
             if (summary.isNullOrBlank() && (previewUrl.isNullOrBlank() || cardShape != null)) {
                 EpisodeThumbnail(previewUrl = previewUrl, isCard = true)
+                if (number != null && hasNumber) {
+                    EntryNumber(number = number, isNext = isNext, isDone = seen)
+                }
                 SimpleEpisodeListItemImpl(
                     title = title,
                     date = date,
                     watchProgress = watchProgress,
+                    highlightProgress = cardShape != null,
                     fillermark = fillermark,
                     scanlator = scanlator,
                     seen = seen,
@@ -206,6 +218,7 @@ fun AnimeEpisodeListItem(
                         seen = seen,
                         date = date,
                         watchProgress = watchProgress,
+                        highlightProgress = cardShape != null,
                         fillermark = fillermark,
                         scanlator = scanlator,
                     )
@@ -231,6 +244,7 @@ private fun RowScope.SimpleEpisodeListItemImpl(
     title: String,
     date: String?,
     watchProgress: String?,
+    highlightProgress: Boolean,
     fillermark: Boolean,
     scanlator: String?,
     seen: Boolean,
@@ -258,6 +272,7 @@ private fun RowScope.SimpleEpisodeListItemImpl(
             seen = seen,
             date = date,
             watchProgress = watchProgress,
+            highlightProgress = highlightProgress,
             fillermark = fillermark,
             scanlator = scanlator,
         )
@@ -438,6 +453,7 @@ private fun EpisodeInformation(
     seen: Boolean,
     date: String?,
     watchProgress: String?,
+    highlightProgress: Boolean,
     fillermark: Boolean,
     scanlator: String?,
 ) {
@@ -472,7 +488,11 @@ private fun EpisodeInformation(
                     text = watchProgress,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = LocalContentColor.current.copy(alpha = DISABLED_ALPHA),
+                    color = if (highlightProgress) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        LocalContentColor.current.copy(alpha = DISABLED_ALPHA)
+                    },
                 )
                 if (scanlator != null) DotSeparatorText()
             }

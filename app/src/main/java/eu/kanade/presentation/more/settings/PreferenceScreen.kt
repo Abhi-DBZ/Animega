@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -60,11 +61,13 @@ fun PreferenceScreen(
                         }
                     }
                     itemsIndexed(preference.preferenceItems) { index, item ->
-                        PreferenceItem(
-                            item = item,
-                            highlightKey = highlightKey,
-                            shape = preference.preferenceItems.cardShape(index),
-                        )
+                        CompositionLocalProvider(LocalPreferenceCompact provides preference.isCompact) {
+                            PreferenceItem(
+                                item = item,
+                                highlightKey = highlightKey,
+                                shape = preference.preferenceItems.cardShape(index),
+                            )
+                        }
                     }
                     item {
                         if (i < items.lastIndex) {

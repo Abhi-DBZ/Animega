@@ -29,8 +29,10 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.kanade.presentation.more.settings.LocalPreferenceCompact
 import eu.kanade.presentation.more.settings.LocalPreferenceHighlighted
 import eu.kanade.presentation.more.settings.LocalPreferenceMinHeight
 import kotlinx.coroutines.delay
@@ -48,7 +50,8 @@ internal fun BasePreferenceWidget(
 ) {
     val contentAlpha = if (enabled) 1f else DisabledAlpha
     val highlighted = LocalPreferenceHighlighted.current
-    val minHeight = LocalPreferenceMinHeight.current
+    val isCompact = LocalPreferenceCompact.current
+    val minHeight = if (isCompact) CompactMinHeight else LocalPreferenceMinHeight.current
     Row(
         modifier = modifier
             .highlightBackground(highlighted)
@@ -68,7 +71,7 @@ internal fun BasePreferenceWidget(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(vertical = PrefsVerticalPadding)
+                .padding(vertical = if (isCompact) CompactVerticalPadding else PrefsVerticalPadding)
                 .alpha(contentAlpha),
         ) {
             if (!title.isNullOrBlank()) {
@@ -78,7 +81,8 @@ internal fun BasePreferenceWidget(
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 2,
                     style = MaterialTheme.typography.titleLarge,
-                    fontSize = TitleFontSize,
+                    fontSize = if (isCompact) CompactTitleFontSize else TitleFontSize,
+                    lineHeight = if (isCompact) CompactTitleLineHeight else TextUnit.Unspecified,
                 )
             }
             subcomponent?.invoke(this)
@@ -129,4 +133,8 @@ internal val TrailingWidgetBuffer = 16.dp
 internal val PrefsHorizontalPadding = 16.dp
 internal val PrefsVerticalPadding = 16.dp
 internal val TitleFontSize = 16.sp
+private val CompactMinHeight = 54.dp
+private val CompactVerticalPadding = 12.dp
+private val CompactTitleFontSize = 15.sp
+private val CompactTitleLineHeight = 20.sp
 internal val DisabledAlpha = 0.38f

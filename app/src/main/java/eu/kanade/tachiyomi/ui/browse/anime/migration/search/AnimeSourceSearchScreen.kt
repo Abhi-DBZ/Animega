@@ -1,11 +1,7 @@
 package eu.kanade.tachiyomi.ui.browse.anime.migration.search
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material3.Icon
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -18,8 +14,10 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.core.util.ifAnimeSourcesLoaded
 import eu.kanade.presentation.browse.anime.BrowseAnimeSourceContent
+import eu.kanade.presentation.browse.components.SourceFilterButton
 import eu.kanade.presentation.components.AppSnackbarHost
-import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.FloatingSearchBar
+import eu.kanade.presentation.components.StatusBarBackground
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSourceViewModel
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.SourceFilterAnimeDialog
@@ -33,9 +31,7 @@ import mihon.core.navigation.WebViewRoute
 import mihon.feature.migration.list.AnimeMatchOverrideEvent
 import mihon.presentation.core.util.collectAsLazyPagingItems
 import tachiyomi.domain.entries.anime.model.Anime
-import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
-import tachiyomi.presentation.core.components.material.ExtendedFloatingActionButton
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
@@ -68,24 +64,21 @@ fun AnimeSourceSearchScreen(
     // KMK <-
 
     Scaffold(
-        topBar = { scrollBehavior ->
-            SearchToolbar(
-                searchQuery = state.toolbarQuery ?: "",
-                onChangeSearchQuery = viewModel::setToolbarQuery,
-                onClickCloseSearch = navigator::pop,
+        topBar = { StatusBarBackground() },
+        floatingActionButton = {
+            FloatingSearchBar(
+                searchQuery = state.toolbarQuery.orEmpty(),
+                onSearchQueryChange = viewModel::setToolbarQuery,
                 onSearch = viewModel::search,
-                scrollBehavior = scrollBehavior,
+                onClose = navigator::pop,
+                sideButton = {
+                    if (state.filters.isNotEmpty()) {
+                        SourceFilterButton(hasFilters = true, onClick = viewModel::openFilterSheet)
+                    }
+                },
             )
         },
-        floatingActionButton = {
-            AnimatedVisibility(visible = state.filters.isNotEmpty()) {
-                ExtendedFloatingActionButton(
-                    text = { Text(text = stringResource(MR.strings.action_filter)) },
-                    icon = { Icon(Icons.Outlined.FilterList, contentDescription = "") },
-                    onClick = viewModel::openFilterSheet,
-                )
-            }
-        },
+        floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         val openMigrateDialog: (Anime) -> Unit = {

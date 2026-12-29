@@ -10,25 +10,27 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.browse.components.SourceActionBar
 import eu.kanade.presentation.browse.components.SourceFilterButton
+import eu.kanade.presentation.components.FloatingSearchBar
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * What can be done with the library, floating at the bottom where the thumb reaches it.
  *
- * @param onClickSearch null while the search is open.
+ * @param searchQuery the button for the search grows into a text field for it, unless it's null.
  * @param onClickReshuffle null unless the titles are in a random order.
  * @param categoryName see [LibraryOverflowMenu].
  */
 @Composable
 internal fun LibraryActionBar(
     hasActiveFilters: Boolean,
-    onClickSearch: (() -> Unit)?,
+    searchQuery: String?,
+    onSearchQueryChange: (String?) -> Unit,
     onClickFilter: () -> Unit,
     onClickReshuffle: (() -> Unit)?,
     categoryName: String?,
@@ -40,9 +42,11 @@ internal fun LibraryActionBar(
     onClickReindexDownloads: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SourceActionBar(
-        onSearchClick = onClickSearch,
-        filterButton = {
+    FloatingSearchBar(
+        searchQuery = searchQuery,
+        onSearchQueryChange = onSearchQueryChange,
+        modifier = modifier,
+        sideButton = {
             Box {
                 SourceFilterButton(hasFilters = true, onClick = onClickFilter)
                 if (hasActiveFilters) {
@@ -57,7 +61,6 @@ internal fun LibraryActionBar(
                 }
             }
         },
-        modifier = modifier,
     ) {
         if (onClickReshuffle != null) {
             IconButton(onClick = onClickReshuffle) {

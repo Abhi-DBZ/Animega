@@ -15,7 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
-import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.SearchAwareTopBar
 import eu.kanade.presentation.components.appBarTitleAutoSize
 import eu.kanade.tachiyomi.ui.library.secretUnlockTaps
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -32,8 +32,7 @@ fun LibraryToolbar(
     onClickUnselectAll: () -> Unit,
     onClickSelectAll: () -> Unit,
     onClickInvertSelection: () -> Unit,
-    searchQuery: String?,
-    onSearchQueryChange: (String?) -> Unit,
+    isSearching: Boolean,
     scrollBehavior: TopAppBarScrollBehavior?,
     navigateUp: (() -> Unit)? = null,
     onSecretUnlock: (() -> Unit)? = null,
@@ -45,28 +44,26 @@ fun LibraryToolbar(
         onClickInvertSelection = onClickInvertSelection,
     )
 
-    else -> LibraryRegularToolbar(
-        title = title,
-        searchQuery = searchQuery,
-        onSearchQueryChange = onSearchQueryChange,
-        scrollBehavior = scrollBehavior,
-        navigateUp = navigateUp,
-        onSecretUnlock = onSecretUnlock,
-    )
+    else -> SearchAwareTopBar(isSearching = isSearching) {
+        LibraryRegularToolbar(
+            title = title,
+            scrollBehavior = scrollBehavior,
+            navigateUp = navigateUp,
+            onSecretUnlock = onSecretUnlock,
+        )
+    }
 }
 
 @Composable
 private fun LibraryRegularToolbar(
     title: LibraryToolbarTitle,
-    searchQuery: String?,
-    onSearchQueryChange: (String?) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior?,
     navigateUp: (() -> Unit)?,
     onSecretUnlock: (() -> Unit)?,
 ) {
     val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
     val currentOnSecretUnlock by rememberUpdatedState(onSecretUnlock)
-    SearchToolbar(
+    AppBar(
         titleContent = {
             Row(
                 modifier = if (onSecretUnlock != null) {
@@ -92,10 +89,6 @@ private fun LibraryRegularToolbar(
                 }
             }
         },
-        searchQuery = searchQuery,
-        onChangeSearchQuery = onSearchQueryChange,
-        // The button for it is in the bar at the bottom
-        searchEnabled = searchQuery != null,
         scrollBehavior = scrollBehavior,
         navigateUp = navigateUp,
     )

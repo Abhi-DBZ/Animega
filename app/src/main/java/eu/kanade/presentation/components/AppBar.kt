@@ -1,5 +1,6 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
@@ -140,6 +142,8 @@ fun AppBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     expandedHeight: Dp = TopAppBarDefaults.TopAppBarExpandedHeight,
     contentColor: Color? = null,
+    // Behind the up button, to keep it readable on artwork
+    navigationIconBackground: Color = Color.Transparent,
 ) {
     val defaultColors = TopAppBarDefaults.topAppBarColors()
     // The pages of the tabs have a larger title than the ones opened from them
@@ -161,7 +165,10 @@ fun AppBar(
                     }
                 } else {
                     navigateUp?.let {
-                        IconButton(onClick = it) {
+                        IconButton(
+                            onClick = it,
+                            modifier = Modifier.background(navigationIconBackground, CircleShape),
+                        ) {
                             UpIcon(navigationIcon = navigationIcon)
                         }
                     }

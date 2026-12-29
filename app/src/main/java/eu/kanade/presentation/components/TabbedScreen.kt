@@ -1,6 +1,7 @@
 package eu.kanade.presentation.components
 
 import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -85,44 +87,38 @@ fun TabbedScreen(
     val feedState by feedScreenModel.state.collectAsState()
     // KMK <--
 
+    val currentPage = state.currentPage.coerceIn(0, tabs.lastIndex)
+    val currentTab = tabs[currentPage]
+    val searchQuery = when (currentPage) {
+        mangaExtensionsTabIndex -> mangaSearchQuery
+        animeExtensionsTabIndex -> animeSearchQuery
+        else -> null
+    }.takeIf { currentTab.searchEnabled }
+    val onChangeSearchQuery: (String?) -> Unit = when (currentPage) {
+        mangaExtensionsTabIndex -> onChangeMangaSearchQuery
+        animeExtensionsTabIndex -> onChangeAnimeSearchQuery
+        else -> ({})
+    }
+    BackHandler(enabled = searchQuery != null) { onChangeSearchQuery(null) }
+
     val toolbar: @Composable (chromeColors: TabChromeColors?) -> Unit = { chromeColors ->
         if (titleRes != null) {
-            val currentPage = state.currentPage.coerceIn(0, tabs.lastIndex)
-            val tab = tabs[currentPage]
-            val searchEnabled = tab.searchEnabled
-
-            val actualQuery = when (currentPage) {
-                mangaExtensionsTabIndex -> mangaSearchQuery
-                animeExtensionsTabIndex -> animeSearchQuery
-                else -> null
-            }
-
-            val actualOnChange = when (currentPage) {
-                mangaExtensionsTabIndex -> onChangeMangaSearchQuery
-                animeExtensionsTabIndex -> onChangeAnimeSearchQuery
-                else -> ({})
-            }
-
-            SearchToolbar(
+            AppBar(
                 titleContent = {
                     AppBarTitle(
                         stringResource(titleRes),
                         modifier = modifier,
-                        tab.subtitle,
-                        tab.numberTitle,
+                        currentTab.subtitle,
+                        currentTab.numberTitle,
                     )
                 },
-                searchEnabled = searchEnabled,
-                searchQuery = if (searchEnabled) actualQuery else null,
-                onChangeSearchQuery = actualOnChange,
-                actions = { AppBarActions(tab.actions) },
-                navigateUp = tab.navigateUp,
+                actions = { AppBarActions(currentTab.actions) },
+                navigateUp = currentTab.navigateUp,
                 backgroundColor = chromeColors?.let { Color.Transparent },
                 contentColor = chromeColors?.content,
             )
         }
     }
-    val selectedTabIndex = state.currentPage.coerceIn(0, tabs.lastIndex)
     val pager: @Composable (contentPadding: PaddingValues) -> Unit = { pagePadding ->
         HorizontalPager(
             modifier = Modifier.fillMaxSize(),
@@ -135,7 +131,21 @@ fun TabbedScreen(
     }
 
     Scaffold(
-        topBar = { if (topBarOpacity == null) toolbar(null) },
+        topBar = {
+            if (topBarOpacity == null && titleRes != null) {
+                SearchAwareTopBar(isSearching = searchQuery != null) { toolbar(null) }
+            }
+        },
+        floatingActionButton = {
+            val onClickSearch = currentTab.onClickSearch
+            if (currentTab.searchEnabled || onClickSearch != null) {
+                FloatingSearchBar(
+                    searchQuery = searchQuery,
+                    onSearchQueryChange = { if (onClickSearch != null) onClickSearch() else onChangeSearchQuery(it) },
+                )
+            }
+        },
+        floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
         val layoutDirection = LocalLayoutDirection.current
@@ -159,14 +169,14 @@ fun TabbedScreen(
                     AnimatedVisibility(visible = !hideTabsOnScroll || tabsOnScroll.visible) {
                         SegmentedTabRow(
                             tabs = tabs,
-                            selectedIndex = selectedTabIndex,
+                            selectedIndex = currentPage,
                             onSelect = { index -> scope.launch { state.animateScrollToPage(index) } },
                         )
                     }
                 } else {
                     PillTabRow(
                         tabCount = tabs.size,
-                        selectedIndex = selectedTabIndex,
+                        selectedIndex = currentPage,
                         onSelect = { index -> scope.launch { state.animateScrollToPage(index) } },
                         modifier = Modifier.zIndex(1f),
                     ) { index ->
@@ -194,7 +204,7 @@ fun TabbedScreen(
                     OverlaySegmentTabs(
                         modifier = Modifier.chromeDragScroll(pageScrollState(state.currentPage), chromeScroll),
                         segments = overlaySegments,
-                        selectedIndex = selectedTabIndex,
+                        selectedIndex = currentPage,
                         opacity = topBarOpacity,
                         colors = chromeColors,
                         onSelect = { page ->
@@ -220,6 +230,8 @@ data class TabContent(
     val titleRes: StringResource,
     val badgeNumber: Int? = null,
     val searchEnabled: Boolean = false,
+    /** Opens a page for the search, for a tab that has none of its own. */
+    val onClickSearch: (() -> Unit)? = null,
     val actions: List<AppBar.AppBarAction> = listOf(),
     val content: @Composable (contentPadding: PaddingValues, snackbarHostState: SnackbarHostState) -> Unit,
     val numberTitle: Int = 0,

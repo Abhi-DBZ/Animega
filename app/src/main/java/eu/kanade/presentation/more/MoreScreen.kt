@@ -7,10 +7,11 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,9 +21,7 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.SyncProblem
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.VideoSettings
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -40,9 +39,7 @@ import androidx.compose.ui.util.fastForEach
 import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.profile.ProfileCard
-import eu.kanade.presentation.more.settings.widget.MenuItemArrow
 import eu.kanade.presentation.more.settings.widget.MenuItemWidget
-import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
@@ -79,9 +76,6 @@ fun MoreScreen(
     onClickTab: (TopLevelRoute) -> Unit,
     onClickProfile: () -> Unit,
     onClickSearch: () -> Unit,
-    /** Null in builds that can't update themselves. */
-    onClickAppUpdate: (() -> Unit)?,
-    isCheckingAppUpdate: Boolean,
     onClickDownloads: () -> Unit,
     onClickCategories: () -> Unit,
     onClickStats: () -> Unit,
@@ -108,16 +102,7 @@ fun MoreScreen(
                 onClick = { onClickTab(tab) },
             )
         },
-        listOfNotNull(
-            onClickAppUpdate?.let {
-                MenuEntry(
-                    title = stringResource(TLMR.strings.app_update),
-                    subtitle = "${stringResource(MR.strings.version)} ${BuildConfig.VERSION_NAME}",
-                    icon = Icons.Outlined.SystemUpdate,
-                    onClick = it,
-                    trailing = { AppUpdateState(isChecking = isCheckingAppUpdate) },
-                )
-            },
+        listOf(
             MenuEntry(
                 title = stringResource(MR.strings.label_settings),
                 icon = MaterialSymbols.Rounded.Settings,
@@ -182,7 +167,9 @@ fun MoreScreen(
         ScrollbarLazyColumn(contentPadding = contentPadding) {
             item {
                 Row(
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp),
+                    modifier = Modifier
+                        .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp)
+                        .height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -225,7 +212,6 @@ fun MoreScreen(
                         isLast = isLast,
                         onClick = entry.onClick,
                         modifier = Modifier.padding(bottom = if (isLast) 12.dp else 0.dp),
-                        trailing = entry.trailing,
                     )
                 }
             }
@@ -239,7 +225,6 @@ private data class MenuEntry(
     val onClick: () -> Unit,
     val subtitle: String? = null,
     val badgeCount: Int = 0,
-    val trailing: @Composable () -> Unit = { MenuItemArrow(selected = false) },
 )
 
 @Composable
@@ -250,40 +235,24 @@ private fun TopLevelRoute.menuIcon(): ImageVector = when (this) {
     else -> Icons.Outlined.Explore
 }
 
-/** Opens the search in all settings, next to the profile. */
+/** Opens the search in all settings. It's as high as the profile next to it, also with larger text. */
 @Composable
 private fun SearchButton(onClick: () -> Unit) {
     Surface(
         onClick = onClick,
+        modifier = Modifier
+            .fillMaxHeight()
+            .aspectRatio(1f, matchHeightConstraintsFirst = true),
         shape = CircleShape,
         color = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
     ) {
-        Box(modifier = Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.defaultMinSize(56.dp, 56.dp), contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.Search,
                 contentDescription = stringResource(MR.strings.action_search_settings),
             )
         }
-    }
-}
-
-@Composable
-private fun AppUpdateState(isChecking: Boolean) {
-    if (isChecking) {
-        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
-        return
-    }
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-    ) {
-        Text(
-            text = stringResource(TLMR.strings.app_update_check),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            style = MaterialTheme.typography.labelMedium,
-        )
     }
 }
 

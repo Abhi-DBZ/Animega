@@ -126,13 +126,14 @@ private fun DrawScope.drawNewLayout(colors: PreviewColors) {
         size = Size(size.width, size.height * 0.45f),
     )
     drawHeader(colors, top = 0.17f, coverRadius = 0.05f)
-    drawBlock(colors.accent, 0.09f, 0.45f, 0.82f, 0.075f, 0.06f)
-    repeat(4) {
-        drawBlock(colors.card, 0.09f + it * 0.21f, 0.55f, 0.19f, 0.085f, 0.04f)
-    }
+    drawBlock(colors.accent, 0.09f, 0.46f, 0.4f, 0.09f, 0.07f)
     repeat(3) {
-        drawBlock(colors.card, 0.09f, 0.675f + it * 0.1f, 0.82f, 0.09f, 0.03f)
-        drawBlock(colors.text, 0.14f, 0.71f + it * 0.1f, 0.4f, 0.018f, 0.01f)
+        drawBlock(colors.card, 0.51f + it * 0.14f, 0.46f, 0.12f, 0.09f, 0.07f)
+    }
+    repeat(4) {
+        drawBlock(colors.card, 0.09f, 0.59f + it * 0.1f, 0.82f, 0.09f, 0.03f)
+        drawBlock(colors.text, 0.13f, 0.615f + it * 0.1f, 0.08f, 0.04f, 0.02f)
+        drawBlock(colors.text, 0.26f, 0.626f + it * 0.1f, 0.4f, 0.018f, 0.01f)
     }
 }
 

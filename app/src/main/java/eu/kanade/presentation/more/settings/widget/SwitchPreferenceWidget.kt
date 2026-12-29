@@ -6,8 +6,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import eu.kanade.presentation.more.settings.LocalPreferenceCompact
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Preview
@@ -32,13 +34,17 @@ fun SwitchPreferenceWidget(
                 checked = checked,
                 onCheckedChange = null,
                 enabled = enabled,
-                modifier = Modifier.padding(start = TrailingWidgetBuffer),
+                modifier = Modifier
+                    .padding(start = TrailingWidgetBuffer)
+                    .scale(if (LocalPreferenceCompact.current) COMPACT_SWITCH_SCALE else 1f),
             )
         },
         enabled = enabled,
         onPreferenceClick = { onCheckedChanged(!checked) },
     )
 }
+
+private const val COMPACT_SWITCH_SCALE = 0.85f
 
 @PreviewLightDark
 @Composable

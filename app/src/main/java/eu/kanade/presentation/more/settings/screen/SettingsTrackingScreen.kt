@@ -154,8 +154,27 @@ data object SettingsTrackingScreen : SearchableSettings {
             enhancedTrackerInfo += "\n\n$missingSourcesInfo"
         }
 
-        // The rest stays out of the way until it's asked for or in use
-        val otherTrackers = listOf(
+        val accountTrackers = listOf(
+            Preference.PreferenceItem.TrackerPreference(
+                tracker = trackerManager.aniList,
+                login = {
+                    context.openInBrowser(
+                        AnilistApi.authUrl(),
+                        forceDefaultBrowser = true,
+                    )
+                },
+                logout = { dialog = LogoutDialog(trackerManager.aniList) },
+            ),
+            Preference.PreferenceItem.TrackerPreference(
+                tracker = trackerManager.myAnimeList,
+                login = {
+                    context.openInBrowser(
+                        MyAnimeListApi.authUrl(),
+                        forceDefaultBrowser = true,
+                    )
+                },
+                logout = { dialog = LogoutDialog(trackerManager.myAnimeList) },
+            ),
             Preference.PreferenceItem.TrackerPreference(
                 tracker = trackerManager.kitsu,
                 login = { dialog = LoginDialog(trackerManager.kitsu, MR.strings.email) },
@@ -236,7 +255,11 @@ data object SettingsTrackingScreen : SearchableSettings {
         )
         val loggedInTrackers by remember { trackerManager.loggedInTrackersFlow() }
             .collectAsState(initial = trackerManager.loggedInTrackers())
-        val shownTrackers = otherTrackers.filter { showAllTrackers || it.tracker in loggedInTrackers }
+        // The others stay out of the way until they're asked for. Without any account the usual ones are offered
+        val shownTrackers = accountTrackers
+            .filter { showAllTrackers || it.tracker in loggedInTrackers }
+            .ifEmpty { accountTrackers.take(2) }
+        val enhancedTrackers = enhancedMangaTrackers.first + enhancedAnimeTrackers.first
 
         val account by rememberAniListAccount()
         return listOfNotNull(
@@ -248,28 +271,8 @@ data object SettingsTrackingScreen : SearchableSettings {
             account?.user?.let { getStatisticsGroup(it) },
             Preference.PreferenceGroup(
                 title = stringResource(TLMR.strings.profile_accounts),
-                preferenceItems = listOf(
-                    Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.aniList,
-                        login = {
-                            context.openInBrowser(
-                                AnilistApi.authUrl(),
-                                forceDefaultBrowser = true,
-                            )
-                        },
-                        logout = { dialog = LogoutDialog(trackerManager.aniList) },
-                    ),
-                    Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.myAnimeList,
-                        login = {
-                            context.openInBrowser(
-                                MyAnimeListApi.authUrl(),
-                                forceDefaultBrowser = true,
-                            )
-                        },
-                        logout = { dialog = LogoutDialog(trackerManager.myAnimeList) },
-                    ),
-                ) + shownTrackers + listOf(
+                isCompact = true,
+                preferenceItems = shownTrackers + listOf(
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(
                             if (showAllTrackers) {
@@ -284,6 +287,7 @@ data object SettingsTrackingScreen : SearchableSettings {
             ),
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.pref_category_tracking),
+                isCompact = true,
                 preferenceItems = listOf(
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(TLMR.strings.link_library),
@@ -325,6 +329,7 @@ data object SettingsTrackingScreen : SearchableSettings {
             ),
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.enhanced_services),
+                isCompact = true,
                 preferenceItems = (
                     enhancedMangaTrackers.first
                         .map { service ->
@@ -344,7 +349,7 @@ data object SettingsTrackingScreen : SearchableSettings {
                             } +
                         listOf(Preference.PreferenceItem.InfoPreference(enhancedTrackerInfo))
                     ).toImmutableList(),
-            ),
+            ).takeIf { showAllTrackers || enhancedTrackers.isNotEmpty() },
         )
     }
 

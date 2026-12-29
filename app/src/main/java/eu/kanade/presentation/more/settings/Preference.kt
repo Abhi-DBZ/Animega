@@ -263,5 +263,7 @@ sealed class Preference {
 
         val preferenceItems: List<PreferenceItem<out Any>>,
 
+        /** Lower rows, for a page with a lot of them. */
+        val isCompact: Boolean = false,
     ) : Preference()
 }

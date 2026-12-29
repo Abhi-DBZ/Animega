@@ -13,6 +13,8 @@ import com.materialkolor.PaletteStyle
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.domain.ui.model.EntryHeader
+import eu.kanade.domain.ui.model.EntryLayout
 import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.domain.ui.model.StartScreen
 import eu.kanade.domain.ui.model.TabletUiMode
@@ -161,11 +163,12 @@ data object SettingsAppearanceScreen : SearchableSettings {
     ): Preference.PreferenceGroup {
         val themeCoverBased by uiPreferences.themeCoverBased.collectAsState()
         val entryLayout by uiPreferences.entryLayout.collectAsState()
+        val isModern = entryLayout == EntryLayout.NEW
         val usePanoramaCover by uiPreferences.usePanoramaCoverMangaInfo.collectAsState()
 
         return Preference.PreferenceGroup(
             title = stringResource(TLMR.strings.pref_anime_info),
-            preferenceItems = listOf(
+            preferenceItems = listOfNotNull(
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(TLMR.strings.pref_entry_layout),
                 ) {
@@ -174,17 +177,22 @@ data object SettingsAppearanceScreen : SearchableSettings {
                         onItemClick = { uiPreferences.entryLayout.set(it) },
                     )
                 },
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.entryHeader,
+                    entries = EntryHeader.entries.associateWith { stringResource(it.titleRes) },
+                    title = stringResource(TLMR.strings.pref_entry_header),
+                ).takeIf { isModern },
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.usePanoramaCoverMangaInfo,
                     title = stringResource(TLMR.strings.pref_panorama_cover),
                     subtitle = stringResource(TLMR.strings.pref_panorama_cover_summary),
-                ),
+                ).takeIf { !isModern },
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.topAlignCover,
                     title = stringResource(TLMR.strings.pref_top_align_cover),
                     subtitle = stringResource(TLMR.strings.pref_top_align_cover_summary),
                     enabled = !usePanoramaCover,
-                ),
+                ).takeIf { !isModern },
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.themeCoverBased,
                     title = stringResource(TLMR.strings.pref_theme_cover_based),

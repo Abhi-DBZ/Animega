@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.download.library
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -11,8 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -21,14 +22,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppSnackbarHost
+import eu.kanade.presentation.components.FloatingSearchBar
 import eu.kanade.presentation.components.MediaCard
 import eu.kanade.presentation.components.MediaCardTabs
 import eu.kanade.presentation.components.MediaIcons
+import eu.kanade.presentation.components.SearchAwareTopBar
 import eu.kanade.presentation.download.library.catalog.DeleteDownloadedTitlesDialog
 import eu.kanade.presentation.download.library.catalog.DownloadedTitlesGrid
 import eu.kanade.presentation.download.library.catalog.DownloadedTitlesOverflowMenu
-import eu.kanade.presentation.download.library.catalog.DownloadedTitlesSearchBar
 import eu.kanade.presentation.download.library.components.DownloadSelectionToolbar
 import eu.kanade.presentation.download.library.components.DownloadsCastMiniPlayer
 import eu.kanade.presentation.download.library.components.DownloadsLoadError
@@ -42,6 +45,8 @@ import mihon.core.navigation.DownloadQueueRoute
 import mihon.core.navigation.DownloadedTitleRoute
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.collectAsState
@@ -85,35 +90,48 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
                         texts = downloadedItemTexts(anime),
                     )
                 } else {
-                    DownloadedTitlesSearchBar(
-                        query = controller.query,
-                        onQueryChange = {
-                            if ((controller.query == null) != (it == null)) gridState.requestScrollToItem(0)
-                            controller.changeQuery(it)
-                        },
-                        onNavigateUp = { navigator.pop() },
-                    ) {
-                        DownloadedTitlesOverflowMenu(
-                            queued = controller.queued,
-                            onOpenQueue = openQueue,
-                            castConnected = controller.batch.castConnected,
-                            onCast = controller.batch::openCast,
-                            refreshEnabled = controller.canRefresh,
-                            selectAllEnabled = controller.canSelectAll,
-                            deleteAllEnabled = controller.canDeleteAll,
-                            onRefresh = controller::refresh,
-                            onSelectAll = controller::selectAllVisible,
-                            onDeleteAll = controller::requestDeleteAll,
+                    SearchAwareTopBar(isSearching = controller.query != null) {
+                        AppBar(
+                            title = stringResource(TLMR.strings.downloads_library_title),
+                            navigateUp = navigator::pop,
+                            actions = {
+                                DownloadedTitlesOverflowMenu(
+                                    queued = controller.queued,
+                                    onOpenQueue = openQueue,
+                                    castConnected = controller.batch.castConnected,
+                                    onCast = controller.batch::openCast,
+                                    refreshEnabled = controller.canRefresh,
+                                    selectAllEnabled = controller.canSelectAll,
+                                    deleteAllEnabled = controller.canDeleteAll,
+                                    onRefresh = controller::refresh,
+                                    onSelectAll = controller::selectAllVisible,
+                                    onDeleteAll = controller::requestDeleteAll,
+                                )
+                            },
                         )
                     }
                 }
             },
+            floatingActionButton = {
+                if (!controller.selecting) {
+                    FloatingSearchBar(
+                        searchQuery = controller.query,
+                        onSearchQueryChange = {
+                            if ((controller.query == null) != (it == null)) gridState.requestScrollToItem(0)
+                            controller.changeQuery(it)
+                        },
+                    )
+                }
+            },
+            floatingActionButtonPosition = FabPosition.Center,
         ) { padding ->
+            // The covers reach under the search at the bottom
+            val topPadding = PaddingValues(top = padding.calculateTopPadding())
             Column(
                 Modifier
                     .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
+                    .padding(topPadding)
+                    .consumeWindowInsets(topPadding)
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
             ) {
                 MediaCardTabs(
@@ -142,6 +160,7 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
                     is DownloadsState.Ready -> DownloadedTitlesGrid(
                         catalog = result.data,
                         gridState = gridState,
+                        bottomPadding = padding.calculateBottomPadding(),
                         anime = anime,
                         search = controller.query.orEmpty(),
                         onResetSearch = {

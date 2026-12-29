@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.entries.components.DotSeparatorText
+import eu.kanade.presentation.entries.components.EntryNumber
 import eu.kanade.presentation.entries.components.entryCard
 import eu.kanade.tachiyomi.data.download.manga.model.MangaDownload
 import me.saket.swipe.SwipeableActionsBox
@@ -68,6 +69,8 @@ fun MangaChapterListItem(
     onChapterSwipe: (LibraryPreferences.ChapterSwipeAction) -> Unit,
     modifier: Modifier = Modifier,
     cardShape: Shape? = null,
+    number: String? = null,
+    isNext: Boolean = false,
 ) {
     val start = getSwipeAction(
         action = chapterSwipeStartAction,
@@ -100,8 +103,12 @@ fun MangaChapterListItem(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
+                .padding(start = if (number != null) 12.dp else 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
+            verticalAlignment = if (number != null) Alignment.CenterVertically else Alignment.Top,
         ) {
+            if (number != null) {
+                EntryNumber(number = number, isNext = isNext, isDone = read)
+            }
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -161,7 +168,11 @@ fun MangaChapterListItem(
                                 text = readProgress,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                color = LocalContentColor.current.copy(alpha = DISABLED_ALPHA),
+                                color = if (cardShape != null) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    LocalContentColor.current.copy(alpha = DISABLED_ALPHA)
+                                },
                             )
                             if (scanlator != null) DotSeparatorText()
                         }

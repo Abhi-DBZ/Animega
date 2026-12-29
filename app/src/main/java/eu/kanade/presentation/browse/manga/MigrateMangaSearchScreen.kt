@@ -1,7 +1,9 @@
 package eu.kanade.presentation.browse.manga
 
+import androidx.compose.material3.FabPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import eu.kanade.presentation.browse.components.GlobalSearchBar
 import eu.kanade.presentation.browse.manga.components.GlobalMangaSearchToolbar
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.ui.browse.manga.source.globalsearch.MangaSearchViewModel
@@ -25,22 +27,27 @@ fun MigrateMangaSearchScreen(
     onLongClickItem: (Manga) -> Unit,
 ) {
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             GlobalMangaSearchToolbar(
-                searchQuery = state.searchQuery,
                 progress = state.progress,
                 total = state.total,
-                navigateUp = navigateUp,
-                onChangeSearchQuery = onChangeSearchQuery,
-                onSearch = onSearch,
                 sourceFilter = state.sourceFilter,
                 onChangeSearchFilter = onChangeSearchFilter,
                 onlyShowHasResults = state.onlyShowHasResults,
                 onToggleResults = onToggleResults,
-                onRefresh = onRefresh,
-                scrollBehavior = scrollBehavior,
             )
         },
+        floatingActionButton = {
+            GlobalSearchBar(
+                searchQuery = state.searchQuery,
+                onSearchQueryChange = onChangeSearchQuery,
+                onSearch = onSearch,
+                navigateUp = navigateUp,
+                canRefresh = state.total > 0,
+                onRefresh = onRefresh,
+            )
+        },
+        floatingActionButtonPosition = FabPosition.Center,
     ) { paddingValues ->
         GlobalSearchContent(
             fromSourceId = fromSourceId,

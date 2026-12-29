@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.21.15.0
+
+- New look for the pages of anime and manga: one row with a large button to go on and round buttons, and all genres in a row
+- The button to go on says how much is left, also for the first episode or chapter
+- Episodes and chapters have their number in front of the title
+- Choose between a cover card and big artwork for the top of the page, in the appearance settings
+- The score and the next expected update are next to the cover
+- The search is a round button at the bottom that grows into a floating bar right above the keyboard: in the library, Browse, sources, extensions, history, downloads and settings
+- The profile page has your picture as a dark, blurred background, lower rows, and only the accounts you use
+- The profile in More is lower, and as high as the search button
+- The check for a new version is only in About
+
 ## 0.21.14.0
 
 - The player has four looks: floating bars, one panel, clean with a wave, and classic. You find them in the player settings

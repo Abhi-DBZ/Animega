@@ -187,9 +187,7 @@ fun BrowseAnimeSourceScreen(
             SourceTopBar(
                 title = viewModel.source.name,
                 navigateUp = navigateUp,
-                searchQuery = state.toolbarQuery,
-                onSearchQueryChange = viewModel::setToolbarQuery,
-                onSearch = viewModel::search,
+                isSearching = state.toolbarQuery != null,
                 tabs = tabs,
                 selectedTab = if (selectedTab >= 0) pagerState.targetPage else -1,
                 onSelectTab = onSelectTab,
@@ -199,7 +197,10 @@ fun BrowseAnimeSourceScreen(
         },
         floatingActionButton = {
             BrowseAnimeSourceToolbar(
-                onSearchClick = { viewModel.setToolbarQuery("") }.takeIf { state.toolbarQuery == null },
+                searchQuery = state.toolbarQuery,
+                onSearchQueryChange = viewModel::setToolbarQuery,
+                onSearch = viewModel::search,
+                onCloseSearch = navigateUp,
                 source = viewModel.source,
                 displayMode = viewModel.displayMode,
                 onDisplayModeChange = { viewModel.displayMode = it },

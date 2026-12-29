@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import eu.kanade.tachiyomi.ui.download.library.domain.DownloadSort
@@ -32,6 +33,7 @@ import java.text.Collator
 internal fun DownloadedTitlesGrid(
     catalog: DownloadCatalog,
     gridState: LazyGridState,
+    bottomPadding: Dp,
     anime: Boolean,
     search: String,
     onResetSearch: () -> Unit,
@@ -72,7 +74,12 @@ internal fun DownloadedTitlesGrid(
         columns = DownloadedTitleCells,
         state = gridState,
         // The cards of a row are kept apart by their own padding, so that a row of the list can have none
-        contentPadding = PaddingValues(start = 16.dp - CardGap, top = 4.dp, end = 16.dp - CardGap, bottom = 28.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp - CardGap,
+            top = 4.dp,
+            end = 16.dp - CardGap,
+            bottom = bottomPadding + 12.dp,
+        ),
         modifier = Modifier.fillMaxSize(),
     ) {
         if (search.isBlank()) {

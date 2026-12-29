@@ -1,8 +1,10 @@
 package eu.kanade.presentation.browse.anime
 
+import androidx.compose.material3.FabPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import eu.kanade.presentation.browse.anime.components.GlobalAnimeSearchToolbar
+import eu.kanade.presentation.browse.components.GlobalSearchBar
 import eu.kanade.tachiyomi.animesource.AnimeCatalogueSource
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.ui.browse.anime.source.globalsearch.AnimeSearchViewModel
@@ -26,22 +28,27 @@ fun MigrateAnimeSearchScreen(
     onLongClickItem: (Anime) -> Unit,
 ) {
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             GlobalAnimeSearchToolbar(
-                searchQuery = state.searchQuery,
                 progress = state.progress,
                 total = state.total,
-                navigateUp = navigateUp,
-                onChangeSearchQuery = onChangeSearchQuery,
-                onSearch = onSearch,
                 sourceFilter = state.sourceFilter,
                 onChangeSearchFilter = onChangeSearchFilter,
                 onlyShowHasResults = state.onlyShowHasResults,
                 onToggleResults = onToggleResults,
-                onRefresh = onRefresh,
-                scrollBehavior = scrollBehavior,
             )
         },
+        floatingActionButton = {
+            GlobalSearchBar(
+                searchQuery = state.searchQuery,
+                onSearchQueryChange = onChangeSearchQuery,
+                onSearch = onSearch,
+                navigateUp = navigateUp,
+                canRefresh = state.total > 0,
+                onRefresh = onRefresh,
+            )
+        },
+        floatingActionButtonPosition = FabPosition.Center,
     ) { paddingValues ->
         GlobalSearchContent(
             fromSourceId = fromSourceId,

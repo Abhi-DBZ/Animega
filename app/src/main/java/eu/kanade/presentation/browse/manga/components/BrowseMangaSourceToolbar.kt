@@ -6,10 +6,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import eu.kanade.presentation.browse.components.SourceActionBar
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.FloatingSearchBar
 import eu.kanade.presentation.components.RadioMenuItem
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.MangaSource
@@ -24,12 +24,16 @@ import tachiyomi.source.local.entries.manga.LocalMangaSource
 /**
  * The actions of a source, floating over its titles.
  *
- * @param onSearchClick null while the search is open.
+ * @param searchQuery the button for the search grows into a text field for it, unless it's null.
+ * @param onCloseSearch for the arrow in the text field.
  * @param filterButton shown next to them.
  */
 @Composable
 internal fun BrowseMangaSourceToolbar(
-    onSearchClick: (() -> Unit)?,
+    searchQuery: String?,
+    onSearchQueryChange: (String?) -> Unit,
+    onSearch: (String) -> Unit,
+    onCloseSearch: () -> Unit,
     source: MangaSource?,
     displayMode: LibraryDisplayMode,
     onDisplayModeChange: (LibraryDisplayMode) -> Unit,
@@ -44,7 +48,13 @@ internal fun BrowseMangaSourceToolbar(
 
     var selectingDisplayMode by remember { mutableStateOf(false) }
 
-    SourceActionBar(onSearchClick = onSearchClick, filterButton = filterButton) {
+    FloatingSearchBar(
+        searchQuery = searchQuery,
+        onSearchQueryChange = onSearchQueryChange,
+        onSearch = onSearch,
+        onClose = onCloseSearch,
+        sideButton = filterButton,
+    ) {
         AppBarActions(
             actions = buildList {
                 add(

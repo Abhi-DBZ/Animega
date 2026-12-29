@@ -6,6 +6,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.domain.ui.model.EntryHeader
 import eu.kanade.domain.ui.model.EntryLayout
 import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.domain.ui.model.StartScreen
@@ -97,6 +98,8 @@ class UiPreferences(
         preferenceStore.getEnum("pref_theme_cover_based_style_key", PaletteStyle.Vibrant)
 
     val entryLayout: Preference<EntryLayout> = preferenceStore.getEnum("pref_entry_layout", EntryLayout.NEW)
+
+    val entryHeader: Preference<EntryHeader> = preferenceStore.getEnum("pref_entry_header", EntryHeader.CARD)
 
     val usePanoramaCoverMangaInfo: Preference<Boolean> =
         preferenceStore.getBoolean("use_panorama_cover_manga_info", false)

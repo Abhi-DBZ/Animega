@@ -183,8 +183,7 @@ fun AnimeLibraryTab() {
                         viewModel.activeCategoryIndex,
                     )
                 },
-                searchQuery = state.searchQuery,
-                onSearchQueryChange = viewModel::search,
+                isSearching = state.searchQuery != null,
                 scrollBehavior = scrollBehavior.takeIf { !tabVisible }, // For scroll overlay when no tab
                 onSecretUnlock = {
                     scope.launch {
@@ -220,7 +219,8 @@ fun AnimeLibraryTab() {
             if (!state.isLoading && !state.selectionMode) {
                 LibraryActionBar(
                     hasActiveFilters = state.hasActiveFilters,
-                    onClickSearch = { viewModel.search("") }.takeIf { state.searchQuery == null },
+                    searchQuery = state.searchQuery,
+                    onSearchQueryChange = viewModel::search,
                     onClickFilter = viewModel::showSettingsDialog,
                     onClickReshuffle = if (state.isRandomSortActive(viewModel.activeCategoryIndex)) {
                         viewModel::reshuffle

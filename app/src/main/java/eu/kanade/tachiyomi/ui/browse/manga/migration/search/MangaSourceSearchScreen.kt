@@ -1,24 +1,21 @@
 package eu.kanade.tachiyomi.ui.browse.manga.migration.search
 
-import androidx.compose.material3.Icon
-import androidx.compose.material3.SmallExtendedFloatingActionButton
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.browse.components.SourceFilterButton
 import eu.kanade.presentation.browse.manga.BrowseSourceContent
 import eu.kanade.presentation.components.AppSnackbarHost
-import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.FloatingSearchBar
+import eu.kanade.presentation.components.StatusBarBackground
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.manga.source.browse.BrowseMangaSourceViewModel
 import eu.kanade.tachiyomi.ui.browse.manga.source.browse.SourceFilterMangaDialog
@@ -28,13 +25,9 @@ import mihon.core.navigation.MangaMigrationListRoute
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.WebViewRoute
 import mihon.feature.migration.list.MangaMatchOverrideEvent
-import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.presentation.core.util.collectAsLazyPagingItems
 import tachiyomi.domain.entries.manga.model.Manga
-import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.source.local.entries.manga.LocalMangaSource
 
@@ -63,26 +56,21 @@ fun MangaSourceSearchScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     Scaffold(
-        topBar = { scrollBehavior ->
-            SearchToolbar(
-                searchQuery = state.toolbarQuery ?: "",
-                onChangeSearchQuery = viewModel::setToolbarQuery,
-                onClickCloseSearch = navigator::pop,
-                onSearch = viewModel::search,
-                scrollBehavior = scrollBehavior,
-            )
-        },
+        topBar = { StatusBarBackground() },
         floatingActionButton = {
-            SmallExtendedFloatingActionButton(
-                text = { Text(text = stringResource(MR.strings.action_filter)) },
-                icon = { Icon(MaterialSymbols.Rounded.FilterList, contentDescription = null) },
-                onClick = viewModel::openFilterSheet,
-                modifier = Modifier.animateFloatingActionButton(
-                    visible = state.filters.isNotEmpty(),
-                    alignment = Alignment.BottomEnd,
-                ),
+            FloatingSearchBar(
+                searchQuery = state.toolbarQuery.orEmpty(),
+                onSearchQueryChange = viewModel::setToolbarQuery,
+                onSearch = viewModel::search,
+                onClose = navigator::pop,
+                sideButton = {
+                    if (state.filters.isNotEmpty()) {
+                        SourceFilterButton(hasFilters = true, onClick = viewModel::openFilterSheet)
+                    }
+                },
             )
         },
+        floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         val openMigrateDialog: (Manga) -> Unit = {
