@@ -14,15 +14,22 @@ import eu.kanade.core.util.fastCountNot
 import eu.kanade.core.util.fastFilterNot
 import eu.kanade.presentation.more.stats.StatsScreenState
 import eu.kanade.presentation.more.stats.data.StatsData
+import eu.kanade.presentation.more.stats.data.TOP_TITLES
+import eu.kanade.presentation.more.stats.data.weekActivity
+import eu.kanade.presentation.more.stats.data.weekStart
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloadManager
 import eu.kanade.tachiyomi.data.track.MangaTracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.ui.home.SecretEntries
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.entries.manga.interactor.GetLibraryManga
+import tachiyomi.domain.entries.manga.model.asMangaCover
+import tachiyomi.domain.history.manga.interactor.GetMangaHistory
 import tachiyomi.domain.history.manga.interactor.GetTotalReadDuration
 import tachiyomi.domain.library.manga.LibraryManga
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -32,6 +39,8 @@ import tachiyomi.domain.library.service.LibraryPreferences.Companion.ENTRY_NON_V
 import tachiyomi.domain.track.manga.interactor.GetMangaTracks
 import tachiyomi.domain.track.manga.model.MangaTrack
 import tachiyomi.source.local.entries.manga.isLocal
+import java.time.LocalDate
+import java.time.ZoneId
 
 @Inject
 @ViewModelKey
@@ -43,6 +52,8 @@ class MangaStatsViewModel(
     private val getTracks: GetMangaTracks,
     private val preferences: LibraryPreferences,
     private val trackerManager: TrackerManager,
+    private val getMangaHistory: GetMangaHistory,
+    private val secretEntries: SecretEntries,
 ) : ViewModel() {
 
     val state: StateFlow<StatsScreenState>
@@ -87,12 +98,24 @@ class MangaStatsViewModel(
                 trackerCount = loggedInTrackers.size,
             )
 
+            val today = LocalDate.now()
+            val zone = ZoneId.systemDefault()
+            val week = weekActivity(getMangaHistory.awaitReadTimes(since = weekStart(today, zone)), today, zone)
+            val secretIds = secretEntries.manga.first()
+            val topTitles = distinctLibraryManga
+                .filter { it.readCount > 0 && it.id !in secretIds }
+                .sortedByDescending { it.readCount }
+                .take(TOP_TITLES)
+                .map { StatsData.TopTitle(it.manga.title, it.manga.asMangaCover(), it.readCount.toInt()) }
+
             state.update {
                 StatsScreenState.SuccessManga(
                     overview = overviewStatData,
                     titles = titlesStatData,
                     chapters = chaptersStatData,
                     trackers = trackersStatData,
+                    week = week,
+                    topTitles = topTitles,
                 )
             }
         }

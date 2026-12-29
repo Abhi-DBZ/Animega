@@ -16,6 +16,10 @@ class GetMangaHistory(
         return repository.getHistoryByMangaId(mangaId)
     }
 
+    suspend fun awaitReadTimes(since: Long): List<Long> {
+        return repository.getReadTimes(since)
+    }
+
     fun subscribe(query: String): Flow<List<MangaHistoryWithRelations>> {
         return repository.getMangaHistory(query)
     }

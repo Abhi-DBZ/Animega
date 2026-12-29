@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.21.24.0
+
+### New
+
+- Bookmark a manga page: hold a page and tap "Bookmark page". The manga lists its bookmarked pages, a tap opens one, and backups keep them
+- Next episode countdown: with autoplay on, a card at the end shows the next episode for five seconds, with Cancel and Play now
+- Statistics: episodes and chapters of each day this week, and the titles you watched and read most
+
+### Better
+
+- The end of a chapter shows the next one with its cover and a button to read on
+- Searching all sources shows cover outlines instead of a small circle, and a source that didn't answer can be tried again on its own
+- Opening a source shows cover outlines while it loads
+- The app language page shows your choice at the top and marks languages that are still partly English
+- Removing a title from the library names it, and the button says Remove
+- The first start, covers and player settings are now translated into every language of the app
+
+### Fixed
+
+- The second button of the anime database page said "Select all" instead of "Select inverse"
+- Indonesian had no tick on the language page
+
 ## 0.21.23.0
 
 ### Better

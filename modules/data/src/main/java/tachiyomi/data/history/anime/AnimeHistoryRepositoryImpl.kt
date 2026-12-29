@@ -13,6 +13,7 @@ import tachiyomi.domain.history.anime.model.AnimeHistoryEntry
 import tachiyomi.domain.history.anime.model.AnimeHistoryUpdate
 import tachiyomi.domain.history.anime.model.AnimeHistoryWithRelations
 import tachiyomi.domain.history.anime.repository.AnimeHistoryRepository
+import java.util.Date
 
 @Inject
 @SingleIn(AppScope::class)
@@ -36,6 +37,12 @@ class AnimeHistoryRepositoryImpl(
     override suspend fun getLastAnimeHistory(): AnimeHistoryWithRelations? {
         return handler.awaitOneOrNull {
             animehistoryViewQueries.getLatestAnimeHistory(AnimeHistoryMapper::mapAnimeHistoryWithRelations)
+        }
+    }
+
+    override suspend fun getSeenTimes(since: Long): List<Long> {
+        return handler.awaitList {
+            animehistoryQueries.getLastSeenSince(Date(since)) { lastSeen -> lastSeen?.time ?: 0L }
         }
     }
 

@@ -260,7 +260,7 @@ fun PlayerControls(
                     topLeftControls, topRightControls, castButton,
                     volumeSlider, brightnessSlider, speedSlider,
                     unlockControlsButton,
-                    centerControls, thumbnail, seekbar, playerUpdates,
+                    centerControls, thumbnail, seekbar, playerUpdates, upNextCard,
                 ) = createRefs()
 
                 val hasPreviousEpisode by viewModel.hasPreviousEpisode.collectAsState()
@@ -666,6 +666,30 @@ fun PlayerControls(
                         },
                     )
                 }
+                val upNext by viewModel.upNext.collectAsState()
+                // Keeps its content while it goes away
+                val lastUpNext = remember { mutableStateOf<PlayerViewModel.UpNext?>(null) }
+                if (upNext != null) lastUpNext.value = upNext
+                AnimatedVisibility(
+                    visible = upNext != null,
+                    enter = fadeIn(playerControlsEnterAnimationSpec()),
+                    exit = fadeOut(playerControlsExitAnimationSpec()),
+                    modifier = Modifier
+                        .zIndex(1f)
+                        .constrainAs(upNextCard) {
+                            end.linkTo(parent.end)
+                            bottom.linkTo(seekbar.top, spacing.medium)
+                        },
+                ) {
+                    lastUpNext.value?.let {
+                        UpNextCard(
+                            upNext = it,
+                            onCancel = viewModel::cancelUpNext,
+                            onPlay = viewModel::playUpNext,
+                        )
+                    }
+                }
+
                 val thumbnailImage by viewModel.thumbnailImage.collectAsState()
                 ThumbnailPreview(
                     visible = isSeeking && !(swipeSeekLiveVideo && gestureSeekAmount != null),

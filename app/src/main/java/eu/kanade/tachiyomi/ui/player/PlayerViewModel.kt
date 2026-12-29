@@ -1108,6 +1108,7 @@ class PlayerViewModel(
         }
         playerUpdate.update { PlayerUpdates.ShowTextResource(textRes) }
         playerPreferences.autoplayEnabled().set(value)
+        if (!value) cancelUpNext()
     }
 
     @Suppress("DEPRECATION")
@@ -1325,10 +1326,48 @@ class PlayerViewModel(
         if (showSeekBar) showSeekBar()
     }
 
+    private val _upNext = MutableStateFlow<UpNext?>(null)
+
+    /** The next episode while it is about to start by itself, null the rest of the time. */
+    val upNext = _upNext.asStateFlow()
+    private var upNextCountdown: Job? = null
+
+    /** Starts the next episode in a few seconds, unless the user stops it with [cancelUpNext]. */
+    fun startUpNextCountdown() {
+        cancelUpNext()
+        val queueIndex = downloadQueue.indexOfFirst { it.second == currentEpisode.value?.id }
+        val nextId = if (queueIndex >= 0) {
+            downloadQueue.getOrNull(queueIndex + 1)?.second
+        } else {
+            getAdjacentEpisodeId(previous = false)
+        }
+        val episode = currentPlaylist.value.find { it.id == nextId }
+        val previewUrl = episode?.preview_url?.takeIf { it.isNotBlank() && currentAnime.value?.showPreviews() == true }
+        upNextCountdown = viewModelScope.launch {
+            for (secondsLeft in UP_NEXT_SECONDS downTo 1) {
+                _upNext.update { _ -> UpNext(episode, previewUrl, secondsLeft) }
+                delay(1.seconds)
+            }
+            playUpNext()
+        }
+    }
+
+    fun playUpNext() {
+        cancelUpNext()
+        changeEpisode(previous = false, autoPlay = true)
+    }
+
+    fun cancelUpNext() {
+        upNextCountdown?.cancel()
+        upNextCountdown = null
+        _upNext.update { _ -> null }
+    }
+
     /**
      * Reset state when changing episodes
      */
     fun resetState() {
+        cancelUpNext()
         _pausedState.update { _ -> false }
         pendingHosters.clear()
         failedVideoReload?.cancel()
@@ -3425,6 +3464,9 @@ class PlayerViewModel(
         _primaryButtonTitle.update { _ -> button.name }
     }
 
+    /** @property episode null if it is only known by its place in the queue, like one of another title. */
+    data class UpNext(val episode: Episode?, val previewUrl: String?, val secondsLeft: Int)
+
     sealed class Event {
         data class SetArtResult(val result: SetAsArt, val artType: ArtType) : Event()
         data class SavedImage(val result: SaveImageResult) : Event()
@@ -3441,6 +3483,7 @@ class PlayerViewModel(
 }
 
 private const val PREVIEW_SEEK_END_MARGIN_SECONDS = 2
+private const val UP_NEXT_SECONDS = 5
 
 fun CustomButton.execute(mpv: MPV) {
     mpv.command("script-message", "call_button_$id")

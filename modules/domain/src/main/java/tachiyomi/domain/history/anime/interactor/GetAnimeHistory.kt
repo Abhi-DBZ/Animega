@@ -16,6 +16,10 @@ class GetAnimeHistory(
         return repository.getHistoryByAnimeId(animeId)
     }
 
+    suspend fun awaitSeenTimes(since: Long): List<Long> {
+        return repository.getSeenTimes(since)
+    }
+
     fun subscribe(query: String): Flow<List<AnimeHistoryWithRelations>> {
         return repository.getAnimeHistory(query)
     }

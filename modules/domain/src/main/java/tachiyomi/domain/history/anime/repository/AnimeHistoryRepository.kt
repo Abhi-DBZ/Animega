@@ -14,6 +14,9 @@ interface AnimeHistoryRepository {
 
     suspend fun getLastAnimeHistory(): AnimeHistoryWithRelations?
 
+    /** When every episode watched [since] then was last watched. */
+    suspend fun getSeenTimes(since: Long): List<Long>
+
     suspend fun resetAnimeHistory(historyIds: Collection<Long>)
 
     suspend fun getHistoryByAnimeId(animeId: Long): List<AnimeHistory>

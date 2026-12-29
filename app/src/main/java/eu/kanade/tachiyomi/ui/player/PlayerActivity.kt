@@ -578,6 +578,7 @@ class PlayerActivity : BaseActivity() {
         }
 
         player.isExiting = true
+        viewModel.cancelUpNext()
         viewModel.suspendStallWatchdog()
         if (isFinishing) {
             viewModel.deletePendingEpisodes()
@@ -1796,9 +1797,18 @@ class PlayerActivity : BaseActivity() {
     }
 
     private fun endFile(eofReached: Boolean) {
-        if (eofReached && viewModel.onEndOfFile(viewModel.playbackId)) return
-        if (eofReached && playerPreferences.autoplayEnabled().get()) {
+        if (!eofReached) {
+            // Going back into the episode calls the next one off
+            viewModel.cancelUpNext()
+            return
+        }
+        if (viewModel.onEndOfFile(viewModel.playbackId)) return
+        if (!playerPreferences.autoplayEnabled().get()) return
+        // There is no room for the countdown in a small window
+        if (isInPictureInPictureMode || !viewModel.hasNextEpisode.value) {
             viewModel.changeEpisode(previous = false, autoPlay = true)
+        } else {
+            viewModel.startUpNextCountdown()
         }
     }
 }

@@ -14,15 +14,22 @@ import eu.kanade.core.util.fastCountNot
 import eu.kanade.core.util.fastFilterNot
 import eu.kanade.presentation.more.stats.StatsScreenState
 import eu.kanade.presentation.more.stats.data.StatsData
+import eu.kanade.presentation.more.stats.data.TOP_TITLES
+import eu.kanade.presentation.more.stats.data.weekActivity
+import eu.kanade.presentation.more.stats.data.weekStart
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadManager
 import eu.kanade.tachiyomi.data.track.AnimeTracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.ui.home.SecretEntries
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.entries.anime.interactor.GetLibraryAnime
+import tachiyomi.domain.entries.anime.model.asAnimeCover
+import tachiyomi.domain.history.anime.interactor.GetAnimeHistory
 import tachiyomi.domain.items.episode.interactor.GetTotalWatchTime
 import tachiyomi.domain.library.anime.LibraryAnime
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -32,6 +39,8 @@ import tachiyomi.domain.library.service.LibraryPreferences.Companion.ENTRY_NON_V
 import tachiyomi.domain.track.anime.interactor.GetAnimeTracks
 import tachiyomi.domain.track.anime.model.AnimeTrack
 import tachiyomi.source.local.entries.anime.isLocal
+import java.time.LocalDate
+import java.time.ZoneId
 
 @Inject
 @ViewModelKey
@@ -43,6 +52,8 @@ class AnimeStatsViewModel(
     private val getTracks: GetAnimeTracks,
     private val preferences: LibraryPreferences,
     private val trackerManager: TrackerManager,
+    private val getAnimeHistory: GetAnimeHistory,
+    private val secretEntries: SecretEntries,
 ) : ViewModel() {
 
     val state: StateFlow<StatsScreenState>
@@ -87,12 +98,24 @@ class AnimeStatsViewModel(
                 trackerCount = loggedInTrackers.size,
             )
 
+            val today = LocalDate.now()
+            val zone = ZoneId.systemDefault()
+            val week = weekActivity(getAnimeHistory.awaitSeenTimes(since = weekStart(today, zone)), today, zone)
+            val secretIds = secretEntries.anime.first()
+            val topTitles = distinctLibraryAnime
+                .filter { it.seenCount > 0 && it.id !in secretIds }
+                .sortedByDescending { it.seenCount }
+                .take(TOP_TITLES)
+                .map { StatsData.TopTitle(it.anime.title, it.anime.asAnimeCover(), it.seenCount.toInt()) }
+
             state.update {
                 StatsScreenState.SuccessAnime(
                     overview = overviewStatData,
                     titles = titlesStatData,
                     episodes = chaptersStatData,
                     trackers = trackersStatData,
+                    week = week,
+                    topTitles = topTitles,
                 )
             }
         }

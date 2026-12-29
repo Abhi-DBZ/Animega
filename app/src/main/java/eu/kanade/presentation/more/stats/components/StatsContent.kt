@@ -1,6 +1,8 @@
 package eu.kanade.presentation.more.stats.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
@@ -19,8 +22,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.entries.components.ItemCover
 import eu.kanade.presentation.more.profile.ProfileTile
 import eu.kanade.presentation.more.settings.widget.PreferenceCard
 import eu.kanade.presentation.more.settings.widget.PrefsHorizontalPadding
@@ -30,6 +37,7 @@ import eu.kanade.presentation.util.toDurationString
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.accent
+import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
@@ -46,6 +54,8 @@ internal data class StatsNumbers(
     val finishedItems: Int,
     val downloadedItems: Int,
     val trackers: StatsData.Trackers,
+    val week: List<StatsData.Day>,
+    val topTitles: List<StatsData.TopTitle>,
 )
 
 /** What the page calls its numbers. An item is an episode or a chapter. */
@@ -53,6 +63,8 @@ internal data class StatsLabels(
     val duration: String,
     val items: String,
     val finishedItems: String,
+    val week: String,
+    val topTitles: String,
 )
 
 @Composable
@@ -62,6 +74,12 @@ internal fun StatsContent(numbers: StatsNumbers, labels: StatsLabels, contentPad
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item { DurationCard(durationMillis = numbers.durationMillis, label = labels.duration) }
+        if (numbers.week.any { it.count > 0 }) {
+            item { WeekCard(days = numbers.week, label = labels.week) }
+        }
+        if (numbers.topTitles.isNotEmpty()) {
+            item { TopTitles(titles = numbers.topTitles, label = labels.topTitles) }
+        }
         item {
             TileRow {
                 ProfileTile(value = numbers.titles.toString(), label = stringResource(MR.strings.in_library))
@@ -113,6 +131,109 @@ private fun DurationCard(durationMillis: Long, label: String) {
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
             )
+        }
+    }
+}
+
+/** A bar for each of the last seven days, the highest in the main colour. */
+@Composable
+private fun WeekCard(days: List<StatsData.Day>, label: String) {
+    val highest = days.maxOf { it.count }
+    Surface(
+        modifier = Modifier
+            .padding(horizontal = PrefsHorizontalPadding)
+            .fillMaxWidth(),
+        shape = CardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = label,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = days.sumOf { it.count }.toString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.accent,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                days.forEach { day -> DayBar(day = day, highest = highest, modifier = Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayBar(day: StatsData.Day, highest: Int, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier.semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = day.count.toString(),
+            style = MaterialTheme.typography.labelMedium,
+            color = if (day.count > 0) colors.onSurface else colors.onSurfaceVariant,
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height((BarHeight * day.count / highest.coerceAtLeast(1)).coerceAtLeast(4.dp))
+                .background(
+                    color = if (day.count == highest) colors.primary else colors.surfaceContainerHighest,
+                    shape = RoundedCornerShape(8.dp),
+                ),
+        )
+        Text(
+            text = day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.onSurfaceVariant,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun TopTitles(titles: List<StatsData.TopTitle>, label: String) {
+    StatsHeading(text = label)
+    titles.forEachIndexed { index, title ->
+        PreferenceCard(shape = groupedRowShape(isFirst = index == 0, isLast = index == titles.lastIndex)) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ItemCover.Book(
+                    data = title.cover,
+                    modifier = Modifier.width(38.dp),
+                    shape = RoundedCornerShape(10.dp),
+                )
+                Text(
+                    text = title.title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = title.count.toString(),
+                    modifier = Modifier.padding(end = 4.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
     }
 }
@@ -235,3 +356,4 @@ private fun StatsHeading(text: String) {
 }
 
 private val CardShape = RoundedCornerShape(26.dp)
+private val BarHeight = 84.dp

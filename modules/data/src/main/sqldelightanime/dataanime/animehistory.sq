@@ -53,6 +53,12 @@ ON H.episode_id = EP._id
 WHERE EP.url = :episodeUrl AND EP.anime_id = :animeId AND EP._id = H.episode_id
 LIMIT 1;
 
+-- When the episodes watched since then were last watched
+getLastSeenSince:
+SELECT last_seen
+FROM animehistory
+WHERE last_seen >= :since;
+
 resetAnimeHistoryById:
 UPDATE animehistory
 SET last_seen = 0

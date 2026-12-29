@@ -14,6 +14,9 @@ interface MangaHistoryRepository {
 
     suspend fun getLastMangaHistory(): MangaHistoryWithRelations?
 
+    /** When every chapter read [since] then was last read. */
+    suspend fun getReadTimes(since: Long): List<Long>
+
     suspend fun getTotalReadDuration(): Long
 
     suspend fun getHistoryByMangaId(mangaId: Long): List<MangaHistory>

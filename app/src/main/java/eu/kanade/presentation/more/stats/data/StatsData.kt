@@ -1,5 +1,8 @@
 package eu.kanade.presentation.more.stats.data
 
+import tachiyomi.domain.entries.EntryCover
+import java.time.LocalDate
+
 sealed interface StatsData {
 
     data class MangaOverview(
@@ -42,5 +45,18 @@ sealed interface StatsData {
         val trackedTitleCount: Int,
         val meanScore: Double,
         val trackerCount: Int,
+    ) : StatsData
+
+    /** What was watched or read on one day. */
+    data class Day(
+        val date: LocalDate,
+        val count: Int,
+    ) : StatsData
+
+    /** One of the titles most was watched or read of. */
+    data class TopTitle(
+        val title: String,
+        val cover: EntryCover,
+        val count: Int,
     ) : StatsData
 }

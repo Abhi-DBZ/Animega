@@ -17,6 +17,7 @@ import tachiyomi.domain.history.manga.model.MangaHistoryEntry
 import tachiyomi.domain.history.manga.model.MangaHistoryUpdate
 import tachiyomi.domain.history.manga.model.MangaHistoryWithRelations
 import tachiyomi.domain.history.manga.repository.MangaHistoryRepository
+import java.util.Date
 
 @Inject
 @SingleIn(AppScope::class)
@@ -41,6 +42,12 @@ class MangaHistoryRepositoryImpl(
         return database.historyViewQueries
             .getLatestHistory(MangaHistoryMapper::mapMangaHistoryWithRelations)
             .awaitAsOneOrNull()
+    }
+
+    override suspend fun getReadTimes(since: Long): List<Long> {
+        return database.historyQueries
+            .getReadAtSince(Date(since)) { readAt -> readAt?.time ?: 0L }
+            .awaitAsList()
     }
 
     override suspend fun getTotalReadDuration(): Long {
