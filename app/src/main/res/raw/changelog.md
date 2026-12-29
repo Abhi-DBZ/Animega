@@ -1,16 +1,30 @@
 # Changelog
 
+## 0.21.16.0
+
+### Better
+
+- Update page with short notes, the size of the download and both buttons in one row
+- The search of all sources is at the top of Browse again
+
+### Fixed
+
+- Going back once closes an empty search together with the keyboard
+
 ## 0.21.15.0
 
-- New look for the pages of anime and manga: one row with a large button to go on and round buttons, and all genres in a row
-- The button to go on says how much is left, also for the first episode or chapter
-- Episodes and chapters have their number in front of the title
-- Choose between a cover card and big artwork for the top of the page, in the appearance settings
-- The score and the next expected update are next to the cover
-- The search is a round button at the bottom that grows into a floating bar right above the keyboard: in the library, Browse, sources, extensions, history, downloads and settings
-- The profile page has your picture as a dark, blurred background, lower rows, and only the accounts you use
-- The profile in More is lower, and as high as the search button
-- The check for a new version is only in About
+### New
+
+- Title pages with a cover card or big artwork, and a Resume button with the time left
+- Search that grows from a round button into a floating bar above the keyboard
+- Profile page with your picture as background
+
+### Better
+
+- Numbers in front of episodes and chapters
+- Score and next update next to the cover
+- Only the accounts you use on the profile page
+- Lower profile bar in More
 
 ## 0.21.14.0
 

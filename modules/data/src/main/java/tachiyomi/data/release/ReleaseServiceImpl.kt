@@ -32,7 +32,7 @@ class ReleaseServiceImpl(
                 .awaitSuccess()
                 .parseAs<GithubRelease>()
         }
-        val downloadLink = getDownloadLink(release = release) ?: return null
+        val download = getDownload(release = release) ?: return null
 
         return Release(
             version = release.version,
@@ -40,7 +40,8 @@ class ReleaseServiceImpl(
                 "[${mention.value}](https://github.com/${mention.value.substring(1)})"
             },
             releaseLink = release.releaseLink,
-            downloadLink = downloadLink,
+            downloadLink = download.downloadLink,
+            downloadSize = download.size,
         )
     }
 
@@ -68,9 +69,9 @@ class ReleaseServiceImpl(
         }
     }
 
-    private fun getDownloadLink(release: GithubRelease): String? {
+    private fun getDownload(release: GithubRelease): GitHubAsset? {
         val map = release.assets.associate { asset ->
-            BUILD_TYPES.find { "-$it" in asset.name } to asset.downloadLink
+            BUILD_TYPES.find { "-$it" in asset.name } to asset
         }
 
         return map[Build.SUPPORTED_ABIS[0]] ?: map[null]

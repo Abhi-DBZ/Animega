@@ -137,12 +137,8 @@ fun TabbedScreen(
             }
         },
         floatingActionButton = {
-            val onClickSearch = currentTab.onClickSearch
-            if (currentTab.searchEnabled || onClickSearch != null) {
-                FloatingSearchBar(
-                    searchQuery = searchQuery,
-                    onSearchQueryChange = { if (onClickSearch != null) onClickSearch() else onChangeSearchQuery(it) },
-                )
+            if (currentTab.searchEnabled) {
+                FloatingSearchBar(searchQuery = searchQuery, onSearchQueryChange = onChangeSearchQuery)
             }
         },
         floatingActionButtonPosition = FabPosition.Center,
@@ -230,8 +226,6 @@ data class TabContent(
     val titleRes: StringResource,
     val badgeNumber: Int? = null,
     val searchEnabled: Boolean = false,
-    /** Opens a page for the search, for a tab that has none of its own. */
-    val onClickSearch: (() -> Unit)? = null,
     val actions: List<AppBar.AppBarAction> = listOf(),
     val content: @Composable (contentPadding: PaddingValues, snackbarHostState: SnackbarHostState) -> Unit,
     val numberTitle: Int = 0,

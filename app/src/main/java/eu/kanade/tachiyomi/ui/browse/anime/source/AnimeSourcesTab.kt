@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.browse.anime.source
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,8 +63,12 @@ fun animeSourcesTab(): TabContent {
         } else {
             pluralStringResource(TLMR.plurals.browse_source_count, sourceCount, sourceCount)
         },
-        onClickSearch = { navigator.push(GlobalAnimeSearchRoute()) },
         actions = persistentListOf(
+            AppBar.Action(
+                title = stringResource(TLMR.strings.browse_search_sources),
+                icon = Icons.Outlined.Search,
+                onClick = { navigator.push(GlobalAnimeSearchRoute()) },
+            ),
             AppBar.OverflowAction(
                 title = stringResource(TLMR.strings.browse_choose_sources),
                 onClick = { navigator.push(AnimeSourcesFilterRoute) },

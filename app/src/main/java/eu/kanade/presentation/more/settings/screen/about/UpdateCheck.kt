@@ -47,6 +47,7 @@ class UpdateCheck(
                             changelogInfo = result.release.info,
                             releaseLink = result.release.releaseLink,
                             downloadLink = result.release.downloadLink,
+                            downloadSize = result.release.downloadSize,
                         ),
                     )
 

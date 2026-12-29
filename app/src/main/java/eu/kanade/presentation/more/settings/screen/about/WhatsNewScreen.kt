@@ -99,7 +99,31 @@ private fun ChangelogCard(entry: ChangelogEntry, isInstalled: Boolean) {
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
-        MarkdownRender(content = entry.notes)
+        val sections = remember(entry.notes) { parseChangelogSections(entry.notes) }
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            sections.forEach { ChangelogNotes(it) }
+        }
+    }
+}
+
+/** Notes with a label for what they are about. */
+@Composable
+internal fun ChangelogNotes(section: ChangelogSection) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (section.title != null) {
+            val colors = MaterialTheme.colorScheme
+            val isNew = section.title == TITLE_NEW
+            Text(
+                text = section.title,
+                modifier = Modifier
+                    .background(if (isNew) colors.primary else colors.tertiaryContainer, CircleShape)
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = if (isNew) colors.onPrimary else colors.onTertiaryContainer,
+            )
+        }
+        MarkdownRender(content = section.notes)
     }
 }
 
@@ -130,6 +154,9 @@ internal fun GithubButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         Text(text = stringResource(MR.strings.update_check_open))
     }
 }
+
+/** The heading of new things in the changelog. */
+private const val TITLE_NEW = "New"
 
 /** How many versions the page is about. */
 private const val SHOWN_VERSIONS = 4

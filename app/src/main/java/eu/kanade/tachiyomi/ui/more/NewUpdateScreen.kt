@@ -15,6 +15,7 @@ fun NewUpdateScreen(
     changelogInfo: String,
     releaseLink: String,
     downloadLink: String,
+    downloadSize: Long,
 ) {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
@@ -27,6 +28,7 @@ fun NewUpdateScreen(
 
     NewUpdateScreen(
         versionName = versionName,
+        downloadSize = downloadSize,
         stage = state.stage,
         downloadProgress = { state.downloadProgress },
         changelogInfo = state.changelogInfo,

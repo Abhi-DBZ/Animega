@@ -177,10 +177,13 @@ private fun RowScope.SearchField(
         // Another page can start a search too
         if (query != null && query != state.text.toString()) state.setTextAndPlaceCursorAtEnd(query)
     }
+    // Nothing was searched for, so going back once is enough. A page made for searching keeps its field
+    val closeIfEmpty = { if (isOpen && state.text.isBlank()) currentOnQueryChange(null) }
     val search = {
         val text = state.text.toString()
         if (text.isNotBlank()) onSearch(text)
         focusManager.clearFocus()
+        closeIfEmpty()
     }
 
     if (onClose != null) {
@@ -194,7 +197,7 @@ private fun RowScope.SearchField(
             .focusRequester(focusRequester)
             .runOnEnterKeyPressed(action = search)
             .showSoftKeyboard(remember { query.isNullOrEmpty() })
-            .clearFocusOnSoftKeyboardHide(),
+            .clearFocusOnSoftKeyboardHide(onFocusCleared = closeIfEmpty),
         textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
