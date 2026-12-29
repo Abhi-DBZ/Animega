@@ -387,7 +387,7 @@ class ReaderViewModel(
                     manga = manga,
                     source = source,
                     readerPreferences = readerPreferences,
-                                    canLoadAhead = ::canLoadAhead,
+                    canLoadAhead = ::canLoadAhead,
                 )
 
                 loadChapter(loader!!, chapterList.first { chapterId == it.chapter.id }, initialPage)

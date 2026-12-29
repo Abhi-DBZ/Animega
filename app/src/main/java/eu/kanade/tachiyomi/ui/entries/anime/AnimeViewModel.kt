@@ -45,6 +45,8 @@ import eu.kanade.domain.items.episode.interactor.SetSeenStatus
 import eu.kanade.domain.items.episode.interactor.SyncEpisodesWithSource
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.anime.interactor.AddAnimeTracks
+import eu.kanade.domain.track.anime.interactor.RefreshAnimeTracks
+import eu.kanade.domain.track.anime.interactor.RefreshResult
 import eu.kanade.domain.track.anime.interactor.TrackEpisode
 import eu.kanade.domain.track.model.AutoTrackState
 import eu.kanade.domain.track.service.TrackPreferences
@@ -181,6 +183,7 @@ class AnimeViewModel(
     // KMK -->
     private val sourcePreferences: SourcePreferences,
     private val uiPreferences: UiPreferences,
+    private val refreshTracks: RefreshAnimeTracks,
     private val coverCache: AnimeCoverCache,
     private val backgroundCache: AnimeBackgroundCache,
     // KMK <--
@@ -1167,6 +1170,25 @@ class AnimeViewModel(
                 trackEpisode.await(context, animeId, maxEpisodeNumber)
             }
         }
+    }
+
+    private suspend fun refreshTrackers() {
+        refreshTracks.await(animeId)
+            .filterIsInstance<RefreshResult.Failure>()
+            .forEach { (track, e) ->
+                logcat(LogPriority.ERROR, e) {
+                    "Failed to refresh track data animeId=$animeId for service ${track.id}"
+                }
+                withUIContext {
+                    context.toast(
+                        context.stringResource(
+                            MR.strings.track_error,
+                            track.name,
+                            e.message ?: "",
+                        ),
+                    )
+                }
+            }
     }
 
     /**

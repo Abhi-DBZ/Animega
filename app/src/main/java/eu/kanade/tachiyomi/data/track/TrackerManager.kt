@@ -18,7 +18,7 @@ class TrackerManager(
         const val ANILIST = 2L
     }
 
-    val trackers = listOf(myAnimeList, aniList)
+    val trackers: List<Tracker> = listOf(myAnimeList, aniList)
 
     fun loggedInTrackers() = trackers.filter { it.isLoggedIn }
 

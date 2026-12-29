@@ -224,6 +224,7 @@ class ReaderPreferences(
     // sy <--
 
     // J2K -->
+
     /** How many pages load ahead of the one being read, 0 for the rest of the chapter. */
     val pagesAhead: Preference<Int> = preferenceStore.getInt("reader_pages_ahead", 0)
     // J2K <--
