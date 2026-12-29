@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import eu.kanade.presentation.browse.GlobalSearchErrorResultItem
-import eu.kanade.presentation.browse.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.GlobalSearchResultItem
+import eu.kanade.presentation.browse.components.CoverRowSkeleton
 import eu.kanade.presentation.browse.components.GlobalSearchBar
 import eu.kanade.presentation.browse.manga.components.GlobalMangaSearchCardRow
 import eu.kanade.presentation.browse.manga.components.GlobalMangaSearchToolbar
@@ -34,6 +34,7 @@ fun GlobalMangaSearchScreen(
     onChangeSearchFilter: (MangaSourceFilter) -> Unit,
     onToggleResults: () -> Unit,
     onRefresh: () -> Unit,
+    onRetrySource: (CatalogueSource) -> Unit,
     getManga: @Composable (Manga) -> State<Manga>,
     onClickSource: (CatalogueSource) -> Unit,
     onClickItem: (Manga) -> Unit,
@@ -71,6 +72,7 @@ fun GlobalMangaSearchScreen(
             isRefreshing = state.isRefreshing,
             canRefresh = state.total > 0,
             onRefresh = onRefresh,
+            onRetrySource = onRetrySource,
             contentPadding = paddingValues,
             getManga = getManga,
             onClickSource = onClickSource,
@@ -86,6 +88,7 @@ internal fun GlobalSearchContent(
     isRefreshing: Boolean,
     canRefresh: Boolean,
     onRefresh: () -> Unit,
+    onRetrySource: (CatalogueSource) -> Unit,
     contentPadding: PaddingValues,
     getManga: @Composable (Manga) -> State<Manga>,
     onClickSource: (CatalogueSource) -> Unit,
@@ -116,7 +119,7 @@ internal fun GlobalSearchContent(
                     ) {
                         when (result) {
                             MangaSearchItemResult.Loading -> {
-                                GlobalSearchLoadingResultItem()
+                                CoverRowSkeleton()
                             }
 
                             is MangaSearchItemResult.Success -> {
@@ -129,7 +132,10 @@ internal fun GlobalSearchContent(
                             }
 
                             is MangaSearchItemResult.Error -> {
-                                GlobalSearchErrorResultItem(message = result.throwable.message)
+                                GlobalSearchErrorResultItem(
+                                    message = result.throwable.message,
+                                    onRetry = { onRetrySource(source) },
+                                )
                             }
                         }
                     }

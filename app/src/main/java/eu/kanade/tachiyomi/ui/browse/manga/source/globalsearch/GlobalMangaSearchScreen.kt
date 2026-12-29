@@ -79,6 +79,7 @@ fun GlobalMangaSearchScreen(
             onChangeSearchFilter = viewModel::setSourceFilter,
             onToggleResults = viewModel::toggleFilterResults,
             onRefresh = viewModel::refresh,
+            onRetrySource = viewModel::retry,
             onClickSource = {
                 navigator.push(BrowseMangaSourceRoute(it.id, state.searchQuery))
             },

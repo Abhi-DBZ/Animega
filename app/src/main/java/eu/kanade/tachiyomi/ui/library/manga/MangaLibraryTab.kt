@@ -374,6 +374,7 @@ fun MangaLibraryTab() {
 
         is MangaLibraryViewModel.Dialog.DeleteManga -> {
             DeleteLibraryEntryDialog(
+                title = dialog.manga.singleOrNull()?.title,
                 containsLocalEntry = dialog.manga.any(Manga::isLocal),
                 onDismissRequest = onDismissRequest,
                 onConfirm = { deleteManga, deleteChapter ->

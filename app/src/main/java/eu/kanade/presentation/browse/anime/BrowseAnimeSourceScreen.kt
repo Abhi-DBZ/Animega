@@ -21,6 +21,7 @@ import androidx.paging.compose.LazyPagingItems
 import eu.kanade.presentation.browse.anime.components.BrowseAnimeSourceComfortableGrid
 import eu.kanade.presentation.browse.anime.components.BrowseAnimeSourceCompactGrid
 import eu.kanade.presentation.browse.anime.components.BrowseAnimeSourceList
+import eu.kanade.presentation.browse.components.SourceSkeleton
 import eu.kanade.presentation.browse.components.rememberCloudflareCheck
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.formattedMessage
@@ -39,7 +40,6 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
-import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.source.local.entries.anime.LocalAnimeSource
 
 @Composable
@@ -124,9 +124,7 @@ fun BrowseAnimeSourceContent(
     }
 
     if (animeList.itemCount == 0 && animeList.loadState.refresh is LoadState.Loading) {
-        LoadingScreen(
-            modifier = Modifier.padding(contentPadding),
-        )
+        SourceSkeleton(displayMode = displayMode, columns = columns, contentPadding = contentPadding)
         return
     }
 

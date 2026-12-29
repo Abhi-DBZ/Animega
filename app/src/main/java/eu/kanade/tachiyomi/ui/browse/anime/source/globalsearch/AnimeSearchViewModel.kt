@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -178,35 +179,50 @@ abstract class AnimeSearchViewModel(
                     if (!refresh && state.value.items[source] !is AnimeSearchItemResult.Loading) {
                         return@async
                     }
-                    try {
-                        val filterList = try {
-                            source.getFilterList()
-                        } catch (_: LinkageError) {
-                            AnimeFilterList()
-                        } catch (_: AbstractMethodError) {
-                            AnimeFilterList()
-                        }
-                        val page = withContext(coroutineDispatcher) {
-                            source.getSearchAnime(1, query, filterList)
-                        }
-
-                        val titles = page.animes.map {
-                            networkToLocalAnime.await(it.toDomainAnime(source.id))
-                        }
-
-                        if (isActive) {
-                            updateItem(source, AnimeSearchItemResult.Success(titles))
-                        }
-                    } catch (e: Throwable) {
-                        if (e is CancellationException) throw e
-                        if (isActive && state.value.items[source] is AnimeSearchItemResult.Loading) {
-                            updateItem(source, AnimeSearchItemResult.Error(e))
-                        }
-                    }
+                    searchSource(source, query)
                 }
             }
                 .awaitAll()
             state.update { it.copy(isSearching = false, isRefreshing = false) }
+        }
+    }
+
+    /** Repeats the last search in [source] only, after it failed there. */
+    fun retry(source: AnimeSource) {
+        val query = lastQuery ?: return
+        if (state.value.items[source] !is AnimeSearchItemResult.Error) return
+        updateItem(source, AnimeSearchItemResult.Loading)
+        viewModelScope.launch { searchSource(source, query) }
+    }
+
+    private suspend fun searchSource(source: AnimeSource, query: String) {
+        // Another search may have started while the source was answering
+        suspend fun isWanted() =
+            currentCoroutineContext().isActive && lastQuery == query && source in state.value.items
+        try {
+            val filterList = try {
+                source.getFilterList()
+            } catch (_: LinkageError) {
+                AnimeFilterList()
+            } catch (_: AbstractMethodError) {
+                AnimeFilterList()
+            }
+            val page = withContext(coroutineDispatcher) {
+                source.getSearchAnime(1, query, filterList)
+            }
+
+            val titles = page.animes.map {
+                networkToLocalAnime.await(it.toDomainAnime(source.id))
+            }
+
+            if (isWanted()) {
+                updateItem(source, AnimeSearchItemResult.Success(titles))
+            }
+        } catch (e: Throwable) {
+            if (e is CancellationException) throw e
+            if (isWanted() && state.value.items[source] is AnimeSearchItemResult.Loading) {
+                updateItem(source, AnimeSearchItemResult.Error(e))
+            }
         }
     }
 

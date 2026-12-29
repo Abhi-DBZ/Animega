@@ -42,6 +42,7 @@ fun MigrateAnimeSearchScreen(animeId: Long) {
         onChangeSearchFilter = viewModel::setSourceFilter,
         onToggleResults = viewModel::toggleFilterResults,
         onRefresh = viewModel::refresh,
+        onRetrySource = viewModel::retry,
         onClickSource = {
             navigator.push(
                 AnimeSourceSearchRoute(dialogState.anime!!.id, it.id, state.searchQuery),

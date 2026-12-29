@@ -386,6 +386,7 @@ fun AnimeLibraryTab() {
 
         is AnimeLibraryViewModel.Dialog.DeleteAnime -> {
             DeleteLibraryEntryDialog(
+                title = dialog.anime.singleOrNull()?.title,
                 containsLocalEntry = dialog.anime.any(Anime::isLocal),
                 onDismissRequest = onDismissRequest,
                 onConfirm = { deleteAnime, deleteEpisode ->

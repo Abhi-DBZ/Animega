@@ -12,12 +12,15 @@ import dev.icerock.moko.resources.StringResource
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
 
+/** @param title the title to remove, or null if there is more than one. */
 @Composable
 fun DeleteLibraryEntryDialog(
+    title: String?,
     containsLocalEntry: Boolean,
     onDismissRequest: () -> Unit,
     onConfirm: (Boolean, Boolean) -> Unit,
@@ -53,11 +56,17 @@ fun DeleteLibraryEntryDialog(
                     )
                 },
             ) {
-                Text(text = stringResource(MR.strings.action_ok))
+                Text(text = stringResource(MR.strings.action_remove))
             }
         },
         title = {
-            Text(text = stringResource(MR.strings.action_remove))
+            Text(
+                text = if (title != null) {
+                    stringResource(TLMR.strings.remove_entry_title, title)
+                } else {
+                    stringResource(MR.strings.action_remove)
+                },
+            )
         },
         text = {
             Column {

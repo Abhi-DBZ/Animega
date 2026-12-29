@@ -9,10 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import eu.kanade.presentation.browse.GlobalSearchErrorResultItem
-import eu.kanade.presentation.browse.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.GlobalSearchResultItem
 import eu.kanade.presentation.browse.anime.components.GlobalAnimeSearchCardRow
 import eu.kanade.presentation.browse.anime.components.GlobalAnimeSearchToolbar
+import eu.kanade.presentation.browse.components.CoverRowSkeleton
 import eu.kanade.presentation.browse.components.GlobalSearchBar
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.ui.browse.anime.source.globalsearch.AnimeSearchItemResult
@@ -34,6 +34,7 @@ fun GlobalAnimeSearchScreen(
     onChangeSearchFilter: (AnimeSourceFilter) -> Unit,
     onToggleResults: () -> Unit,
     onRefresh: () -> Unit,
+    onRetrySource: (AnimeSource) -> Unit,
     getAnime: @Composable (Anime) -> State<Anime>,
     onClickSource: (AnimeSource) -> Unit,
     onClickItem: (Anime) -> Unit,
@@ -71,6 +72,7 @@ fun GlobalAnimeSearchScreen(
             isRefreshing = state.isRefreshing,
             canRefresh = state.total > 0,
             onRefresh = onRefresh,
+            onRetrySource = onRetrySource,
             contentPadding = paddingValues,
             getAnime = getAnime,
             onClickSource = onClickSource,
@@ -86,6 +88,7 @@ internal fun GlobalSearchContent(
     isRefreshing: Boolean,
     canRefresh: Boolean,
     onRefresh: () -> Unit,
+    onRetrySource: (AnimeSource) -> Unit,
     contentPadding: PaddingValues,
     getAnime: @Composable (Anime) -> State<Anime>,
     onClickSource: (AnimeSource) -> Unit,
@@ -116,7 +119,7 @@ internal fun GlobalSearchContent(
                     ) {
                         when (result) {
                             AnimeSearchItemResult.Loading -> {
-                                GlobalSearchLoadingResultItem()
+                                CoverRowSkeleton()
                             }
 
                             is AnimeSearchItemResult.Success -> {
@@ -129,7 +132,10 @@ internal fun GlobalSearchContent(
                             }
 
                             is AnimeSearchItemResult.Error -> {
-                                GlobalSearchErrorResultItem(message = result.throwable.message)
+                                GlobalSearchErrorResultItem(
+                                    message = result.throwable.message,
+                                    onRetry = { onRetrySource(source) },
+                                )
                             }
                         }
                     }

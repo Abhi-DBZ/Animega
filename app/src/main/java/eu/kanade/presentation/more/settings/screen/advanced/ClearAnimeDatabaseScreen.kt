@@ -169,7 +169,7 @@ fun ClearAnimeDatabaseScreen() {
                                             onClick = viewModel::selectAll,
                                         ),
                                         AppBar.Action(
-                                            title = stringResource(MR.strings.action_select_all),
+                                            title = stringResource(MR.strings.action_select_inverse),
                                             icon = Icons.Outlined.FlipToBack,
                                             onClick = viewModel::invertSelection,
                                         ),

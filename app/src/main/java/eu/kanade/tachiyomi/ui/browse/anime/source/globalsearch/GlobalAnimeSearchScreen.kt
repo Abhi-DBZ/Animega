@@ -87,6 +87,7 @@ fun GlobalAnimeSearchScreen(
         onChangeSearchFilter = viewModel::setSourceFilter,
         onToggleResults = viewModel::toggleFilterResults,
         onRefresh = viewModel::refresh,
+        onRetrySource = viewModel::retry,
         onClickSource = { source ->
             navigator.push(
                 BrowseAnimeSourceRoute(

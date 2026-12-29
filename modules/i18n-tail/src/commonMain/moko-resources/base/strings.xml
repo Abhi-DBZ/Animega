@@ -1043,4 +1043,26 @@
     <string name="pref_anime4k_summary">Cleaner lines for anime in 480p and 720p. Needs a strong phone and uses more battery. If the video stutters, choose a lighter one or turn it off.</string>
     <string name="anime4k_light">Light</string>
     <string name="anime4k_strong">Strong</string>
+    <string name="source_no_answer">Didn\'t answer</string>
+    <string name="remove_entry_title">Remove %s?</string>
+    <string name="language_chosen">Chosen</string>
+    <string name="language_all">All languages</string>
+    <string name="language_same_as_phone">Same as the phone</string>
+    <string name="language_partly_english">Partly English</string>
+    <string name="confirm_color">Confirm color</string>
+    <string name="reader_finished">Finished</string>
+    <string name="reader_read_on">Read on</string>
+    <string name="reader_keep_swiping">Or just keep swiping</string>
+    <string name="player_next_episode_in">Next episode in %d s</string>
+    <string name="player_play_now">Play now</string>
+    <string name="stats_episodes_week">Episodes this week</string>
+    <string name="stats_chapters_week">Chapters this week</string>
+    <string name="stats_watched_most">Watched most</string>
+    <string name="stats_read_most">Read most</string>
+    <string name="page_bookmark">Bookmark page</string>
+    <string name="page_bookmark_remove">Remove bookmark</string>
+    <string name="page_bookmarks">Bookmarked pages</string>
+    <string name="page_bookmark_added">Page bookmarked</string>
+    <string name="page_bookmark_removed">Bookmark removed</string>
+    <string name="page_bookmark_position">Page %d</string>
 </resources>
