@@ -82,7 +82,6 @@ fun UpdateGridCard(
     extraCountText: String = "",
     downloadIndicator: (@Composable () -> Unit)? = null,
 ) {
-
     Box(
         modifier = modifier
             .fillMaxWidth()
