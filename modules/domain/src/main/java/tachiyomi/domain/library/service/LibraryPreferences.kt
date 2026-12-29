@@ -51,6 +51,7 @@ class LibraryPreferences(
 
     val randomSortSeed: Preference<Int> = preferenceStore.getInt("library_random_manga_sort_seed", 0)
 
+    /** How many covers are next to each other in the libraries and in Browse, 0 for as many as fit. */
     val portraitColumns: Preference<Int> = preferenceStore.getInt("pref_library_columns_portrait_key", 0)
 
     val landscapeColumns: Preference<Int> = preferenceStore.getInt("pref_library_columns_landscape_key", 0)
@@ -116,7 +117,10 @@ class LibraryPreferences(
     val showContinueReadingButton: Preference<Boolean> =
         preferenceStore.getBoolean("display_continue_reading_button", false)
 
-    /** The size of the titles in the library, in sp. */
+    /** How round the corners of covers in grids are, in dp. */
+    val coverCorner: Preference<Int> = preferenceStore.getInt("cover_corner", DEFAULT_COVER_CORNER)
+
+    /** The size of the titles in the libraries and in Browse, in sp. */
     val titleTextSize: Preference<Int> = preferenceStore.getInt("library_title_text_size", DEFAULT_TITLE_TEXT_SIZE)
 
     // Common Category
@@ -209,12 +213,6 @@ class LibraryPreferences(
     }
 
     // Mixture Columns
-
-    val animePortraitColumns = preferenceStore.getInt("pref_animelib_columns_portrait_key", 0)
-    val mangaPortraitColumns = preferenceStore.getInt("pref_library_columns_portrait_key", 0)
-
-    val animeLandscapeColumns = preferenceStore.getInt("pref_animelib_columns_landscape_key", 0)
-    val mangaLandscapeColumns = preferenceStore.getInt("pref_library_columns_landscape_key", 0)
 
     // Mixture Filter
 
@@ -540,6 +538,7 @@ class LibraryPreferences(
 
     companion object {
         const val DEFAULT_TITLE_TEXT_SIZE = 14
+        const val DEFAULT_COVER_CORNER = 14
 
         const val DEVICE_ONLY_ON_WIFI = "wifi"
         const val DEVICE_NETWORK_NOT_METERED = "network_not_metered"

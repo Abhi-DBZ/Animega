@@ -1,10 +1,8 @@
 package eu.kanade.tachiyomi.ui.reader.loader
 
 import android.content.Context
-import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloadManager
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloadProvider
-import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.MangaSource
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
@@ -34,8 +32,6 @@ class ChapterLoader(
     private val manga: Manga,
     private val source: MangaSource,
     private val readerPreferences: ReaderPreferences,
-    private val sourcePreferences: SourcePreferences,
-    private val networkHelper: NetworkHelper,
     private val canLoadAhead: () -> Boolean = { true },
 ) {
 
@@ -119,8 +115,6 @@ class ChapterLoader(
                 scope,
                 chapterCache,
                 readerPreferences,
-                sourcePreferences,
-                networkHelper,
                 canLoadAhead,
             )
 

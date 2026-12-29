@@ -1,9 +1,6 @@
 package eu.kanade.tachiyomi.data.track
 
 import eu.kanade.tachiyomi.animesource.AnimeSource
-import eu.kanade.tachiyomi.data.track.komga.Komga
-import eu.kanade.tachiyomi.data.track.mangaupdates.MangaUpdates
-import eu.kanade.tachiyomi.data.track.simkl.Simkl
 import eu.kanade.tachiyomi.source.MangaSource
 import io.mockk.every
 import io.mockk.mockk
@@ -18,25 +15,25 @@ class CanTrackTest {
 
     @Test
     fun `an anime service doesn't track manga`() {
-        val simkl = mockk<Simkl>()
+        val tracker = mockk<AnimeTracker>()
 
-        assertTrue(simkl.canTrack(animeSource))
-        assertFalse(simkl.canTrack(mangaSource))
+        assertTrue(tracker.canTrack(animeSource))
+        assertFalse(tracker.canTrack(mangaSource))
     }
 
     @Test
     fun `a manga service doesn't track anime`() {
-        val mangaUpdates = mockk<MangaUpdates>()
+        val tracker = mockk<MangaTracker>()
 
-        assertTrue(mangaUpdates.canTrack(mangaSource))
-        assertFalse(mangaUpdates.canTrack(animeSource))
+        assertTrue(tracker.canTrack(mangaSource))
+        assertFalse(tracker.canTrack(animeSource))
     }
 
     @Test
     fun `a server's own service only tracks what comes from it`() {
-        val komga = mockk<Komga>()
-        every { komga.accept(mangaSource) } returns false
+        val tracker = mockk<MangaTracker>(moreInterfaces = arrayOf(EnhancedMangaTracker::class))
+        every { (tracker as EnhancedMangaTracker).accept(mangaSource) } returns false
 
-        assertFalse(komga.canTrack(mangaSource))
+        assertFalse(tracker.canTrack(mangaSource))
     }
 }

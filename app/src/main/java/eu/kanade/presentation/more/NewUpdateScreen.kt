@@ -159,7 +159,7 @@ private fun UpdateHeader(versionName: String, downloadSize: Long, modifier: Modi
 
 /** The icon of the app in the colors of the theme. */
 @Composable
-private fun ThemedLogo(modifier: Modifier = Modifier) {
+internal fun ThemedLogo(modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Canvas(modifier = modifier) {
         drawCircle(color = colors.primaryContainer)

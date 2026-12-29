@@ -99,7 +99,7 @@ fun AnimeSourceSearchScreen(
         BrowseAnimeSourceContent(
             source = viewModel.source,
             animeList = viewModel.animePagerFlowFlow.collectAsLazyPagingItems(),
-            columns = sourceGridCells(sourceColumns(isAnime = true)),
+            columns = sourceGridCells(sourceColumns()),
             displayMode = viewModel.displayMode,
             snackbarHostState = snackbarHostState,
             contentPadding = paddingValues,

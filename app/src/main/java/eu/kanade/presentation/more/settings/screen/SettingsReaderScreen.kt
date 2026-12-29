@@ -84,11 +84,6 @@ data object SettingsReaderScreen : SearchableSettings {
                 title = stringResource(MR.strings.pref_load_ahead_only_over_wifi),
                 subtitle = stringResource(MR.strings.pref_load_ahead_only_over_wifi_summary),
             ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = readerPref.flashOnPageChange,
-                title = stringResource(MR.strings.pref_flash_page),
-                subtitle = stringResource(MR.strings.pref_flash_page_summ),
-            ),
             getDisplayGroup(readerPreferences = readerPref),
             getEInkGroup(readerPreferences = readerPref),
             getReadingGroup(readerPreferences = readerPref),
@@ -207,10 +202,6 @@ data object SettingsReaderScreen : SearchableSettings {
 
     @Composable
     private fun getReadingGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
-        val preloadSizePref = readerPreferences.preloadSize
-
-        val preloadSize by preloadSizePref.collectAsState()
-
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_reading),
             preferenceItems = listOf(
@@ -234,14 +225,16 @@ data object SettingsReaderScreen : SearchableSettings {
                     preference = readerPreferences.preserveReadingPosition,
                     title = stringResource(AYMR.strings.pref_preserve_reading_position),
                 ),
-                Preference.PreferenceItem.SliderPreference(
-                    value = preloadSize,
-                    title = stringResource(TLMR.strings.pref_page_preload_amount),
-                    valueRange = ReaderPreferences.PRELOAD_SIZE_MIN..ReaderPreferences.PRELOAD_SIZE_MAX,
-                    onValueChanged = {
-                        preloadSizePref.set(it)
-                        true
+                Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.pagesAhead,
+                    entries = ReaderPreferences.PagesAhead.associateWith {
+                        if (it == 0) {
+                            stringResource(TLMR.strings.pages_ahead_whole_chapter)
+                        } else {
+                            stringResource(TLMR.strings.pages_ahead_count, it)
+                        }
                     },
+                    title = stringResource(TLMR.strings.pref_pages_ahead),
                 ),
             ),
         )

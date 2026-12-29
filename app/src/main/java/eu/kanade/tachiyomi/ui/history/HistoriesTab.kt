@@ -25,7 +25,6 @@ import eu.kanade.presentation.history.HistoryTopBarState
 import eu.kanade.presentation.history.LocalHistoryRowSwipe
 import eu.kanade.presentation.history.LocalHistoryTopBar
 import eu.kanade.presentation.history.components.hero.HistoryBackdropLayer
-import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenModel
 import eu.kanade.tachiyomi.ui.history.anime.AnimeHistoryViewModel
 import eu.kanade.tachiyomi.ui.history.anime.animeHistoryTab
 import eu.kanade.tachiyomi.ui.history.manga.MangaHistoryViewModel
@@ -44,7 +43,6 @@ fun HistoriesTab() {
     val mangaHistoryState by mangaHistoryViewModel.state.collectAsStateWithLifecycle()
     val mangaSearchQuery = mangaHistoryState.searchQuery
     // KMK -->
-    val feedScreenModel = metroViewModel<FeedScreenModel>()
     // KMK <--
     val animeHistoryViewModel = metroViewModel<AnimeHistoryViewModel>()
     val animeHistoryState by animeHistoryViewModel.state.collectAsStateWithLifecycle()
@@ -78,7 +76,6 @@ fun HistoriesTab() {
             animeExtensionsTabIndex = TAB_ANIME,
             mangaExtensionsTabIndex = TAB_MANGA,
             // KMK -->
-            feedScreenModel = feedScreenModel,
             // KMK <--
             topBarOpacity = { pagerState.blend { topBar.opacity(TabMedia[it]) } },
             overlayBackground = { HistoryBackdropLayer(topBar, it) },

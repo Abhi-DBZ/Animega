@@ -37,32 +37,19 @@ class AniChartApiTest {
     }
 
     @Test
-    fun `rate limited Simkl calendar keeps the stored airing time`() = runTest {
+    fun `failed MAL to AniList id lookup keeps the stored time and never queries id 0`() = runTest {
         val api = apiAnswering { 429 to "" }
 
-        api.getSimklAiringEpisodeData(5L, stored) shouldBe stored
-    }
-
-    @Test
-    fun `failed MAL to AniList id lookup keeps the stored time and never queries id 0`() = runTest {
-        val calendar = """[{"date":"2099-01-01T00:00:00Z","ids":{"simkl_id":5,"mal":"77"}}]"""
-        val api = apiAnswering { url ->
-            if (url.contains("simkl")) 200 to calendar else 429 to ""
-        }
-
-        api.getSimklAiringEpisodeData(5L, stored) shouldBe stored
+        api.airingFromMal(77L, stored) shouldBe stored
 
         requestedBodies.none { it.contains("Media(id:0") } shouldBe true
     }
 
     @Test
     fun `MAL id without an AniList entry skips the AniList airing query`() = runTest {
-        val calendar = """[{"date":"2099-01-01T00:00:00Z","ids":{"simkl_id":5,"mal":"77"}}]"""
-        val api = apiAnswering { url ->
-            if (url.contains("simkl")) 200 to calendar else 200 to """{"data":{"Media":null}}"""
-        }
+        val api = apiAnswering { 200 to """{"data":{"Media":null}}""" }
 
-        api.getSimklAiringEpisodeData(5L, stored) shouldBe stored
+        api.airingFromMal(77L, stored) shouldBe stored
 
         requestedBodies.count { it.contains("nextAiringEpisode") } shouldBe 0
     }

@@ -1,20 +1,16 @@
 package eu.kanade.tachiyomi.data.download.manga
 
 import android.content.Context
-import aniyomi.util.DataSaver
-import aniyomi.util.DataSaver.Companion.getImage
 import com.hippo.unifile.UniFile
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.entries.manga.model.getComicInfo
 import eu.kanade.domain.items.chapter.model.toSChapter
-import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.data.download.manga.model.MangaDownload
 import eu.kanade.tachiyomi.data.library.manga.MangaLibraryUpdateNotifier
 import eu.kanade.tachiyomi.data.notification.NotificationHandler
 import eu.kanade.tachiyomi.network.HttpException
-import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -103,10 +99,6 @@ class MangaDownloader(
     private val getMangaTracks: GetMangaTracks,
     private val store: MangaDownloadStore,
     private val notifier: MangaDownloadNotifier,
-    // SY -->
-    private val sourcePreferences: SourcePreferences,
-    private val networkHelper: NetworkHelper,
-    // SY <--
 ) {
     /**
      * Queue where active downloads are kept.
@@ -454,12 +446,6 @@ class MangaDownloader(
                 reIndexedPages
             }
 
-            val dataSaver = if (sourcePreferences.dataSaverDownloader.get()) {
-                DataSaver(download.source, sourcePreferences, networkHelper)
-            } else {
-                DataSaver.NoOp
-            }
-
             // Delete all temporary (unfinished) files
             tmpDir.listFiles()
                 ?.filter { it.name?.endsWith(".tmp") == true }
@@ -482,7 +468,7 @@ class MangaDownloader(
                             }
                         }
 
-                        getOrDownloadImage(page, download, tmpDir, dataSaver)
+                        getOrDownloadImage(page, download, tmpDir)
                         notifier.onProgressChange(download)
                     }.invokeOnCompletion { slots.release() }
                 }
@@ -538,7 +524,6 @@ class MangaDownloader(
         page: Page,
         download: MangaDownload,
         tmpDir: UniFile,
-        dataSaver: DataSaver,
     ) {
         // If the image URL is empty, do nothing
         if (page.imageUrl == null) {
@@ -559,7 +544,7 @@ class MangaDownloader(
                 imageFile != null -> imageFile
 
                 else -> copyImageFromCache(page.imageUrl!!, tmpDir, filename)
-                    ?: downloadImage(page, download.source, tmpDir, filename, dataSaver)
+                    ?: downloadImage(page, download.source, tmpDir, filename)
             }
 
             // When the page is ready, set page path, progress (just in case) and status
@@ -588,7 +573,6 @@ class MangaDownloader(
         source: HttpSource,
         tmpDir: UniFile,
         filename: String,
-        dataSaver: DataSaver,
     ): UniFile {
         page.status = Page.State.DOWNLOAD_IMAGE
         page.progress = 0
@@ -597,7 +581,7 @@ class MangaDownloader(
                 ?: tmpDir.createFile("$filename.tmp")!!
 
             val image = try {
-                source.getImage(page, dataSaver, file.length()).use {
+                source.getImage(page, file.length()).use {
                     throttler.apply {
                         bytesPerSecond(downloadPreferences.downloadSpeedLimit.get().toLong() * 1024)
                     }

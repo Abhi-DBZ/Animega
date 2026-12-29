@@ -714,9 +714,6 @@ private fun AnimeScreenSmallImpl(
                             },
                             favorite = state.anime.favorite,
                             trackingCount = state.trackingCount,
-                            // AM -->
-                            isSyncingTrackers = state.isSyncingTrackers,
-                            // <-- AM
                             nextUpdate = nextUpdate,
                             isUserIntervalMode = state.anime.fetchInterval < 0,
                             onAddToLibraryClicked = onAddToLibraryClicked,
@@ -1202,9 +1199,6 @@ fun AnimeScreenLargeImpl(
                                 modern = modern,
                                 favorite = state.anime.favorite,
                                 trackingCount = state.trackingCount,
-                                // AM -->
-                                isSyncingTrackers = state.isSyncingTrackers,
-                                // <-- AM
                                 nextUpdate = nextUpdate,
                                 isUserIntervalMode = state.anime.fetchInterval < 0,
                                 onAddToLibraryClicked = onAddToLibraryClicked,

@@ -122,7 +122,6 @@ fun GestureHandler(
     val scope = rememberCoroutineScope()
     val currentVolume by viewModel.currentVolume.collectAsState()
     val currentMPVVolume by viewModel.currentMPVVolume.collectAsState()
-    val currentBrightness by viewModel.currentBrightness.collectAsState()
     val volumeBoostingCap = audioPreferences.volumeBoostCap().get()
     val haptics = LocalHapticFeedback.current
 
@@ -296,7 +295,7 @@ fun GestureHandler(
                 var mpvVolumeStartingY = 0f
                 var originalVolume = currentVolume
                 var originalMPVVolume = currentMPVVolume
-                var originalBrightness = currentBrightness
+                var originalBrightness = viewModel.currentBrightness.value
                 val brightnessGestureSens = 0.001f
                 val volumeGestureSens = 0.001f * viewModel.maxVolume
                 val mpvVolumeGestureSens = 0.001f * volumeBoostingCap
@@ -319,7 +318,7 @@ fun GestureHandler(
                         mpvVolumeStartingY = 0f
                         originalVolume = currentVolume
                         originalMPVVolume = currentMPVVolume
-                        originalBrightness = currentBrightness
+                        originalBrightness = viewModel.brightnessBeforeSwipe()
                     },
                 ) { change, amount ->
                     val changeVolume: () -> Unit = {

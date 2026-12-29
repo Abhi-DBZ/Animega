@@ -224,7 +224,8 @@ class ReaderPreferences(
     // sy <--
 
     // J2K -->
-    val preloadSize = preferenceStore.getInt("reader_preload_size", PRELOAD_SIZE_MIN)
+    /** How many pages load ahead of the one being read, 0 for the rest of the chapter. */
+    val pagesAhead: Preference<Int> = preferenceStore.getInt("reader_pages_ahead", 0)
     // J2K <--
 
     // SY -->
@@ -341,9 +342,9 @@ class ReaderPreferences(
         const val WEBTOON_PADDING_MIN = 0
         const val WEBTOON_PADDING_MAX = 25
 
-        const val PRELOAD_SIZE_MIN = 4
-        const val PRELOAD_SIZE_MAX = 20
         const val MILLI_CONVERSION = 100
+
+        val PagesAhead = listOf(0, 4, 8, 12, 20)
 
         val TapZones = listOf(
             MR.strings.label_default,

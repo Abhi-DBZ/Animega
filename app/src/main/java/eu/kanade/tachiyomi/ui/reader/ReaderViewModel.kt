@@ -26,7 +26,6 @@ import eu.kanade.domain.entries.manga.model.webtoonVerdict
 import eu.kanade.domain.history.ChapterPageCounts
 import eu.kanade.domain.items.chapter.model.toDbChapter
 import eu.kanade.domain.source.manga.interactor.GetMangaIncognitoState
-import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.manga.interactor.TrackChapter
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.cache.MangaCoverCache
@@ -38,7 +37,6 @@ import eu.kanade.tachiyomi.data.download.manga.model.MangaDownload
 import eu.kanade.tachiyomi.data.saver.Image
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.saver.Location
-import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.MangaSource
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -122,7 +120,6 @@ class ReaderViewModel(
     private val downloadProvider: MangaDownloadProvider,
     private val imageSaver: ImageSaver,
     val readerPreferences: ReaderPreferences,
-    private val sourcePreferences: SourcePreferences,
     private val basePreferences: BasePreferences,
     private val downloadPreferences: DownloadPreferences,
     private val trackPreferences: TrackPreferences,
@@ -140,7 +137,6 @@ class ReaderViewModel(
     private val coverCache: MangaCoverCache,
     private val chapterCache: ChapterCache,
     private val downloadCache: MangaDownloadCache,
-    private val networkHelper: NetworkHelper,
     private val chapterPageCounts: ChapterPageCounts,
 ) : ViewModel() {
 
@@ -391,9 +387,7 @@ class ReaderViewModel(
                     manga = manga,
                     source = source,
                     readerPreferences = readerPreferences,
-                    sourcePreferences = sourcePreferences,
-                    networkHelper = networkHelper,
-                    canLoadAhead = ::canLoadAhead,
+                                    canLoadAhead = ::canLoadAhead,
                 )
 
                 loadChapter(loader!!, chapterList.first { chapterId == it.chapter.id }, initialPage)

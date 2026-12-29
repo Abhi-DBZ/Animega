@@ -218,9 +218,9 @@ fun RelatedMangasContent(
 private fun getColumnsPreference(orientation: Int, libraryPreferences: LibraryPreferences): GridCells {
     val isLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE
     val columns = if (isLandscape) {
-        libraryPreferences.mangaLandscapeColumns
+        libraryPreferences.landscapeColumns
     } else {
-        libraryPreferences.mangaPortraitColumns
+        libraryPreferences.portraitColumns
     }.get()
     return if (columns == 0) GridCells.Adaptive(128.dp) else GridCells.Fixed(columns)
 }

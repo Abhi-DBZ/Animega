@@ -62,7 +62,6 @@ import eu.kanade.domain.source.manga.interactor.GetEnabledMangaSources
 import eu.kanade.domain.source.manga.interactor.GetLanguagesWithMangaSources
 import eu.kanade.domain.source.manga.interactor.GetMangaIncognitoState
 import eu.kanade.domain.source.manga.interactor.GetMangaSourcesWithFavoriteCount
-import eu.kanade.domain.source.manga.interactor.ToggleExcludeFromMangaDataSaver
 import eu.kanade.domain.source.manga.interactor.ToggleMangaIncognito
 import eu.kanade.domain.source.manga.interactor.ToggleMangaSource
 import eu.kanade.domain.source.manga.interactor.ToggleMangaSourcePin
@@ -239,16 +238,7 @@ import tachiyomi.domain.items.season.interactor.GetAnimeSeasonsByParentId
 import tachiyomi.domain.items.season.interactor.SetAnimeDefaultSeasonFlags
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.release.interactor.GetApplicationRelease
-import tachiyomi.domain.source.anime.interactor.CountFeedSavedSearchBySourceId
-import tachiyomi.domain.source.anime.interactor.CountFeedSavedSearchGlobal
-import tachiyomi.domain.source.anime.interactor.DeleteFeedSavedSearchById
-import tachiyomi.domain.source.anime.interactor.GetFeedSavedSearchBySourceId
-import tachiyomi.domain.source.anime.interactor.GetFeedSavedSearchGlobal
 import tachiyomi.domain.source.anime.interactor.GetSavedSearchBySourceId
-import tachiyomi.domain.source.anime.interactor.GetSavedSearchBySourceIdFeed
-import tachiyomi.domain.source.anime.interactor.GetSavedSearchGlobalFeed
-import tachiyomi.domain.source.anime.interactor.InsertFeedSavedSearch
-import tachiyomi.domain.source.anime.interactor.ReorderFeed
 import tachiyomi.domain.source.anime.service.AnimeSourceManager
 import tachiyomi.domain.source.manga.service.MangaSourceManager
 import tachiyomi.domain.storage.service.StorageManager

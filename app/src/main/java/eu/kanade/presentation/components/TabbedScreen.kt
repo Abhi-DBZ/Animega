@@ -17,7 +17,6 @@ import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +37,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenModel
 import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.TabText
@@ -70,9 +68,6 @@ fun TabbedScreen(
     animeExtensionsTabIndex: Int = -1,
     mangaExtensionsTabIndex: Int = -1,
     segmentedTabs: Boolean = false,
-    // KMK -->
-    feedScreenModel: FeedScreenModel,
-    // KMK <--
     userScrollEnabled: Boolean = true,
     topBarOpacity: (() -> Float)? = null,
     overlayBackground: @Composable (chromeHeight: Dp) -> Unit = {},
@@ -83,9 +78,6 @@ fun TabbedScreen(
 ) {
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    // KMK -->
-    val feedState by feedScreenModel.state.collectAsState()
-    // KMK <--
 
     val currentPage = state.currentPage.coerceIn(0, tabs.lastIndex)
     val currentTab = tabs[currentPage]

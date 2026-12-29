@@ -45,8 +45,6 @@ import eu.kanade.domain.items.episode.interactor.SetSeenStatus
 import eu.kanade.domain.items.episode.interactor.SyncEpisodesWithSource
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.anime.interactor.AddAnimeTracks
-import eu.kanade.domain.track.anime.interactor.RefreshAnimeTracks
-import eu.kanade.domain.track.anime.interactor.RefreshResult
 import eu.kanade.domain.track.anime.interactor.TrackEpisode
 import eu.kanade.domain.track.model.AutoTrackState
 import eu.kanade.domain.track.service.TrackPreferences
@@ -103,7 +101,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.supervisorScope
 import logcat.LogPriority
 import mihon.domain.items.episode.interactor.FilterEpisodesForDownload
 import mihon.domain.source.interactor.UpdateAnimeFromRemote
@@ -184,7 +181,6 @@ class AnimeViewModel(
     // KMK -->
     private val sourcePreferences: SourcePreferences,
     private val uiPreferences: UiPreferences,
-    private val refreshTracks: RefreshAnimeTracks,
     private val coverCache: AnimeCoverCache,
     private val backgroundCache: AnimeBackgroundCache,
     // KMK <--
@@ -370,20 +366,12 @@ class AnimeViewModel(
 
             // Fetch info-episodes when needed
             if (viewModelScope.isActive) {
-                val fetchFromSourceTasks = listOf(
-                    // AM -->
-                    async { syncTrackers() },
-                    // <-- AM
-                    async {
-                        fetchAllFromSource(
-                            manualFetch = false,
-                            fetchDetails = needRefreshInfo,
-                            fetchEpisodes = needRefreshEpisode,
-                            fetchSeasons = needRefreshSeason,
-                        )
-                    },
+                fetchAllFromSource(
+                    manualFetch = false,
+                    fetchDetails = needRefreshInfo,
+                    fetchEpisodes = needRefreshEpisode,
+                    fetchSeasons = needRefreshSeason,
                 )
-                fetchFromSourceTasks.awaitAll()
                 // KMK -->
                 launch { fetchRelatedMangasFromSource() }
                 // KMK <--
@@ -397,20 +385,12 @@ class AnimeViewModel(
     fun fetchAllFromSource(manualFetch: Boolean = true) {
         viewModelScope.launch {
             updateSuccessState { it.copy(isRefreshingData = true) }
-            val fetchFromSourceTasks = listOf(
-                // AM -->
-                async { syncTrackers() },
-                // <-- AM
-                async {
-                    fetchAllFromSource(
-                        manualFetch = manualFetch,
-                        fetchDetails = true,
-                        fetchEpisodes = true,
-                        fetchSeasons = true,
-                    )
-                },
+            fetchAllFromSource(
+                manualFetch = manualFetch,
+                fetchDetails = true,
+                fetchEpisodes = true,
+                fetchSeasons = true,
             )
-            fetchFromSourceTasks.awaitAll()
             updateSuccessState { it.copy(isRefreshingData = false) }
             successState?.let { updateAiringTime(it.anime, it.trackItems, manualFetch) }
         }
@@ -1189,82 +1169,6 @@ class AnimeViewModel(
         }
     }
 
-    // AM -->
-    private suspend fun syncTrackers() {
-        if (!trackPreferences.syncEnhancedTrackers().get()) return
-        val state = successState ?: return
-        updateSuccessState { it.copy(isSyncingTrackers = true) }
-
-        when (state.anime.fetchType) {
-            FetchType.Seasons -> {
-                if (trackPreferences.smartTrackerSync().get()) {
-                    seasons@ for (s in state.seasons) {
-                        refreshTrackers(animeId = s.seasonAnime.id, enhancedOnly = true, skipCompleted = true)
-                            .filterIsInstance<RefreshResult.Success>()
-                            .onEach {
-                                if (it.track.lastEpisodeSeen.toLong() != it.track.totalEpisodes) {
-                                    break@seasons
-                                }
-                            }
-                    }
-                } else {
-                    state.seasons.chunked(5).forEach { s ->
-                        supervisorScope {
-                            s.map { season ->
-                                async { refreshTrackers(animeId = season.seasonAnime.id, enhancedOnly = true) }
-                            }.awaitAll()
-                        }
-                    }
-                }
-            }
-
-            FetchType.Episodes -> {
-                refreshTrackers(enhancedOnly = true)
-            }
-        }
-
-        updateSuccessState { it.copy(isSyncingTrackers = false) }
-    }
-    // <-- AM
-
-    private suspend fun refreshTrackers(
-        // AM -->
-        enhancedOnly: Boolean = false,
-        skipCompleted: Boolean = false,
-        // <-- AM
-    ): List<RefreshResult> {
-        return refreshTrackers(
-            animeId = animeId,
-            enhancedOnly = enhancedOnly,
-            skipCompleted = skipCompleted,
-        )
-    }
-
-    // AM -->
-    private suspend fun refreshTrackers(
-        animeId: Long,
-        enhancedOnly: Boolean = false,
-        skipCompleted: Boolean = false,
-    ): List<RefreshResult> {
-        return refreshTracks.await(animeId, enhancedOnly, skipCompleted)
-            .onEach {
-                val (track, e) = it as? RefreshResult.Failure ?: return@onEach
-                logcat(LogPriority.ERROR, e) {
-                    "Failed to refresh track data animeId=$animeId for service ${track.id}"
-                }
-                withUIContext {
-                    context.toast(
-                        context.stringResource(
-                            MR.strings.track_error,
-                            track.name,
-                            e.message ?: "",
-                        ),
-                    )
-                }
-            }
-    }
-    // <-- AM
-
     /**
      * Downloads the given list of episodes with the manager.
      * @param episodes the list of episodes to download.
@@ -2037,9 +1941,6 @@ class AnimeViewModel(
             val seasons: List<AnimeSeasonItem>,
             val trackingCount: Int = 0,
             val hasLoggedInTrackers: Boolean = false,
-            // AM -->
-            val isSyncingTrackers: Boolean = false,
-            // <-- AM
             val relatedAnime: List<AnimeRelationGroup> = emptyList(),
             val isLoadingRelatedAnime: Boolean = false,
             val isRefreshingData: Boolean = false,

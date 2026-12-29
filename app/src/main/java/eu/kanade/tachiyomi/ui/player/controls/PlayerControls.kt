@@ -268,6 +268,7 @@ fun PlayerControls(
                 val isSpeedSliderShown by viewModel.isSpeedSliderShown.collectAsState()
                 val swipeSpeed by viewModel.playbackSpeed.collectAsState()
                 val brightness by viewModel.currentBrightness.collectAsState()
+                val isAutoBrightness by viewModel.isAutoBrightness.collectAsState()
                 val volume by viewModel.currentVolume.collectAsState()
                 val mpvVolume by viewModel.currentMPVVolume.collectAsState()
                 val swapVolumeAndBrightness by gesturePreferences.swapVolumeBrightness().collectAsState()
@@ -305,8 +306,9 @@ fun PlayerControls(
                     delay(2000)
                     if (isVolumeSliderShown) viewModel.isVolumeSliderShown.update { false }
                 }
-                LaunchedEffect(brightness, isBrightnessSliderShown) {
-                    delay(2000)
+                LaunchedEffect(brightness, isAutoBrightness, isBrightnessSliderShown) {
+                    // Longer than the others, as it has a button
+                    delay(3000)
                     if (isBrightnessSliderShown) viewModel.isBrightnessSliderShown.update { false }
                 }
                 LaunchedEffect(swipeSpeed, isSpeedSliderShown) {
@@ -351,6 +353,8 @@ fun PlayerControls(
                         brightness = brightness,
                         positiveRange = 0f..1f,
                         negativeRange = 0f..0.75f,
+                        isAuto = isAutoBrightness,
+                        onToggleAuto = viewModel::toggleAutoBrightness,
                     )
                 }
 

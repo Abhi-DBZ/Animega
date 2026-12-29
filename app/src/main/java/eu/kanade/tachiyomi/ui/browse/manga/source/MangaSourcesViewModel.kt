@@ -10,11 +10,9 @@ import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.source.manga.interactor.GetEnabledMangaSources
-import eu.kanade.domain.source.manga.interactor.ToggleExcludeFromMangaDataSaver
 import eu.kanade.domain.source.manga.interactor.ToggleMangaSource
 import eu.kanade.domain.source.manga.interactor.ToggleMangaSourcePin
 import eu.kanade.domain.source.service.SourcePreferences
-import eu.kanade.domain.source.service.SourcePreferences.DataSaver
 import eu.kanade.presentation.browse.manga.MangaSourceUiModel
 import eu.kanade.tachiyomi.util.system.LAST_USED_KEY
 import eu.kanade.tachiyomi.util.system.PINNED_KEY
@@ -47,9 +45,6 @@ class MangaSourcesViewModel(
     private val getEnabledSources: GetEnabledMangaSources,
     private val toggleSource: ToggleMangaSource,
     private val toggleSourcePin: ToggleMangaSourcePin,
-    // SY -->
-    private val toggleExcludeFromMangaDataSaver: ToggleExcludeFromMangaDataSaver,
-    // SY <--
 ) : ViewModel() {
 
     private val _events = Channel<Event>(Int.MAX_VALUE)
@@ -68,13 +63,11 @@ class MangaSourcesViewModel(
     val state: StateFlow<State> = combine(
         enabledSources,
         dialog,
-        sourcePreferences.dataSaver.changes(),
-    ) { items, dialog, dataSaver ->
+    ) { items, dialog ->
         State(
             dialog = dialog,
             isLoading = false,
             items = items,
-            dataSaverEnabled = dataSaver != DataSaver.NONE,
         )
     }
         .flowOn(Dispatchers.IO)
@@ -126,12 +119,6 @@ class MangaSourcesViewModel(
         toggleSourcePin.await(source)
     }
 
-    // SY -->
-    fun toggleExcludeFromMangaDataSaver(source: Source) {
-        toggleExcludeFromMangaDataSaver.await(source)
-    }
-    // SY <--
-
     fun showSourceDialog(source: Source) {
         dialog.update { Dialog(source) }
     }
@@ -151,9 +138,6 @@ class MangaSourcesViewModel(
         val dialog: Dialog? = null,
         val isLoading: Boolean = true,
         val items: List<MangaSourceUiModel> = listOf(),
-        // SY -->
-        val dataSaverEnabled: Boolean = false,
-        // SY <--
     ) {
         val isEmpty = items.none { it is MangaSourceUiModel.Item }
     }

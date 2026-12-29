@@ -4,10 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.result.ResultEffect
-import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.ui.model.currentNavigationStyle
 import eu.kanade.presentation.components.TabbedScreen
-import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenModel
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.updates.anime.animeUpdatesTab
@@ -23,7 +21,6 @@ fun UpdatesTab() {
     val navigator = LocalNavigator.current
     val fromMore = TopLevelRoute.Updates in currentNavigationStyle().moreTabs
     // KMK -->
-    val feedScreenModel = metroViewModel<FeedScreenModel>()
     // KMK <--
 
     TabbedScreen(
@@ -33,7 +30,6 @@ fun UpdatesTab() {
             mangaUpdatesTab(context, fromMore),
         ),
         segmentedTabs = true,
-        feedScreenModel = feedScreenModel,
     )
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.Updates.reselectEventKey) {

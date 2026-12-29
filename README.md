@@ -57,7 +57,7 @@ The app comes without any content or extensions; you choose what to add.
 | **Manga reader** | Paged and long-strip (webtoon) reading in either direction |
 | **Library** | Categories, filters, statistics, and separate tabs for anime and manga |
 | **Offline** | Download episodes and chapters, or open files already on your device |
-| **Tracking** | AniList, MyAnimeList, Kitsu, Shikimori, Simkl, MangaUpdates, Trakt and more |
+| **Tracking** | AniList and MyAnimeList |
 | **Look** | Material design, black theme, colours taken from the cover, New or Classic page layout |
 | **Private** | Incognito mode and app lock |
 | **Backup** | Back up your whole library and restore it on another phone |

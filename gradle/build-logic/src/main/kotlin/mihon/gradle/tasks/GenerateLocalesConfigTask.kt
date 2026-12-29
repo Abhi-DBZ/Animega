@@ -48,7 +48,10 @@ abstract class GenerateLocalesConfigTask : DefaultTask() {
 
     companion object {
         // Keep in sync with localeFilters of the app module
-        private val includedLocales = setOf("en", "de", "es", "fr", "hi", "in", "pt-BR")
+        private val includedLocales = setOf(
+            "en", "ar", "de", "es", "fr", "hi", "in", "it", "ja", "ko",
+            "pt", "pt-BR", "ru", "tr", "vi", "zh-CN", "zh-TW",
+        )
         private val emptyResourcesElement = "<resources>\\s*</resources>|<resources\\s*/>".toRegex()
     }
 }

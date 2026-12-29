@@ -56,7 +56,6 @@ private val PLAYER_TAGS = setOf(
 
 // Network failures logged by any caller (HttpException is the app's own).
 private val NETWORK_ERRORS = listOf(
-    "[FlareSolverr]",
     "java.net.",
     "javax.net.ssl.",
     "okhttp3.",

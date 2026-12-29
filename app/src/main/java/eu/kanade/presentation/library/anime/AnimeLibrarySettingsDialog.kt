@@ -305,9 +305,9 @@ private fun DisplayPage(
     val configuration = LocalConfiguration.current
     val columnPreference = remember {
         if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            screenModel.libraryPreferences.animeLandscapeColumns
+            screenModel.libraryPreferences.landscapeColumns
         } else {
-            screenModel.libraryPreferences.animePortraitColumns
+            screenModel.libraryPreferences.portraitColumns
         }
     }
 

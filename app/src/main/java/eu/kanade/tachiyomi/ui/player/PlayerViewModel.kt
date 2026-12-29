@@ -429,12 +429,10 @@ class PlayerViewModel(
     val isBrightnessSliderShown = MutableStateFlow(false)
     val isVolumeSliderShown = MutableStateFlow(false)
     val isSpeedSliderShown = MutableStateFlow(false)
-    val currentBrightness = MutableStateFlow(
-        runCatching {
-            Settings.System.getFloat(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS)
-                .normalize(0f, 255f, 0f, 1f)
-        }.getOrElse { 0f },
-    )
+    val currentBrightness = MutableStateFlow(phoneBrightness())
+
+    /** The phone sets the brightness, by its own level or its light sensor, until the user swipes. */
+    val isAutoBrightness = MutableStateFlow(true)
     val currentVolume = MutableStateFlow(
         (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).getStreamVolume(AudioManager.STREAM_MUSIC),
     )
@@ -1003,7 +1001,25 @@ class PlayerViewModel(
         brightness: Float,
     ) {
         currentBrightness.update { _ -> brightness.coerceIn(-0.75f, 1f) }
+        isAutoBrightness.update { false }
     }
+
+    fun toggleAutoBrightness() {
+        currentBrightness.update { phoneBrightness() }
+        isAutoBrightness.update { !it }
+    }
+
+    /** Where a swipe starts from: the level the phone has right now, unless one was chosen in the player. */
+    fun brightnessBeforeSwipe(): Float {
+        if (isAutoBrightness.value) currentBrightness.update { phoneBrightness() }
+        return currentBrightness.value
+    }
+
+    private fun phoneBrightness(): Float = runCatching {
+        Settings.System.getFloat(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS)
+            .normalize(0f, 255f, 0f, 1f)
+            .coerceIn(0f, 1f)
+    }.getOrElse { 0f }
 
     fun displayBrightnessSlider() {
         isBrightnessSliderShown.update { true }
@@ -3220,26 +3236,22 @@ class PlayerViewModel(
      */
     suspend fun aniSkipResponse(playerDuration: Int?): List<TimeStamp>? {
         val animeId = currentAnime.value?.id ?: return null
-        var malId: Long?
         val episodeNumber = currentEpisode.value?.episode_number?.toInt() ?: return null
-        if (getTracks.await(animeId).isEmpty()) {
+        val tracks = getTracks.await(animeId)
+        if (tracks.isEmpty()) {
             logcat { "AniSkip: No tracks found for anime $animeId" }
             return null
         }
 
-        getTracks.await(animeId).map { track ->
-            val tracker = trackerManager.get(track.trackerId)
-            malId = when (tracker) {
+        val duration = playerDuration ?: return null
+        val malId = tracks.firstNotNullOfOrNull { track ->
+            when (trackerManager.get(track.trackerId)) {
                 is MyAnimeList -> track.remoteId
                 is Anilist -> AniSkipApi(json).getMalIdFromAL(track.remoteId)
                 else -> null
             }
-            val duration = playerDuration ?: return null
-            return malId?.let {
-                AniSkipApi(json).getResult(it.toInt(), episodeNumber, duration.toLong())
-            }
-        }
-        return null
+        } ?: return null
+        return AniSkipApi(json).getResult(malId.toInt(), episodeNumber, duration.toLong())
     }
 
     /** Whether openings or endings are handled at all; AniSkip is only queried when they are. */

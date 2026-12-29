@@ -105,10 +105,6 @@ fun mangaSourcesTab(): TabContent {
                         viewModel.toggleSource(source)
                         viewModel.closeDialog()
                     },
-                    onClickToggleDataSaver = {
-                        viewModel.toggleExcludeFromMangaDataSaver(source)
-                        viewModel.closeDialog()
-                    }.takeIf { state.dataSaverEnabled },
                     onDismiss = viewModel::closeDialog,
                 )
             }

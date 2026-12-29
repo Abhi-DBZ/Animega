@@ -66,9 +66,6 @@ private val ContinueWatchingButtonListSpacing = 8.dp
 
 private const val GRID_SELECTED_COVER_ALPHA = 0.76f
 
-private val GridCoverShape = RoundedCornerShape(GridCoverCorner)
-private val GridItemShape = RoundedCornerShape(GridCoverCorner + GridItemPadding)
-
 /**
  * Layout of grid list item with title overlaying the cover.
  * Accepts null [title] for a cover-only view.
@@ -97,7 +94,7 @@ fun AnimeCompactGridItem(
                         .fillMaxWidth()
                         .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
                     data = coverData,
-                    shape = GridCoverShape,
+                    shape = RoundedCornerShape(LocalCoverCorner.current),
                 )
             },
             badgesStart = coverBadgeStart,
@@ -131,9 +128,10 @@ private fun BoxScope.CoverTextOverlay(
     title: String,
     onClickContinueWatching: (() -> Unit)? = null,
 ) {
+    val corner = LocalCoverCorner.current
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(bottomStart = GridCoverCorner, bottomEnd = GridCoverCorner))
+            .clip(RoundedCornerShape(bottomStart = corner, bottomEnd = corner))
             .background(
                 Brush.verticalGradient(
                     0f to Color.Transparent,
@@ -206,7 +204,7 @@ fun AnimeComfortableGridItem(
                             .fillMaxWidth()
                             .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
                         data = coverData,
-                        shape = GridCoverShape,
+                        shape = RoundedCornerShape(LocalCoverCorner.current),
                     )
                 },
                 badgesStart = coverBadgeStart,
@@ -309,7 +307,7 @@ private fun GridItemSelectable(
 ) {
     Box(
         modifier = modifier
-            .clip(GridItemShape)
+            .clip(RoundedCornerShape(LocalCoverCorner.current + GridItemPadding))
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,

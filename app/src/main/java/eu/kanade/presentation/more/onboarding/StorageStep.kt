@@ -1,9 +1,6 @@
 package eu.kanade.presentation.more.onboarding
 
 import android.content.ActivityNotFoundException
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,18 +14,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
+import eu.kanade.presentation.more.settings.widget.PreferenceCard
+import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import eu.kanade.tachiyomi.util.system.isTvBox
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.flow.collectLatest
 import mihon.app.di.appGraph
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Folder
 import tachiyomi.core.common.storage.AndroidStorageFolderProvider
 import tachiyomi.i18n.MR
-import tachiyomi.i18n.aniyomi.AYMR
-import tachiyomi.presentation.core.components.material.Button
-import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 internal class StorageStep : OnboardingStep {
+
+    override val titleRes = TLMR.strings.onboarding_storage_title
+    override val subtitleRes = TLMR.strings.onboarding_storage_summary
+    override val icon = MaterialSymbols.Rounded.Folder
 
     private var _isComplete by mutableStateOf(false)
 
@@ -50,48 +54,31 @@ internal class StorageStep : OnboardingStep {
             storagePref.changes()
         }
 
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-        ) {
-            Text(
-                stringResource(
-                    MR.strings.onboarding_storage_info,
-                    stringResource(MR.strings.app_name),
-                    SettingsDataScreen.storageLocationText(storagePref),
-                ),
-            )
-
-            if (isTvBox) {
-                if (!storagePref.isSet()) {
-                    Button(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = {
-                            val storage = folderProvider.directory()
-                            if (!storage.exists()) {
-                                storage.mkdirs()
-                            }
-                            storagePref.set(folderProvider.path())
-                        },
-                    ) {
-                        Text(stringResource(AYMR.strings.onboarding_storage_action_create_folder))
-                    }
-                }
-            } else {
-                Button(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = {
+        PreferenceCard(shape = groupedRowShape(isFirst = true, isLast = true)) {
+            TextPreferenceWidget(
+                title = stringResource(TLMR.strings.onboarding_storage_folder),
+                subtitle = SettingsDataScreen.storageLocationText(storagePref),
+                icon = MaterialSymbols.Rounded.Folder,
+                onPreferenceClick = {
+                    if (isTvBox) {
+                        folderProvider.directory().mkdirs()
+                        storagePref.set(folderProvider.path())
+                    } else {
                         try {
                             pickStorageLocation.launch(null)
                         } catch (e: ActivityNotFoundException) {
                             context.toast(MR.strings.file_picker_error)
                         }
-                    },
-                ) {
-                    Text(stringResource(MR.strings.onboarding_storage_action_select))
-                }
-            }
+                    }
+                },
+            )
         }
+        Text(
+            text = stringResource(TLMR.strings.onboarding_storage_hint),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         LaunchedEffect(Unit) {
             storagePref.changes()

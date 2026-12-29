@@ -27,6 +27,7 @@ import eu.kanade.presentation.more.settings.screen.advanced.ClearAnimeDatabaseSc
 import eu.kanade.presentation.more.settings.screen.advanced.ClearDatabaseScreen
 import eu.kanade.presentation.more.settings.screen.appearance.AppCustomThemeColorPickerScreen
 import eu.kanade.presentation.more.settings.screen.appearance.AppLanguageScreen
+import eu.kanade.presentation.more.settings.screen.appearance.SettingsCoversScreen
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
@@ -38,10 +39,13 @@ import eu.kanade.presentation.more.settings.screen.debug.LogViewerScreen
 import eu.kanade.presentation.more.settings.screen.debug.WorkerInfoScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAudioScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsCastScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsDecoderScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsGesturesScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsMainScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsMoreScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsPlayerScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsServersScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsSubtitleScreen
 import eu.kanade.presentation.more.settings.screen.player.custombutton.PlayerSettingsCustomButtonScreen
 import eu.kanade.presentation.more.settings.screen.player.editor.PlayerSettingsEditorScreen
@@ -407,6 +411,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<SettingsAppearanceScreen> {
         SettingsAppearanceScreen.Content()
     }
+    entry<SettingsCoversScreen> {
+        SettingsCoversScreen.Content()
+    }
     entry<SettingsBrowseScreen> {
         SettingsBrowseScreen.Content()
     }
@@ -430,6 +437,15 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<PlayerSettingsPlayerScreen> {
         PlayerSettingsPlayerScreen.Content()
+    }
+    entry<PlayerSettingsCastScreen> {
+        PlayerSettingsCastScreen.Content()
+    }
+    entry<PlayerSettingsServersScreen> {
+        PlayerSettingsServersScreen.Content()
+    }
+    entry<PlayerSettingsMoreScreen> {
+        PlayerSettingsMoreScreen.Content()
     }
     entry<PlayerSettingsGesturesScreen> {
         PlayerSettingsGesturesScreen.Content()

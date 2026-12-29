@@ -1,10 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.loader
 
-import aniyomi.util.DataSaver
-import aniyomi.util.DataSaver.Companion.getImage
-import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.data.database.models.manga.toDomainChapter
-import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
@@ -33,8 +29,6 @@ internal class HttpPageLoader(
     private val appScope: CoroutineScope,
     private val chapterCache: ChapterCache,
     private val readerPreferences: ReaderPreferences,
-    private val sourcePreferences: SourcePreferences,
-    private val networkHelper: NetworkHelper,
     private val canLoadAhead: () -> Boolean,
 ) : PageLoader() {
 
@@ -42,10 +36,6 @@ internal class HttpPageLoader(
     private val chunkProcessLock = Any()
     private var chunkProcessJob: Job? = null
     private val downloadJobs = ConcurrentHashMap<Int, Job>()
-
-    // SY -->
-    private val dataSaver = DataSaver(source, sourcePreferences, networkHelper)
-    // SY <--
 
     override var isLocal: Boolean = false
 
@@ -172,8 +162,13 @@ internal class HttpPageLoader(
         onNewChunks: (List<List<ReaderPage>>) -> Unit = {},
     ) {
         val items = this
-        // When loading ahead isn't allowed, only the pages around the one being read load
-        val window = if (canLoadAhead()) items.indices else (index - 1)..(index + LIMITED_PAGES_AHEAD)
+        // When loading ahead isn't allowed or is limited, only the pages around the one being read load
+        val pagesAhead = readerPreferences.pagesAhead.get()
+        val window = when {
+            !canLoadAhead() -> (index - 1)..(index + LIMITED_PAGES_AHEAD)
+            pagesAhead > 0 -> (index - 1)..(index + pagesAhead)
+            else -> items.indices
+        }
         val chunks = buildList {
             items.getOrNull(index)?.let(::add)
             items.getOrNull(index - 1)?.let(::add)
@@ -242,7 +237,7 @@ internal class HttpPageLoader(
                 val live = page.downloadStream
                 page.status = Page.State.DOWNLOAD_IMAGE
                 try {
-                    val imageResponse = source.getImage(page, dataSaver)
+                    val imageResponse = source.getImage(page)
                     chapterCache.putImage(imageUrl, imageResponse, live)
                         .also { live?.finish() }
                 } catch (e: Throwable) {

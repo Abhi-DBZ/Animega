@@ -1,50 +1,70 @@
 package eu.kanade.presentation.more.onboarding
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import androidx.compose.ui.graphics.vector.ImageVector
+import dev.icerock.moko.resources.StringResource
+import eu.kanade.presentation.more.settings.widget.PreferenceCard
+import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Explore
+import mihon.icons.materialsymbols.rounded.Person
+import mihon.icons.materialsymbols.rounded.RocketLaunch
+import mihon.icons.materialsymbols.rounded.Storage
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 
+/** Where to go from here. All of it can wait. */
 internal class GuidesStep(
     private val onRestoreBackup: () -> Unit,
+    private val onOpenAccounts: () -> Unit,
+    private val onOpenSources: () -> Unit,
 ) : OnboardingStep {
 
-    override val isComplete: Boolean = true
+    override val titleRes = TLMR.strings.onboarding_ready_title
+    override val subtitleRes = TLMR.strings.onboarding_ready_summary
+    override val icon = MaterialSymbols.Rounded.RocketLaunch
+    override val isComplete = true
 
     @Composable
     override fun Content() {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-        ) {
-            Text(stringResource(MR.strings.onboarding_guides_returning_user, stringResource(MR.strings.app_name)))
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onRestoreBackup,
-            ) {
-                Text(stringResource(MR.strings.pref_restore_backup))
+        val rows = listOf(
+            Row(
+                TLMR.strings.onboarding_add_sources,
+                TLMR.strings.onboarding_add_sources_summary,
+                MaterialSymbols.Rounded.Explore,
+                onOpenSources,
+            ),
+            Row(
+                TLMR.strings.onboarding_connect_account,
+                TLMR.strings.onboarding_connect_account_summary,
+                MaterialSymbols.Rounded.Person,
+                onOpenAccounts,
+            ),
+            Row(
+                MR.strings.pref_restore_backup,
+                TLMR.strings.onboarding_restore_summary,
+                MaterialSymbols.Rounded.Storage,
+                onRestoreBackup,
+            ),
+        )
+        rows.forEachIndexed { index, row ->
+            PreferenceCard(shape = groupedRowShape(isFirst = index == 0, isLast = index == rows.lastIndex)) {
+                TextPreferenceWidget(
+                    title = stringResource(row.titleRes),
+                    subtitle = stringResource(row.subtitleRes),
+                    icon = row.icon,
+                    onPreferenceClick = row.onClick,
+                )
             }
         }
     }
-}
 
-@PreviewLightDark
-@Composable
-private fun GuidesStepPreview() {
-    TachiyomiPreviewTheme {
-        GuidesStep(
-            onRestoreBackup = {},
-        ).Content()
-    }
+    private class Row(
+        val titleRes: StringResource,
+        val subtitleRes: StringResource,
+        val icon: ImageVector,
+        val onClick: () -> Unit,
+    )
 }

@@ -6,8 +6,6 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.track.model.AutoTrackState
 import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.anilist.Anilist
-import eu.kanade.tachiyomi.data.track.kitsu.Kitsu
-import eu.kanade.tachiyomi.data.track.mangabaka.MangaBaka
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
@@ -56,20 +54,7 @@ class TrackPreferences(
         "",
     )
 
-    fun trackApiKey(tracker: Tracker) = preferenceStore.getString(
-        Preference.privateKey("track_api_key_${tracker.id}"),
-        "",
-    )
-
-    fun setApiKey(tracker: Tracker, apiKey: String) {
-        trackApiKey(tracker).set(apiKey)
-    }
-
     val anilistScoreType: Preference<String> = preferenceStore.getString("anilist_score_type", Anilist.POINT_10)
-
-    val kitsuScoreType: Preference<String> = preferenceStore.getString("kitsu_score_type", Kitsu.RATING_ADVANCED)
-
-    val mangabakaScoreType: Preference<String> = preferenceStore.getString("mangabaka_score_type", MangaBaka.STEP_1)
 
     val autoUpdateTrack: Preference<Boolean> = preferenceStore.getBoolean("pref_auto_update_manga_sync_key", true)
 
@@ -79,12 +64,6 @@ class TrackPreferences(
         "show_next_episode_airing_time",
         true,
     )
-
-    // AM -->
-    fun syncEnhancedTrackers() = preferenceStore.getBoolean("sync_enhanced_trackers", true)
-
-    fun smartTrackerSync() = preferenceStore.getBoolean("smart_sync_trackers", true)
-    // <-- AM
 
     val autoUpdateTrackOnMarkRead: Preference<AutoTrackState> = preferenceStore.getEnum(
         "pref_auto_update_manga_on_mark_read",

@@ -219,7 +219,7 @@ fun BrowseAnimeSourceScreen(
         floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
-        val columns = sourceColumns(isAnime = true)
+        val columns = sourceColumns()
         val animeTitles = @Composable { listing: Listing, isShown: Boolean ->
             val animeList = remember(listing) { viewModel.pagingFlow(listing) }.collectAsLazyPagingItems()
             if (isShown) SideEffect { shownList = animeList }

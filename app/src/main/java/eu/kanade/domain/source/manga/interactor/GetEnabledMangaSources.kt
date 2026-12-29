@@ -21,27 +21,17 @@ class GetEnabledMangaSources(
         return combine(
             preferences.pinnedMangaSources.changes(),
             preferences.enabledLanguages.changes(),
-            combine(
-                preferences.disabledMangaSources.changes(),
-                preferences.lastUsedSource.changes(),
-                // SY -->
-                preferences.dataSaverExcludedSources.changes(),
-                // SY <--
-            ) { a, b, c -> Triple(a, b, c) },
+            preferences.disabledMangaSources.changes(),
+            preferences.lastUsedSource.changes(),
             repository.getMangaSources(),
-        ) { pinnedSourceIds, enabledLanguages, (disabledSources, lastUsedSource, excludedFromDataSaver), sources ->
+        ) { pinnedSourceIds, enabledLanguages, disabledSources, lastUsedSource, sources ->
             sources
                 .filter { it.lang in enabledLanguages || it.id == LocalMangaSource.ID }
                 .filterNot { it.id.toString() in disabledSources }
                 .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
                 .flatMap {
                     val flag = if ("${it.id}" in pinnedSourceIds) Pins.pinned else Pins.unpinned
-                    val source = it.copy(
-                        pin = flag,
-                        // SY -->
-                        isExcludedFromDataSaver = it.id.toString() in excludedFromDataSaver,
-                        // SY <--
-                    )
+                    val source = it.copy(pin = flag)
                     val toFlatten = mutableListOf(source)
                     if (source.id == lastUsedSource) {
                         toFlatten.add(source.copy(isUsedLast = true, pin = source.pin - Pin.Actual))

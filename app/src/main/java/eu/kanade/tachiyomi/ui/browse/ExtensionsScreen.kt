@@ -46,6 +46,5 @@ fun ExtensionsScreen(anime: Boolean) {
         animeExtensionsTabIndex = 0,
         mangaExtensionsTabIndex = 1,
         segmentedTabs = true,
-        feedScreenModel = metroViewModel(),
     )
 }

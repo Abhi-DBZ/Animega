@@ -58,14 +58,13 @@ class CloudflareInterceptor(
     }
 
     override fun shouldIntercept(response: Response): Boolean {
-        return !preferences.enableFlareSolverr.get() && response.isCloudflareChallenge()
+        return response.isCloudflareChallenge()
     }
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         // Parts of big files are too much for a web page
         if (request.header("Range") != null || request.header("Upgrade") != null) return super.intercept(chain)
-        if (preferences.enableFlareSolverr.get()) return chain.proceed(request)
 
         val host = request.url.host
         if (host in webPageHosts) {

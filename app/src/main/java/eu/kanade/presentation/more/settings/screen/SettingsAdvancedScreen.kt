@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.core.net.toUri
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.source.service.SourcePreferences
-import eu.kanade.domain.source.service.SourcePreferences.DataSaver
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadCache
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloadCache
@@ -32,7 +31,6 @@ import eu.kanade.tachiyomi.data.library.manga.MangaLibraryUpdateJob
 import eu.kanade.tachiyomi.data.library.manga.MangaMetadataUpdateJob
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
-import eu.kanade.tachiyomi.network.POST
 import eu.kanade.tachiyomi.network.PREF_DOH_360
 import eu.kanade.tachiyomi.network.PREF_DOH_ADGUARD
 import eu.kanade.tachiyomi.network.PREF_DOH_ALIDNS
@@ -46,9 +44,6 @@ import eu.kanade.tachiyomi.network.PREF_DOH_NJALLA
 import eu.kanade.tachiyomi.network.PREF_DOH_QUAD101
 import eu.kanade.tachiyomi.network.PREF_DOH_QUAD9
 import eu.kanade.tachiyomi.network.PREF_DOH_SHECAN
-import eu.kanade.tachiyomi.network.awaitSuccess
-import eu.kanade.tachiyomi.network.interceptor.FlareSolverrInterceptor
-import eu.kanade.tachiyomi.network.parseAs
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
 import eu.kanade.tachiyomi.util.system.isReleaseBuildType
 import eu.kanade.tachiyomi.util.system.isShizukuInstalled
@@ -56,11 +51,8 @@ import eu.kanade.tachiyomi.util.system.powerManager
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.workManager
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.core.navigation.ClearAnimeDatabaseRoute
@@ -71,9 +63,6 @@ import mihon.core.navigation.LogViewerRoute
 import mihon.core.navigation.OnboardingRoute
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.RequestBody.Companion.toRequestBody
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
@@ -86,7 +75,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import java.io.File
 import java.net.InetAddress
-import tachiyomi.core.common.preference.Preference as BasePreference
 
 @Serializable
 data object SettingsAdvancedScreen : SearchableSettings {
@@ -163,7 +151,6 @@ data object SettingsAdvancedScreen : SearchableSettings {
             getLibraryGroup(libraryPreferences = libraryPreferences),
             getExtensionsGroup(basePreferences = basePreferences),
             // SY -->
-            getDataSaverGroup(),
             // SY <--
         )
     }
@@ -259,13 +246,6 @@ data object SettingsAdvancedScreen : SearchableSettings {
         val dohCustomUrlPref = networkPreferences.dohCustomUrl()
         val dohCustomBootstrapPref = networkPreferences.dohCustomBootstrap()
         val errorDohCustomBootstrapInvalid = stringResource(TLMR.strings.error_doh_custom_bootstrap_invalid)
-
-        // TLMR -->
-        val flareSolverrUrlPref = networkPreferences.flareSolverrUrl()
-        val flareSolverrTimeoutPref = networkPreferences.flareSolverrTimeout()
-        val enableFlareSolverrPref = networkPreferences.enableFlareSolverr()
-        val enableFlareSolverr by enableFlareSolverrPref.collectAsState()
-        // <-- TLMR
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.label_network),
@@ -390,47 +370,6 @@ data object SettingsAdvancedScreen : SearchableSettings {
                         context.toast(MR.strings.requires_app_restart)
                     },
                 ),
-                // TLMR -->
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = enableFlareSolverrPref,
-                    title = stringResource(TLMR.strings.pref_enable_flare_solverr),
-                    subtitle = stringResource(TLMR.strings.pref_enable_flare_solverr_summary),
-                ),
-                Preference.PreferenceItem.EditTextPreference(
-                    preference = flareSolverrUrlPref,
-                    title = stringResource(TLMR.strings.pref_flare_solverr_url),
-                    enabled = enableFlareSolverr,
-                    subtitle = stringResource(TLMR.strings.pref_flare_solverr_url_summary),
-                ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = flareSolverrTimeoutPref,
-                    entries = mapOf(
-                        10000 to "10s",
-                        30000 to "30s",
-                        60000 to "1m",
-                        90000 to "1.5m",
-                        120000 to "2m",
-                    ),
-                    title = stringResource(TLMR.strings.pref_flare_solverr_timeout),
-                    enabled = enableFlareSolverr,
-                    subtitle = stringResource(TLMR.strings.pref_flare_solverr_timeout_summary),
-                ),
-                Preference.PreferenceItem.TextPreference(
-                    title = stringResource(TLMR.strings.pref_test_flare_solverr_and_update_user_agent),
-                    enabled = enableFlareSolverr,
-                    subtitle = stringResource(TLMR.strings.pref_test_flare_solverr_and_update_user_agent_summary),
-                    onClick = {
-                        scope.launch {
-                            testFlareSolverrAndUpdateUserAgent(
-                                flareSolverrUrlPref,
-                                flareSolverrTimeoutPref,
-                                userAgentPref,
-                                context,
-                            )
-                        }
-                    },
-                ),
-                // <-- TLMR
             ),
         )
     }
@@ -567,142 +506,4 @@ data object SettingsAdvancedScreen : SearchableSettings {
             ),
         )
     }
-
-    // SY -->
-    @Composable
-    private fun getDataSaverGroup(): Preference.PreferenceGroup {
-        val context = LocalContext.current
-        val sourcePreferences = remember { context.appGraph.sourcePreferences }
-        val dataSaver by sourcePreferences.dataSaver.collectAsState()
-        return Preference.PreferenceGroup(
-            title = stringResource(AYMR.strings.data_saver),
-            preferenceItems = listOf(
-                Preference.PreferenceItem.ListPreference(
-                    preference = sourcePreferences.dataSaver,
-                    entries = mapOf(
-                        DataSaver.NONE to stringResource(MR.strings.disabled),
-                        DataSaver.BANDWIDTH_HERO to stringResource(AYMR.strings.bandwidth_hero),
-                        DataSaver.WSRV_NL to stringResource(AYMR.strings.wsrv),
-                        DataSaver.RESMUSH_IT to stringResource(AYMR.strings.resmush),
-                    ),
-                    title = stringResource(AYMR.strings.data_saver),
-                    subtitle = stringResource(AYMR.strings.data_saver_summary),
-                ),
-                Preference.PreferenceItem.EditTextPreference(
-                    preference = sourcePreferences.dataSaverServer,
-                    title = stringResource(AYMR.strings.bandwidth_data_saver_server),
-                    subtitle = stringResource(AYMR.strings.data_saver_server_summary),
-                    enabled = dataSaver == DataSaver.BANDWIDTH_HERO,
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = sourcePreferences.dataSaverDownloader,
-                    title = stringResource(AYMR.strings.data_saver_downloader),
-                    enabled = dataSaver != DataSaver.NONE,
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = sourcePreferences.dataSaverIgnoreJpeg,
-                    title = stringResource(AYMR.strings.data_saver_ignore_jpeg),
-                    enabled = dataSaver != DataSaver.NONE,
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = sourcePreferences.dataSaverIgnoreGif,
-                    title = stringResource(AYMR.strings.data_saver_ignore_gif),
-                    enabled = dataSaver != DataSaver.NONE,
-                ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = sourcePreferences.dataSaverImageQuality,
-                    entries = listOf(
-                        "10%",
-                        "20%",
-                        "40%",
-                        "50%",
-                        "70%",
-                        "80%",
-                        "90%",
-                        "95%",
-                    ).associateBy { it.trimEnd('%').toInt() }.toMap(),
-                    title = stringResource(AYMR.strings.data_saver_image_quality),
-                    subtitle = stringResource(AYMR.strings.data_saver_image_quality_summary),
-                    enabled = dataSaver != DataSaver.NONE,
-                ),
-                kotlin.run {
-                    val dataSaverImageFormatJpeg by sourcePreferences.dataSaverImageFormatJpeg.collectAsState()
-                    Preference.PreferenceItem.SwitchPreference(
-                        preference = sourcePreferences.dataSaverImageFormatJpeg,
-                        title = stringResource(AYMR.strings.data_saver_image_format),
-                        subtitle = if (dataSaverImageFormatJpeg) {
-                            stringResource(AYMR.strings.data_saver_image_format_summary_on)
-                        } else {
-                            stringResource(AYMR.strings.data_saver_image_format_summary_off)
-                        },
-                        enabled = dataSaver != DataSaver.NONE && dataSaver != DataSaver.RESMUSH_IT,
-                    )
-                },
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = sourcePreferences.dataSaverColorBW,
-                    title = stringResource(AYMR.strings.data_saver_color_bw),
-                    enabled = dataSaver == DataSaver.BANDWIDTH_HERO,
-                ),
-            ),
-        )
-    }
-
-    // SY <--
-    // TLMR -->
-    private suspend fun testFlareSolverrAndUpdateUserAgent(
-        flareSolverrUrlPref: BasePreference<String>,
-        flareSolverrTimeoutPref: BasePreference<Int>,
-        userAgentPref: BasePreference<String>,
-        context: android.content.Context,
-    ) {
-        val json: Json = context.appGraph.json
-        val jsonMediaType = "application/json".toMediaType()
-        val timeout = flareSolverrTimeoutPref.get() + 10000
-        val client = OkHttpClient.Builder()
-            .readTimeout(timeout.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
-            .writeTimeout(timeout.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
-            .connectTimeout(timeout.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
-            .build()
-
-        try {
-            withContext(Dispatchers.IO) {
-                val flareSolverUrl = flareSolverrUrlPref.get().trim()
-                val flareSolverResponse = with(json) {
-                    client.newCall(
-                        POST(
-                            url = flareSolverUrl,
-                            body =
-                            Json.encodeToString(
-                                FlareSolverrInterceptor.CFClearance.FlareSolverRequest(
-                                    "request.get",
-                                    "https://www.google.com/",
-                                    returnOnlyCookies = true,
-                                    maxTimeout = flareSolverrTimeoutPref.get(),
-                                ),
-                            ).toRequestBody(jsonMediaType),
-                        ),
-                    ).awaitSuccess().parseAs<FlareSolverrInterceptor.CFClearance.FlareSolverResponse>()
-                }
-
-                if (flareSolverResponse.solution.status in 200..299) {
-                    // Set the user agent to the one provided by FlareSolverr
-                    userAgentPref.set(flareSolverResponse.solution.userAgent)
-
-                    withContext(Dispatchers.Main) {
-                        context.toast(TLMR.strings.flare_solver_user_agent_update_success)
-                    }
-                } else {
-                    withContext(Dispatchers.Main) {
-                        context.toast(TLMR.strings.flare_solver_update_user_agent_failed)
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            logcat(LogPriority.ERROR, tag = "FlareSolverr") { "Failed to resolve with FlareSolverr: ${e.message}" }
-            withContext(Dispatchers.Main) {
-                context.toast(TLMR.strings.flare_solver_error)
-            }
-        }
-    }
-    // <-- TLMR
 }

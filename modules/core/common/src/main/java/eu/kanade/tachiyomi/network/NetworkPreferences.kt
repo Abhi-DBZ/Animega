@@ -18,14 +18,6 @@ class NetworkPreferences(
 
     val verboseLogging: Preference<Boolean> = preferenceStore.getBoolean("verbose_logging", verboseLoggingDefault)
 
-    // TLMR -->
-    val enableFlareSolverr: Preference<Boolean> = preferenceStore.getBoolean("enable_flare_solverr", false)
-
-    val flareSolverrUrl: Preference<String> = preferenceStore.getString("flare_solverr_url", "http://localhost:8191/v1")
-
-    val flareSolverrTimeout: Preference<Int> = preferenceStore.getInt("flare_solverr_timeout", 30000)
-    // <-- TLMR
-
     /** The hosts that only answer their own web page, not the app itself. */
     val webPageHosts: Preference<Set<String>> = preferenceStore.getStringSet(
         Preference.appStateKey("web_page_hosts"),
@@ -43,12 +35,6 @@ class NetworkPreferences(
     )
 
     fun verboseLogging() = verboseLogging
-
-    fun enableFlareSolverr() = enableFlareSolverr
-
-    fun flareSolverrUrl() = flareSolverrUrl
-
-    fun flareSolverrTimeout() = flareSolverrTimeout
 
     fun dohProvider() = dohProvider
 

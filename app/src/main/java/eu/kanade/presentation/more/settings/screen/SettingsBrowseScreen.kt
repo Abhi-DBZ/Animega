@@ -5,10 +5,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.fragment.app.FragmentActivity
-import eu.kanade.core.preference.asState
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.util.system.AuthenticatorUtil.authenticate
 import kotlinx.serialization.Serializable
@@ -41,12 +39,6 @@ data object SettingsBrowseScreen : SearchableSettings {
 
         val mangaReposCount by getMangaExtensionStoreCountAsFlow.subscribe().collectAsState(0)
         val animeReposCount by getAnimeExtensionStoreCountAsFlow.subscribe().collectAsState(0)
-
-        // SY -->
-        val scope = rememberCoroutineScope()
-        val uiPreferences = remember { context.appGraph.uiPreferences }
-        val hideFeedTab by remember { uiPreferences.hideFeedTab.asState(scope) }
-        // SY <--
 
         return listOf(
             Preference.PreferenceGroup(
@@ -86,29 +78,6 @@ data object SettingsBrowseScreen : SearchableSettings {
 //                    ),
                 ),
             ),
-            Preference.PreferenceGroup(
-                title = stringResource(TLMR.strings.feed),
-                preferenceItems = listOf(
-                    Preference.PreferenceItem.SwitchPreference(
-                        preference = uiPreferences.hideFeedTab,
-                        title = stringResource(TLMR.strings.pref_hide_feed),
-                    ),
-                    Preference.PreferenceItem.SwitchPreference(
-                        preference = uiPreferences.feedTabInFront,
-                        title = stringResource(TLMR.strings.pref_feed_position),
-                        subtitle = stringResource(TLMR.strings.pref_feed_position_summery),
-                        enabled = hideFeedTab.not(),
-                    ),
-                    // KMK -->
-                    Preference.PreferenceItem.SwitchPreference(
-                        preference = sourcePreferences.hideInLibraryFeedItems,
-                        title = stringResource(MR.strings.pref_hide_in_library_items),
-                    ),
-                    // KMK <--
-                ),
-            ),
-            // SY <--
-
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.label_sources),
                 preferenceItems = listOf(

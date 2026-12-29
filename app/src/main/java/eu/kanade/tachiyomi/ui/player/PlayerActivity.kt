@@ -104,6 +104,7 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
@@ -148,6 +149,7 @@ class PlayerActivity : BaseActivity() {
 
     /** Set once the user picks a rotation in the player; it then applies even on near-square screens. */
     private var orientationChosenInPlayer = false
+    private var isVolumeRestored = false
 
     /** False while the orientation is only a guess from earlier videos, until the real size arrives. */
     private var orientationFollowsVideoSize = false
@@ -427,11 +429,12 @@ class PlayerActivity : BaseActivity() {
             }
             .launchIn(lifecycleScope)
 
-        viewModel.currentBrightness
+        combine(viewModel.currentBrightness, viewModel.isAutoBrightness) { brightness, isAuto ->
+            if (isAuto) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE else brightness.coerceIn(0f, 1f)
+        }
+            .distinctUntilChanged()
             .onEach { brightness ->
-                window.attributes = window.attributes.apply {
-                    screenBrightness = brightness.coerceIn(0f, 1f)
-                }
+                window.attributes = window.attributes.apply { screenBrightness = brightness }
             }
             .launchIn(lifecycleScope)
 
@@ -589,10 +592,12 @@ class PlayerActivity : BaseActivity() {
     }
 
     override fun onStop() {
-        window.attributes.screenBrightness.let {
-            if (playerPreferences.rememberPlayerBrightness().get() && it != -1f) {
-                playerPreferences.playerBrightnessValue().set(it)
-            }
+        if (playerPreferences.rememberPlayerBrightness().get()) {
+            // -1 when the phone sets the brightness
+            playerPreferences.playerBrightnessValue().set(window.attributes.screenBrightness)
+        }
+        if (playerPreferences.rememberPlayerVolume().get()) {
+            playerPreferences.playerVolumeValue().set(audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat())
         }
 
         // Turning the screen off also stops the activity, but the video goes on in the same window
@@ -664,6 +669,14 @@ class PlayerActivity : BaseActivity() {
         if (playerPreferences.rememberPlayerBrightness().get()) {
             playerPreferences.playerBrightnessValue().get().let {
                 if (it != -1f) viewModel.changeBrightnessTo(it)
+            }
+        }
+        if (!isVolumeRestored) {
+            // Only when the player opens, so a volume set outside of it stays when coming back
+            isVolumeRestored = true
+            val volume = playerPreferences.playerVolumeValue().get()
+            if (playerPreferences.rememberPlayerVolume().get() && volume >= 0f) {
+                viewModel.changeVolumeTo(volume.toInt())
             }
         }
         castManager.apply {

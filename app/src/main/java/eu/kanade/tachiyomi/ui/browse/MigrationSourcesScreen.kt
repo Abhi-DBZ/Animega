@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.browse
 
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
-import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.TabbedScreen
 import eu.kanade.tachiyomi.ui.browse.anime.migration.sources.migrateAnimeSourceTab
 import eu.kanade.tachiyomi.ui.browse.manga.migration.sources.migrateMangaSourceTab
@@ -23,6 +22,5 @@ fun MigrationSourcesScreen(anime: Boolean) {
         tabs = tabs,
         state = rememberPagerState(initialPage = if (anime) 0 else 1) { tabs.size },
         segmentedTabs = true,
-        feedScreenModel = metroViewModel(),
     )
 }

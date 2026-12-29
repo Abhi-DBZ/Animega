@@ -29,15 +29,6 @@ class SourcePreferences(
         LibraryDisplayMode.Serializer::deserialize,
     )
 
-    /** Negative for the same as in the library. */
-    val sourcePortraitColumns: Preference<Int> = preferenceStore.getInt("source_columns_portrait", -1)
-
-    /** Negative for the same as in the library. */
-    val sourceLandscapeColumns: Preference<Int> = preferenceStore.getInt("source_columns_landscape", -1)
-
-    /** The size of the titles in sp, negative for the same as in the library. */
-    val sourceTitleTextSize: Preference<Int> = preferenceStore.getInt("source_title_text_size", -1)
-
     val enabledLanguages: Preference<Set<String>> = preferenceStore.getStringSet(
         "source_languages",
         LocaleHelper.getDefaultEnabledLanguages(),
@@ -110,40 +101,9 @@ class SourcePreferences(
     )
 
     // KMK -->
-    val hideInLibraryFeedItems = preferenceStore.getBoolean("feed_hide_in_library_items", false)
 
     val disabledRepos = preferenceStore.getStringSet("disabled_repos", emptySet())
     // KMK <--
-
-    // SY -->
-    val dataSaver = preferenceStore.getEnum("data_saver", DataSaver.NONE)
-
-    val dataSaverIgnoreJpeg = preferenceStore.getBoolean("ignore_jpeg", false)
-
-    val dataSaverIgnoreGif = preferenceStore.getBoolean("ignore_gif", true)
-
-    val dataSaverImageQuality = preferenceStore.getInt("data_saver_image_quality", 80)
-
-    val dataSaverImageFormatJpeg = preferenceStore.getBoolean(
-        "data_saver_image_format_jpeg",
-        false,
-    )
-
-    val dataSaverServer = preferenceStore.getString("data_saver_server", "")
-
-    val dataSaverColorBW = preferenceStore.getBoolean("data_saver_color_bw", false)
-
-    val dataSaverExcludedSources = preferenceStore.getStringSet("data_saver_excluded", emptySet())
-
-    val dataSaverDownloader = preferenceStore.getBoolean("data_saver_downloader", true)
-
-    enum class DataSaver {
-        NONE,
-        BANDWIDTH_HERO,
-        WSRV_NL,
-        RESMUSH_IT,
-    }
-    // SY <--
 
     // KMK -->
     val relatedAnimes = preferenceStore.getBoolean("related_animes", true)

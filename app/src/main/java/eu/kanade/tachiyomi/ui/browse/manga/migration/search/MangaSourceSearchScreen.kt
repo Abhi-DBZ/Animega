@@ -91,7 +91,7 @@ fun MangaSourceSearchScreen(
         BrowseSourceContent(
             source = source,
             mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems(),
-            columns = sourceGridCells(sourceColumns(isAnime = false)),
+            columns = sourceGridCells(sourceColumns()),
             displayMode = viewModel.displayMode,
             snackbarHostState = snackbarHostState,
             contentPadding = paddingValues,

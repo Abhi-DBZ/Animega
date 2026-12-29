@@ -7,7 +7,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.presentation.more.onboarding.OnboardingScreen
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
+import eu.kanade.presentation.more.settings.screen.SettingsBrowseScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
+import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
 import eu.kanade.presentation.more.settings.screen.openSettings
 import mihon.app.di.appGraph
 import mihon.core.navigation.LocalNavigator
@@ -44,6 +46,14 @@ fun OnboardingScreen() {
             finishOnboarding()
             SearchableSettings.highlightKey = restoreSettingKey
             navigator.openSettings(SettingsDataScreen, twoPane = twoPane)
+        },
+        onOpenAccounts = {
+            finishOnboarding()
+            navigator.openSettings(SettingsTrackingScreen, twoPane = twoPane)
+        },
+        onOpenSources = {
+            finishOnboarding()
+            navigator.openSettings(SettingsBrowseScreen, twoPane = twoPane)
         },
     )
 }

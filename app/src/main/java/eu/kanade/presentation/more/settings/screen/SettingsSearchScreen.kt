@@ -33,11 +33,15 @@ import eu.kanade.presentation.components.FloatingSearchBar
 import eu.kanade.presentation.components.RowText
 import eu.kanade.presentation.components.StatusBarBackground
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.screen.appearance.SettingsCoversScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAudioScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsCastScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsDecoderScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsGesturesScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsMoreScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsPlayerScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsServersScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsSubtitleScreen
 import eu.kanade.presentation.more.settings.widget.PreferenceCard
 import eu.kanade.presentation.more.settings.widget.groupedRowShape
@@ -254,6 +258,9 @@ private fun getLocalizedBreadcrumb(nodes: List<String>, isLtr: Boolean): String 
 
 private val playerSettingScreens: List<SearchableSettings> = listOf(
     PlayerSettingsPlayerScreen,
+    PlayerSettingsCastScreen,
+    PlayerSettingsServersScreen,
+    PlayerSettingsMoreScreen,
     PlayerSettingsGesturesScreen,
     PlayerSettingsDecoderScreen,
     PlayerSettingsSubtitleScreen,
@@ -263,6 +270,7 @@ private val playerSettingScreens: List<SearchableSettings> = listOf(
 
 private val settingScreens: List<SearchableSettings> = listOf(
     SettingsAppearanceScreen,
+    SettingsCoversScreen,
     SettingsLibraryScreen,
     SettingsReaderScreen,
     SettingsDownloadScreen,

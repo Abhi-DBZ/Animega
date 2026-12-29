@@ -64,13 +64,11 @@ class AnimeSourcesViewModel(
     val state: StateFlow<State> = combine(
         enabledSources,
         dialog,
-        sourcePreferences.dataSaver.changes(),
-    ) { items, dialog, dataSaver ->
+    ) { items, dialog ->
         State(
             dialog = dialog,
             isLoading = false,
             items = items.toImmutableList(),
-            dataSaverEnabled = dataSaver != SourcePreferences.DataSaver.NONE,
         )
     }
         .flowOn(Dispatchers.IO)
@@ -144,7 +142,6 @@ class AnimeSourcesViewModel(
         val items: ImmutableList<AnimeSourceUiModel> = persistentListOf(),
         // SY -->
         val categories: ImmutableList<String> = persistentListOf(),
-        val dataSaverEnabled: Boolean = false,
         // SY <--
         // KMK -->
         val searchQuery: String? = null,

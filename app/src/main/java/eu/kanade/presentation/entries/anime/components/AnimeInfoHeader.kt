@@ -43,7 +43,6 @@ import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -209,9 +208,6 @@ fun AnimeInfoBox(
 fun AnimeActionRow(
     favorite: Boolean,
     trackingCount: Int,
-    // AM -->
-    isSyncingTrackers: Boolean,
-    // <-- AM
     nextUpdate: Instant?,
     isUserIntervalMode: Boolean,
     onAddToLibraryClicked: () -> Unit,
@@ -256,14 +252,10 @@ fun AnimeActionRow(
                     onClick = onTrackingClicked,
                     onLongClick = null,
                 ) {
-                    if (isSyncingTrackers) {
-                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-                    } else {
-                        CircleIcon(
-                            icon = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
-                            isActive = trackingCount > 0,
-                        )
-                    }
+                    CircleIcon(
+                        icon = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
+                        isActive = trackingCount > 0,
+                    )
                 }
             }
             if (onWebViewClicked != null) {
@@ -307,35 +299,23 @@ fun AnimeActionRow(
             )
         }
         if (onTrackingClicked != null) {
-            // AM -->
             AnimeActionButton(
                 modern = modern,
                 title = trackingTitle,
-                color = if (isSyncingTrackers) {
-                    MaterialTheme.colorScheme.primary
-                } else if (trackingCount == 0) {
+                color = if (trackingCount == 0) {
                     defaultActionButtonColor
                 } else {
                     MaterialTheme.colorScheme.primary
                 },
                 onClick = onTrackingClicked,
             ) {
-                if (isSyncingTrackers) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                } else {
-                    Icon(
-                        imageVector = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
-                        contentDescription = null,
-                        tint = if (trackingCount == 0) defaultActionButtonColor else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                Icon(
+                    imageVector = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
+                    contentDescription = null,
+                    tint = if (trackingCount == 0) defaultActionButtonColor else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
             }
-            // <-- AM
         }
 
         if (onWebViewClicked != null) {

@@ -73,7 +73,7 @@ interface Tracker {
 
     /**
      * Indicates whether this tracker can be used to fetch metadata/credits even if not "logged in".
-     * Default implementation requires being logged in, implementations may override (e.g. TMDB uses API key).
+     * Default implementation requires being logged in, implementations may override.
      */
     fun isAvailableForUse(): Boolean = isLoggedIn
 }

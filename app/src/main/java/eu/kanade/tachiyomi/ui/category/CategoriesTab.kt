@@ -8,7 +8,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.TabbedScreen
-import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenModel
 import eu.kanade.tachiyomi.ui.category.anime.AnimeCategoryEvent
 import eu.kanade.tachiyomi.ui.category.anime.AnimeCategoryScreenModel
 import eu.kanade.tachiyomi.ui.category.anime.animeCategoryTab
@@ -32,7 +31,6 @@ fun CategoriesTab() {
     val animeCategoryScreenModel = metroViewModel<AnimeCategoryScreenModel>()
     val mangaCategoryScreenModel = metroViewModel<MangaCategoryScreenModel>()
     // KMK -->
-    val feedScreenModel = metroViewModel<FeedScreenModel>()
     // KMK <--
 
     val tabs = persistentListOf(
@@ -47,7 +45,6 @@ fun CategoriesTab() {
         tabs = tabs,
         state = state,
         // KMK -->
-        feedScreenModel = feedScreenModel,
         // KMK <--
     )
 

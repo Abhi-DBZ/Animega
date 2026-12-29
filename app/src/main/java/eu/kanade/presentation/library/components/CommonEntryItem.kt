@@ -74,14 +74,9 @@ private val ContinueViewingButtonListSpacing = 8.dp
 
 private const val GRID_SELECTED_COVER_ALPHA = 0.76f
 
-/** The corners of covers in a grid, and of the box around them that shows the selection. */
-internal val GridCoverCorner = 14.dp
 internal val GridItemPadding = 4.dp
 internal val ListCoverShape = RoundedCornerShape(10.dp)
 internal val CoverBadgeShape = RoundedCornerShape(10.dp)
-
-private val GridCoverShape = RoundedCornerShape(GridCoverCorner)
-private val GridItemShape = RoundedCornerShape(GridCoverCorner + GridItemPadding)
 
 /**
  * Layout of grid list item with title overlaying the cover.
@@ -118,7 +113,7 @@ fun EntryCompactGridItem(
                         .fillMaxWidth()
                         .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
                     data = coverData,
-                    shape = GridCoverShape,
+                    shape = RoundedCornerShape(LocalCoverCorner.current),
                 )
             },
             badgesStart = coverBadgeStart,
@@ -154,9 +149,10 @@ private fun BoxScope.CoverTextOverlay(
     titleSize: Int,
     onClickContinueViewing: (() -> Unit)? = null,
 ) {
+    val corner = LocalCoverCorner.current
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(bottomStart = GridCoverCorner, bottomEnd = GridCoverCorner))
+            .clip(RoundedCornerShape(bottomStart = corner, bottomEnd = corner))
             .background(
                 Brush.verticalGradient(
                     0f to Color.Transparent,
@@ -234,7 +230,7 @@ fun EntryComfortableGridItem(
                             .fillMaxWidth()
                             .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
                         data = coverData,
-                        shape = GridCoverShape,
+                        shape = RoundedCornerShape(LocalCoverCorner.current),
                     )
                 },
                 badgesStart = coverBadgeStart,
@@ -339,7 +335,7 @@ private fun GridItemSelectable(
 ) {
     Box(
         modifier = modifier
-            .clip(GridItemShape)
+            .clip(RoundedCornerShape(LocalCoverCorner.current + GridItemPadding))
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,

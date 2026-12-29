@@ -795,9 +795,9 @@ class AnimeLibraryViewModel(
     fun getColumnsPreferenceForCurrentOrientation(isLandscape: Boolean): PreferenceMutableState<Int> {
         return (
             if (isLandscape) {
-                libraryPreferences.animeLandscapeColumns
+                libraryPreferences.landscapeColumns
             } else {
-                libraryPreferences.animePortraitColumns
+                libraryPreferences.portraitColumns
             }
             ).asState(
             viewModelScope,

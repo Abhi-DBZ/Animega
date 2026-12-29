@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.21.18.0
+
+### New
+
+- Auto button next to the brightness bar in the player, which gives the brightness back to the phone
+- Covers page in the appearance settings: corners, items per row and text size in one place, with a preview
+- New start pages for a fresh install
+- More languages: Italian, Japanese, Korean, Russian, Chinese, Arabic, Turkish, Vietnamese and Portuguese
+
+### Better
+
+- Short player settings, with casting, servers and the rest on their own pages
+- Anime, manga and Browse share the look of their covers
+- The player follows the brightness of the phone until you swipe
+- Removed what was hardly used: Feed, data saver, FlareSolverr, and all accounts except AniList and MyAnimeList
+
+### Fixed
+
+- The player remembers its volume when you turn that on
+- The number of pages that load ahead in the reader can be set
+- AniSkip works when a title is linked with more than one account
+
 ## 0.21.17.0
 
 ### New
