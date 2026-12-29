@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.anime.source.globalsearch
 
+import androidx.lifecycle.viewModelScope
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
@@ -12,7 +13,9 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -28,11 +31,17 @@ import java.io.IOException
 @OptIn(ExperimentalCoroutinesApi::class)
 class AnimeSearchViewModelTest {
 
+    private val viewModels = mutableListOf<AnimeSearchViewModel>()
+
     @BeforeEach
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @AfterEach
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        // A search that is still running would fail without the main dispatcher, in whichever test is next
+        runBlocking { viewModels.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() } }
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun `refreshing asks a failed source again`() = runBlocking<Unit> {
@@ -63,7 +72,7 @@ class AnimeSearchViewModelTest {
     }
 
     private suspend fun AnimeSearchViewModel.awaitResult(source: AnimeSource) = withTimeout(5_000) {
-        state.first { !it.isRefreshing && it.total > 0 && it.progress == it.total }.items[source]
+        state.first { !it.isSearching && it.total > 0 && it.progress == it.total }.items[source]
     }
 
     private fun source() = mockk<AnimeSource> {
@@ -95,6 +104,6 @@ class AnimeSearchViewModelTest {
             preferences = preferences,
         ) {
             override fun getEnabledSources() = listOf(source)
-        }
+        }.also { viewModels += it }
     }
 }
