@@ -1,19 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
 
-
-    <string name="app_cast_id" translatable="false">CC1AD845</string>
     <string name="media_route_menu_title">EXTEND</string>
-
 
     <string name="tracking_status">Tracking status</string>
     <string name="tag">Tags</string>
     <string name="ungrouped">Ungrouped</string>
     <string name="not_tracked">Not tracked</string>
 
-
     <string name="group">Group</string>
-
 
     <string name="anime_library_group_updates">Anime Library dynamic category updates</string>
     <string name="manga_library_group_updates">Manga Library dynamic category updates</string>
@@ -21,70 +16,23 @@
     <string name="library_group_updates_all_but_ungrouped">Launch global updates only for ungrouped, category updates for others</string>
     <string name="library_group_updates_all">Launch category updates all the time</string>
 
-
     <string name="reset_tags">Reset Tags</string>
     <string name="add_tag">Add Tag</string>
-    <string name="title_hint">Title: %1$s</string>
-    <string name="description_hint">Description: %1$s</string>
-    <string name="author_hint">Author: %1$s</string>
-    <string name="artist_hint">Artist: %1$s</string>
-    <string name="custom_entry_info">Custom entry info</string>
     <string name="reset_info">Reset Info</string>
 
     <string name="pref_show_downloaded_episode_file_size">Show downloaded episode file size</string>
 
     <string name="pref_category_fork">Fork Settings</string>
 
-
     <string name="action_edit_info">Edit info</string>
     <string name="action_bulk_select">Bulk selection mode</string>
 
-
-    <string name="special_services">Special Services</string>
-    <string name="pref_category_connections">Connections</string>
-    <string name="pref_connections_summary">Discord, more to come..</string>
-    <string name="connections_info">Special Services that are unique to Animega and enhance the way you use the app</string>
-    <string name="connections_discord">Discord</string>
-    <string name="connections_discord_info">This Discord Service works through token logging. Use at your own risk. Your token is stored locally and Animega does not share it anywhere else</string>
-    <string name="pref_discord_rpc">Discord Rich Presence</string>
-    <string name="show_chapters_titles_title">Show Episodes/Chapters Titles</string>
-    <string name="show_chapters_titles_subtitle">Show the title of the episode/chapter you are reading</string>
-    <string name="pref_enable_discord_rpc">Enable Discord Rich Presence</string>
-    <string name="pref_discord_status">Discord Status</string>
-    <string name="pref_discord_dnd">⛔ Do Not Disturb</string>
-    <string name="pref_discord_idle">🌙 Idle</string>
-    <string name="pref_discord_online">🟢 Online</string>
-    <string name="pref_category_discord_incognito">RPC Incognito</string>
-    <string name="pref_discord_incognito">Discord Incognito mode</string>
-    <string name="pref_discord_incognito_summary">Overridden when Incognito Mode is enabled</string>
-    <string name="pref_discord_incognito_categories_details">Entries in included categories will not be displayed in Discord</string>
-    <string name="discord_accounts">Discord Accounts</string>
-    <string name="active_account">Active Account</string>
-    <string name="no_accounts_found">No accounts found</string>
-
-
-    <string name="browsing">Browsing</string>
-    <string name="scrolling">Scrolling through</string>
-    <string name="messing">Messing around with</string>
     <string name="video">Video</string>
-    <string name="comic">Comic</string>
-
 
     <string name="install_amnis">Amnis Player needs to be installed</string>
-    <string name="pref_category_torrentserver">TorrentServer Preferences</string>
-    <string name="pref_torrentserver_port">TorrentServer Port</string>
-    <string name="torrentserver_is_running">Torrent Server is running</string>
-    <string name="pref_torrent_trackers">Torrent Trackers</string>
-    <string name="pref_reset_torrent_trackers_string">Reset default torrent trackers string</string>
 
-    <string name="pref_page_preload_amount">Page preload amount</string>
-
-
-
-    <string name="preserve_reading_position">Preserve reading position on read entries</string>
     <string name="reader_bottom_buttons">Reader Bottom Buttons</string>
     <string name="reader_bottom_buttons_summary">Customize what buttons appear at the bottom of the reader</string>
-
 
     <string name="action_set_first_page_cover">Set first page as cover</string>
     <string name="action_set_second_page_cover">Set second page as cover</string>
@@ -95,9 +43,7 @@
     <string name="action_save_combined_page">Save combined page</string>
     <string name="action_share_combined_page">Share combined page</string>
 
-
     <string name="share_pages_info">%1$s: %2$s, pages %3$s</string>
-
 
     <string name="page_layout">Page layout</string>
     <string name="shift_double_pages">Shift one page over</string>
@@ -107,7 +53,6 @@
     <string name="automatic_can_still_switch">While using automatic page layout, you can still switch between layouts while reading without overriding this setting</string>
     <string name="invert_double_pages">Invert double pages </string>
 
-
     <string name="center_margin">Center Margin</string>
     <string name="center_margin_none">None</string>
     <string name="center_margin_double_page">Add to double Page</string>
@@ -116,15 +61,11 @@
     <string name="pref_center_margin">Center margin type</string>
     <string name="pref_center_margin_summary">Insert spacer to accommodate deadspace on foldable devices.</string>
 
-
     <string name="pref_custom_color">Custom Color Picker</string>
     <string name="custom_color_description">Pick a color for the custom Theme</string>
-    <string name="theme_custom">Custom Theme</string>
-
 
     <string name="label_sync">Sync</string>
     <string name="label_triggers">Triggers</string>
-    <string name="pref_backup_and_sync_summary">Manual &amp; automatic backups and sync</string>
     <string name="update_30min">Every 30 minutes</string>
     <string name="update_1hour">Every hour</string>
     <string name="update_3hour">Every 3 hours</string>
@@ -135,24 +76,14 @@
     <string name="pref_sync_host_summ">Enter the host address for synchronizing your library</string>
     <string name="pref_sync_now_group_title">Sync Actions</string>
     <string name="pref_sync_now">Sync now</string>
-    <string name="pref_sync_confirmation_title">Sync confirmation</string>
     <string name="pref_sync_now_subtitle">Initiate immediate synchronization of your data</string>
-    <string name="pref_sync_confirmation_message">Syncing will overwrite your local library with the remote library. Are you sure you want to continue?</string>
     <string name="pref_sync_service">Service</string>
-    <string name="pref_sync_service_summ">Select the service to sync your library with</string>
     <string name="pref_sync_service_category">Sync</string>
     <string name="pref_sync_automatic_category">Automatic Synchronization</string>
     <string name="pref_sync_interval">Synchronization frequency</string>
     <string name="pref_choose_what_to_sync">Choose what to sync</string>
-    <string name="success_reset_sync_timestamp">Last sync timestamp reset</string>
     <string name="syncyomi">SyncYomi</string>
-    <string name="sync_completed_message">Done in %1$s</string>
     <string name="last_synchronization">Last Synchronization: %1$s</string>
-    <string name="authentication">Authentication</string>
-    <string name="error_uploading_sync_data">Error uploading sync data to Google Drive</string>
-    <string name="error_before_sync_gdrive">Error before sync: %s</string>
-    <string name="pref_purge_confirmation_title">Purge confirmation</string>
-    <string name="pref_purge_confirmation_message">Purging sync data will delete all your sync data from Google Drive. Are you sure you want to continue?</string>
     <string name="pref_sync_options">Create sync triggers</string>
     <string name="pref_sync_options_summ">Can be used to set sync triggers</string>
     <string name="sync_on_chapter_read">Sync on Chapter Read</string>
@@ -165,39 +96,17 @@
     <string name="sync_after_library_update">Sync after library update</string>
     <string name="sync_library">Sync library</string>
 
-
-    <string name="extensions_page_need_refresh">Refresh extension page to update list.</string>
-
-
     <string name="pref_category_navbar">Navbar</string>
     <string name="pref_hide_updates_button">Show updates in the nav</string>
     <string name="pref_hide_history_button">Show history in the nav</string>
     <string name="pref_show_bottom_bar_labels">Always show nav labels</string>
 
-
     <string name="select_tracker">Select a tracker</string>
-    <string name="kitsu_rating_awful">Awful</string>
-    <string name="kitsu_rating_meh">Meh</string>
-    <string name="kitsu_rating_good">Good</string>
-    <string name="kitsu_rating_great">Great</string>
     <string name="entry_not_tracked">Entry is not tracked.</string>
     <string name="fill_from_tracker">Fill from tracker</string>
 
-
-    <string name="flare_solver_user_agent_update_success">FlareSolverr is working. User agent updated. Please restart the app</string>
-    <string name="flare_solver_update_user_agent_failed">FlareSolverr is not working. User agent not updated. Please check your settings</string>
-    <string name="flare_solver_error">Error contacting FlareSolverr</string>
     <string name="flare_solver_error_webview">Error resolving with WebView</string>
-    <string name="pref_enable_flare_solverr">Enable FlareSolverr</string>
-    <string name="pref_enable_flare_solverr_summary">Use FlareSolverr to bypass Cloudflare\'s anti-bot protection</string>
-    <string name="pref_flare_solverr_url">FlareSolverr URL</string>
-    <string name="pref_flare_solverr_url_summary">URL of the FlareSolverr instance to use for example http://192.168.1.202:8191/v1</string>
-    <string name="pref_flare_solverr_timeout">FlareSolverr Timeout</string>
-    <string name="pref_flare_solverr_timeout_summary">Maximum time to wait for a solution</string>
-    <string name="pref_test_flare_solverr_and_update_user_agent">Test FlareSolverr and update user agent</string>
-    <string name="pref_test_flare_solverr_and_update_user_agent_summary">Test FlareSolverr to update the user agent. Only required once; then toggle as needed.</string>
 
-    <string name="pref_category_cast">Cast Settings</string>
     <string name="pref_enable_cast">Enable or disable Cast</string>
     <string name="action_cast">Send to Cast</string>
     <string name="cast_not_connected">Cast not connected</string>
@@ -211,10 +120,8 @@
     <string name="pref_cast_server_auto_stop">Stop the local server when unused</string>
     <string name="pref_cast_server_auto_stop_summary">Saves battery: it stops after 5 minutes without streaming and with no cast device connected</string>
 
-
     <string name="eh_autoscroll">Autoscroll</string>
     <string name="eh_retry_all">Retry all</string>
-    <string name="eh_boost_page">Boost page</string>
     <string name="eh_autoscroll_help">Autoscroll help</string>
     <string name="eh_autoscroll_help_message">Automatically scroll to the next page in the specified interval. Interval is specified in seconds.</string>
     <string name="eh_autoscroll_freq_invalid">Invalid frequency</string>
@@ -222,60 +129,28 @@
     <string name="eh_retry_all_help_message">Re-add all failed pages to the download queue.</string>
     <string name="eh_boost_page_help">Boost page help</string>
     <string name="eh_boost_page_help_message">Normally the downloader can only download a specific amount of pages at the same time. This means you can be waiting for a page to download but the downloader will not start downloading the page until it has a free download slot. Pressing \'Boost page\' will force the downloader to begin downloading the current page, regardless of whether or not there is an available slot.</string>
-    <string name="eh_boost_page_invalid">This page cannot be boosted (invalid page)!</string>
-    <string name="eh_boost_page_errored">Page failed to load, press the retry button instead!</string>
-    <string name="eh_boost_page_downloading">This page is already downloading!</string>
-    <string name="eh_boost_page_downloaded">This page has already been downloaded!</string>
-    <string name="eh_boost_boosted">Boosted current page!</string>
-    <string name="eh_boost_invalid_loader">This page cannot be boosted (invalid page loader)!</string>
-
-
-    <string name="pref_category_discord_customization">Discord Customization</string>
-    <string name="pref_discord_custom_message">Custom Message</string>
-    <string name="pref_discord_custom_message_summary">Custom message that will be displayed on Discord</string>
-    <string name="pref_discord_show_progress">Show Progress</string>
-    <string name="pref_discord_show_progress_summary">Display the current episode/chapter progress</string>
-    <string name="pref_discord_show_timestamp">Show Time</string>
-    <string name="pref_discord_show_timestamp_summary">Display elapsed/remaining time</string>
-    <string name="pref_discord_show_buttons">Show Buttons</string>
-    <string name="pref_discord_show_buttons_summary">Display buttons to download the app or join the Discord server</string>
-    <string name="pref_discord_show_download_button">Show Download Button</string>
-    <string name="pref_discord_show_download_button_summary">Displays a button to download the app</string>
-    <string name="pref_discord_show_discord_button">Show Discord Button</string>
-    <string name="pref_discord_show_discord_button_summary">Displays a button to join the Discord server</string>
 
     <string name="cast_queue_title">Playback Queue</string>
-    <string name="action_clear_queue">Clear Queue</string>
     <string name="cast_video_added_to_queue">Video added to queue</string>
     <string name="cast_error_loading">Error loading video</string>
     <string name="title_cast_quality">Select Quality</string>
     <string name="queue">Queue</string>
     <string name="cast_remove_from_queue">Remove from queue</string>
-    <string name="empty_queue">Queue is empty</string>
     <string name="move_to_top">Move to Top</string>
     <string name="move_to_bottom">Move to Bottom</string>
-    <string name="move_to_position">Move to Position</string>
     <string name="position">Position</string>
-    <string name="select_position">Select Position</string>
-    <string name="remove_from_queue_confirmation">Remove from Queue?</string>
-    <string name="clear_queue_confirmation">Clear Queue</string>
-    <string name="clear_queue_confirmation_message">Are you sure you want to clear the entire queue?</string>
-    <string name="action_end_session">End Cast Session</string>
     <string name="cast_end_session_message">Are you sure you want to end the current cast session?</string>
     <string name="cast_end_session_confirm">End Session</string>
     <string name="cast_end_session_cancel">Cancel</string>
 
-    <string name="cast_media_info">Media Info</string>
     <string name="cast_previous_video">Previous Video</string>
     <string name="cast_next_video">Next Video</string>
     <string name="cast_play">Play</string>
     <string name="cast_pause">Pause</string>
-    <string name="cast_rewind_30s">Rewind 30s</string>
     <string name="cast_forward_30s">Forward 30s</string>
     <string name="playback_speed">Playback Speed</string>
     <string name="cast_volume">Volume</string>
     <string name="cast_end_session">End Cast Session</string>
-
 
     <string name="cast_subtitle_font_size">Font Size</string>
     <string name="cast_subtitle_text_color">Text Color</string>
@@ -295,16 +170,13 @@
     <string name="cast_subtitles">Subtitles</string>
     <string name="cast_audio_tracks">Audio Tracks</string>
     <string name="cast_no_subtitles">No Subtitles</string>
-    <string name="cast_send_again">Send the video again</string>
     <string name="pref_show_cast_bubble">Floating cast button</string>
-    <string name="pref_show_cast_bubble_summary">Shows a button to open the cast controls anywhere in the app while a device is connected</string>
     <string name="cast_close">Close</string>
     <string name="cast_subtitle_font_family">Font Family</string>
     <string name="cast_subtitle_border_style">Border Style</string>
     <string name="cast_subtitle_border_none">None</string>
     <string name="cast_subtitle_border_outline">Outline</string>
     <string name="cast_subtitle_border_drop_shadow">Drop Shadow</string>
-    <string name="cast_subtitle_border_drop_shadow_soft">Soft Drop Shadow</string>
     <string name="cast_subtitle_border_raised">Raised</string>
     <string name="cast_subtitle_border_depressed">Depressed</string>
     <string name="cast_connection_error">Connection Error</string>
@@ -321,43 +193,18 @@
     <string name="cast_device_not_found">No cast device answered at %1$s</string>
     <string name="cast_google_failed_try_direct">Google Cast could not connect. Try Settings > Player > Casting backend > Direct.</string>
     <string name="cast_receiver_error">The TV could not play this video: %1$s</string>
-    <string name="login_failed">Failed to login</string>
-    <string name="action_move_up">Move Up</string>
-    <string name="action_move_down">Move Down</string>
-
-    <string name="too_many_in_feed">Too many sources in your feed, cannot add more than 20</string>
-    <string name="action_sort_feed">Sort feeds</string>
-    <string name="sort_feed_confirmation">Would you like to sort the feeds alphabetically?</string>
-    <string name="saved_searches_feeds">Saved Searches &amp; Feeds</string>
-    <string name="pref_hide_feed">Hide Feed tab</string>
-    <string name="pref_feed_position">Feed tab position</string>
-    <string name="pref_feed_position_summery">Do you want the feed tab to be the first tab in browse? This will make it the default tab when opening browse, not recommended if you\'re on data or a metered network</string>
 
     <string name="saved_searches">Saved Searches</string>
     <string name="save_search">Save current search query?</string>
     <string name="save_search_hint">My search name</string>
-    <string name="save_search_failed_to_load">Failed to load saved searches!</string>
-    <string name="save_search_failed_to_load_message">An error occurred while loading your saved searches.</string>
     <string name="save_search_delete">Delete saved search query?</string>
     <string name="save_search_delete_message">Are you sure you wish to delete your saved search query: \'%1$s\'?</string>
     <string name="save_search_invalid">Saved search invalid, filters have changed</string>
     <string name="save_search_invalid_name">Invalid saved search name</string>
 
-    <string name="no_source_categories">No source categories available</string>
-    <string name="invalid_category_name">Invalid category name</string>
-
-
-    <string name="feed">Feed</string>
-    <string name="feed_delete">Delete feed item?</string>
-    <string name="feed_tab_empty">You don\'t have any sources in your feed, navigate to the top right to add one</string>
-    <string name="feed_add">Add %1$s to feed?</string>
-
-
     <string name="pref_source_related_mangas">Suggestions</string>
-    <string name="pref_source_related_mangas_summary">Show source-website's Suggestions while viewing entry</string>
     <string name="related_mangas_website_suggestions">Website Suggestions</string>
     <string name="related_mangas_more">More like these...</string>
-    <string name="saved_searches_add_feed">Saved Searches (Hold to add to Feed)</string>
     <string name="saved_searches_delete">Saved Searches (Hold to delete)</string>
     <string name="action_display_comfortable_grid_panorama">Panorama comfortable grid</string>
     <string name="pref_expand_related_animes">Expand Suggestions</string>
@@ -374,11 +221,8 @@
     <string name="pref_source_relations_summary">Show the source\'s related entries, such as sequels, at the end of the expanded description</string>
     <string name="pref_source_recommendations">Recommendations</string>
     <string name="pref_source_recommendations_summary">Show the entries the source recommends at the end of the expanded description</string>
-    <string name="pref_source_navigation">Replace latest button</string>
-    <string name="pref_source_navigation_summery">Replace latest button with a custom browse view that includes both latest and browse</string>
     <string name="pref_sync_api_key">API key</string>
     <string name="pref_sync_api_key_summ">Enter the API key to synchronize your library</string>
-    <string name="login_error">Login error</string>
     <string name="save">Save</string>
     <!-- Log viewer -->
     <string name="pref_log_viewer">Log viewer</string>
@@ -421,7 +265,6 @@
     <string name="network_stream_headers_hint">Header-Name: Header value</string>
     <string name="network_stream_header_error">Header on line %1$d must use the format "Name: Value"</string>
     <string name="network_stream_play">Play stream</string>
-    <string name="network_stream_reset">Clear fields</string>
    <!-- Video Player -->
     <string name="show_splash_ovals_on_double_tap_to_seek">Show ripple when double tap seeking</string>
     <string name="show_seek_icon">Show seek icon</string>
@@ -437,10 +280,6 @@
     <!-- Tracking -->
     <string name="action_set_date">Set date</string>
     <string name="action_set_date_title">Set upload date</string>
-
-    <string name="pref_tracking_sync_enhanced">Sync progress from enhanced trackers</string>
-    <string name="pref_smart_sync_tracker">Smart sync seasons</string>
-    <string name="pref_smart_sync_tracker_summary">Skip completed items and stop at entry in progress</string>
 
     <!-- Cover-based theme -->
     <string name="pref_anime_info">Entry Info Theme</string>
@@ -594,7 +433,6 @@
     <string name="pref_horizontal_swipe_gesture">Horizontal swipe</string>
     <string name="horizontal_swipe_speed">Speed</string>
     <string name="horizontal_swipe_off">Off</string>
-    <string name="player_video_option_priority">Audio and quality</string>
     <string name="pref_parallel_downloads_any_source">Download in parallel from any source</string>
     <string name="pref_download_retry_fresh_link">Retry failed downloads with a fresh link</string>
     <string name="pref_download_try_other_servers">Try other servers when the chosen video fails</string>
@@ -633,7 +471,6 @@
     <string name="pref_treat_early_end_as_error_summary">A video that stops long before its end, or jumps to it by itself, isn\'t marked as watched and doesn\'t start the next episode</string>
     <string name="player_video_ended_early">The video ended before its end</string>
 
-
     <string name="pref_cast_retry_other_server">Retry episodes that fail</string>
     <string name="pref_cast_retry_other_server_summary">When the TV can\'t play an online episode, it gets a fresh link from the same server, then up to 2 other servers, before moving on</string>
     <string name="pref_cast_continue_same_episode">Continue the episode already on the TV</string>
@@ -642,64 +479,45 @@
     <string name="pref_cast_keep_queue_on_drop_summary">If the Google Cast session ends on its own, the queue is kept so you can resume it after reconnecting</string>
     <string name="pref_cast_queue_autoplay">Play the cast queue automatically</string>
 
-
     <string name="pref_cast_remember_speed">Remember the cast speed</string>
     <string name="pref_cast_remember_speed_summary">When off, every new episode starts at 1x</string>
     <string name="pref_cast_queue_autoplay_summary">With direct casting, the next queued episode starts when one ends</string>
 
-
     <string name="cast_command_failed">The TV didn\'t respond, try again</string>
-
 
     <string name="cast_status_connecting">Connecting…</string>
 
-
     <string name="cast_status_nothing_loaded">Nothing is playing</string>
-
 
     <string name="cast_status_loading">Loading the video…</string>
 
-
     <string name="cast_status_buffering">Buffering…</string>
 
-
     <string name="cast_status_playing">Playing</string>
-
 
     <string name="cast_status_paused">Paused</string>
     <string name="cast_switch_time">Switch the time shown</string>
 
-
     <string name="cast_status_finished">Finished</string>
-
 
     <string name="cast_status_failed">The TV couldn\'t play this video</string>
 
-
     <string name="cast_playing_on">On %1$s</string>
-
 
     <string name="cast_up_next">Up next</string>
 
-
     <string name="cast_next_starts_in">Next episode in %1$d s</string>
-
 
     <string name="cast_queue_empty">Episodes you add to the queue play here one after another</string>
 
-
     <string name="cast_move_up">Move up</string>
-
 
     <string name="cast_speed">Speed</string>
 
-
     <string name="cast_rewind_10s">Rewind 10s</string>
-
 
     <string name="google_cast_sheet_title">Cast with Google Cast</string>
     <string name="google_cast_sheet_subtitle">Pick a TV or Chromecast on your Wi-Fi</string>
-    <string name="cast_available_devices">Available devices</string>
     <string name="cast_nothing_playing">Nothing is playing yet</string>
     <string name="pref_google_cast_custom_picker">Animega device picker for Google Cast</string>
     <string name="pref_google_cast_custom_picker_summary">When off, Google’s own cast dialog is used</string>
@@ -727,44 +545,29 @@
     <string name="cast_stop_video">Stop video</string>
     <string name="cast_stop_casting">Stop casting</string>
 
-
-
-
     <string name="cast_minimize">Minimize</string>
-
 
     <string name="cast_sheet_title">Cast to a device</string>
 
-
     <string name="cast_sheet_subtitle">The phone and the TV must be on the same Wi-Fi network</string>
-
 
     <string name="cast_direct_mode">Direct casting, no Google Play services needed</string>
 
-
-    <string name="cast_device_tap_to_connect">Tap to connect</string>
     <string name="cast_device_connect">Connect</string>
-
 
     <string name="cast_device_connected">Connected</string>
 
-
     <string name="cast_open_controls">Open controls</string>
-
 
     <string name="cast_disconnect">Disconnect</string>
     <string name="cast_disconnect_title">Disconnect from %1$s?</string>
     <string name="cast_disconnect_message">The TV stops playing and the episodes waiting in the playback queue are removed.</string>
 
-
     <string name="cast_search_again">Search again</string>
-
 
     <string name="cast_no_devices_tips">Make sure the TV is on and connected to the same Wi-Fi. Guest networks and VPNs often block casting.</string>
 
-
     <string name="cast_now_casting">Casting now</string>
-
 
     <string name="cast_send_current_video">Send this video</string>
     <string name="cast_quality">Quality</string>
@@ -776,7 +579,6 @@
     <string name="progress_banner_detailed">Detailed</string>
     <string name="progress_banner_show_details">Show details</string>
     <string name="progress_banner_hide_details">Hide details</string>
-    <string name="progress_banner_counts">%1$d of %2$d</string>
     <string name="progress_banner_checking_label">Checking</string>
     <string name="progress_banner_tile_checked">Checked</string>
     <string name="progress_banner_tile_updates">With updates</string>
@@ -870,13 +672,10 @@
     <string name="downloads_subtitle_tracks">Subtitle tracks</string>
     <string name="downloads_page_count">Pages</string>
     <string name="downloads_page_count_value">%1$d pages</string>
-    <string name="downloads_storage_heading">Storage</string>
-    <string name="downloads_view_storage">View details</string>
     <string name="downloads_storage_anime">Anime downloads</string>
     <string name="downloads_storage_manga">Manga downloads</string>
     <string name="downloads_other_used">Other space used</string>
     <string name="downloads_largest_titles">Largest downloads</string>
-    <string name="downloads_carousel_position">Cover %1$d of %2$d</string>
     <string name="downloads_cast_all">Add all downloaded episodes to the Cast queue</string>
     <string name="downloads_genres">Genres</string>
     <string name="downloads_episode_view">View</string>
@@ -1023,7 +822,6 @@
     <string name="pref_entry_layout">Page layout</string>
     <string name="entry_layout_new">New</string>
     <string name="entry_layout_classic">Classic</string>
-    <string name="home_upcoming_episodes">Upcoming episodes</string>
     <string name="home_expected">Expected</string>
     <string name="profile_title">Profile</string>
     <string name="profile_settings_title">Profile and tracking</string>
@@ -1032,8 +830,6 @@
     <string name="profile_not_connected">Not connected with AniList</string>
     <string name="profile_episodes_watched">Episodes</string>
     <string name="profile_accounts">Accounts</string>
-    <string name="profile_more_services">More services</string>
-    <string name="profile_fewer_services">Fewer services</string>
     <string name="link_library">Link my library</string>
     <string name="link_library_summary">Find all your anime and manga on AniList and link them at once</string>
     <string name="link_library_intro">Looks up every anime and manga of your library on AniList. You see all matches first, and nothing is saved until you agree.\n\nTitles in secret categories are left out.</string>
@@ -1154,7 +950,6 @@
     <string name="title_info_related">Related</string>
     <string name="title_info_search_extensions">Search in my extensions</string>
     <string name="airing_week_title">Airing this week</string>
-    <string name="airing_week_summary">See what comes out each day</string>
     <string name="airing_week_out_now">Out now</string>
     <string name="airing_week_empty">Nothing from your library airs this week.</string>
     <string name="home_suggestions">Suggestions for you</string>
@@ -1233,4 +1028,11 @@
     <string name="onboarding_restore_summary">From another phone or an earlier install</string>
     <string name="theme_animega">Animega</string>
     <string name="player_auto_brightness">Auto brightness</string>
+    <string name="update_finishing_summary">Just a moment. This happens only once after an update.</string>
+    <string name="player_button_lock">Lock controls</string>
+    <string name="player_button_unlock">Unlock controls</string>
+    <string name="player_button_rotate">Rotate screen</string>
+    <string name="player_button_pip">Picture-in-picture</string>
+    <string name="player_button_aspect">Aspect ratio</string>
+    <string name="player_button_autoplay">Autoplay</string>
 </resources>

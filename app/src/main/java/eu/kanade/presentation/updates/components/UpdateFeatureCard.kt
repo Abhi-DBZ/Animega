@@ -25,9 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -87,11 +85,6 @@ fun UpdateFeatureCard(
 ) {
     val hero = size == UpdateFeatureSize.HERO
     val shape = if (hero) HeroShape else WideShape
-    val haptic = LocalHapticFeedback.current
-    val longClick = {
-        onLongClick()
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-    }
 
     Box(
         modifier = modifier
@@ -108,7 +101,7 @@ fun UpdateFeatureCard(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .updateCardBorder(shape)
-            .combinedClickable(onClick = onClick, onLongClick = longClick),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
         UpdateFeatureBackground(cover = cover, seen = seen)
 
@@ -139,7 +132,7 @@ fun UpdateFeatureCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .combinedClickable(onClick = onClickTitle ?: onClick, onLongClick = longClick),
+                    .combinedClickable(onClick = onClickTitle ?: onClick, onLongClick = onLongClick),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (extraCount > 0 || seen || progressText != null) {

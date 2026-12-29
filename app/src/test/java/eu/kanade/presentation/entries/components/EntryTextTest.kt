@@ -34,6 +34,14 @@ class EntryTextTest {
     }
 
     @Test
+    fun `a double episode keeps both numbers`() {
+        assertEquals("Episode 1-2", titleWithoutNumber("Episode 1-2", 1.0))
+        assertEquals("Chapter 5 - 6", titleWithoutNumber("Chapter 5 - 6", 5.0))
+        assertEquals("Episode 1-2: Karma Time", titleWithoutNumber("Episode 1-2: Karma Time", 1.0))
+        assertEquals("1984", titleWithoutNumber("Episode 5: 1984", 5.0))
+    }
+
+    @Test
     fun `the time left is at least a minute`() {
         assertEquals(17L, minutesLeft(position = 355_000L, duration = 1_387_000L))
         assertEquals(1L, minutesLeft(position = 1_380_000L, duration = 1_387_000L))

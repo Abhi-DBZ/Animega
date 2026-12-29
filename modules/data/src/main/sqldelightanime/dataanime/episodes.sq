@@ -80,6 +80,12 @@ FROM episodes
 WHERE anime_id IN :animeIds
 ORDER BY anime_id, url;
 
+getWatchTimeOfLibrary:
+SELECT coalesce(sum(CASE WHEN episodes.seen THEN episodes.total_seconds ELSE episodes.last_second_seen END), 0)
+FROM episodes
+JOIN animes ON animes._id = episodes.anime_id
+WHERE animes.favorite = 1;
+
 getBookmarkedEpisodesByAnimeId:
 SELECT
     _id, anime_id, url, name, scanlator, seen, bookmark, last_second_seen, total_seconds,

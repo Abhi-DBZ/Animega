@@ -3,13 +3,13 @@ package eu.kanade.tachiyomi.ui.player.controls.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PauseCircle
@@ -25,9 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.ui.player.controls.LocalPlayerButtonsClickEvent
+import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.accent
 
 @Composable
@@ -65,13 +68,16 @@ fun AutoPlaySwitch(
     }
 
     Box(
-        modifier = modifier.clickable(
+        modifier = modifier.toggleable(
+            value = isChecked,
             interactionSource = interactionSource,
             indication = null,
-        ) {
-            clickEvent()
-            onToggleAutoPlay(!isChecked)
-        },
+            role = Role.Switch,
+            onValueChange = {
+                clickEvent()
+                onToggleAutoPlay(it)
+            },
+        ),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -83,7 +89,7 @@ fun AutoPlaySwitch(
 
         Icon(
             imageVector = thumbIcon,
-            contentDescription = null,
+            contentDescription = stringResource(TLMR.strings.player_button_autoplay),
             modifier = Modifier
                 .size(iconSize)
                 .background(color = Color.Unspecified, shape = CircleShape)

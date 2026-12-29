@@ -128,8 +128,9 @@ class MangaStatsViewModel(
 
     private suspend fun getMangaTrackMap(libraryManga: List<LibraryManga>): Map<Long, List<MangaTrack>> {
         val loggedInTrackerIds = loggedInTrackers.map { it.id }.toHashSet()
+        val allTracks = getTracks.await().groupBy { it.mangaId }
         return libraryManga.associate { manga ->
-            val tracks = getTracks.await(manga.id)
+            val tracks = allTracks[manga.id].orEmpty()
                 .fastFilter { it.trackerId in loggedInTrackerIds }
 
             manga.id to tracks

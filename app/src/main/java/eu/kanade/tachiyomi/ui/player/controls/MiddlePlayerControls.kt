@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.player.controls.components.ControlsButton
 import `is`.xyz.mpv.Utils
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.abs
@@ -77,6 +78,7 @@ fun MiddlePlayerControls(
                 ControlsButton(
                     Icons.Filled.SkipPrevious,
                     onClick = onSkipPrevious,
+                    title = stringResource(AYMR.strings.action_previous_episode),
                     iconSize = 48.dp,
                     enabled = hasPrevious,
                 )
@@ -121,7 +123,9 @@ fun MiddlePlayerControls(
                                 onClick = onPlayPauseClick,
                             )
                             .padding(MaterialTheme.padding.medium),
-                        contentDescription = null,
+                        contentDescription = stringResource(
+                            if (paused) TLMR.strings.cast_play else TLMR.strings.cast_pause,
+                        ),
                     )
                 }
             }
@@ -136,6 +140,7 @@ fun MiddlePlayerControls(
                 ControlsButton(
                     Icons.Filled.SkipNext,
                     onClick = onSkipNext,
+                    title = stringResource(AYMR.strings.action_next_episode),
                     iconSize = 48.dp,
                     enabled = hasNext,
                 )

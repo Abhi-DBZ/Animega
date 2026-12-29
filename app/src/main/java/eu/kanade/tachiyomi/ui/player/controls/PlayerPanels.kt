@@ -90,7 +90,10 @@ val panelCardsColors: @Composable () -> CardColors = {
 
     val colors = CardDefaults.cardColors()
     colors.copy(
-        containerColor = MaterialTheme.colorScheme.surface.copy(playerPreferences.panelOpacity().get() / 100f),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(
+            playerPreferences.panelOpacity().get() / 100f,
+        ),
+        contentColor = MaterialTheme.colorScheme.onSurface,
         disabledContainerColor = MaterialTheme.colorScheme.surfaceDim.copy(
             playerPreferences.panelOpacity().get() / 100f,
         ),

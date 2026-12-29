@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardAlt
@@ -41,8 +42,6 @@ import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -60,11 +59,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import eu.kanade.presentation.browse.components.CheckFilterChip
 import eu.kanade.presentation.player.components.PlayerSheet
 import eu.kanade.tachiyomi.ui.player.Decoder
 import eu.kanade.tachiyomi.ui.player.execute
@@ -80,7 +79,6 @@ import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.accent
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.components.material.Surface as LongClickSurface
 
@@ -115,124 +113,78 @@ fun MoreSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
         ) {
+            Text(
+                text = stringResource(AYMR.strings.player_sheets_more_title),
+                modifier = Modifier.padding(horizontal = 8.dp),
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLarge,
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(AYMR.strings.player_sheets_more_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
-                ) {
-                    var isSleepTimerDialogShown by remember { mutableStateOf(false) }
-                    TextButton(onClick = { isSleepTimerDialogShown = true }) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
-                        ) {
-                            Icon(imageVector = Icons.Outlined.Timer, contentDescription = null)
-                            Text(
-                                text =
-                                if (remainingTime == 0) {
-                                    stringResource(AYMR.strings.timer_title)
-                                } else {
-                                    stringResource(
-                                        AYMR.strings.timer_remaining,
-                                        DateUtils.formatElapsedTime(remainingTime.toLong()),
-                                    )
-                                },
-                            )
-                            if (isSleepTimerDialogShown) {
-                                TimePickerDialog(
-                                    remainingTime = remainingTime,
-                                    onDismissRequest = { isSleepTimerDialogShown = false },
-                                    onTimeSelect = onStartTimer,
-                                )
-                            }
-                        }
-                    }
-                    TextButton(onClick = onEnterFiltersPanel) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
-                        ) {
-                            Icon(imageVector = Icons.Default.Tune, contentDescription = null)
-                            Text(text = stringResource(AYMR.strings.player_sheets_filters_title))
-                        }
-                    }
-                    if (showScreenshotButton) {
-                        val screenWidthDp = LocalConfiguration.current.screenWidthDp
-                        var showScreenshotLabel by remember(screenWidthDp) { mutableStateOf(true) }
-
-                        if (showScreenshotLabel) {
-                            TextButton(onClick = onOpenScreenshot) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.PhotoCamera,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.accent,
-                                    )
-                                    Text(
-                                        text = stringResource(TLMR.strings.player_sheets_more_screenshot),
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        onTextLayout = { if (it.didOverflowWidth) showScreenshotLabel = false },
-                                    )
-                                }
-                            }
-                        } else {
-                            IconButton(onClick = onOpenScreenshot) {
-                                Icon(
-                                    imageVector = Icons.Outlined.PhotoCamera,
-                                    contentDescription = stringResource(TLMR.strings.player_sheets_more_screenshot),
-                                    tint = MaterialTheme.colorScheme.accent,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Text(stringResource(AYMR.strings.player_hwdec_mode))
-            LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
             ) {
-                items(Decoder.entries.minus(Decoder.Auto)) { decoder ->
-                    FilterChip(
-                        selected = decoder == selectedDecoder,
-                        onClick = { onSelectDecoder(decoder) },
-                        label = { Text(text = decoder.title) },
+                var isSleepTimerDialogShown by remember { mutableStateOf(false) }
+                SheetActionButton(
+                    icon = Icons.Outlined.Timer,
+                    label = if (remainingTime == 0) {
+                        stringResource(AYMR.strings.timer_title)
+                    } else {
+                        stringResource(
+                            AYMR.strings.timer_remaining,
+                            DateUtils.formatElapsedTime(remainingTime.toLong()),
+                        )
+                    },
+                    onClick = { isSleepTimerDialogShown = true },
+                    modifier = Modifier.weight(1f),
+                )
+                if (isSleepTimerDialogShown) {
+                    TimePickerDialog(
+                        remainingTime = remainingTime,
+                        onDismissRequest = { isSleepTimerDialogShown = false },
+                        onTimeSelect = onStartTimer,
+                    )
+                }
+                SheetActionButton(
+                    icon = Icons.Default.Tune,
+                    label = stringResource(AYMR.strings.player_sheets_filters_title),
+                    onClick = onEnterFiltersPanel,
+                    modifier = Modifier.weight(1f),
+                )
+                if (showScreenshotButton) {
+                    SheetActionButton(
+                        icon = Icons.Outlined.PhotoCamera,
+                        label = stringResource(TLMR.strings.player_sheets_more_screenshot),
+                        onClick = onOpenScreenshot,
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
 
-            Text(stringResource(AYMR.strings.player_sheets_stats_page_title))
+            SheetLabel(stringResource(AYMR.strings.player_hwdec_mode))
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            ) {
+                items(Decoder.entries.minus(Decoder.Auto)) { decoder ->
+                    CheckFilterChip(
+                        label = decoder.title,
+                        checked = decoder == selectedDecoder,
+                        onClick = { onSelectDecoder(decoder) },
+                    )
+                }
+            }
+
+            SheetLabel(stringResource(AYMR.strings.player_sheets_stats_page_title))
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
             ) {
                 items(6) { page ->
-                    FilterChip(
-                        label = {
-                            Text(
-                                stringResource(
-                                    if (page ==
-                                        0
-                                    ) {
-                                        AYMR.strings.player_sheets_tracks_off
-                                    } else {
-                                        AYMR.strings.player_sheets_stats_page_chip
-                                    },
-                                    page,
-                                ),
-                            )
+                    CheckFilterChip(
+                        label = if (page == 0) {
+                            stringResource(AYMR.strings.player_sheets_tracks_off)
+                        } else {
+                            stringResource(AYMR.strings.player_sheets_stats_page_chip, page)
                         },
+                        checked = statisticsPage == page,
                         onClick = {
                             if ((page == 0) xor (statisticsPage == 0)) {
                                 mpv.command("script-binding", "stats/display-stats-toggle")
@@ -242,13 +194,12 @@ fun MoreSheet(
                             }
                             advancedPreferences.playerStatisticsPage().set(page)
                         },
-                        selected = statisticsPage == page,
                     )
                 }
             }
 
             if (customButtons.isNotEmpty()) {
-                Text(text = stringResource(AYMR.strings.player_sheets_custom_buttons_title))
+                SheetLabel(stringResource(AYMR.strings.player_sheets_custom_buttons_title))
                 FlowRow(
                     verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.mediumSmall),
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
@@ -258,13 +209,12 @@ fun MoreSheet(
                         LongClickSurface(
                             onClick = { button.execute(mpv) },
                             onLongClick = { button.executeLongPress(mpv) },
-                            shape = FilterChipDefaults.shape,
-                            border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
-                            color = Color.Transparent,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                         ) {
                             Box(
-                                modifier = Modifier.heightIn(min = 32.dp).padding(horizontal = 8.dp),
+                                modifier = Modifier.heightIn(min = 32.dp).padding(horizontal = 14.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(text = button.name, style = MaterialTheme.typography.labelLarge)
@@ -273,14 +223,15 @@ fun MoreSheet(
                     }
                 }
             }
-            Text(text = stringResource(AYMR.strings.pref_audio_channels))
+            SheetLabel(stringResource(AYMR.strings.pref_audio_channels))
             val audioChannels by audioPreferences.audioChannels().collectAsState()
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
             ) {
                 items(AudioChannels.entries) {
-                    FilterChip(
-                        selected = audioChannels == it,
+                    CheckFilterChip(
+                        label = stringResource(it.titleRes),
+                        checked = audioChannels == it,
                         onClick = {
                             audioPreferences.audioChannels().set(it)
                             if (it == AudioChannels.ReverseStereo) {
@@ -290,12 +241,21 @@ fun MoreSheet(
                             }
                             mpv.setPropertyString(it.property, it.value)
                         },
-                        label = { Text(text = stringResource(it.titleRes)) },
                     )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SheetLabel(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(start = 8.dp, top = 4.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.titleSmall,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -311,8 +271,8 @@ fun TimePickerDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Surface(
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface,
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = modifier.padding(MaterialTheme.padding.medium),
         ) {
             Column(

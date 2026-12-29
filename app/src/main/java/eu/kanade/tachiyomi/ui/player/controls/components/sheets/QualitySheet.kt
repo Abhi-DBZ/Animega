@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -37,6 +40,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -142,7 +147,8 @@ fun QualitySheet(
             ) {
                 Text(
                     text = stringResource(AYMR.strings.player_sheets_qualities_title),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onReload, enabled = !isLoadingHosters) {
@@ -159,6 +165,7 @@ fun QualitySheet(
                     enabled = !isLoadingHosters,
                     label = { Text(stringResource(AYMR.strings.pref_hosters_priority)) },
                     leadingIcon = { Icon(Icons.Outlined.SwapVert, contentDescription = null) },
+                    shape = CircleShape,
                     modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
                 )
             }
@@ -403,6 +410,21 @@ internal fun LazyListScope.hosterContent(
     }
 }
 
+private fun Modifier.trackCard(color: Color, onClick: () -> Unit): Modifier = this
+    .fillMaxWidth()
+    .padding(vertical = 2.dp)
+    .clip(RoundedCornerShape(16.dp))
+    .background(color)
+    .clickable(onClick = onClick)
+    .padding(start = 12.dp)
+
+@Composable
+private fun trackCardColor(isSelected: Boolean): Color = if (isSelected) {
+    MaterialTheme.colorScheme.primaryContainer
+} else {
+    MaterialTheme.colorScheme.surfaceContainerHighest
+}
+
 @Composable
 fun HosterTrack(
     hoster: HosterState,
@@ -415,9 +437,8 @@ fun HosterTrack(
     // Same layout as a single-video row so names and state icons line up.
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(onClick = onClick),
+            .trackCard(color = trackCardColor(selected), onClick = onClick)
+            .heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {
@@ -446,7 +467,11 @@ fun HosterTrack(
             Text(
                 text = hoster.name,
                 style = MaterialTheme.typography.titleSmall,
-                color = if (selected) MaterialTheme.colorScheme.accent else MaterialTheme.colorScheme.onSurface,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -509,16 +534,15 @@ fun VideoTrack(
 ) {
     val failed = videoState == Video.State.ERROR
     val titleColor = when {
-        selected -> MaterialTheme.colorScheme.accent
+        selected -> MaterialTheme.colorScheme.onPrimaryContainer
         failed -> MaterialTheme.colorScheme.onSurfaceVariant
         else -> MaterialTheme.colorScheme.onSurface
     }
 
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = if (hosterName != null) 56.dp else 48.dp)
-            .clickable(onClick = onClick),
+            .trackCard(color = trackCardColor(selected), onClick = onClick)
+            .heightIn(min = if (hosterName != null) 56.dp else 48.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {

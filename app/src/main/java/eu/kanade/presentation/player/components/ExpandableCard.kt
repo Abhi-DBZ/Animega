@@ -56,7 +56,7 @@ fun ExpandableCard(
     onExpand: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     colors: CardColors = CardDefaults.cardColors(),
-    shape: Shape = CardDefaults.shape,
+    shape: Shape = MaterialTheme.shapes.extraLarge,
     border: BorderStroke? = null,
     elevation: CardElevation = CardDefaults.cardElevation(),
     content: @Composable () -> Unit,

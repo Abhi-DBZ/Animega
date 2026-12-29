@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import `is`.xyz.mpv.MPV
@@ -93,7 +94,8 @@ fun AudioDelayCardTitle(
     ) {
         Text(
             stringResource(AYMR.strings.player_sheets_audio_delay_title),
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
         )
         IconButton(onClose) {
             Icon(

@@ -1,7 +1,6 @@
 package eu.kanade.presentation.reader.appbars
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,13 +40,11 @@ import androidx.compose.ui.unit.sp
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.accent
 
 @Composable
 fun ExhUtils(
     isVisible: Boolean,
     onSetExhUtilsVisibility: (Boolean) -> Unit,
-    backgroundColor: Color,
     isAutoScroll: Boolean,
     isAutoScrollEnabled: Boolean,
     onToggleAutoscroll: (Boolean) -> Unit,
@@ -59,9 +56,7 @@ fun ExhUtils(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier
-            .fillMaxWidth()
-            .background(backgroundColor),
+        modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         AnimatedVisibility(visible = isVisible) {
@@ -196,7 +191,9 @@ fun ExhUtils(
 
         IconButton(
             onClick = { onSetExhUtilsVisibility(!isVisible) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(28.dp),
         ) {
             Icon(
                 imageVector = if (isVisible) {
@@ -205,9 +202,7 @@ fun ExhUtils(
                     Icons.Outlined.KeyboardArrowDown
                 },
                 contentDescription = null,
-                // KMK -->
-                tint = MaterialTheme.colorScheme.accent,
-                // KMK <--
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -220,7 +215,6 @@ private fun ExhUtilsPreview() {
         ExhUtils(
             isVisible = true,
             onSetExhUtilsVisibility = {},
-            backgroundColor = Color.Black,
             isAutoScroll = true,
             isAutoScrollEnabled = true,
             onToggleAutoscroll = {},

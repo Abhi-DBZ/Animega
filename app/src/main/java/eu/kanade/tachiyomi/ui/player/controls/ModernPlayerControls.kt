@@ -67,6 +67,7 @@ import eu.kanade.tachiyomi.ui.player.controls.components.CurrentChapter
 import eu.kanade.tachiyomi.ui.player.controls.components.ModernSeekBar
 import `is`.xyz.mpv.Utils
 import kotlinx.collections.immutable.ImmutableList
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -126,6 +127,7 @@ internal fun ModernTitle(
             ControlsButton(
                 icon = Icons.AutoMirrored.Default.ArrowBack,
                 onClick = onBackClick,
+                title = stringResource(MR.strings.action_bar_up_description),
                 modifier = if (isFloating) Modifier.playerBar() else Modifier,
             )
             if (!isNarrow) names()
@@ -206,6 +208,7 @@ private fun PreviousButton(playback: PlaybackButtons, modifier: Modifier = Modif
     ControlsButton(
         icon = Icons.Filled.SkipPrevious,
         onClick = playback.onPrevious,
+        title = stringResource(AYMR.strings.action_previous_episode),
         iconSize = 24.dp,
         enabled = playback.hasPrevious,
         modifier = modifier,
@@ -217,6 +220,7 @@ private fun NextButton(playback: PlaybackButtons, modifier: Modifier = Modifier)
     ControlsButton(
         icon = Icons.Filled.SkipNext,
         onClick = playback.onNext,
+        title = stringResource(AYMR.strings.action_next_episode),
         iconSize = 24.dp,
         enabled = playback.hasNext,
         modifier = modifier,
@@ -239,7 +243,9 @@ private fun PlayButton(playback: PlaybackButtons, size: DpSize, corner: Dp) {
         Box(contentAlignment = Alignment.Center) {
             Image(
                 painter = rememberAnimatedVectorPainter(icon, !playback.isPaused),
-                contentDescription = null,
+                contentDescription = stringResource(
+                    if (playback.isPaused) TLMR.strings.cast_play else TLMR.strings.cast_pause,
+                ),
                 modifier = Modifier.size(32.dp),
                 colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimary),
             )
@@ -394,9 +400,19 @@ internal fun ModernBottomControls(
 /** The buttons that have no place in the panel. */
 @Composable
 internal fun PanelTopButtons(isPipAvailable: Boolean, onLock: () -> Unit, onPip: () -> Unit) {
-    ControlsButton(icon = Icons.Default.LockOpen, onClick = onLock, horizontalSpacing = 12.dp)
+    ControlsButton(
+        icon = Icons.Default.LockOpen,
+        onClick = onLock,
+        title = stringResource(TLMR.strings.player_button_lock),
+        horizontalSpacing = 12.dp,
+    )
     if (isPipAvailable) {
-        ControlsButton(icon = Icons.Default.PictureInPictureAlt, onClick = onPip, horizontalSpacing = 12.dp)
+        ControlsButton(
+            icon = Icons.Default.PictureInPictureAlt,
+            onClick = onPip,
+            title = stringResource(TLMR.strings.player_button_pip),
+            horizontalSpacing = 12.dp,
+        )
     }
 }
 
@@ -489,8 +505,16 @@ private fun WaveTimes(
 
 @Composable
 private fun LeftButtons(buttons: BottomButtons) {
-    ControlsButton(icon = Icons.Default.LockOpen, onClick = buttons.onLock)
-    ControlsButton(icon = Icons.Default.ScreenRotation, onClick = buttons.onRotate)
+    ControlsButton(
+        icon = Icons.Default.LockOpen,
+        onClick = buttons.onLock,
+        title = stringResource(TLMR.strings.player_button_lock),
+    )
+    ControlsButton(
+        icon = Icons.Default.ScreenRotation,
+        onClick = buttons.onRotate,
+        title = stringResource(TLMR.strings.player_button_rotate),
+    )
     SpeedButton(
         speed = buttons.speed,
         onSpeedChange = buttons.onSpeedChange,
@@ -501,9 +525,17 @@ private fun LeftButtons(buttons: BottomButtons) {
 @Composable
 private fun RightButtons(buttons: BottomButtons) {
     if (buttons.isPipAvailable) {
-        ControlsButton(icon = Icons.Default.PictureInPictureAlt, onClick = buttons.onPip)
+        ControlsButton(
+            icon = Icons.Default.PictureInPictureAlt,
+            onClick = buttons.onPip,
+            title = stringResource(TLMR.strings.player_button_pip),
+        )
     }
-    ControlsButton(icon = Icons.Default.AspectRatio, onClick = buttons.onAspect)
+    ControlsButton(
+        icon = Icons.Default.AspectRatio,
+        onClick = buttons.onAspect,
+        title = stringResource(TLMR.strings.player_button_aspect),
+    )
 }
 
 @Composable
@@ -551,8 +583,18 @@ private fun PanelPlayback(playback: PlaybackButtons) {
 
 @Composable
 private fun PanelViewButtons(buttons: BottomButtons) {
-    ControlsButton(icon = Icons.Default.ScreenRotation, onClick = buttons.onRotate, horizontalSpacing = 12.dp)
-    ControlsButton(icon = Icons.Default.AspectRatio, onClick = buttons.onAspect, horizontalSpacing = 12.dp)
+    ControlsButton(
+        icon = Icons.Default.ScreenRotation,
+        onClick = buttons.onRotate,
+        title = stringResource(TLMR.strings.player_button_rotate),
+        horizontalSpacing = 12.dp,
+    )
+    ControlsButton(
+        icon = Icons.Default.AspectRatio,
+        onClick = buttons.onAspect,
+        title = stringResource(TLMR.strings.player_button_aspect),
+        horizontalSpacing = 12.dp,
+    )
     SpeedButton(
         speed = buttons.speed,
         onSpeedChange = buttons.onSpeedChange,

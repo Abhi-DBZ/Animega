@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import eu.kanade.tachiyomi.ui.player.controls.CARDS_MAX_WIDTH
@@ -89,7 +90,8 @@ fun SubtitleSettingsPanel(
                     title = {
                         Text(
                             text = stringResource(AYMR.strings.player_sheets_subtitles_settings_title),
-                            style = MaterialTheme.typography.headlineMedium.copy(shadow = Shadow(blurRadius = 20f)),
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleLarge.copy(shadow = Shadow(blurRadius = 20f)),
                         )
                     },
                     navigationIcon = {
@@ -129,7 +131,8 @@ fun SubtitleSettingsPanel(
                 ) {
                     Text(
                         text = stringResource(AYMR.strings.player_sheets_subtitles_settings_title),
-                        style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleLarge.copy(
                             shadow = Shadow(blurRadius = 20f),
                         ),
                     )

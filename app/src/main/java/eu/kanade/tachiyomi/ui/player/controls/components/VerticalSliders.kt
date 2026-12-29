@@ -36,10 +36,6 @@ import androidx.compose.material.icons.automirrored.filled.VolumeMute
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.BrightnessAuto
-import androidx.compose.material.icons.filled.BrightnessHigh
-import androidx.compose.material.icons.filled.BrightnessLow
-import androidx.compose.material.icons.filled.BrightnessMedium
-import androidx.compose.material.icons.filled.ModeNight
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.ui.player.controls.playerBar
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.padding
@@ -110,7 +107,7 @@ private fun VerticalSliderInternal(
     overflowPercentage: Float? = null,
 ) {
     Box(
-        modifier = modifier.height(120.dp).aspectRatio(0.45f),
+        modifier = modifier.height(100.dp).aspectRatio(0.5f),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Box(
@@ -118,7 +115,7 @@ private fun VerticalSliderInternal(
                 .fillMaxWidth(fraction = 0.5f)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.background),
+                .background(Color.White.copy(alpha = 0.22f)),
             contentAlignment = Alignment.BottomCenter,
         ) {
             val targetHeight by animateFloatAsState(percentage, label = "vsliderheight")
@@ -126,7 +123,7 @@ private fun VerticalSliderInternal(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(targetHeight)
-                    .background(MaterialTheme.colorScheme.tertiary),
+                    .background(MaterialTheme.colorScheme.primary),
             )
             if (overflowPercentage != null) {
                 val overflowHeight by animateFloatAsState(
@@ -144,6 +141,9 @@ private fun VerticalSliderInternal(
     }
 }
 
+private fun Modifier.sliderBar(): Modifier = playerBar(RoundedCornerShape(28.dp))
+    .padding(horizontal = 4.dp, vertical = 10.dp)
+
 @Composable
 fun BrightnessSlider(
     brightness: Float,
@@ -154,7 +154,7 @@ fun BrightnessSlider(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.sliderBar(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
     ) {
@@ -168,16 +168,6 @@ fun BrightnessSlider(
             range = positiveRange,
             overflowRange = negativeRange,
             overflowValue = (-brightness).coerceIn(0f..0.75f),
-        )
-        Icon(
-            imageVector = when (percentage(brightness, positiveRange)) {
-                in -1f..0f -> Icons.Default.ModeNight
-                in 0f..0.3f -> Icons.Default.BrightnessLow
-                in 0.3f..0.6f -> Icons.Default.BrightnessMedium
-                in 0.6f..1f -> Icons.Default.BrightnessHigh
-                else -> Icons.Default.BrightnessMedium
-            },
-            contentDescription = null,
         )
         AutoBrightnessButton(isAuto = isAuto, onClick = onToggleAuto)
     }
@@ -193,8 +183,8 @@ private fun AutoBrightnessButton(
         checked = isAuto,
         onCheckedChange = { onClick() },
         shape = CircleShape,
-        color = if (isAuto) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = if (isAuto) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        color = if (isAuto) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.22f),
+        contentColor = if (isAuto) MaterialTheme.colorScheme.onPrimary else Color.White,
     ) {
         Icon(
             imageVector = Icons.Default.BrightnessAuto,
@@ -217,7 +207,7 @@ fun VolumeSlider(
 ) {
     val percentage = (percentage(volume, range) * 100).roundToInt()
     Column(
-        modifier = modifier,
+        modifier = modifier.sliderBar(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
     ) {
@@ -275,7 +265,7 @@ fun SpeedSlider(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.sliderBar(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
     ) {

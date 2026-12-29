@@ -311,6 +311,9 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
     private val disableIncognitoReceiver = DisableIncognitoReceiver()
 
+    /** Whether this is the first start of a new version, which takes longer than the later ones. */
+    var isFirstStartAfterUpdate = false
+
     // The first ON_START of the process is the app launch, which "sync on app start" owns.
     private var hasStartedOnce = false
 
@@ -418,6 +421,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         logcat {
             "Migration from ${preference.get()} to ${BuildConfig.VERSION_CODE} with ${migrations.size} migration(s)"
         }
+        isFirstStartAfterUpdate = preference.get() in 1 until BuildConfig.VERSION_CODE
         Migrator.initialize(
             old = preference.get(),
             new = BuildConfig.VERSION_CODE,

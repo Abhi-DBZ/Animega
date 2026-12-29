@@ -10,7 +10,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,17 +20,23 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.surfaceColorAtElevation
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -107,9 +112,9 @@ fun ReaderAppBars(
     onClickShiftPage: () -> Unit,
     // SY <--
 ) {
-    val backgroundColor = MaterialTheme.colorScheme
-        .surfaceColorAtElevation(3.dp)
-        .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
+    val backgroundColor = readerBarColor()
+    // Behind the bars and the icons of the phone, which are hard to see on a page otherwise
+    val scrim = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
 
     Column(
         modifier = Modifier.fillMaxHeight(),
@@ -120,19 +125,19 @@ fun ReaderAppBars(
             enter = slideInVertically(readerBarsSlideAnimationSpec) { -it } + fadeIn(readerBarsFadeAnimationSpec),
             exit = slideOutVertically(readerBarsSlideAnimationSpec) { -it } + fadeOut(readerBarsFadeAnimationSpec),
         ) {
-            Column {
-                if (fullscreen) {
-                    Spacer(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(backgroundColor),
-                    )
-                }
-                Column(modifier = Modifier.clickable(onClick = onClickTopAppBar)) {
+            Column(modifier = Modifier.background(Brush.verticalGradient(listOf(scrim, Color.Transparent)))) {
+                Column(
+                    modifier = Modifier
+                        .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(backgroundColor)
+                        .clickable(onClick = onClickTopAppBar),
+                ) {
                     // SY -->
                     AppBar(
                         modifier = Modifier,
-                        backgroundColor = backgroundColor,
+                        backgroundColor = Color.Transparent,
                         title = mangaTitle,
                         subtitle = chapterTitle,
                         navigateUp = navigateUp,
@@ -191,7 +196,6 @@ fun ReaderAppBars(
                         ExhUtils(
                             isVisible = isExhToolsVisible,
                             onSetExhUtilsVisibility = onSetExhUtilsVisibility,
-                            backgroundColor = backgroundColor,
                             isAutoScroll = isAutoScroll,
                             isAutoScrollEnabled = isAutoScrollEnabled,
                             onToggleAutoscroll = onToggleAutoscroll,
@@ -254,7 +258,13 @@ fun ReaderAppBars(
             enter = slideInVertically(readerBarsSlideAnimationSpec) { it } + fadeIn(readerBarsFadeAnimationSpec),
             exit = slideOutVertically(readerBarsSlideAnimationSpec) { it } + fadeOut(readerBarsFadeAnimationSpec),
         ) {
-            Column {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, scrim)))
+                    .padding(bottom = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 if (chapterNavigatorType.isHorizontal()) {
                     ChapterNavigator(
                         type = chapterNavigatorType,
@@ -291,16 +301,13 @@ fun ReaderAppBars(
                     onClickShiftPage = onClickShiftPage,
                 )
                 if (fullscreen) {
-                    Column {
-                        Spacer(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .windowInsetsBottomHeight(WindowInsets.navigationBars)
-                                .background(backgroundColor),
-                        )
-                    }
+                    Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
             }
         }
     }
 }
+
+/** Lets a little of the page through, so the bars look like they lie on it. */
+@Composable
+internal fun readerBarColor(): Color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f)

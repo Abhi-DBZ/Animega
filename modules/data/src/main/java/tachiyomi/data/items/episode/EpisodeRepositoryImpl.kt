@@ -112,6 +112,10 @@ class EpisodeRepositoryImpl(
             .groupBy { it.animeId }
     }
 
+    override suspend fun getWatchTimeOfLibrary(): Long {
+        return handler.awaitOne { episodesQueries.getWatchTimeOfLibrary() }
+    }
+
     override suspend fun getBookmarkedEpisodesByAnimeId(animeId: Long): List<Episode> {
         return handler.awaitList {
             episodesQueries.getBookmarkedEpisodesByAnimeId(

@@ -60,7 +60,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -76,7 +75,6 @@ private val sheetAnimationSpec = tween<Float>(350)
 fun PlayerSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    tonalElevation: Dp = 1.dp,
     dismissEvent: Boolean = false,
     content: @Composable () -> Unit,
 ) {
@@ -171,7 +169,7 @@ fun PlayerSheet(
                         .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                 ),
             shape = MaterialTheme.shapes.extraLarge.copy(bottomEnd = ZeroCornerSize, bottomStart = ZeroCornerSize),
-            tonalElevation = tonalElevation,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             content = {
                 BackHandler(
                     enabled = anchoredDraggableState.targetValue == 0,

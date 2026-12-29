@@ -32,9 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -84,11 +82,6 @@ fun UpdateGridCard(
     extraCountText: String = "",
     downloadIndicator: (@Composable () -> Unit)? = null,
 ) {
-    val haptic = LocalHapticFeedback.current
-    val longClick = {
-        onLongClick()
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-    }
 
     Box(
         modifier = modifier
@@ -97,7 +90,7 @@ fun UpdateGridCard(
             .clip(CardShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .updateCardBorder(CardShape)
-            .combinedClickable(onClick = onClick, onLongClick = longClick),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
         AsyncImage(
             model = cover,
@@ -118,7 +111,7 @@ fun UpdateGridCard(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .combinedClickable(onClick = onClickTitle ?: onClick, onLongClick = longClick)
+                .combinedClickable(onClick = onClickTitle ?: onClick, onLongClick = onLongClick)
                 .padding(
                     start = MaterialTheme.padding.small,
                     end = MaterialTheme.padding.small,

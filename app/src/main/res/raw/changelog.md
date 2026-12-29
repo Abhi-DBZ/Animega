@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.21.20.0
+
+### New
+
+- After an update a screen tells you that the app is getting ready, instead of seeming to hang
+
+### Better
+
+- Player sheets and panels match the rest of the app: neutral colours, round buttons and rows in cards
+- New sliders for filters, subtitles and speed, without the line through them. Filters fill from the middle
+- The bars of the reader float over the page, with a cleaner page slider
+- The app opens faster when it starts on Home
+- Smoother pages, as Android prepares the current ones ahead of time instead of old ones
+- Statistics open faster with a large library
+- Screen readers say the names of the player buttons
+
+### Fixed
+
+- The auto brightness button in the player was hidden behind other buttons
+- Double episodes and chapters, like "Episode 1-2", showed only the second number
+- A long press vibrated twice in Browse, Updates, the library and lists of episodes and chapters
+
 ## 0.21.19.0
 
 ### New

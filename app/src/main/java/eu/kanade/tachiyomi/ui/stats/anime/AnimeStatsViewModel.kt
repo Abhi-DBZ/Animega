@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.entries.anime.interactor.GetLibraryAnime
-import tachiyomi.domain.items.episode.interactor.GetEpisodesByAnimeId
+import tachiyomi.domain.items.episode.interactor.GetTotalWatchTime
 import tachiyomi.domain.library.anime.LibraryAnime
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.ENTRY_HAS_UNVIEWED
@@ -39,7 +39,7 @@ import tachiyomi.source.local.entries.anime.isLocal
 class AnimeStatsViewModel(
     private val downloadManager: AnimeDownloadManager,
     private val getAnimelibAnime: GetLibraryAnime,
-    private val getEpisodesByAnimeId: GetEpisodesByAnimeId,
+    private val getTotalWatchTime: GetTotalWatchTime,
     private val getTracks: GetAnimeTracks,
     private val preferences: LibraryPreferences,
     private val trackerManager: TrackerManager,
@@ -66,7 +66,7 @@ class AnimeStatsViewModel(
                 completedAnimeCount = distinctLibraryAnime.count {
                     it.anime.status.toInt() == SAnime.COMPLETED && it.unseenCount == 0L
                 },
-                totalSeenDuration = getWatchTime(distinctLibraryAnime),
+                totalSeenDuration = getTotalWatchTime.await(),
             )
 
             val titlesStatData = StatsData.AnimeTitles(
@@ -128,27 +128,13 @@ class AnimeStatsViewModel(
 
     private suspend fun getAnimeTrackMap(libraryAnime: List<LibraryAnime>): Map<Long, List<AnimeTrack>> {
         val loggedInTrackerIds = loggedInTrackers.map { it.id }.toHashSet()
+        val allTracks = getTracks.await().groupBy { it.animeId }
         return libraryAnime.associate { anime ->
-            val tracks = getTracks.await(anime.id)
+            val tracks = allTracks[anime.id].orEmpty()
                 .fastFilter { it.trackerId in loggedInTrackerIds }
 
             anime.id to tracks
         }
-    }
-
-    private suspend fun getWatchTime(libraryAnimeList: List<LibraryAnime>): Long {
-        var watchTime = 0L
-        libraryAnimeList.forEach { libraryAnime ->
-            getEpisodesByAnimeId.await(libraryAnime.anime.id).forEach { episode ->
-                watchTime += if (episode.seen) {
-                    episode.totalSeconds
-                } else {
-                    episode.lastSecondSeen
-                }
-            }
-        }
-
-        return watchTime
     }
 
     private fun getScoredAnimeTrackMap(animeTrackMap: Map<Long, List<AnimeTrack>>): Map<Long, List<AnimeTrack>> {

@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import kotlin.math.roundToInt
 
 @Composable
@@ -32,7 +33,12 @@ fun Slider(
         )
     },
     track: @Composable (SliderState) -> Unit = { sliderState ->
-        SliderDefaults.Track(colors = colors, enabled = enabled, sliderState = sliderState)
+        SliderDefaults.Track(
+            // So many marks would run together to a line through the track
+            colors = if (steps > MAX_VISIBLE_STEPS) colors.withoutTicks() else colors,
+            enabled = enabled,
+            sliderState = sliderState,
+        )
     },
 ) {
     val state = key(steps, valueRange) {
@@ -55,3 +61,13 @@ fun Slider(
         track = track,
     )
 }
+
+/** For a slider that doesn't mark its steps. */
+fun SliderColors.withoutTicks(): SliderColors = copy(
+    activeTickColor = Color.Transparent,
+    inactiveTickColor = Color.Transparent,
+    disabledActiveTickColor = Color.Transparent,
+    disabledInactiveTickColor = Color.Transparent,
+)
+
+private const val MAX_VISIBLE_STEPS = 20

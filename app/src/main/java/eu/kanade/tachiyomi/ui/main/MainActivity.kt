@@ -17,6 +17,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -77,6 +80,7 @@ import eu.kanade.presentation.components.rememberCoverFlightNavEntryDecorator
 import eu.kanade.presentation.more.AppMigratingScreen
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreDeepLinkEvent
 import eu.kanade.presentation.more.settings.screen.openSettings
+import eu.kanade.tachiyomi.App
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
@@ -163,8 +167,10 @@ import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
@@ -216,6 +222,9 @@ class MainActivity : BaseActivity() {
     // To be checked by splash screen. If true then splash screen will be removed.
     var ready = false
 
+    /** Whether the wait is explained on the screen, so the splash screen doesn't have to hide it. */
+    private var isWaitShown = false
+
     private var navigator: Navigator? = null
 
     private val assistContentManager = AssistContentManager()
@@ -262,6 +271,11 @@ class MainActivity : BaseActivity() {
 
         if (appGraph.playerPreferences.enableCast().get()) CastProgressSync.start(this)
 
+        val app = application as App
+        val isFirstStartAfterUpdate = isLaunch && app.isFirstStartAfterUpdate
+        app.isFirstStartAfterUpdate = false
+        isWaitShown = isFirstStartAfterUpdate
+
         setComposeContent {
             val appMigrating by isAppMigrating.collectAsState()
             val databaseMigrating by databaseRepository.isMigrating.collectAsState()
@@ -280,7 +294,26 @@ class MainActivity : BaseActivity() {
             if (migrating || migratingSince != null) {
                 AppMigratingScreen()
                 // Release the splash screen so the reason for the wait shows
-                LaunchedEffect(Unit) { ready = true }
+                LaunchedEffect(Unit) { isWaitShown = true }
+                return@setComposeContent
+            }
+
+            // The first start of a new version is slow, as Android has to prepare the app anew
+            var isAppStarted by remember { mutableStateOf(!isFirstStartAfterUpdate) }
+            var isFinishingUpdate by remember { mutableStateOf(isFirstStartAfterUpdate) }
+            if (isFirstStartAfterUpdate) {
+                LaunchedEffect(Unit) {
+                    // Draws the screen before the app gets busy with its first page
+                    delay(UPDATE_SCREEN_LEAD)
+                    isAppStarted = true
+                    withTimeoutOrNull(UPDATE_SCREEN_MAX_DURATION) {
+                        while (!ready) delay(READY_CHECK_INTERVAL)
+                    }
+                    isFinishingUpdate = false
+                }
+            }
+            if (!isAppStarted) {
+                AppMigratingScreen(summary = stringResource(TLMR.strings.update_finishing_summary))
                 return@setComposeContent
             }
 
@@ -465,12 +498,16 @@ class MainActivity : BaseActivity() {
                 }
                 ShowOnboarding()
             }
+
+            AnimatedVisibility(visible = isFinishingUpdate, enter = EnterTransition.None, exit = fadeOut()) {
+                AppMigratingScreen(summary = stringResource(TLMR.strings.update_finishing_summary))
+            }
         }
 
         val startTime = System.currentTimeMillis()
         splashScreen?.setKeepOnScreenCondition {
             val elapsed = System.currentTimeMillis() - startTime
-            elapsed <= SPLASH_MIN_DURATION || (!ready && elapsed <= SPLASH_MAX_DURATION)
+            !isWaitShown && (elapsed <= SPLASH_MIN_DURATION || (!ready && elapsed <= SPLASH_MAX_DURATION))
         }
         setSplashScreenExitAnimation(splashScreen)
 
@@ -916,3 +953,7 @@ private const val SPLASH_MAX_DURATION = 2000 // ms
 private const val SPLASH_EXIT_ANIM_DURATION = 400L // ms
 
 private val MIGRATING_SCREEN_MIN_DURATION = 1.seconds
+
+private val UPDATE_SCREEN_LEAD = 300.milliseconds
+private val UPDATE_SCREEN_MAX_DURATION = 10.seconds
+private val READY_CHECK_INTERVAL = 50.milliseconds

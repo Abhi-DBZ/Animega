@@ -29,6 +29,8 @@ import eu.kanade.tachiyomi.ui.player.execute
 import eu.kanade.tachiyomi.ui.player.executeLongPress
 import `is`.xyz.mpv.MPV
 import tachiyomi.domain.custombuttons.model.CustomButton
+import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 fun BottomRightPlayerControls(
@@ -55,12 +57,14 @@ fun BottomRightPlayerControls(
             ControlsButton(
                 Icons.Default.PictureInPictureAlt,
                 onClick = onPipClick,
+                title = stringResource(TLMR.strings.player_button_pip),
             )
         }
 
         ControlsButton(
             Icons.Default.AspectRatio,
             onClick = onAspectClick,
+            title = stringResource(TLMR.strings.player_button_aspect),
         )
     }
 }

@@ -37,11 +37,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
@@ -1058,8 +1056,6 @@ private fun LazyListScope.sharedChapterItems(
         },
         contentType = { EntryScreenItem.ITEM },
     ) { item ->
-        val haptic = LocalHapticFeedback.current
-
         when (item) {
             is ChapterList.MissingCount -> {
                 MissingItemCountListItem(count = item.count)
@@ -1114,7 +1110,6 @@ private fun LazyListScope.sharedChapterItems(
                     chapterSwipeEndAction = chapterSwipeEndAction,
                     onLongClick = {
                         onChapterSelected(item, !item.selected, true)
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
                     onClick = {
                         onChapterItemClick(

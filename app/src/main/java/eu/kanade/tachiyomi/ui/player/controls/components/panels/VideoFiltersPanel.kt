@@ -18,7 +18,6 @@
 package eu.kanade.tachiyomi.ui.player.controls.components.panels
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,9 +27,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,11 +37,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.constraintlayout.compose.ConstraintLayout
 import eu.kanade.presentation.player.components.SliderItem
 import eu.kanade.tachiyomi.ui.player.VideoFilters
 import eu.kanade.tachiyomi.ui.player.controls.CARDS_MAX_WIDTH
-import eu.kanade.tachiyomi.ui.player.controls.components.ControlsButton
+import eu.kanade.tachiyomi.ui.player.controls.components.sheets.SheetNote
 import eu.kanade.tachiyomi.ui.player.controls.panelCardsColors
 import `is`.xyz.mpv.MPV
 import mihon.app.di.appGraph
@@ -87,6 +87,7 @@ fun FiltersCard(
     val context = androidx.compose.ui.platform.LocalContext.current
     val decoderPreferences = remember { context.appGraph.decoderPreferences }
     Card(
+        shape = MaterialTheme.shapes.extraLarge,
         colors = panelCardsColors(),
         modifier = modifier
             .widthIn(max = CARDS_MAX_WIDTH),
@@ -100,7 +101,8 @@ fun FiltersCard(
         ) {
             Text(
                 stringResource(AYMR.strings.player_sheets_filters_title),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -115,7 +117,12 @@ fun FiltersCard(
                 ) {
                     Text(text = stringResource(MR.strings.action_reset))
                 }
-                ControlsButton(Icons.Default.Close, onClose)
+                IconButton(onClick = onClose) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(MR.strings.action_close),
+                    )
+                }
             }
         }
         LazyColumn {
@@ -131,20 +138,12 @@ fun FiltersCard(
                     },
                     max = 100,
                     min = -100,
+                    isCentered = true,
                 )
             }
             item {
                 if (decoderPreferences.gpuNext().get()) return@item
-                Column(
-                    modifier = Modifier
-                        .padding(MaterialTheme.padding.medium)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
-                    horizontalAlignment = Alignment.Start,
-                ) {
-                    Icon(Icons.Outlined.Info, null)
-                    Text(stringResource(AYMR.strings.player_sheets_filters_warning))
-                }
+                SheetNote(text = stringResource(AYMR.strings.player_sheets_filters_warning))
             }
         }
     }

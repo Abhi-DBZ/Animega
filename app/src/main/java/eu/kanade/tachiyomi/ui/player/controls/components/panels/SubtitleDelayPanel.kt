@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import dev.icerock.moko.resources.StringResource
@@ -219,6 +220,7 @@ fun DelayCard(
         modifier = modifier
             .widthIn(max = CARDS_MAX_WIDTH)
             .animateContentSize(),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = panelCardsColors(),
     ) {
         Column(
@@ -335,7 +337,8 @@ fun SubtitleDelayTitle(
     ) {
         Text(
             stringResource(AYMR.strings.player_sheets_sub_delay_title),
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
         )
         var showDropDownMenu by remember { mutableStateOf(false) }
         Row(modifier = Modifier.clickable { showDropDownMenu = true }) {

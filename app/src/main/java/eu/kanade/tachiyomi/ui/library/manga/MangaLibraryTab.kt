@@ -313,10 +313,7 @@ fun MangaLibraryTab() {
                         Unit
                     }.takeIf { state.showMangaContinueButton },
                     onToggleSelection = viewModel::toggleSelection,
-                    onToggleRangeSelection = {
-                        viewModel.toggleRangeSelection(it)
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    },
+                    onToggleRangeSelection = viewModel::toggleRangeSelection,
                     onRefresh = onClickRefresh,
                     onGlobalSearchClicked = {
                         navigator.push(

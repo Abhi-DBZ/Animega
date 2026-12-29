@@ -26,7 +26,8 @@ internal fun minutesLeft(position: Long, duration: Long): Long? {
 
 private val scoreRegex = Regex("""^\s*[★☆⯪⯨✩✮]+\s*(\d{1,2}(?:[.,]\d+)?)(?:\s*/\s*10)?[ \t]*(?:[\r\n]+|$)""")
 
+// A number after the dash belongs to a double episode, like "Episode 1-2"
 private val numberedTitleRegex = Regex(
-    """(?:(?:episode|ep|chapter|ch)\.?\s*)?(\d+(?:\.\d+)?)\s*[:\-–—]\s*(\S.*)""",
+    """(?:(?:episode|ep|chapter|ch)\.?\s*)?(\d+(?:\.\d+)?)\s*(?::|[\-–—](?!\s*\d))\s*(\S.*)""",
     RegexOption.IGNORE_CASE,
 )

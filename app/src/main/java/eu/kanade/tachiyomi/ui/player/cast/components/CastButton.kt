@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.ui.player.CastManager
+import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 fun CastButton(
@@ -45,7 +47,7 @@ fun CastButton(
                 } else {
                     Icons.Default.Cast
                 },
-                contentDescription = null,
+                contentDescription = stringResource(TLMR.strings.cast_sheet_title),
                 tint = LocalContentColor.current.copy(alpha = alpha),
             )
             if (castState == CastManager.CastState.CONNECTING) {

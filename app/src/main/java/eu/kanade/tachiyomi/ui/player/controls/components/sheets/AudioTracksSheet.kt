@@ -17,27 +17,19 @@
 
 package eu.kanade.tachiyomi.ui.player.controls.components.sheets
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreTime
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
+import eu.kanade.presentation.components.SheetRow
 import eu.kanade.tachiyomi.ui.player.PlayerViewModel.VideoTrack
 import kotlinx.collections.immutable.ImmutableList
 import tachiyomi.i18n.aniyomi.AYMR
-import tachiyomi.presentation.core.components.TextButton
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -57,15 +49,11 @@ fun AudioTracksSheet(
             TrackSheetTitle(
                 title = stringResource(AYMR.strings.pref_player_audio),
                 actions = {
-                    TextButton(onClick = onOpenDelayPanel) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
-                        ) {
-                            Icon(imageVector = Icons.Default.MoreTime, contentDescription = null)
-                            Text(text = stringResource(AYMR.strings.player_sheets_track_delay))
-                        }
-                    }
+                    SheetActionButton(
+                        icon = Icons.Default.MoreTime,
+                        label = stringResource(AYMR.strings.player_sheets_track_delay),
+                        onClick = onOpenDelayPanel,
+                    )
                 },
             )
 
@@ -74,11 +62,12 @@ fun AudioTracksSheet(
                 onClick = onAddAudioTrack,
             )
         },
-        track = {
+        track = { track, shape ->
             AudioTrackRow(
-                title = getTrackTitle(it),
-                isSelected = selectedId == it.id,
-                onClick = { onSelect(it.id) },
+                title = getTrackTitle(track),
+                isSelected = selectedId == track.id,
+                shape = shape,
+                onClick = { onSelect(track.id) },
             )
         },
         modifier = modifier,
@@ -89,25 +78,19 @@ fun AudioTracksSheet(
 fun AudioTrackRow(
     title: String,
     isSelected: Boolean,
+    shape: Shape,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(start = MaterialTheme.padding.small, end = MaterialTheme.padding.medium),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-    ) {
-        RadioButton(
-            selected = isSelected,
-            onClick = onClick,
-        )
-        Text(
-            title,
-            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Normal,
-            fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
-        )
-    }
+    SheetRow(
+        title = title,
+        shape = shape,
+        onClick = onClick,
+        modifier = modifier,
+        isSelected = isSelected,
+        role = Role.RadioButton,
+        trailing = {
+            if (isSelected) Icon(imageVector = Icons.Default.Check, contentDescription = null)
+        },
+    )
 }

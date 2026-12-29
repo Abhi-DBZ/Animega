@@ -71,6 +71,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import eu.kanade.presentation.components.AppSnackbarShape
@@ -110,6 +111,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import mihon.app.di.appGraph
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -339,15 +341,18 @@ fun PlayerControls(
                     } else {
                         fadeOut(playerControlsExitAnimationSpec())
                     },
-                    modifier = Modifier.constrainAs(brightnessSlider) {
-                        if (swapVolumeAndBrightness) {
-                            start.linkTo(parent.start, spacing.medium)
-                        } else {
-                            end.linkTo(parent.end, spacing.medium)
-                        }
-                        top.linkTo(parent.top)
-                        bottom.linkTo(parent.bottom)
-                    },
+                    // Its button has to stay in reach while the other buttons are shown
+                    modifier = Modifier
+                        .zIndex(1f)
+                        .constrainAs(brightnessSlider) {
+                            if (swapVolumeAndBrightness) {
+                                start.linkTo(parent.start, spacing.medium)
+                            } else {
+                                end.linkTo(parent.end, spacing.medium)
+                            }
+                            top.linkTo(parent.top)
+                            bottom.linkTo(parent.bottom, SideSliderBottomMargin)
+                        },
                 ) {
                     BrightnessSlider(
                         brightness = brightness,
@@ -389,7 +394,7 @@ fun PlayerControls(
                             start.linkTo(parent.start, spacing.medium)
                         }
                         top.linkTo(parent.top)
-                        bottom.linkTo(parent.bottom)
+                        bottom.linkTo(parent.bottom, SideSliderBottomMargin)
                     },
                 ) {
                     val boostCap by audioPreferences.volumeBoostCap().collectAsState()
@@ -466,6 +471,7 @@ fun PlayerControls(
                     ControlsButton(
                         Icons.Filled.Lock,
                         onClick = { viewModel.unlockControls() },
+                        title = stringResource(TLMR.strings.player_button_unlock),
                     )
                 }
                 AnimatedVisibility(
@@ -942,6 +948,9 @@ fun PlayerControls(
         )
     }
 }
+
+/** Lifts the brightness and the volume above the buttons at the bottom. */
+private val SideSliderBottomMargin = 40.dp
 
 fun <T> playerControlsExitAnimationSpec(): FiniteAnimationSpec<T> = tween(
     durationMillis = 300,

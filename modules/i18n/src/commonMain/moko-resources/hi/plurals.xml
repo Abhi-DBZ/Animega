@@ -72,10 +72,6 @@
         <item quantity="one">कल%1$d दिनों में</item>
         <item quantity="other"></item>
     </plurals>
-    <plurals name="missing_chapters">
-        <item quantity="one">%1$s अध्याय गायब है</item>
-        <item quantity="other">%1$s अध्याय गायब हैं</item>
-    </plurals>
     <plurals name="migrationListScreen.migrateDialog.migrateTitle">
         <item quantity="one">%1$d प्रविष्टि माइग्रेट करें?</item>
         <item quantity="other">%1$d प्रविष्टियाँ माइग्रेट करें?</item>

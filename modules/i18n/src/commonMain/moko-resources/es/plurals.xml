@@ -70,11 +70,6 @@
         <item quantity="many">Siguientes %d capítulos</item>
         <item quantity="other">Siguientes %d capítulos</item>
     </plurals>
-    <plurals name="missing_chapters">
-        <item quantity="one">Falta %1$s capítulo</item>
-        <item quantity="many">Faltan %1$s capítulos</item>
-        <item quantity="other">Faltan %1$s capítulos</item>
-    </plurals>
     <plurals name="day">
         <item quantity="one">1 día</item>
         <item quantity="many">%d días</item>

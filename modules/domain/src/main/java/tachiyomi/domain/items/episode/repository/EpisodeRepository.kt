@@ -19,6 +19,9 @@ interface EpisodeRepository {
 
     suspend fun getEpisodesByAnimeIds(animeIds: List<Long>): Map<Long, List<Episode>>
 
+    /** How many seconds of all anime in the library were watched. */
+    suspend fun getWatchTimeOfLibrary(): Long
+
     suspend fun getBookmarkedEpisodesByAnimeId(animeId: Long): List<Episode>
 
     suspend fun getEpisodeById(id: Long): Episode?

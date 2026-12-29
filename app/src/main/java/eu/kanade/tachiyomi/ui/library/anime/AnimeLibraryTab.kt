@@ -324,10 +324,7 @@ fun AnimeLibraryTab() {
                         Unit
                     }.takeIf { state.showAnimeContinueButton },
                     onToggleSelection = viewModel::toggleSelection,
-                    onToggleRangeSelection = {
-                        viewModel.toggleRangeSelection(it)
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    },
+                    onToggleRangeSelection = viewModel::toggleRangeSelection,
                     onRefresh = onClickRefresh,
                     onGlobalSearchClicked = {
                         navigator.push(
