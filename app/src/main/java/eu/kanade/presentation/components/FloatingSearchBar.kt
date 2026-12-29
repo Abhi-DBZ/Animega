@@ -77,6 +77,7 @@ import tachiyomi.presentation.core.util.showSoftKeyboard
  * @param searchQuery the text field is open unless it's null. A page made for searching passes a text from the start.
  * @param onSearch called with the text when the search key of the keyboard is pressed.
  * @param onClose for the arrow in the text field, which is left out without it.
+ * @param opensKeyboard whether a text field that opens empty is there to be typed in right away.
  * @param sideButton stays next to the bar while searching.
  * @param actions next to the button for the search. They make way for the text field.
  */
@@ -88,6 +89,7 @@ internal fun FloatingSearchBar(
     onSearch: (String) -> Unit = {},
     onClose: (() -> Unit)? = { onSearchQueryChange(null) },
     placeholder: String = stringResource(MR.strings.action_search_hint),
+    opensKeyboard: Boolean = true,
     sideButton: @Composable () -> Unit = {},
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
@@ -134,6 +136,7 @@ internal fun FloatingSearchBar(
                             onSearch = onSearch,
                             onClose = onClose,
                             placeholder = placeholder,
+                            opensKeyboard = opensKeyboard,
                         )
                     }
                 } else {
@@ -167,6 +170,7 @@ private fun RowScope.SearchField(
     onSearch: (String) -> Unit,
     onClose: (() -> Unit)?,
     placeholder: String,
+    opensKeyboard: Boolean,
 ) {
     val state = rememberTextFieldState(query.orEmpty())
     val focusManager = LocalFocusManager.current
@@ -206,7 +210,7 @@ private fun RowScope.SearchField(
             .weight(1f)
             .focusRequester(focusRequester)
             .runOnEnterKeyPressed(action = search)
-            .showSoftKeyboard(remember { query.isNullOrEmpty() })
+            .showSoftKeyboard(remember { opensKeyboard && query.isNullOrEmpty() })
             .clearFocusOnSoftKeyboardHide(onFocusCleared = closeIfEmpty),
         textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),
         lineLimits = TextFieldLineLimits.SingleLine,

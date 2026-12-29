@@ -73,6 +73,7 @@ import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.storage.service.StoragePreferences
+import tachiyomi.domain.storage.service.appStorageDirectory
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
@@ -136,7 +137,7 @@ data object SettingsDataScreen : SearchableSettings {
                 }
 
                 UniFile.fromUri(context, uri)?.let {
-                    storageDirPref.set(it.uri.toString())
+                    storageDirPref.set(it.appStorageDirectory().uri.toString())
                 }
             }
         }

@@ -11,7 +11,11 @@ import mihon.icons.materialsymbols.rounded.Refresh
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Searches several sources at once. It's open from the start, as its page is there for nothing else. */
+/**
+ * Searches several sources at once. It's open from the start, as its page is there for nothing else.
+ *
+ * @param opensKeyboard false for a page that searches for something by itself.
+ */
 @Composable
 internal fun GlobalSearchBar(
     searchQuery: String?,
@@ -20,12 +24,14 @@ internal fun GlobalSearchBar(
     navigateUp: () -> Unit,
     canRefresh: Boolean,
     onRefresh: () -> Unit,
+    opensKeyboard: Boolean = true,
 ) {
     FloatingSearchBar(
         searchQuery = searchQuery.orEmpty(),
         onSearchQueryChange = onSearchQueryChange,
         onSearch = onSearch,
         onClose = navigateUp,
+        opensKeyboard = opensKeyboard,
         sideButton = {
             FloatingBar {
                 IconButton(

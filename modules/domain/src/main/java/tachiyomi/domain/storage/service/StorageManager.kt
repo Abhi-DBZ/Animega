@@ -107,6 +107,19 @@ class StorageManager(
     }
 }
 
+/**
+ * The folder for the app's files when the user picked this one: a folder of its own in it, so that they
+ * don't get mixed up with everything else there. A folder that already has the app's files is used as it is.
+ */
+fun UniFile.appStorageDirectory(): UniFile {
+    if (name.equals(APP_DIRECTORY, ignoreCase = true)) return this
+    findFile(APP_DIRECTORY)?.takeIf { it.isDirectory }?.let { return it }
+    val isInUse = listOf(AUTOMATIC_BACKUPS_PATH, DOWNLOADS_PATH, LOCAL_ANIMESOURCE_PATH)
+        .all { findFile(it)?.isDirectory == true }
+    return if (isInUse) this else createDirectory(APP_DIRECTORY) ?: this
+}
+
+private const val APP_DIRECTORY = "Animega"
 private const val AUTOMATIC_BACKUPS_PATH = "autobackup"
 private const val DOWNLOADS_PATH = "downloads"
 private const val LOCAL_SOURCE_PATH = "local"

@@ -43,16 +43,19 @@ internal object KeptOriginalVideo {
         return episodeDir.listFiles().orEmpty().firstOrNull { it.isFile && isKeptOriginal(it.name) }
     }
 
+    /** Leaves [episodeDir] with only the [keep] video, like [keepOnly] for its files. */
+    fun keepOnly(episodeDir: UniFile, keep: KeptVideo): Boolean =
+        keepOnly(episodeDir.listFiles().orEmpty().filter { it.isFile }, keep)
+
     /**
-     * Leaves [episodeDir] with only the [keep] video. Keeping the original deletes the conversion
+     * Leaves only the [keep] video of an episode's [files]. Keeping the original deletes the conversion
      * and gives the original its name back. Returns false when a file couldn't be changed.
      */
-    fun keepOnly(episodeDir: UniFile, keep: KeptVideo): Boolean {
-        val original = find(episodeDir) ?: return true
+    fun keepOnly(files: List<UniFile>, keep: KeptVideo): Boolean {
+        val original = files.firstOrNull { isKeptOriginal(it.name) } ?: return true
         if (keep == KeptVideo.CONVERTED) return original.delete()
 
-        val conversions = episodeDir.listFiles().orEmpty()
-            .filter { it.isFile && !isKeptOriginal(it.name) && it.extension in VIDEO_EXTENSIONS }
+        val conversions = files.filter { !isKeptOriginal(it.name) && it.extension in VIDEO_EXTENSIONS }
         if (!conversions.all(UniFile::delete)) return false
         val name = original.name!!.replaceFirst("$SUFFIX.", ".")
         return original.renameToOrCopy(name) != null

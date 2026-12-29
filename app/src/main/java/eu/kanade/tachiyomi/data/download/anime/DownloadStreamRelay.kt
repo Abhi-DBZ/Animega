@@ -1,7 +1,12 @@
 package eu.kanade.tachiyomi.data.download.anime
 
+import eu.kanade.tachiyomi.util.lang.Hash.md5
 import fi.iki.elonen.NanoHTTPD
 import logcat.LogPriority
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.ConnectionPool
+import okhttp3.Dispatcher
 import okhttp3.Dns
 import okhttp3.Headers
 import okhttp3.HttpUrl
@@ -15,10 +20,13 @@ import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.InetAddress
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
@@ -37,6 +45,9 @@ import java.util.concurrent.atomic.AtomicReference
  * With [readAhead] on, the relay also downloads ahead in parallel: the next HLS segments
  * ([HlsSegmentReadAhead]) and the next byte ranges of a plain video file ([ParallelRangeStream]).
  *
+ * What is downloaded ahead is also kept in [parts], if there are any, and read from there by the next
+ * attempt at the same video.
+ *
  * When a response can't be completed or the host refuses it, [failure] is set and FFmpeg sees an
  * error. The download has to fail then, since FFmpeg would otherwise skip the segment and still
  * write the file.
@@ -45,6 +56,7 @@ class DownloadStreamRelay(
     client: OkHttpClient,
     headers: Headers,
     private val slowAfterMillis: Long = SLOW_AFTER_MILLIS,
+    private val parts: DownloadParts? = null,
 ) : NanoHTTPD(LOOPBACK, 0) {
 
     // Sources often copy browser headers. OkHttp only decompresses responses itself when the request
@@ -76,6 +88,10 @@ class DownloadStreamRelay(
     // and on a mobile network one that slows down would take all of them with it.
     private val rangeClient = this.client.newBuilder()
         .protocols(listOf(Protocol.HTTP_1_1))
+        // Its own, so that connections which died with the network can be dropped, and requests with a time
+        // limit don't wait for those of the source
+        .connectionPool(ConnectionPool())
+        .dispatcher(Dispatcher().apply { maxRequestsPerHost = READ_AHEAD_THREADS })
         .build()
 
     private val connectionsByHost = ConcurrentHashMap<String, HostConnections>()
@@ -88,6 +104,7 @@ class DownloadStreamRelay(
     private val readAheadExecutor: ExecutorService = Executors.newFixedThreadPool(READ_AHEAD_THREADS) { task ->
         Thread(task, "DownloadReadAhead").apply { isDaemon = true }
     }
+    private val partKeys = ConcurrentHashMap<HttpUrl, String>()
     private val segmentReadAhead = HlsSegmentReadAhead(readAheadExecutor, SEGMENTS_AHEAD, ::fetchWhole)
 
     /**
@@ -123,6 +140,8 @@ class DownloadStreamRelay(
     override fun stop() {
         segmentReadAhead.clear()
         readAheadExecutor.shutdownNow()
+        rangeClient.dispatcher.executorService.shutdown()
+        rangeClient.connectionPool.evictAll()
         super.stop()
     }
 
@@ -161,7 +180,8 @@ class DownloadStreamRelay(
     private fun relay(url: HttpUrl, range: String?): Response {
         // FFmpeg asks for "bytes=0-" even when it reads a whole response
         if (readAhead && (range == null || range == "bytes=0-")) {
-            segmentReadAhead.take(url)?.let { segment ->
+            // The first segment isn't downloaded ahead, but it is kept when an earlier attempt got past it
+            (segmentReadAhead.take(url) ?: keptPart(url))?.let { segment ->
                 return newFixedLengthResponse(
                     Response.Status.OK,
                     "application/octet-stream",
@@ -185,7 +205,9 @@ class DownloadStreamRelay(
             val text = upstream.use { it.body.string() }
             // Byte-range segments are read with Range requests, which aren't downloaded ahead
             if ("#EXTINF" in text && "#EXT-X-BYTERANGE" !in text) {
-                segmentReadAhead.addPlaylist(mediaSegments(text, upstream.request.url))
+                val segments = mediaSegments(text, upstream.request.url)
+                if (parts != null) partKeys.putAll(segments.zip(segmentPartKeys(text, segments)))
+                segmentReadAhead.addPlaylist(segments)
             }
             val rewritten = rewritePlaylist(text, upstream.request.url) { relayUrl(it) }
             return newFixedLengthResponse(Response.Status.OK, HLS_MIME, rewritten)
@@ -201,7 +223,7 @@ class DownloadStreamRelay(
                     from,
                     to,
                 ->
-                fetchRange(url, from, to, connections)
+                keepPart("${url.encodedPath} ${start + length} $from-$to") { fetchRange(url, from, to, connections) }
             }
         } else {
             ResumingInputStream(url, upstream, range)
@@ -277,6 +299,19 @@ class DownloadStreamRelay(
 
     /** Downloads a whole HLS segment ahead. A failure isn't reported: FFmpeg's own request retries it. */
     private fun fetchWhole(url: HttpUrl): ByteArray {
+        val key = partKeys[url] ?: return fetchSegmentWhole(url)
+        return keepPart(key) { fetchSegmentWhole(url) }
+    }
+
+    private fun keptPart(url: HttpUrl): ByteArray? = partKeys[url]?.let { parts?.read(it) }
+
+    /** Returns the part an earlier attempt kept, or what [fetch] gets, which is then kept. */
+    private inline fun keepPart(key: String, fetch: () -> ByteArray): ByteArray {
+        if (parts == null) return fetch()
+        return parts.read(key) ?: fetch().also { parts.write(key, it) }
+    }
+
+    private fun fetchSegmentWhole(url: HttpUrl): ByteArray {
         val response = fetchSegment(url, null)
         if (response.code != 200 && response.code != 206) {
             response.close()
@@ -410,7 +445,8 @@ class DownloadStreamRelay(
             replacements++
             val response = try {
                 // Over HTTP/2 it would be the same connection again
-                rangeClient.newCall(request(url, missingRange())).execute()
+                // The slow one isn't read meanwhile, so it has to be soon
+                rangeClient.newCall(request(url, missingRange())).executeWithin(REPLACEMENT_TIMEOUT_MILLIS)
             } catch (e: IOException) {
                 logcat(LogPriority.INFO) { "Download relay keeps slow ${url.redacted()} (${e.message})" }
                 return
@@ -442,6 +478,8 @@ class DownloadStreamRelay(
             logcat(LogPriority.INFO) {
                 "Download relay resuming ${url.redacted()} at $position of $end (${cause.message})"
             }
+            // After the network changed, the other idle connections are dead too
+            rangeClient.connectionPool.evictAll()
             Thread.sleep(retryDelayMillis(resumes))
             val response = try {
                 fetchSegment(url, missingRange())
@@ -483,7 +521,8 @@ class DownloadStreamRelay(
             }
         }
 
-        private const val CONNECT_TIMEOUT_SECONDS = 15L
+        // For each address of the host: with four of them, 15 seconds added up to a minute without a network
+        private const val CONNECT_TIMEOUT_SECONDS = 8L
 
         // A host that sends nothing for this long is treated as a dropped connection and resumed.
         private const val READ_TIMEOUT_SECONDS = 20L
@@ -495,6 +534,7 @@ class DownloadStreamRelay(
         private const val SLOW_AFTER_MILLIS = 3_000L
         private const val SLOW_BYTES_PER_SECOND = 256L * 1024
         private const val MAX_REPLACEMENTS = 2
+        private const val REPLACEMENT_TIMEOUT_MILLIS = 6_000L
 
         // FFmpeg may pause reading while it writes; the relay waits as long as the download's
         // stall timeout instead of closing the connection on it.
@@ -517,6 +557,9 @@ class DownloadStreamRelay(
         private const val MAX_RESUMES = 8
 
         private fun retryDelayMillis(attempt: Int) = 1000L shl (attempt - 1).coerceAtMost(4)
+
+        // From the host to the path, and from the query on
+        private val URI_QUERY = Regex("""(?<=URI=")https?://[^/"]*|\?[^"]*(?=")""")
 
         private val URI_ATTRIBUTE = Regex("""URI="([^"]*)"""")
 
@@ -551,6 +594,23 @@ class DownloadStreamRelay(
             .mapNotNull { base.resolve(it) }
             .toList()
 
+        /**
+         * Names for the [segments] of the media playlist [text] that stay the same when the host gives out
+         * new links to the same video, from another server or with another token, but not when it's
+         * another video or encrypted another way.
+         */
+        internal fun segmentPartKeys(text: String, segments: List<HttpUrl>): List<String> {
+            val paths = segments.map { it.encodedPath }
+            // Some hosts have the whole address in the query, with the same path for everything
+            val names = if (paths.toSet().size == paths.size) paths else segments.map { it.toString() }
+            val tags = text.lineSequence()
+                .map { it.trim() }
+                .filter { it.startsWith("#EXTINF") || it.startsWith("#EXT-X-KEY") || it.startsWith("#EXT-X-MAP") }
+                .map { it.replace(URI_QUERY, "") }
+            val video = md5((tags + names).joinToString("\n"))
+            return segments.indices.map { "$video $it" }
+        }
+
         internal fun contentRangeStart(contentRange: String): Long? =
             contentRange.substringAfter("bytes ", "").substringBefore('-').trim().toLongOrNull()
 
@@ -576,6 +636,39 @@ class DownloadStreamRelay(
         }
 
         private fun HttpUrl.redacted() = newBuilder().query(null).build().toString()
+    }
+}
+
+/** Executes the call, but gives up on it when there is no answer after [millis]. Its body has no limit. */
+private fun Call.executeWithin(millis: Long): Response {
+    val answer = CompletableFuture<Response>()
+    enqueue(
+        object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                answer.completeExceptionally(e)
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                if (!answer.complete(response)) response.close()
+            }
+        },
+    )
+    fun giveUp() {
+        // It may have come at the last moment
+        if (!answer.cancel(false)) runCatching { answer.get().close() }
+        cancel()
+    }
+    return try {
+        answer.get(millis, TimeUnit.MILLISECONDS)
+    } catch (e: ExecutionException) {
+        throw e.cause as? IOException ?: IOException(e.cause)
+    } catch (e: TimeoutException) {
+        giveUp()
+        throw IOException("no answer in $millis ms")
+    } catch (e: InterruptedException) {
+        giveUp()
+        Thread.currentThread().interrupt()
+        throw IOException("interrupted")
     }
 }
 

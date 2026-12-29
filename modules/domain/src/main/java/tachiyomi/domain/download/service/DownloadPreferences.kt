@@ -170,6 +170,12 @@ class DownloadPreferences(
         false,
     )
 
+    /** Whether the episodes downloaded by earlier versions were moved out of their own folders. */
+    val episodesMovedOutOfFolders: Preference<Boolean> = preferenceStore.getBoolean(
+        Preference.appStateKey("episodes_moved_out_of_folders"),
+        false,
+    )
+
     companion object {
         private const val REMOVE_EXCLUDE_MANGA_CATEGORIES_PREF_KEY = "remove_exclude_categories"
         private const val REMOVE_EXCLUDE_ANIME_CATEGORIES_PREF_KEY = "remove_exclude_anime_categories"

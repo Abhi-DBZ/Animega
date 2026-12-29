@@ -90,10 +90,15 @@ fun BrowseSourceContent(
     }
 
     if (mangaList.itemCount <= 0 && errorState != null && errorState is LoadState.Error) {
+        val isEmptyLocalSource = source is LocalMangaSource && errorState.error is NoChaptersException
         val isEmptyResult = source is LocalMangaSource || errorState.error is NoChaptersException
         EmptyScreen(
             modifier = Modifier.padding(contentPadding),
-            message = getErrorMessage(errorState),
+            message = if (isEmptyLocalSource) {
+                stringResource(TLMR.strings.local_manga_source_empty)
+            } else {
+                getErrorMessage(errorState)
+            },
             actions = if (source is LocalMangaSource) {
                 listOf(
                     EmptyScreenAction(
@@ -117,7 +122,11 @@ fun BrowseSourceContent(
                 )
             },
             icon = if (isEmptyResult) Icons.Outlined.SearchOff else Icons.Outlined.CloudOff,
-            heading = TLMR.strings.source_load_failed.takeUnless { isEmptyResult },
+            heading = when {
+                isEmptyLocalSource -> MR.strings.no_results_found
+                isEmptyResult -> null
+                else -> TLMR.strings.source_load_failed
+            },
         )
 
         return

@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.data.download.DownloadsToDelete
 import eu.kanade.tachiyomi.data.download.anime.model.AnimeDownload
 import eu.kanade.tachiyomi.util.size
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.i18n.stringResource
-import tachiyomi.core.common.storage.extension
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.anime.interactor.GetAnimeCategories
@@ -62,9 +62,22 @@ class AnimeDownloadManager(
     private val pendingDeleter: AnimeDownloadPendingDeleter,
     private val historyRepository: AnimeHistoryRepository,
     private val getNextEpisodes: GetNextEpisodes,
+    private val episodeFolderMigration: EpisodeFolderMigration,
 ) {
 
     private val scope = CoroutineScope(Dispatchers.IO)
+
+    init {
+        scope.launchIO {
+            try {
+                downloader.awaitQueueRestored()
+                episodeFolderMigration.run { id -> queueState.value.any { it.episode.id == id } }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                logcat(LogPriority.ERROR, e) { "Failed to move the downloaded episodes" }
+            }
+        }
+    }
 
     val isRunning: Boolean
         get() = downloader.isRunning
@@ -269,11 +282,8 @@ class AnimeDownloadManager(
      * @return an observable containing the list of pages from the episode.
      */
     fun buildVideo(source: AnimeSource, anime: Anime, episode: Episode): Video {
-        val episodeDir =
-            provider.findEpisodeDir(episode.name, episode.scanlator, episode.url, anime.title, source)
-        val files = episodeDir?.listFiles().orEmpty()
-            .filter { "video" in it.type.orEmpty() }
-            .sortedBy { KeptOriginalVideo.isKeptOriginal(it.name) }
+        val files = provider.findEpisode(episode.name, episode.scanlator, episode.url, anime.title, source)
+            ?.videos.orEmpty()
 
         if (files.isEmpty()) {
             throw Exception(context.stringResource(AYMR.strings.video_list_empty_error))
@@ -362,7 +372,7 @@ class AnimeDownloadManager(
     }
 
     /**
-     * Deletes the directories of a list of downloaded episodes.
+     * Deletes the files of a list of downloaded episodes.
      *
      * @param episodes the list of episodes to delete.
      * @param anime the anime of the episodes.
@@ -376,12 +386,12 @@ class AnimeDownloadManager(
             }
 
             removeFromDownloadQueue(filteredEpisodes)
-            val (animeDir, episodeDirs) = provider.findEpisodeDirs(
+            val (animeDir, downloadedEpisodes) = provider.findEpisodes(
                 filteredEpisodes,
                 anime,
                 source,
             )
-            episodeDirs.forEach { it.delete() }
+            downloadedEpisodes.forEach { it.delete() }
             cache.removeEpisodes(filteredEpisodes, anime)
 
             // Delete anime directory if empty
@@ -401,11 +411,11 @@ class AnimeDownloadManager(
     ): DownloadsToDelete = withContext(Dispatchers.IO) {
         val episodesToDelete = getEpisodesToDelete(episodes, anime)
         val episodesToKeep = episodes - episodesToDelete.toSet()
-        val (_, episodeDirs) = provider.findEpisodeDirs(episodesToDelete, anime, source)
+        val (_, downloadedEpisodes) = provider.findEpisodes(episodesToDelete, anime, source)
         DownloadsToDelete(
-            count = episodeDirs.size,
-            bytes = episodeDirs.sumOf { it.size() },
-            keptCount = provider.findEpisodeDirs(episodesToKeep, anime, source).second.size,
+            count = downloadedEpisodes.size,
+            bytes = downloadedEpisodes.sumOf { it.size() },
+            keptCount = provider.findEpisodes(episodesToKeep, anime, source).second.size,
             canDelete = episodesToDelete.isNotEmpty(),
         )
     }
@@ -525,30 +535,37 @@ class AnimeDownloadManager(
      * @param newEpisode the target episode with the new name.
      */
     suspend fun renameEpisode(source: AnimeSource, anime: Anime, oldEpisode: Episode, newEpisode: Episode) {
-        val oldNames = provider.getValidEpisodeDirNames(oldEpisode.name, oldEpisode.scanlator, oldEpisode.url)
-        val animeDir = provider.getAnimeDir(anime.title, source)
-
+        val animeDir = provider.findAnimeDir(anime.title, source) ?: return
         // Assume there's only 1 version of the episode name formats present
-        val oldFolder = oldNames.asSequence()
-            .mapNotNull { animeDir.findFile(it) }
-            .firstOrNull()
+        val downloaded = provider.findEpisodes(listOf(oldEpisode), anime, source).second.firstOrNull() ?: return
+        val entry = downloaded.entries.first()
 
-        var newName = provider.getEpisodeDirName(newEpisode.name, newEpisode.scanlator, newEpisode.url)
-
-        if (oldFolder?.isFile == true) {
-            when (oldFolder.extension) {
-                "mp4" -> newName += ".mp4"
-                "mkv" -> newName += ".mkv"
+        val oldName: String
+        val newName: String
+        val isRenamed: Boolean
+        if (entry.isDirectory) {
+            oldName = entry.name.orEmpty()
+            newName = provider.getEpisodeDirName(newEpisode.name, newEpisode.scanlator, newEpisode.url)
+            if (oldName == newName) return
+            isRenamed = entry.renameTo(newName)
+        } else {
+            oldName = EpisodeFileName.ofFile(entry.name) ?: return
+            newName = provider.getRenamedEpisodeFileName(oldName, oldEpisode, newEpisode).let { name ->
+                val isTaken = !name.equals(oldName, ignoreCase = true) &&
+                    EpisodeFileName.filesOf(name).any { animeDir.findFile(it) != null }
+                if (isTaken) EpisodeFileName.withHash(name, newEpisode.url) else name
             }
+            if (oldName == newName) return
+            isRenamed = downloaded.entries.map { file ->
+                file.renameTo(newName + file.name.orEmpty().drop(oldName.length))
+            }.all { it }
         }
 
-        if (oldFolder?.name == newName) return
-
-        if (oldFolder?.renameTo(newName) == true) {
+        if (isRenamed) {
             cache.removeEpisode(oldEpisode, anime)
             cache.addEpisode(newName, animeDir, anime)
         } else {
-            logcat(LogPriority.ERROR) { "Could not rename downloaded episode: ${oldNames.joinToString()}" }
+            logcat(LogPriority.ERROR) { "Could not rename downloaded episode: $oldName" }
         }
     }
 

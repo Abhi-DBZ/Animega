@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.21.29.0
+
+### Better
+
+- Episode downloads go on where they stopped instead of from the start, as long as the server and the quality stay the same
+- All downloaded episodes of an anime are in one folder now, without a folder for each episode. The ones you already have are moved there
+- Picking a storage location makes an Animega folder in it for everything the app saves
+- Migrating a title no longer opens the keyboard over the results
+- The local sources only show up in Browse once you put something in their folder, or if they are pinned. Their empty page says where that is
+
+### Fixed
+
+- Episode downloads that stood still for a minute after the connection was lost
+
 ## 0.21.28.0
 
 ### Better

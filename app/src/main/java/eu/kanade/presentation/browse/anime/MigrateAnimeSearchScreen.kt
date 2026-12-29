@@ -47,6 +47,7 @@ fun MigrateAnimeSearchScreen(
                 navigateUp = navigateUp,
                 canRefresh = state.total > 0,
                 onRefresh = onRefresh,
+                opensKeyboard = false,
             )
         },
         floatingActionButtonPosition = FabPosition.Center,

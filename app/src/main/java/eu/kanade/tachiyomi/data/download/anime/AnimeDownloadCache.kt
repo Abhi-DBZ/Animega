@@ -47,8 +47,6 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.protobuf.ProtoBuf
 import logcat.LogPriority
-import tachiyomi.core.common.storage.extension
-import tachiyomi.core.common.storage.nameWithoutExtension
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.system.logcat
@@ -160,7 +158,7 @@ class AnimeDownloadCache(
     ): Boolean {
         if (skipCache) {
             val source = sourceManager.getOrStub(sourceId)
-            return provider.findEpisodeDir(episodeName, episodeScanlator, episodeUrl, animeTitle, source) != null
+            return provider.findEpisode(episodeName, episodeScanlator, episodeUrl, animeTitle, source) != null
         }
 
         renewCache()
@@ -169,7 +167,7 @@ class AnimeDownloadCache(
         if (sourceDir != null) {
             val animeDir = sourceDir.animeDirs[provider.getAnimeDirName(animeTitle)]
             if (animeDir != null) {
-                return provider.getValidEpisodeDirNames(
+                return provider.getValidEpisodeNames(
                     episodeName,
                     episodeScanlator,
                     episodeUrl,
@@ -237,7 +235,7 @@ class AnimeDownloadCache(
     /**
      * Adds an episode that has just been download to this cache.
      *
-     * @param episodeDirName the downloaded episode's directory name.
+     * @param episodeDirName the name of the downloaded episode's video, without the extension, or directory.
      * @param animeUniFile the directory of the anime.
      * @param anime the anime of the episode.
      */
@@ -277,7 +275,7 @@ class AnimeDownloadCache(
         rootDownloadsDirMutex.withLock {
             val sourceDir = rootDownloadsDir.sourceDirs[anime.source] ?: return
             val animeDir = sourceDir.animeDirs[provider.getAnimeDirName(anime.title)] ?: return
-            provider.getValidEpisodeDirNames(episode.name, episode.scanlator, episode.url).forEach {
+            provider.getValidEpisodeNames(episode.name, episode.scanlator, episode.url).forEach {
                 if (it in animeDir.episodeDirs) {
                     animeDir.episodeDirs -= it
                 }
@@ -298,7 +296,7 @@ class AnimeDownloadCache(
             val sourceDir = rootDownloadsDir.sourceDirs[anime.source] ?: return
             val animeDir = sourceDir.animeDirs[provider.getAnimeDirName(anime.title)] ?: return
             episodes.forEach { episode ->
-                provider.getValidEpisodeDirNames(episode.name, episode.scanlator, episode.url).forEach {
+                provider.getValidEpisodeNames(episode.name, episode.scanlator, episode.url).forEach {
                     if (it in animeDir.episodeDirs) {
                         animeDir.episodeDirs -= it
                     }
@@ -414,14 +412,8 @@ class AnimeDownloadCache(
                                             // Folder of videos
                                             it.isDirectory -> it.name
 
-                                            // MP4 files
-                                            it.isFile && it.extension == "mp4" -> it.nameWithoutExtension
-
-                                            // MKV files
-                                            it.isFile && it.extension == "mkv" -> it.nameWithoutExtension
-
-                                            // Anything else is irrelevant
-                                            else -> null
+                                            // Videos, anything else is irrelevant
+                                            else -> EpisodeFileName.ofFile(it.name)
                                         }
                                     }
                                     .toMutableSet()

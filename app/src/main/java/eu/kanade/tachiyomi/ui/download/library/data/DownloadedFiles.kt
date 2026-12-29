@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.download.library.data
 import android.net.Uri
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.data.download.anime.AnimeDownloader
+import eu.kanade.tachiyomi.data.download.anime.EpisodeFileName
 import eu.kanade.tachiyomi.data.download.anime.KeptOriginalVideo
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloader
 import eu.kanade.tachiyomi.ui.download.library.model.DownloadedFile
@@ -29,6 +30,14 @@ internal suspend fun readDownloadedFiles(
     val byName = sortedMapOf<String, DownloadedFile>(String.CASE_INSENSITIVE_ORDER)
     var totalBytes = 0L
     var latestModifiedAt = 0L
+    // The original kept next to a converted video belongs to the same episode
+    val videosByEpisode = if (anime) {
+        files.filter { EpisodeFileName.ofFile(it.name) != null }
+            .sortedBy { KeptOriginalVideo.isKeptOriginal(it.name) }
+            .groupBy { EpisodeFileName.ofFile(it.name) }
+    } else {
+        emptyMap()
+    }
     for (file in files) {
         currentCoroutineContext().ensureActive()
         val name = file.name ?: continue
@@ -36,12 +45,16 @@ internal suspend fun readDownloadedFiles(
         val directoryEntry = file.isDirectory
         if (!directoryEntry && (!file.isFile || file.extension !in extensions)) continue
 
-        val children = if (directoryEntry) file.listFiles().orEmpty() else arrayOf(file)
-        val bytes = if (directoryEntry) {
-            children.sumOf { child -> child.size().coerceAtLeast(0) }
-        } else {
-            file.length().coerceAtLeast(0)
+        val episodeName = if (directoryEntry) null else EpisodeFileName.ofFile(name).takeIf { anime }
+        val episodeVideos = videosByEpisode[episodeName].orEmpty()
+        if (episodeVideos.isNotEmpty() && episodeVideos.first().name != name) continue
+
+        val children = when {
+            directoryEntry -> file.listFiles().orEmpty()
+            episodeVideos.isNotEmpty() -> episodeVideos.toTypedArray()
+            else -> arrayOf(file)
         }
+        val bytes = children.sumOf { child -> child.size().coerceAtLeast(0) }
         totalBytes += bytes
         val modifiedAt = file.lastModified().takeIf { it > 0 } ?: children.maxOfOrNull { it.lastModified() } ?: 0L
         latestModifiedAt = maxOf(latestModifiedAt, modifiedAt)
@@ -49,7 +62,7 @@ internal suspend fun readDownloadedFiles(
         if (includeDetails) {
             val video = if (anime) {
                 children
-                    .filter { it.isFile && ("video" in it.type.orEmpty() || it.extension in extensions) }
+                    .filter { it.isFile && (it.extension in extensions || "video" in it.type.orEmpty()) }
                     .minByOrNull { KeptOriginalVideo.isKeptOriginal(it.name) }
             } else {
                 null
@@ -83,7 +96,7 @@ internal suspend fun readDownloadedFiles(
             )
             byName[name] = details
             if (!directoryEntry) {
-                file.nameWithoutExtension?.let { byName.putIfAbsent(it, details) }
+                (episodeName ?: file.nameWithoutExtension)?.let { byName.putIfAbsent(it, details) }
             }
         }
     }

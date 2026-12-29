@@ -75,6 +75,7 @@ import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.entries.anime.model.Anime
+import tachiyomi.domain.items.episode.interactor.GetEpisodesByAnimeId
 import tachiyomi.domain.items.episode.model.Episode
 import tachiyomi.domain.items.episode.segment.interactor.SetEpisodeSegments
 import tachiyomi.domain.items.episode.segment.model.EpisodeSegment
@@ -112,6 +113,7 @@ class AnimeDownloader(
     private val playerPreferences: PlayerPreferences,
     private val setEpisodeSegments: SetEpisodeSegments,
     private val issueLog: AnimeDownloadIssueLog,
+    private val getEpisodesByAnimeId: GetEpisodesByAnimeId,
 ) {
     /**
      * Queue where active downloads are kept.
@@ -127,6 +129,11 @@ class AnimeDownloader(
      */
     private val ffmpegOutputCache by lazy {
         FFmpegOutputCache(File(context.getExternalFilesDir(null) ?: context.filesDir, "ffmpeg_tmp"))
+    }
+
+    /** The parts of unfinished downloads, next to [ffmpegOutputCache] for the same reason. */
+    private val partsCache by lazy {
+        DownloadPartsCache(File(context.getExternalFilesDir(null) ?: context.filesDir, "download_parts"))
     }
 
     private val converter by lazy { DownloadConverter(context, preferences, ffmpegOutputCache) }
@@ -311,6 +318,7 @@ class AnimeDownloader(
         val episodeIds = queueState.value.map { it.episode.id }
         internalClearQueue()
         episodeIds.forEach(ffmpegOutputCache::delete)
+        episodeIds.forEach(partsCache::delete)
         notifier.dismissProgress()
         // The new episodes that did download before the rest were cancelled
         notifyAutomaticDownloadsIfDone()
@@ -324,7 +332,9 @@ class AnimeDownloader(
 
         downloaderJob = scope.launchIO {
             // Left by downloads that were removed, or by attempts the app didn't live to clean up
-            ffmpegOutputCache.clean(keepEpisodeIds = queueState.value.mapTo(mutableSetOf()) { it.episode.id })
+            val queuedEpisodeIds = queueState.value.mapTo(mutableSetOf()) { it.episode.id }
+            ffmpegOutputCache.clean(keepEpisodeIds = queuedEpisodeIds)
+            partsCache.clean(keepEpisodeIds = queuedEpisodeIds)
             // Where earlier versions wrote them
             File(context.externalCacheDir ?: context.cacheDir, "ffmpeg_tmp").deleteRecursively()
 
@@ -416,6 +426,7 @@ class AnimeDownloader(
             if (download.status == AnimeDownload.State.DOWNLOADED) {
                 if (download.automatic) synchronized(automaticDownloaded) { automaticDownloaded += download }
                 removeFromQueue(download)
+                partsCache.delete(download.episode.id)
                 OpeningEndingDetectionJob.onEpisodeDownloaded(context, download.anime.id)
             }
         } catch (e: Throwable) {
@@ -463,7 +474,7 @@ class AnimeDownloader(
 
         val episodesToQueue = episodes.asSequence()
             // Filter out those already downloaded.
-            .filter { provider.findEpisodeDir(it.name, it.scanlator, it.url, anime.title, source) == null }
+            .filter { provider.findEpisode(it.name, it.scanlator, it.url, anime.title, source) == null }
             // Add episodes to queue from the start.
             .sortedByDescending { it.sourceOrder }
             // Filter out those already enqueued.
@@ -664,17 +675,8 @@ class AnimeDownloader(
             val filename = DiskUtil.buildValidFilename("${download.anime.title} - ${download.episode.name}")
             tmpDir.findFile("${filename}_tmp.mkv")?.delete()
             convertVideo(download, tmpDir)
-            val episodeDir = finalizeEpisodeDir(animeDir, tmpDir, episodeDirname)
-                ?: throw IOException("Failed to move ${tmpDir.name} to $episodeDirname")
-
-            cache.addEpisode(episodeDirname, animeDir, download.anime)
-
-            DiskUtil.createNoMediaFile(episodeDir, context)
-
-            episodeDir.listFiles().orEmpty()
-                .filter { "video" in it.type.orEmpty() }
-                .minByOrNull { KeptOriginalVideo.isKeptOriginal(it.name) }
-                ?.let { saveSourceSegments(download, it.length()) }
+            val downloaded = saveEpisode(download, animeDir, tmpDir, episodeDirname)
+            downloaded.videos.firstOrNull()?.let { saveSourceSegments(download, it.length()) }
 
             download.status = AnimeDownload.State.DOWNLOADED
             VideoCacheProxy.clearFinishedEpisodes(context, download.source.id, listOf(download.episode.url))
@@ -695,6 +697,37 @@ class AnimeDownloader(
             // queued video again, or picks a video with fresh links
             if (download.status != AnimeDownload.State.DOWNLOADED) download.video = queuedVideo
         }
+    }
+
+    /**
+     * Moves the finished video in [tmpDir] into [animeDir]. When that fails, the episode gets a folder of
+     * its own called [episodeDirname], as in earlier versions.
+     */
+    private suspend fun saveEpisode(
+        download: AnimeDownload,
+        animeDir: UniFile,
+        tmpDir: UniFile,
+        episodeDirname: String,
+    ): DownloadedEpisode {
+        val fileName = provider.getEpisodeFileName(
+            download.episode,
+            getEpisodesByAnimeId.await(download.anime.id),
+        )
+        val episode = moveIntoAnimeDir(context, tmpDir, animeDir, fileName, replaces = true, mayCopy = true)
+        if (episode != null) {
+            // Left behind by an earlier version that couldn't finish it
+            animeDir.findFile(episodeDirname)?.takeIf { it.isDirectory }?.delete()
+            provider.hideFromGallery()
+            cache.addEpisode(fileName, animeDir, download.anime)
+            return episode
+        }
+
+        logcat(LogPriority.WARN) { "${download.episode.name}: couldn't be moved, so it keeps its folder" }
+        val episodeDir = finalizeEpisodeDir(animeDir, tmpDir, episodeDirname)
+            ?: throw IOException("Failed to move ${tmpDir.name} to $episodeDirname")
+        cache.addEpisode(episodeDirname, animeDir, download.anime)
+        DiskUtil.createNoMediaFile(episodeDir, context)
+        return DownloadedEpisode(listOf(episodeDir))
     }
 
     private suspend fun convertVideo(download: AnimeDownload, tmpDir: UniFile) {
@@ -982,15 +1015,26 @@ class AnimeDownloader(
         filename: String,
     ) {
         val video = download.video!!
-        val relay = DownloadStreamRelay(download.source.client, video.headers ?: download.source.headers).open()
+        val parts = partsCache.forVideo(download.episode.id, video.videoTitle)
+        val relay = DownloadStreamRelay(
+            download.source.client,
+            video.headers ?: download.source.headers,
+            parts = parts,
+        ).open()
         try {
             ffmpegDownload(download, tmpDir, videoFile, filename, relay)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            // The parts kept from an earlier attempt may be the reason, if the host's video changed
+            val isUnreadable = e is FFmpegFailedException || e is IncompleteVideoException
+            if (relay.failure == null && isUnreadable && parts.reusedCount > 0) parts.clear()
             // FFmpeg's error is a consequence of the request the relay gave up on.
             throw relay.failure ?: e
         } finally {
             relay.stop()
+            if (parts.reusedCount > 0) {
+                logcat(LogPriority.INFO) { "${download.episode.name}: went on with ${parts.reusedCount} kept parts" }
+            }
         }
     }
 
@@ -1443,7 +1487,10 @@ class AnimeDownloader(
         }
         // A video kept for the next attempt is not wanted any more, and must not be used if the
         // episode is queued again, e.g. with another video
-        removed.forEach { ffmpegOutputCache.delete(it.episode.id) }
+        removed.forEach {
+            ffmpegOutputCache.delete(it.episode.id)
+            partsCache.delete(it.episode.id)
+        }
     }
 
     fun removeFromQueue(episodes: List<Episode>) {

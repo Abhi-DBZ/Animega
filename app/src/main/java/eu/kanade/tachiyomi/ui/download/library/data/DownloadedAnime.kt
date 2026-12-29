@@ -100,7 +100,7 @@ internal class DownloadedAnime(
                     ) {
                         return@mapNotNull null
                     }
-                    val names = provider.getValidEpisodeDirNames(episode.name, episode.scanlator, episode.url)
+                    val names = provider.getValidEpisodeNames(episode.name, episode.scanlator, episode.url)
                     DownloadedItem(
                         id = episode.id,
                         sourceOrder = episode.sourceOrder,
@@ -189,12 +189,12 @@ internal class DownloadedAnime(
      */
     suspend fun keepVideos(titleId: Long, ids: Set<Long>, keep: KeptVideo): Boolean {
         val title = getAnime.await(titleId) ?: return false
-        val (_, dirs) = provider.findEpisodeDirs(
+        val (_, downloaded) = provider.findEpisodes(
             episodes.getEpisodeByAnimeId(titleId).filter { it.id in ids },
             title,
             sources.getOrStub(title.source),
         )
-        val kept = dirs.map { KeptOriginalVideo.keepOnly(it, keep) }.all { it }
+        val kept = downloaded.map { KeptOriginalVideo.keepOnly(it.videos, keep) }.all { it }
         episodeFileChanges.tryEmit(Unit)
         return kept
     }

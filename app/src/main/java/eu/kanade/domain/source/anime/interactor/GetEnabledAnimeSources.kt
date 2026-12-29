@@ -10,14 +10,24 @@ import tachiyomi.domain.source.anime.model.Pin
 import tachiyomi.domain.source.anime.model.Pins
 import tachiyomi.domain.source.anime.repository.AnimeSourceRepository
 import tachiyomi.source.local.entries.anime.LocalAnimeSource
+import tachiyomi.source.local.io.anime.LocalAnimeSourceFileSystem
 
 @Inject
 class GetEnabledAnimeSources(
     private val repository: AnimeSourceRepository,
     private val preferences: SourcePreferences,
+    private val localFileSystem: LocalAnimeSourceFileSystem,
 ) {
 
+    /** The local source is left out while it's empty, unless it's pinned. */
     fun subscribe(): Flow<List<AnimeSource>> {
+        return combine(subscribeAll(), localFileSystem.hasEntries) { sources, hasLocalEntries ->
+            sources.filter { hasLocalEntries || it.id != LocalAnimeSource.ID || Pin.Actual in it.pin }
+        }
+            .distinctUntilChanged()
+    }
+
+    private fun subscribeAll(): Flow<List<AnimeSource>> {
         return combine(
             preferences.pinnedAnimeSources.changes(),
             preferences.enabledLanguages.changes(),

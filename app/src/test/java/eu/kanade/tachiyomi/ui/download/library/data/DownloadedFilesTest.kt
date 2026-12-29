@@ -42,6 +42,21 @@ class DownloadedFilesTest {
     }
 
     @Test
+    fun `a kept original counts to the episode of the converted video`(@TempDir root: File) = runTest {
+        root.resolve("Episode 01.mp4").writeBytes(ByteArray(11))
+        root.resolve("Episode 01.original.mkv").writeBytes(ByteArray(23))
+        root.resolve("Episode 02.mkv").writeBytes(ByteArray(5))
+
+        val files = readDownloadedFiles(UniFile.fromFile(root), anime = true, includeDetails = true)
+
+        assertEquals(39L, files?.bytes)
+        assertEquals(34L, files?.byName?.get("Episode 01")?.bytes)
+        assertEquals(23L, files?.byName?.get("Episode 01")?.keptOriginalBytes)
+        assertEquals("Episode 01.mp4", files?.byName?.get("Episode 01")?.fileName)
+        assertEquals(5L, files?.byName?.get("Episode 02")?.bytes)
+    }
+
+    @Test
     fun `chapter folder and archive sizes can be matched to original names`(@TempDir root: File) = runTest {
         root.resolve("Chapter 01.cbz").writeBytes(ByteArray(15))
         root.resolve("Chapter 02").apply { mkdir() }.resolve("01.png").writeBytes(ByteArray(8))
