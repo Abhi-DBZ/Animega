@@ -1065,4 +1065,20 @@
     <string name="page_bookmark_added">Page bookmarked</string>
     <string name="page_bookmark_removed">Bookmark removed</string>
     <string name="page_bookmark_position">Page %d</string>
+    <string name="delete_downloads_none">Nothing to delete</string>
+    <string name="delete_downloads_frees">This frees %s.</string>
+    <string name="delete_downloads_again">They stay in your list and can be downloaded again.</string>
+    <string name="delete_downloads_kept">Kept because of your download settings: %d</string>
+    <string name="speed_keep_voices">Keep voices natural</string>
+    <string name="speed_every_episode">Use this speed for every episode</string>
+    <string name="speed_hold_to_remove">Hold a speed to remove it</string>
+    <string name="subtitle_look_style">Style</string>
+    <string name="subtitle_look_classic">Classic</string>
+    <string name="subtitle_look_yellow">Yellow</string>
+    <string name="subtitle_look_box">Box</string>
+    <string name="subtitle_look_bold">Bold</string>
+    <string name="subtitle_look_italic">Italic</string>
+    <string name="subtitle_look_alignment">Alignment</string>
+    <string name="subtitle_look_mix_color">Mix a color</string>
+    <string name="subtitle_look_no_background">No background</string>
 </resources>

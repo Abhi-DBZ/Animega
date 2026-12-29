@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.21.25.0
+
+### Better
+
+- Episode list in the player: it opens next to the video, marks what plays now and what you have seen, and shows how far you got. Hold an episode to mark it as filler
+- Playback speed: plus and minus buttons and your speeds one tap away. "Use this speed for every episode" keeps it. Hold a speed to remove it
+- Subtitle look: one panel with the tabs Style, Colors and Position, and four ready styles to pick from
+- Reader settings: the tap zones are shown as pictures, and options are switches with simpler names
+- Delete questions say what goes: how many downloads, how much space that frees, and what your settings keep. Every one of them has a clear Delete or Remove button
+
+### Fixed
+
+- The shadow of subtitles could not be seen, as it had no color
+
 ## 0.21.24.0
 
 ### New

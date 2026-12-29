@@ -4,4 +4,8 @@
     <item quantity="one">Repetindo a página %1$d que falhou…</item>
     <item quantity="other">Repetindo as páginas %1$d que falharam…</item>
   </plurals>
+    <plurals name="delete_downloads_title">
+        <item quantity="one">Eliminar %d transferência?</item>
+        <item quantity="other">Eliminar %d transferências?</item>
+    </plurals>
 </resources>

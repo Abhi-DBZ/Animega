@@ -376,11 +376,11 @@
     <string name="pref_dual_page_split">Split wide pages</string>
     <string name="pref_dual_page_invert">Invert split page placement</string>
     <string name="pref_dual_page_invert_summary">If the placement of the split wide pages don\'t match reading direction</string>
-    <string name="pref_page_rotate">Rotate wide pages to fit</string>
+    <string name="pref_page_rotate">Turn wide pages to fit</string>
     <string name="pref_page_rotate_invert">Flip orientation of rotated wide pages</string>
     <string name="pref_double_tap_zoom">Double tap to zoom</string>
     <string name="pref_cutout_short">Show content in cutout area</string>
-    <string name="pref_page_transitions">Animate page transitions</string>
+    <string name="pref_page_transitions">Slide between pages</string>
     <string name="pref_load_ahead_only_over_wifi">Load ahead only on Wi-Fi</string>
     <string name="pref_load_ahead_only_over_wifi_summary">Saves mobile data by loading only the pages near the one you\'re reading</string>
     <string name="pref_flash_page">Flash on page change</string>
@@ -399,7 +399,7 @@
     <string name="pref_webtoon_vertical_navigator_on_left">Place vertical navigator on the left side</string>
     <string name="pref_show_reading_mode">Show reading mode</string>
     <string name="pref_show_reading_mode_summary">Briefly show current mode when reader is opened</string>
-    <string name="pref_crop_borders">Crop borders</string>
+    <string name="pref_crop_borders">Cut white borders</string>
     <string name="pref_custom_brightness">Custom brightness</string>
     <string name="pref_grayscale">Grayscale</string>
     <string name="pref_inverted_colors">Inverted</string>
@@ -417,7 +417,7 @@
     <string name="pref_reader_navigation">Navigation</string>
     <string name="pref_read_with_volume_keys">Volume keys</string>
     <string name="pref_read_with_volume_keys_inverted">Invert volume keys</string>
-    <string name="pref_read_with_tapping_inverted">Invert tap zones</string>
+    <string name="pref_read_with_tapping_inverted">Swap next and previous</string>
     <string name="tapping_inverted_none">None</string>
     <string name="tapping_inverted_horizontal">Horizontal</string>
     <string name="tapping_inverted_vertical">Vertical</string>
@@ -432,11 +432,11 @@
     <string name="black_background">Black</string>
     <string name="automatic_background">Auto</string>
     <string name="pref_viewer_type">Default reading mode</string>
-    <string name="l_nav">L shaped</string>
-    <string name="kindlish_nav">Kindle-ish</string>
+    <string name="l_nav">L shape</string>
+    <string name="kindlish_nav">Kindle</string>
     <string name="edge_nav">Edge</string>
-    <string name="right_and_left_nav">Right and Left</string>
-    <string name="disabled_nav">Disabled</string>
+    <string name="right_and_left_nav">Sides</string>
+    <string name="disabled_nav">Off</string>
     <string name="nav_zone_prev">Prev</string>
     <string name="nav_zone_next">Next</string>
     <string name="nav_zone_left">Left</string>
@@ -456,7 +456,7 @@
     <string name="scale_type_original_size">Original size</string>
     <string name="scale_type_smart_fit">Smart fit</string>
     <string name="pref_navigate_pan">Pan wide images</string>
-    <string name="pref_landscape_zoom">Automatically zoom into wide images</string>
+    <string name="pref_landscape_zoom">Zoom into wide pages</string>
     <string name="pref_zoom_start">Zoom start position</string>
     <string name="zoom_start_automatic">Automatic</string>
     <string name="zoom_start_left">Left</string>

@@ -1,12 +1,14 @@
 package eu.kanade.presentation.library
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import tachiyomi.i18n.MR
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.ConfirmDialog
 import tachiyomi.i18n.tail.TLMR
-import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -25,24 +27,19 @@ fun DeleteRemovedDownloadsDialog(
         onConfirm(deleteDownloads)
     }
 
-    AlertDialog(
+    ConfirmDialog(
+        title = stringResource(TLMR.strings.delete_removed_downloads_title),
         onDismissRequest = onDismissRequest,
-        title = { Text(text = stringResource(TLMR.strings.delete_removed_downloads_title)) },
-        text = { Text(text = stringResource(TLMR.strings.delete_removed_downloads_message)) },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        confirmButton = {
-            Row {
-                TextButton(onClick = { confirm(deleteDownloads = false) }) {
-                    Text(text = stringResource(TLMR.strings.delete_removed_downloads_keep))
-                }
-                TextButton(onClick = { confirm(deleteDownloads = true) }) {
-                    Text(text = stringResource(MR.strings.action_delete))
-                }
-            }
-        },
-    )
+        onConfirm = { confirm(deleteDownloads = true) },
+        text = stringResource(TLMR.strings.delete_removed_downloads_message),
+    ) {
+        FilledTonalButton(
+            onClick = { confirm(deleteDownloads = false) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+        ) {
+            Text(text = stringResource(TLMR.strings.delete_removed_downloads_keep))
+        }
+    }
 }

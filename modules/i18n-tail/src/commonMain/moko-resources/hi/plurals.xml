@@ -68,4 +68,8 @@
         <item quantity="one">%d अपडेट</item>
         <item quantity="other">%d अपडेट</item>
     </plurals>
+    <plurals name="delete_downloads_title">
+        <item quantity="one">%d डाउनलोड हटाएँ?</item>
+        <item quantity="other">%d डाउनलोड हटाएँ?</item>
+    </plurals>
 </resources>

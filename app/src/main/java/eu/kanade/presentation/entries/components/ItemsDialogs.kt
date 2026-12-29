@@ -41,39 +41,6 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 @Composable
-fun DeleteItemsDialog(
-    onDismissRequest: () -> Unit,
-    onConfirm: () -> Unit,
-    isManga: Boolean,
-) {
-    val subtitle = if (isManga) MR.strings.confirm_delete_chapters else AYMR.strings.confirm_delete_episodes
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onDismissRequest()
-                    onConfirm()
-                },
-            ) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
-        title = {
-            Text(text = stringResource(MR.strings.are_you_sure))
-        },
-        text = {
-            Text(text = stringResource(subtitle))
-        },
-    )
-}
-
-@Composable
 fun SetIntervalDialog(
     interval: Int,
     nextUpdate: Instant?,

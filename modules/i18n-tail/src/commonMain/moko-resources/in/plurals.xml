@@ -51,4 +51,7 @@
     <plurals name="extensions_update_count">
         <item quantity="other">%d pembaruan</item>
     </plurals>
+    <plurals name="delete_downloads_title">
+        <item quantity="other">Hapus %d unduhan?</item>
+    </plurals>
 </resources>

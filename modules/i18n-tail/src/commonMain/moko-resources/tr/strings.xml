@@ -295,4 +295,20 @@
     <string name="page_bookmark_added">Sayfa işaretlendi</string>
     <string name="page_bookmark_removed">Yer işareti kaldırıldı</string>
     <string name="page_bookmark_position">Sayfa %d</string>
+    <string name="delete_downloads_none">Silinecek bir şey yok</string>
+    <string name="delete_downloads_frees">Bu işlem %s yer açar.</string>
+    <string name="delete_downloads_again">Listenizde kalırlar ve yeniden indirilebilirler.</string>
+    <string name="delete_downloads_kept">İndirme ayarlarınız nedeniyle tutulan: %d</string>
+    <string name="speed_keep_voices">Sesleri doğal tut</string>
+    <string name="speed_every_episode">Bu hızı her bölümde kullan</string>
+    <string name="speed_hold_to_remove">Kaldırmak için bir hıza basılı tutun</string>
+    <string name="subtitle_look_style">Stil</string>
+    <string name="subtitle_look_classic">Klasik</string>
+    <string name="subtitle_look_yellow">Sarı</string>
+    <string name="subtitle_look_box">Kutu</string>
+    <string name="subtitle_look_bold">Kalın</string>
+    <string name="subtitle_look_italic">İtalik</string>
+    <string name="subtitle_look_alignment">Hizalama</string>
+    <string name="subtitle_look_mix_color">Renk karıştır</string>
+    <string name="subtitle_look_no_background">Arka plan yok</string>
 </resources>

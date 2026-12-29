@@ -295,4 +295,20 @@
     <string name="page_bookmark_added">Página marcada</string>
     <string name="page_bookmark_removed">Marcador removido</string>
     <string name="page_bookmark_position">Página %d</string>
+    <string name="delete_downloads_none">Nada para eliminar</string>
+    <string name="delete_downloads_frees">Isto liberta %s.</string>
+    <string name="delete_downloads_again">Continuam na sua lista e podem ser transferidos novamente.</string>
+    <string name="delete_downloads_kept">Mantidos devido às suas definições de transferência: %d</string>
+    <string name="speed_keep_voices">Manter as vozes naturais</string>
+    <string name="speed_every_episode">Usar esta velocidade em todos os episódios</string>
+    <string name="speed_hold_to_remove">Prima sem soltar uma velocidade para a remover</string>
+    <string name="subtitle_look_style">Estilo</string>
+    <string name="subtitle_look_classic">Clássico</string>
+    <string name="subtitle_look_yellow">Amarelo</string>
+    <string name="subtitle_look_box">Caixa</string>
+    <string name="subtitle_look_bold">Negrito</string>
+    <string name="subtitle_look_italic">Itálico</string>
+    <string name="subtitle_look_alignment">Alinhamento</string>
+    <string name="subtitle_look_mix_color">Misturar uma cor</string>
+    <string name="subtitle_look_no_background">Sem fundo</string>
 </resources>

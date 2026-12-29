@@ -4,10 +4,12 @@ import android.content.Context
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.data.download.DownloadsToDelete
 import eu.kanade.tachiyomi.data.download.manga.model.MangaDownload
 import eu.kanade.tachiyomi.source.MangaSource
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.util.size
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import tachiyomi.core.common.i18n.stringResource
@@ -235,6 +238,23 @@ class MangaDownloadManager(
                 deleteManga(manga, source, removeQueued = false)
             }
         }
+    }
+
+    /** Looks up what [deleteChapters] would delete, without deleting it. */
+    suspend fun getDownloadsToDelete(
+        chapters: List<Chapter>,
+        manga: Manga,
+        source: MangaSource,
+    ): DownloadsToDelete = withContext(Dispatchers.IO) {
+        val chaptersToDelete = getChaptersToDelete(chapters, manga)
+        val chaptersToKeep = chapters - chaptersToDelete.toSet()
+        val (_, chapterDirs) = provider.findChapterDirs(chaptersToDelete, manga, source)
+        DownloadsToDelete(
+            count = chapterDirs.size,
+            bytes = chapterDirs.sumOf { it.size() },
+            keptCount = provider.findChapterDirs(chaptersToKeep, manga, source).second.size,
+            canDelete = chaptersToDelete.isNotEmpty(),
+        )
     }
 
     fun deleteManga(manga: Manga, source: MangaSource, removeQueued: Boolean = true) {

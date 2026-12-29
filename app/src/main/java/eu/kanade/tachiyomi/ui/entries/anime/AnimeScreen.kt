@@ -41,7 +41,7 @@ import eu.kanade.presentation.entries.anime.DuplicateAnimeDialog
 import eu.kanade.presentation.entries.anime.EpisodeSettingsDialog
 import eu.kanade.presentation.entries.anime.SeasonSettingsDialog
 import eu.kanade.presentation.entries.anime.components.AnimeImagesDialog
-import eu.kanade.presentation.entries.components.DeleteItemsDialog
+import eu.kanade.presentation.entries.components.DeleteDownloadsDialog
 import eu.kanade.presentation.entries.components.SetDateDialog
 import eu.kanade.presentation.entries.components.SetIntervalDialog
 import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
@@ -402,13 +402,13 @@ private fun AnimeDetailContent(
         }
 
         is AnimeViewModel.Dialog.DeleteEpisodes -> {
-            DeleteItemsDialog(
+            DeleteDownloadsDialog(
+                getDownloads = { viewModel.getDownloadsToDelete(dialog.episodes) },
                 onDismissRequest = onDismissRequest,
                 onConfirm = {
                     viewModel.toggleAllSelection(false)
                     viewModel.deleteEpisodes(dialog.episodes)
                 },
-                isManga = false,
             )
         }
 

@@ -299,4 +299,20 @@
     <string name="page_bookmark_added">تمت إضافة الإشارة</string>
     <string name="page_bookmark_removed">تمت إزالة الإشارة</string>
     <string name="page_bookmark_position">صفحة %d</string>
+    <string name="delete_downloads_none">لا يوجد ما يُحذف</string>
+    <string name="delete_downloads_frees">سيؤدي هذا إلى تحرير %s.</string>
+    <string name="delete_downloads_again">ستبقى في قائمتك ويمكن تنزيلها مرة أخرى.</string>
+    <string name="delete_downloads_kept">تم الاحتفاظ بها بسبب إعدادات التنزيل: %d</string>
+    <string name="speed_keep_voices">إبقاء الأصوات طبيعية</string>
+    <string name="speed_every_episode">استخدام هذه السرعة لكل الحلقات</string>
+    <string name="speed_hold_to_remove">اضغط مطولًا على سرعة لإزالتها</string>
+    <string name="subtitle_look_style">النمط</string>
+    <string name="subtitle_look_classic">كلاسيكي</string>
+    <string name="subtitle_look_yellow">أصفر</string>
+    <string name="subtitle_look_box">مربع</string>
+    <string name="subtitle_look_bold">عريض</string>
+    <string name="subtitle_look_italic">مائل</string>
+    <string name="subtitle_look_alignment">المحاذاة</string>
+    <string name="subtitle_look_mix_color">مزج لون</string>
+    <string name="subtitle_look_no_background">بلا خلفية</string>
 </resources>

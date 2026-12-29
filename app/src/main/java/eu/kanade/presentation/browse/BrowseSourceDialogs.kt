@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.window.DialogProperties
+import eu.kanade.presentation.components.ConfirmDialog
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.ImmutableList
 import tachiyomi.i18n.MR
@@ -26,29 +27,15 @@ fun RemoveEntryDialog(
     onConfirm: () -> Unit,
     entryToRemove: String,
 ) {
-    AlertDialog(
+    ConfirmDialog(
+        title = stringResource(TLMR.strings.remove_entry_title, entryToRemove),
         onDismissRequest = onDismissRequest,
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
+        onConfirm = {
+            onDismissRequest()
+            onConfirm()
         },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onDismissRequest()
-                    onConfirm()
-                },
-            ) {
-                Text(text = stringResource(MR.strings.action_remove))
-            }
-        },
-        title = {
-            Text(text = stringResource(MR.strings.are_you_sure))
-        },
-        text = {
-            Text(text = stringResource(MR.strings.remove_manga, entryToRemove))
-        },
+        text = stringResource(MR.strings.remove_manga, entryToRemove),
+        confirmLabel = stringResource(MR.strings.action_remove),
     )
 }
 
@@ -58,29 +45,14 @@ fun SavedSearchDeleteDialog(
     name: String,
     deleteSavedSearch: () -> Unit,
 ) {
-    AlertDialog(
+    ConfirmDialog(
+        title = stringResource(TLMR.strings.save_search_delete),
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
+        onConfirm = {
+            deleteSavedSearch()
+            onDismissRequest()
         },
-        dismissButton = {
-            TextButton(
-                onClick = {
-                    deleteSavedSearch()
-                    onDismissRequest()
-                },
-            ) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
-        title = {
-            Text(text = stringResource(TLMR.strings.save_search_delete))
-        },
-        text = {
-            Text(text = stringResource(TLMR.strings.save_search_delete_message, name))
-        },
+        text = stringResource(TLMR.strings.save_search_delete_message, name),
     )
 }
 

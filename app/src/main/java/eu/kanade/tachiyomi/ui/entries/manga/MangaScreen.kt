@@ -29,7 +29,7 @@ import eu.kanade.domain.entries.manga.model.toSManga
 import eu.kanade.presentation.browse.RemoveEntryDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entries.EditCoverAction
-import eu.kanade.presentation.entries.components.DeleteItemsDialog
+import eu.kanade.presentation.entries.components.DeleteDownloadsDialog
 import eu.kanade.presentation.entries.components.SetDateDialog
 import eu.kanade.presentation.entries.components.SetIntervalDialog
 import eu.kanade.presentation.entries.manga.ChapterSettingsDialog
@@ -196,13 +196,13 @@ fun MangaScreen(
         }
 
         is MangaViewModel.Dialog.DeleteChapters -> {
-            DeleteItemsDialog(
+            DeleteDownloadsDialog(
+                getDownloads = { viewModel.getDownloadsToDelete(dialog.chapters) },
                 onDismissRequest = onDismissRequest,
                 onConfirm = {
                     viewModel.toggleAllSelection(false)
                     viewModel.deleteChapters(dialog.chapters)
                 },
-                isManga = true,
             )
         }
 

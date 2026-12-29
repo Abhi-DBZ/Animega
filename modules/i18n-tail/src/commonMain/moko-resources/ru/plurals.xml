@@ -6,4 +6,10 @@
     <item quantity="many">Повторная попытка %1$d не удалось страниц…</item>
     <item quantity="other">Повторная попытка %1$d не удалось страниц…</item>
   </plurals>
+    <plurals name="delete_downloads_title">
+        <item quantity="one">Удалить %d загрузку?</item>
+        <item quantity="few">Удалить %d загрузки?</item>
+        <item quantity="many">Удалить %d загрузок?</item>
+        <item quantity="other">Удалить %d загрузки?</item>
+    </plurals>
 </resources>

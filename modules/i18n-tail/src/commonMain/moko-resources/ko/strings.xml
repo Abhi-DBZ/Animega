@@ -294,4 +294,20 @@
     <string name="page_bookmark_added">페이지를 북마크했습니다</string>
     <string name="page_bookmark_removed">북마크를 해제했습니다</string>
     <string name="page_bookmark_position">%d페이지</string>
+    <string name="delete_downloads_none">삭제할 항목 없음</string>
+    <string name="delete_downloads_frees">%s의 공간이 확보됩니다.</string>
+    <string name="delete_downloads_again">목록에는 남아 있으며 다시 다운로드할 수 있습니다.</string>
+    <string name="delete_downloads_kept">다운로드 설정에 따라 유지됨: %d개</string>
+    <string name="speed_keep_voices">목소리를 자연스럽게 유지</string>
+    <string name="speed_every_episode">모든 에피소드에 이 속도 사용</string>
+    <string name="speed_hold_to_remove">속도를 길게 누르면 제거됩니다</string>
+    <string name="subtitle_look_style">스타일</string>
+    <string name="subtitle_look_classic">클래식</string>
+    <string name="subtitle_look_yellow">노란색</string>
+    <string name="subtitle_look_box">상자</string>
+    <string name="subtitle_look_bold">굵게</string>
+    <string name="subtitle_look_italic">기울임꼴</string>
+    <string name="subtitle_look_alignment">정렬</string>
+    <string name="subtitle_look_mix_color">색상 만들기</string>
+    <string name="subtitle_look_no_background">배경 없음</string>
 </resources>

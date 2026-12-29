@@ -9,11 +9,11 @@ import androidx.core.graphics.blue
 import androidx.core.graphics.green
 import androidx.core.graphics.red
 import eu.kanade.presentation.browse.components.CheckFilterChip
+import eu.kanade.presentation.components.SwitchRows
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.Companion.ColorFilterMode
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.stringResource
@@ -22,10 +22,7 @@ import tachiyomi.presentation.core.util.collectAsState
 @Composable
 internal fun ColumnScope.ColorFilterPage(viewModel: ReaderSettingsViewModel) {
     val customBrightness by viewModel.preferences.customBrightness.collectAsState()
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_custom_brightness),
-        pref = viewModel.preferences.customBrightness,
-    )
+    SwitchRows(listOf(MR.strings.pref_custom_brightness to viewModel.preferences.customBrightness))
 
     // Sets the brightness of the screen. Range is [-75, 100].
     // From -75 to -1 a semi-transparent black view is shown at the top with the minimum brightness.
@@ -44,10 +41,7 @@ internal fun ColumnScope.ColorFilterPage(viewModel: ReaderSettingsViewModel) {
     }
 
     val colorFilter by viewModel.preferences.colorFilter.collectAsState()
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_custom_color_filter),
-        pref = viewModel.preferences.colorFilter,
-    )
+    SwitchRows(listOf(MR.strings.pref_custom_color_filter to viewModel.preferences.colorFilter))
     if (colorFilter) {
         val colorFilterValue by viewModel.preferences.colorFilterValue.collectAsState()
         SliderItem(
@@ -111,13 +105,11 @@ internal fun ColumnScope.ColorFilterPage(viewModel: ReaderSettingsViewModel) {
         }
     }
 
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_grayscale),
-        pref = viewModel.preferences.grayscale,
-    )
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_inverted_colors),
-        pref = viewModel.preferences.invertedColors,
+    SwitchRows(
+        listOf(
+            MR.strings.pref_grayscale to viewModel.preferences.grayscale,
+            MR.strings.pref_inverted_colors to viewModel.preferences.invertedColors,
+        ),
     )
 }
 

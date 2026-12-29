@@ -297,4 +297,20 @@
     <string name="page_bookmark_added">Закладка добавлена</string>
     <string name="page_bookmark_removed">Закладка убрана</string>
     <string name="page_bookmark_position">Страница %d</string>
+    <string name="delete_downloads_none">Удалять нечего</string>
+    <string name="delete_downloads_frees">Это освободит %s.</string>
+    <string name="delete_downloads_again">Они останутся в списке, и их можно будет скачать снова.</string>
+    <string name="delete_downloads_kept">Оставлено из-за настроек загрузки: %d</string>
+    <string name="speed_keep_voices">Сохранять естественные голоса</string>
+    <string name="speed_every_episode">Использовать эту скорость для всех серий</string>
+    <string name="speed_hold_to_remove">Удерживайте скорость, чтобы убрать её</string>
+    <string name="subtitle_look_style">Стиль</string>
+    <string name="subtitle_look_classic">Классика</string>
+    <string name="subtitle_look_yellow">Жёлтый</string>
+    <string name="subtitle_look_box">Рамка</string>
+    <string name="subtitle_look_bold">Жирный</string>
+    <string name="subtitle_look_italic">Курсив</string>
+    <string name="subtitle_look_alignment">Выравнивание</string>
+    <string name="subtitle_look_mix_color">Смешать цвет</string>
+    <string name="subtitle_look_no_background">Без фона</string>
 </resources>

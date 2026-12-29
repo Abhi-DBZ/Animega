@@ -62,6 +62,7 @@ import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.data.cache.AnimeBackgroundCache
 import eu.kanade.tachiyomi.data.cache.AnimeCoverCache
+import eu.kanade.tachiyomi.data.download.DownloadsToDelete
 import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadCache
 import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadManager
 import eu.kanade.tachiyomi.data.download.anime.model.AnimeDownload
@@ -1244,6 +1245,12 @@ class AnimeViewModel(
                 .let { updateEpisode.awaitAll(it) }
         }
         toggleAllSelection(false)
+    }
+
+    /** Looks up what [deleteEpisodes] would delete. */
+    suspend fun getDownloadsToDelete(episodes: List<Episode>): DownloadsToDelete {
+        val state = successState ?: return DownloadsToDelete()
+        return downloadManager.getDownloadsToDelete(episodes, state.anime, state.source)
     }
 
     /**

@@ -8,4 +8,12 @@
     <item quantity="many">إعادة محاولة %1$d الصفحات الفاشلة…</item>
     <item quantity="other">إعادة محاولة %1$d الصفحات الفاشلة…</item>
   </plurals>
+    <plurals name="delete_downloads_title">
+        <item quantity="zero">حذف %d تنزيل؟</item>
+        <item quantity="one">حذف %d تنزيل؟</item>
+        <item quantity="two">حذف %d تنزيل؟</item>
+        <item quantity="few">حذف %d تنزيلات؟</item>
+        <item quantity="many">حذف %d تنزيلًا؟</item>
+        <item quantity="other">حذف %d تنزيل؟</item>
+    </plurals>
 </resources>

@@ -962,4 +962,20 @@
     <string name="page_bookmark_added">Halaman ditandai</string>
     <string name="page_bookmark_removed">Penanda dihapus</string>
     <string name="page_bookmark_position">Halaman %d</string>
+    <string name="delete_downloads_none">Tidak ada yang dihapus</string>
+    <string name="delete_downloads_frees">Ini mengosongkan %s.</string>
+    <string name="delete_downloads_again">Semuanya tetap ada di daftar dan bisa diunduh lagi.</string>
+    <string name="delete_downloads_kept">Disimpan karena pengaturan unduhan Anda: %d</string>
+    <string name="speed_keep_voices">Jaga suara tetap alami</string>
+    <string name="speed_every_episode">Pakai kecepatan ini untuk setiap episode</string>
+    <string name="speed_hold_to_remove">Tahan sebuah kecepatan untuk menghapusnya</string>
+    <string name="subtitle_look_style">Gaya</string>
+    <string name="subtitle_look_classic">Klasik</string>
+    <string name="subtitle_look_yellow">Kuning</string>
+    <string name="subtitle_look_box">Kotak</string>
+    <string name="subtitle_look_bold">Tebal</string>
+    <string name="subtitle_look_italic">Miring</string>
+    <string name="subtitle_look_alignment">Perataan</string>
+    <string name="subtitle_look_mix_color">Campur warna</string>
+    <string name="subtitle_look_no_background">Tanpa latar belakang</string>
 </resources>

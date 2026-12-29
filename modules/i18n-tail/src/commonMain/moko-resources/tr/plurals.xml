@@ -4,4 +4,8 @@
     <item quantity="one">Retrying %1$d failed page…</item>
     <item quantity="other">Retrying %1$d failed pages…</item>
   </plurals>
+    <plurals name="delete_downloads_title">
+        <item quantity="one">%d indirme silinsin mi?</item>
+        <item quantity="other">%d indirme silinsin mi?</item>
+    </plurals>
 </resources>

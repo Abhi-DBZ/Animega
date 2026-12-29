@@ -49,6 +49,7 @@ import eu.kanade.presentation.entries.DownloadAction
 import eu.kanade.presentation.entries.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.data.cache.MangaCoverCache
+import eu.kanade.tachiyomi.data.download.DownloadsToDelete
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloadCache
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloadManager
 import eu.kanade.tachiyomi.data.download.manga.model.MangaDownload
@@ -1154,6 +1155,12 @@ class MangaViewModel(
                 .let { updateChapter.awaitAll(it) }
         }
         toggleAllSelection(false)
+    }
+
+    /** Looks up what [deleteChapters] would delete. */
+    suspend fun getDownloadsToDelete(chapters: List<Chapter>): DownloadsToDelete {
+        val state = successState ?: return DownloadsToDelete()
+        return downloadManager.getDownloadsToDelete(chapters, state.manga, state.source)
     }
 
     /**

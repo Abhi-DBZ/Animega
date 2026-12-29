@@ -22,7 +22,7 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
-import eu.kanade.presentation.updates.UpdatesDeleteConfirmationDialog
+import eu.kanade.presentation.entries.components.DeleteDownloadsDialog
 import eu.kanade.presentation.updates.UpdatesFilterDialog
 import eu.kanade.presentation.updates.components.UpdatesDisplaySheet
 import eu.kanade.presentation.updates.components.updatesSubtitle
@@ -96,10 +96,10 @@ fun mangaUpdatesTab(
             val onDismissDialog = { viewModel.setDialog(null) }
             when (val dialog = state.dialog) {
                 is MangaUpdatesViewModel.Dialog.DeleteConfirmation -> {
-                    UpdatesDeleteConfirmationDialog(
+                    DeleteDownloadsDialog(
+                        getDownloads = { viewModel.getDownloadsToDelete(dialog.toDelete) },
                         onDismissRequest = onDismissDialog,
                         onConfirm = { viewModel.deleteChapters(dialog.toDelete) },
-                        isManga = true,
                     )
                 }
 

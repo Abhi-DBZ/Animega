@@ -19,6 +19,7 @@ import eu.kanade.domain.items.episode.interactor.SetSeenStatus
 import eu.kanade.presentation.components.calendar.firstDayOfWeekOf
 import eu.kanade.presentation.entries.anime.components.EpisodeDownloadAction
 import eu.kanade.presentation.entries.anime.components.cast.CastEpisode
+import eu.kanade.tachiyomi.data.download.DownloadsToDelete
 import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadCache
 import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadManager
 import eu.kanade.tachiyomi.data.download.anime.model.AnimeDownload
@@ -374,6 +375,19 @@ class AnimeUpdatesViewModel(
                 downloadManager.downloadEpisodes(anime, episodes, true, alt)
             }
         }
+    }
+
+    /** Looks up what [deleteEpisodes] would delete. */
+    suspend fun getDownloadsToDelete(updatesItem: List<AnimeUpdatesItem>): DownloadsToDelete {
+        return updatesItem
+            .groupBy { it.update.animeId }
+            .entries
+            .fold(DownloadsToDelete()) { downloads, (animeId, updates) ->
+                val anime = getAnime.await(animeId) ?: return@fold downloads
+                val source = sourceManager.get(anime.source) ?: return@fold downloads
+                val episodes = updates.mapNotNull { getEpisode.await(it.update.episodeId) }
+                downloads + downloadManager.getDownloadsToDelete(episodes, anime, source)
+            }
     }
 
     /**

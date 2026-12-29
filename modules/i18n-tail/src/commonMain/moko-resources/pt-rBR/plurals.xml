@@ -85,4 +85,9 @@
         <item quantity="many">%d atualizações</item>
         <item quantity="other">%d atualizações</item>
     </plurals>
+    <plurals name="delete_downloads_title">
+        <item quantity="one">Excluir %d download?</item>
+        <item quantity="many">Excluir %d downloads?</item>
+        <item quantity="other">Excluir %d downloads?</item>
+    </plurals>
 </resources>

@@ -68,4 +68,8 @@
         <item quantity="one">%d Update</item>
         <item quantity="other">%d Updates</item>
     </plurals>
+    <plurals name="delete_downloads_title">
+        <item quantity="one">%d Download löschen?</item>
+        <item quantity="other">%d Downloads löschen?</item>
+    </plurals>
 </resources>

@@ -3,8 +3,8 @@ package eu.kanade.tachiyomi.ui.player.controls
 import androidx.compose.runtime.Composable
 import eu.kanade.tachiyomi.data.database.models.anime.Episode
 import eu.kanade.tachiyomi.ui.player.Dialogs
-import eu.kanade.tachiyomi.ui.player.controls.components.dialogs.EpisodeListDialog
 import eu.kanade.tachiyomi.ui.player.controls.components.dialogs.IntegerPickerDialog
+import eu.kanade.tachiyomi.ui.player.controls.components.sheets.EpisodeListSheet
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -27,7 +27,7 @@ fun PlayerDialogs(
         Dialogs.None -> {}
 
         Dialogs.EpisodeList -> {
-            EpisodeListDialog(
+            EpisodeListSheet(
                 displayMode = episodeDisplayMode,
                 currentEpisodeIndex = currentEpisodeIndex,
                 episodeList = episodeList,

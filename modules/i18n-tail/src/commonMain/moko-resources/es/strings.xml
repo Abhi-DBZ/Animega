@@ -989,4 +989,20 @@
     <string name="page_bookmark_added">Página marcada</string>
     <string name="page_bookmark_removed">Marcador quitado</string>
     <string name="page_bookmark_position">Página %d</string>
+    <string name="delete_downloads_none">Nada que eliminar</string>
+    <string name="delete_downloads_frees">Esto libera %s.</string>
+    <string name="delete_downloads_again">Siguen en tu lista y se pueden volver a descargar.</string>
+    <string name="delete_downloads_kept">Se conservan por tus ajustes de descarga: %d</string>
+    <string name="speed_keep_voices">Mantener las voces naturales</string>
+    <string name="speed_every_episode">Usar esta velocidad en todos los episodios</string>
+    <string name="speed_hold_to_remove">Mantén pulsada una velocidad para quitarla</string>
+    <string name="subtitle_look_style">Estilo</string>
+    <string name="subtitle_look_classic">Clásico</string>
+    <string name="subtitle_look_yellow">Amarillo</string>
+    <string name="subtitle_look_box">Recuadro</string>
+    <string name="subtitle_look_bold">Negrita</string>
+    <string name="subtitle_look_italic">Cursiva</string>
+    <string name="subtitle_look_alignment">Alineación</string>
+    <string name="subtitle_look_mix_color">Mezclar un color</string>
+    <string name="subtitle_look_no_background">Sin fondo</string>
 </resources>

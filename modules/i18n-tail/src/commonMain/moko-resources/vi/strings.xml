@@ -294,4 +294,20 @@
     <string name="page_bookmark_added">Đã đánh dấu trang</string>
     <string name="page_bookmark_removed">Đã bỏ đánh dấu</string>
     <string name="page_bookmark_position">Trang %d</string>
+    <string name="delete_downloads_none">Không có gì để xóa</string>
+    <string name="delete_downloads_frees">Việc này giải phóng %s.</string>
+    <string name="delete_downloads_again">Chúng vẫn ở trong danh sách và có thể tải lại.</string>
+    <string name="delete_downloads_kept">Được giữ lại do cài đặt tải xuống của bạn: %d</string>
+    <string name="speed_keep_voices">Giữ giọng nói tự nhiên</string>
+    <string name="speed_every_episode">Dùng tốc độ này cho mọi tập</string>
+    <string name="speed_hold_to_remove">Nhấn giữ một tốc độ để xóa</string>
+    <string name="subtitle_look_style">Kiểu</string>
+    <string name="subtitle_look_classic">Cổ điển</string>
+    <string name="subtitle_look_yellow">Vàng</string>
+    <string name="subtitle_look_box">Khung</string>
+    <string name="subtitle_look_bold">Đậm</string>
+    <string name="subtitle_look_italic">Nghiêng</string>
+    <string name="subtitle_look_alignment">Căn chỉnh</string>
+    <string name="subtitle_look_mix_color">Pha màu</string>
+    <string name="subtitle_look_no_background">Không có nền</string>
 </resources>

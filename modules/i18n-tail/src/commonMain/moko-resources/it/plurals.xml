@@ -4,4 +4,8 @@
     <item quantity="one">Riprovare %1$d pagina non riuscita…</item>
     <item quantity="other">Riprovare le pagine di %1$d fallite…</item>
   </plurals>
+    <plurals name="delete_downloads_title">
+        <item quantity="one">Eliminare %d download?</item>
+        <item quantity="other">Eliminare %d download?</item>
+    </plurals>
 </resources>

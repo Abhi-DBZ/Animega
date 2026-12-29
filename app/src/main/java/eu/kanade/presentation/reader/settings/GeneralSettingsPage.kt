@@ -5,12 +5,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import eu.kanade.presentation.browse.components.CheckFilterChip
+import eu.kanade.presentation.components.SwitchRows
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -55,10 +55,7 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
         }
     }
 
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_show_page_number),
-        pref = viewModel.preferences.showPageNumber,
-    )
+    SwitchRows(listOf(MR.strings.pref_show_page_number to viewModel.preferences.showPageNumber))
 
     val verticalNavigatorModes by viewModel.preferences.verticalNavigator.collectAsState()
 
@@ -83,9 +80,10 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
         val verticalNavigatorHeightPref = viewModel.preferences.verticalNavigatorHeight
         val verticalNavigatorHeight by verticalNavigatorHeightPref.collectAsState()
 
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_webtoon_vertical_navigator_on_left),
-            pref = viewModel.preferences.verticalNavigatorOnLeft,
+        SwitchRows(
+            listOf(
+                MR.strings.pref_webtoon_vertical_navigator_on_left to viewModel.preferences.verticalNavigatorOnLeft,
+            ),
         )
 
         SliderItem(
@@ -97,42 +95,18 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
         )
     }
 
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_fullscreen),
-        pref = viewModel.preferences.fullscreen,
-    )
-
-    if (viewModel.hasDisplayCutout && viewModel.preferences.fullscreen.get()) {
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_cutout_short),
-            pref = viewModel.preferences.drawUnderCutout,
-        )
-    }
-
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_keep_screen_on),
-        pref = viewModel.preferences.keepScreenOn,
-    )
-
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_read_with_long_tap),
-        pref = viewModel.preferences.readWithLongTap,
-    )
-
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_always_show_chapter_transition),
-        pref = viewModel.preferences.alwaysShowChapterTransition,
-    )
-
-    // SY -->
-    /*CheckboxItem(
-        label = stringResource(MR.strings.pref_page_transitions),
-        pref = viewModel.preferences.pageTransitions(),
-    ) SY <-- */
-
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_flash_page),
-        pref = viewModel.preferences.flashOnPageChange,
+    val isFullscreen by viewModel.preferences.fullscreen.collectAsState()
+    SwitchRows(
+        buildList {
+            add(MR.strings.pref_fullscreen to viewModel.preferences.fullscreen)
+            if (viewModel.hasDisplayCutout && isFullscreen) {
+                add(MR.strings.pref_cutout_short to viewModel.preferences.drawUnderCutout)
+            }
+            add(MR.strings.pref_keep_screen_on to viewModel.preferences.keepScreenOn)
+            add(MR.strings.pref_read_with_long_tap to viewModel.preferences.readWithLongTap)
+            add(MR.strings.pref_always_show_chapter_transition to viewModel.preferences.alwaysShowChapterTransition)
+            add(MR.strings.pref_flash_page to viewModel.preferences.flashOnPageChange)
+        },
     )
     if (flashPageState) {
         SliderItem(

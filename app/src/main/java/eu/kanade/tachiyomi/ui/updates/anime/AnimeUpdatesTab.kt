@@ -20,8 +20,8 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
+import eu.kanade.presentation.entries.components.DeleteDownloadsDialog
 import eu.kanade.presentation.updates.AnimeUpdatesFilterDialog
-import eu.kanade.presentation.updates.UpdatesDeleteConfirmationDialog
 import eu.kanade.presentation.updates.anime.AnimeUpdateScreen
 import eu.kanade.presentation.updates.components.UpdatesDisplaySheet
 import eu.kanade.presentation.updates.components.updatesSubtitle
@@ -123,10 +123,10 @@ fun animeUpdatesTab(
                 }
 
                 is AnimeUpdatesViewModel.Dialog.DeleteConfirmation -> {
-                    UpdatesDeleteConfirmationDialog(
+                    DeleteDownloadsDialog(
+                        getDownloads = { viewModel.getDownloadsToDelete(dialog.toDelete) },
                         onDismissRequest = onDismissDialog,
                         onConfirm = { viewModel.deleteEpisodes(dialog.toDelete) },
-                        isManga = false,
                     )
                 }
 

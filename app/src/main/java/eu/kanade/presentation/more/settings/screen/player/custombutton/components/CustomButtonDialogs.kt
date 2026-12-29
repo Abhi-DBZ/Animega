@@ -23,6 +23,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.TextFieldValue
 import animega.feature.mpvfiles.CustomButtonLua
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.presentation.components.ConfirmDialog
 import eu.kanade.presentation.more.settings.screen.player.editor.codeeditor.githubTheme
 import eu.kanade.presentation.more.settings.screen.player.editor.codeeditor.luaHighlight
 import eu.kanade.presentation.more.settings.screen.player.editor.codeeditor.toAnnotatedString
@@ -251,26 +252,13 @@ fun CustomButtonDeleteDialog(
     onDelete: () -> Unit,
     buttonTitle: String,
 ) {
-    AlertDialog(
+    ConfirmDialog(
+        title = stringResource(AYMR.strings.pref_player_custom_button_delete),
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            TextButton(onClick = {
-                onDelete()
-                onDismissRequest()
-            }) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
+        onConfirm = {
+            onDelete()
+            onDismissRequest()
         },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        title = {
-            Text(text = stringResource(AYMR.strings.pref_player_custom_button_delete))
-        },
-        text = {
-            Text(text = stringResource(AYMR.strings.pref_player_custom_button_delete_confirm, buttonTitle))
-        },
+        text = stringResource(AYMR.strings.pref_player_custom_button_delete_confirm, buttonTitle),
     )
 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import eu.kanade.presentation.components.ConfirmDialog
 import eu.kanade.presentation.more.settings.screen.player.editor.FileCreationResult
 import kotlinx.coroutines.delay
 import tachiyomi.i18n.MR
@@ -113,27 +114,14 @@ fun FileDeleteDialog(
     onDismissRequest: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    AlertDialog(
+    ConfirmDialog(
+        title = stringResource(AYMR.strings.editor_delete_file),
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            TextButton(onClick = {
-                onDelete()
-                onDismissRequest()
-            }) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
+        onConfirm = {
+            onDelete()
+            onDismissRequest()
         },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        title = {
-            Text(text = stringResource(AYMR.strings.editor_delete_file))
-        },
-        text = {
-            Text(text = stringResource(AYMR.strings.editor_delete_file_confirmation, name))
-        },
+        text = stringResource(AYMR.strings.editor_delete_file_confirmation, name),
     )
 }
 

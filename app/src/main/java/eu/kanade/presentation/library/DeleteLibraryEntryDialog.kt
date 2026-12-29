@@ -1,20 +1,17 @@
 package eu.kanade.presentation.library
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.presentation.components.ConfirmDialog
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.LabeledCheckbox
-import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** @param title the title to remove, or null if there is more than one. */
@@ -38,53 +35,36 @@ fun DeleteLibraryEntryDialog(
             },
         )
     }
-    AlertDialog(
+    ConfirmDialog(
+        title = if (title != null) {
+            stringResource(TLMR.strings.remove_entry_title, title)
+        } else {
+            stringResource(MR.strings.action_remove)
+        },
         onDismissRequest = onDismissRequest,
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = list.any { it.isChecked },
-                onClick = {
-                    onDismissRequest()
-                    onConfirm(
-                        list[0].isChecked,
-                        list.getOrElse(1) { CheckboxState.State.None(0) }.isChecked,
-                    )
-                },
-            ) {
-                Text(text = stringResource(MR.strings.action_remove))
-            }
-        },
-        title = {
-            Text(
-                text = if (title != null) {
-                    stringResource(TLMR.strings.remove_entry_title, title)
-                } else {
-                    stringResource(MR.strings.action_remove)
-                },
+        onConfirm = {
+            onDismissRequest()
+            onConfirm(
+                list[0].isChecked,
+                list.getOrElse(1) { CheckboxState.State.None(0) }.isChecked,
             )
         },
-        text = {
-            Column {
-                list.forEach { state ->
-                    LabeledCheckbox(
-                        label = stringResource(state.value),
-                        checked = state.isChecked,
-                        onCheckedChange = {
-                            val index = list.indexOf(state)
-                            if (index != -1) {
-                                val mutableList = list.toMutableList()
-                                mutableList[index] = state.next() as CheckboxState.State<StringResource>
-                                list = mutableList.toList()
-                            }
-                        },
-                    )
-                }
-            }
-        },
-    )
+        confirmLabel = stringResource(MR.strings.action_remove),
+        confirmEnabled = list.any { it.isChecked },
+    ) {
+        list.forEach { state ->
+            LabeledCheckbox(
+                label = stringResource(state.value),
+                checked = state.isChecked,
+                onCheckedChange = {
+                    val index = list.indexOf(state)
+                    if (index != -1) {
+                        val mutableList = list.toMutableList()
+                        mutableList[index] = state.next() as CheckboxState.State<StringResource>
+                        list = mutableList.toList()
+                    }
+                },
+            )
+        }
+    }
 }

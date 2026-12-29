@@ -962,4 +962,20 @@
     <string name="page_bookmark_added">पेज बुकमार्क हुआ</string>
     <string name="page_bookmark_removed">बुकमार्क हटाया गया</string>
     <string name="page_bookmark_position">पेज %d</string>
+    <string name="delete_downloads_none">हटाने के लिए कुछ नहीं</string>
+    <string name="delete_downloads_frees">इससे %s जगह खाली होगी।</string>
+    <string name="delete_downloads_again">ये आपकी सूची में रहेंगे और फिर से डाउनलोड किए जा सकते हैं।</string>
+    <string name="delete_downloads_kept">आपकी डाउनलोड सेटिंग के कारण रखे गए: %d</string>
+    <string name="speed_keep_voices">आवाज़ें स्वाभाविक रखें</string>
+    <string name="speed_every_episode">हर एपिसोड के लिए यही गति रखें</string>
+    <string name="speed_hold_to_remove">किसी गति को हटाने के लिए उसे दबाए रखें</string>
+    <string name="subtitle_look_style">शैली</string>
+    <string name="subtitle_look_classic">क्लासिक</string>
+    <string name="subtitle_look_yellow">पीला</string>
+    <string name="subtitle_look_box">बॉक्स</string>
+    <string name="subtitle_look_bold">मोटा</string>
+    <string name="subtitle_look_italic">तिरछा</string>
+    <string name="subtitle_look_alignment">संरेखण</string>
+    <string name="subtitle_look_mix_color">रंग बनाएँ</string>
+    <string name="subtitle_look_no_background">कोई बैकग्राउंड नहीं</string>
 </resources>

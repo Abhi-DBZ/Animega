@@ -12,13 +12,17 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -32,11 +36,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.more.settings.widget.PreferenceCard
 import eu.kanade.presentation.more.settings.widget.groupedRowPadding
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.DragHandle
 import sh.calvin.reorderable.ReorderableCollectionItemScope
+import tachiyomi.core.common.preference.Preference
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 
 /** A sheet with a title and rows such as [SheetRow] below it. */
 @Composable
@@ -119,6 +128,58 @@ internal fun SheetRow(
             if (icon != null) Icon(imageVector = icon, contentDescription = null)
             RowText(title = title, subtitle = subtitle, modifier = Modifier.weight(1f))
             trailing?.invoke()
+        }
+    }
+}
+
+/** A row that turns something on or off. */
+@Composable
+internal fun SwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    shape: Shape,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    minHeight: Dp = 48.dp,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier
+            .groupedRowPadding()
+            .fillMaxWidth(),
+        shape = shape,
+        color = colors.surfaceContainerHighest,
+        contentColor = colors.onSurface,
+    ) {
+        Row(
+            modifier = Modifier
+                .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+                .heightIn(min = minHeight)
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RowText(title = title, subtitle = null, modifier = Modifier.weight(1f))
+            Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+        }
+    }
+}
+
+/** Switches below each other, as one group. */
+@Composable
+internal fun SwitchRows(rows: List<Pair<StringResource, Preference<Boolean>>>) {
+    Column(modifier = Modifier.padding(vertical = 6.dp)) {
+        rows.forEachIndexed { index, (titleRes, preference) ->
+            key(titleRes) {
+                val checked by preference.collectAsState()
+                SwitchRow(
+                    title = stringResource(titleRes),
+                    checked = checked,
+                    onCheckedChange = preference::set,
+                    shape = groupedRowShape(isFirst = index == 0, isLast = index == rows.lastIndex),
+                )
+            }
         }
     }
 }

@@ -3,4 +3,7 @@
   <plurals name="eh_retry_toast" comment="eh_retry_toast [one] [other]">
     <item quantity="other">Retrying %1$d failed pages…</item>
   </plurals>
+    <plurals name="delete_downloads_title">
+        <item quantity="other">删除 %d 个下载？</item>
+    </plurals>
 </resources>

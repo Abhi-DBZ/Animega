@@ -294,4 +294,20 @@
     <string name="page_bookmark_added">已添加书签</string>
     <string name="page_bookmark_removed">已移除书签</string>
     <string name="page_bookmark_position">第 %d 页</string>
+    <string name="delete_downloads_none">没有可删除的内容</string>
+    <string name="delete_downloads_frees">这将释放 %s 空间。</string>
+    <string name="delete_downloads_again">它们仍会留在列表中，可以重新下载。</string>
+    <string name="delete_downloads_kept">因下载设置而保留：%d</string>
+    <string name="speed_keep_voices">保持人声自然</string>
+    <string name="speed_every_episode">每一集都使用此速度</string>
+    <string name="speed_hold_to_remove">长按某个速度可将其移除</string>
+    <string name="subtitle_look_style">样式</string>
+    <string name="subtitle_look_classic">经典</string>
+    <string name="subtitle_look_yellow">黄色</string>
+    <string name="subtitle_look_box">方框</string>
+    <string name="subtitle_look_bold">粗体</string>
+    <string name="subtitle_look_italic">斜体</string>
+    <string name="subtitle_look_alignment">对齐方式</string>
+    <string name="subtitle_look_mix_color">调配颜色</string>
+    <string name="subtitle_look_no_background">无背景</string>
 </resources>

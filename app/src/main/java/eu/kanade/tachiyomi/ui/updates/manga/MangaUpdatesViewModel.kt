@@ -17,6 +17,7 @@ import eu.kanade.core.util.addOrRemove
 import eu.kanade.domain.items.chapter.interactor.SetReadStatus
 import eu.kanade.presentation.components.calendar.firstDayOfWeekOf
 import eu.kanade.presentation.entries.manga.components.ChapterDownloadAction
+import eu.kanade.tachiyomi.data.download.DownloadsToDelete
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloadCache
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloadManager
 import eu.kanade.tachiyomi.data.download.manga.model.MangaDownload
@@ -340,6 +341,19 @@ class MangaUpdatesViewModel(
                 downloadManager.downloadChapters(manga, chapters)
             }
         }
+    }
+
+    /** Looks up what [deleteChapters] would delete. */
+    suspend fun getDownloadsToDelete(updatesItem: List<MangaUpdatesItem>): DownloadsToDelete {
+        return updatesItem
+            .groupBy { it.update.mangaId }
+            .entries
+            .fold(DownloadsToDelete()) { downloads, (mangaId, updates) ->
+                val manga = getManga.await(mangaId) ?: return@fold downloads
+                val source = sourceManager.get(manga.source) ?: return@fold downloads
+                val chapters = updates.mapNotNull { getChapter.await(it.update.chapterId) }
+                downloads + downloadManager.getDownloadsToDelete(chapters, manga, source)
+            }
     }
 
     /**

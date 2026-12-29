@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -28,13 +27,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.ConfirmDialog
+import eu.kanade.presentation.components.ConfirmDialogText
 import eu.kanade.presentation.entries.components.ItemCover
 import eu.kanade.presentation.more.settings.widget.PreferenceCard
 import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import eu.kanade.tachiyomi.util.toSize
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
-import tachiyomi.presentation.core.components.TextButton
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -120,6 +121,7 @@ fun StorageItem(
     if (showDeleteDialog) {
         ItemDeleteDialog(
             title = item.title,
+            size = item.size,
             isManga = isManga,
             onDismissRequest = { showDeleteDialog = false },
             onDelete = {
@@ -132,44 +134,24 @@ fun StorageItem(
 @Composable
 private fun ItemDeleteDialog(
     title: String,
+    size: Long,
     isManga: Boolean,
     onDismissRequest: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    AlertDialog(
+    ConfirmDialog(
+        title = stringResource(
+            if (isManga) MR.strings.delete_downloads_for_manga else AYMR.strings.delete_downloads_for_anime,
+        ),
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onDelete()
-                    onDismissRequest()
-                },
-                content = {
-                    Text(text = stringResource(MR.strings.action_ok))
-                },
-            )
+        onConfirm = {
+            onDelete()
+            onDismissRequest()
         },
-        dismissButton = {
-            TextButton(
-                onClick = onDismissRequest,
-                content = {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                },
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(
-                    if (isManga) MR.strings.delete_downloads_for_manga else AYMR.strings.delete_downloads_for_anime,
-                ),
-            )
-        },
-        text = {
-            Text(
-                text = stringResource(AYMR.strings.delete_confirmation, title),
-            )
-        },
-    )
+        text = stringResource(AYMR.strings.delete_confirmation, title),
+    ) {
+        ConfirmDialogText(stringResource(TLMR.strings.delete_downloads_frees, size.toSize()))
+    }
 }
 
 @Preview(showBackground = true)

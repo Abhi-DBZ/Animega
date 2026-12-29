@@ -7,6 +7,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
+import eu.kanade.tachiyomi.data.download.DownloadsToDelete
 import eu.kanade.tachiyomi.data.download.anime.model.AnimeDownload
 import eu.kanade.tachiyomi.util.size
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.extension
@@ -387,6 +389,25 @@ class AnimeDownloadManager(
                 deleteAnime(anime, source, removeQueued = false)
             }
         }
+    }
+
+    /**
+     * Looks up what [deleteEpisodes] would delete, without deleting it.
+     */
+    suspend fun getDownloadsToDelete(
+        episodes: List<Episode>,
+        anime: Anime,
+        source: AnimeSource,
+    ): DownloadsToDelete = withContext(Dispatchers.IO) {
+        val episodesToDelete = getEpisodesToDelete(episodes, anime)
+        val episodesToKeep = episodes - episodesToDelete.toSet()
+        val (_, episodeDirs) = provider.findEpisodeDirs(episodesToDelete, anime, source)
+        DownloadsToDelete(
+            count = episodeDirs.size,
+            bytes = episodeDirs.sumOf { it.size() },
+            keptCount = provider.findEpisodeDirs(episodesToKeep, anime, source).second.size,
+            canDelete = episodesToDelete.isNotEmpty(),
+        )
     }
 
     /**
