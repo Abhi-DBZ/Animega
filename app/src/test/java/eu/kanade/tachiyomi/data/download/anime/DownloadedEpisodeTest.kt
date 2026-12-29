@@ -28,7 +28,7 @@ class DownloadedEpisodeTest {
     lateinit var root: File
 
     private val source = mockk<AnimeSource> { every { this@mockk.toString() } returns "Source (EN)" }
-    private val anime = Anime.create().copy(id = 1, title = "Show")
+    private val anime = Anime.create().copy(id = 1, ogTitle = "Show")
     private val animeDir by lazy { File(root, "Source (EN)/Show").apply { mkdirs() } }
     private val provider by lazy {
         AnimeDownloadProvider(
