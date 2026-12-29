@@ -151,8 +151,6 @@ fun PlayerControls(
     val currentPlayerUpdate by viewModel.playerUpdate.collectAsState()
     val aspectRatio by playerPreferences.aspectState().collectAsState()
     val look by remember { playerPreferences.playerLook() }.collectAsState()
-    // Where the screen is wide enough, the bar at the bottom has the tracks too
-    val hasPanel = look == PlayerLook.Panel && LocalConfiguration.current.screenWidthDp >= PANEL_MIN_WIDTH_DP
     val areControlsLocked by viewModel.areControlsLocked.collectAsState()
     val seekBarShown by viewModel.seekBarShown.collectAsState()
     val isSendingToCast by castManager.isLoading.collectAsState()
@@ -549,8 +547,6 @@ fun PlayerControls(
                             speed = playbackSpeed,
                             chapter = currentChapter?.toSegment()?.takeIf { showChapter },
                             isPipAvailable = activity.isPipSupportedAndEnabled,
-                            isEpisodeOnline = isEpisodeOnline == true,
-                            hasTracks = hasPanel,
                             onSpeedChange = { viewModel.mpv.setPropertyDouble("speed", it.toDouble()) },
                             onSpeedLongClick = { viewModel.showSheet(Sheets.PlaybackSpeed) },
                             onChapterClick = { viewModel.showSheet(Sheets.Chapters) },
@@ -558,11 +554,6 @@ fun PlayerControls(
                             onRotate = viewModel::cycleScreenRotations,
                             onPip = enterPip,
                             onAspect = changeAspect,
-                            onSubtitles = { viewModel.showSheet(Sheets.SubtitleTracks) },
-                            onSubtitlesLongClick = { viewModel.showPanel(Panels.SubtitleSettings) },
-                            onAudio = { viewModel.showSheet(Sheets.AudioTracks) },
-                            onAudioLongClick = { viewModel.showPanel(Panels.AudioDelay) },
-                            onQuality = { viewModel.showSheet(Sheets.QualityTracks) },
                         ),
                         isPaused = paused,
                         showButtons = areButtonsShown.value,
@@ -654,16 +645,6 @@ fun PlayerControls(
                         onSendToCastClick = { castManager.loadRemoteMedia() },
                         isSendingToCast = isSendingToCast,
                         modifier = if (look == PlayerLook.Floating) Modifier.playerBar() else Modifier,
-                        showTracks = !hasPanel,
-                        extraButtons = {
-                            if (hasPanel) {
-                                PanelTopButtons(
-                                    isPipAvailable = activity.isPipSupportedAndEnabled,
-                                    onLock = viewModel::lockControls,
-                                    onPip = enterPip,
-                                )
-                            }
-                        },
                     )
                 }
                 val upNext by viewModel.upNext.collectAsState()

@@ -77,10 +77,6 @@ fun TopRightPlayerControls(
     isSendingToCast: Boolean,
 
     modifier: Modifier = Modifier,
-    // Whether subtitles, audio and quality are here, and not somewhere else
-    showTracks: Boolean = true,
-    // In front of the last button
-    extraButtons: @Composable () -> Unit = {},
 ) {
     Row(
         modifier,
@@ -117,25 +113,23 @@ fun TopRightPlayerControls(
                 )
             }
         }
-        if (showTracks) {
-            ControlsButton(
-                icon = Icons.Default.Subtitles,
-                onClick = onSubtitlesClick,
-                title = stringResource(AYMR.strings.pref_player_subtitle),
-                onLongClick = onSubtitlesLongClick,
-                horizontalSpacing = TopBarSpacing,
-                verticalSpacing = TopBarSpacing,
-            )
-            ControlsButton(
-                icon = Icons.Default.Audiotrack,
-                onClick = onAudioClick,
-                title = stringResource(AYMR.strings.pref_player_audio),
-                onLongClick = onAudioLongClick,
-                horizontalSpacing = TopBarSpacing,
-                verticalSpacing = TopBarSpacing,
-            )
-        }
-        if (showTracks && isEpisodeOnline == true) {
+        ControlsButton(
+            icon = Icons.Default.Subtitles,
+            onClick = onSubtitlesClick,
+            title = stringResource(AYMR.strings.pref_player_subtitle),
+            onLongClick = onSubtitlesLongClick,
+            horizontalSpacing = TopBarSpacing,
+            verticalSpacing = TopBarSpacing,
+        )
+        ControlsButton(
+            icon = Icons.Default.Audiotrack,
+            onClick = onAudioClick,
+            title = stringResource(AYMR.strings.pref_player_audio),
+            onLongClick = onAudioLongClick,
+            horizontalSpacing = TopBarSpacing,
+            verticalSpacing = TopBarSpacing,
+        )
+        if (isEpisodeOnline == true) {
             ControlsButton(
                 icon = Icons.Default.HighQuality,
                 onClick = onQualityClick,
@@ -145,7 +139,6 @@ fun TopRightPlayerControls(
                 verticalSpacing = TopBarSpacing,
             )
         }
-        extraButtons()
         ControlsButton(
             icon = Icons.Default.MoreVert,
             onClick = onMoreClick,

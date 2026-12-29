@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -24,14 +25,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AspectRatio
-import androidx.compose.material.icons.filled.Audiotrack
-import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -51,7 +49,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.vivvvek.seeker.Segment
 import eu.kanade.tachiyomi.R
@@ -236,9 +233,6 @@ internal class BottomButtons(
     /** Null if it isn't known or the user doesn't want to see it. */
     val chapter: Segment?,
     val isPipAvailable: Boolean,
-    val isEpisodeOnline: Boolean,
-    /** Whether subtitles, audio and quality are here, and the lock and picture in picture at the top instead. */
-    val hasTracks: Boolean,
     val onSpeedChange: (Float) -> Unit,
     val onSpeedLongClick: () -> Unit,
     val onChapterClick: () -> Unit,
@@ -246,15 +240,10 @@ internal class BottomButtons(
     val onRotate: () -> Unit,
     val onPip: () -> Unit,
     val onAspect: () -> Unit,
-    val onSubtitles: () -> Unit,
-    val onSubtitlesLongClick: () -> Unit,
-    val onAudio: () -> Unit,
-    val onAudioLongClick: () -> Unit,
-    val onQuality: () -> Unit,
 )
 
 /**
- * One bar with the seek bar and the buttons. In portrait the buttons are below the seek bar.
+ * The seek bar in a bar of its own, and the buttons above it on both sides.
  *
  * @param showButtons false while only the seek bar is shown, like during a swipe.
  * @param skipButton skips the opening, or something else the user chose. It can be empty.
@@ -295,44 +284,43 @@ internal fun ModernBottomControls(
         val isNarrow = maxWidth < NarrowWidth
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (showButtons) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        if (buttons.chapter != null) {
-                            CurrentChapter(chapter = buttons.chapter, onClick = buttons.onChapterClick)
+                // In portrait the chapter and the skip button need a row of their own
+                if (isNarrow) {
+                    ButtonRow {
+                        Box(modifier = Modifier.weight(1f)) {
+                            if (buttons.chapter != null) {
+                                CurrentChapter(chapter = buttons.chapter, onClick = buttons.onChapterClick)
+                            }
                         }
-                    }
-                    skipButton()
-                }
-            }
-            val barModifier = Modifier.fillMaxWidth().then(look.barModifier())
-            if (!showButtons) {
-                seekBar(barModifier)
-            } else if (isNarrow) {
-                Column(modifier = barModifier) {
-                    seekBar(Modifier.fillMaxWidth())
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        BarButtons(buttons = buttons)
+                        skipButton()
                     }
                 }
-            } else {
-                Row(modifier = barModifier, verticalAlignment = Alignment.CenterVertically) {
-                    seekBar(Modifier.weight(1f).padding(horizontal = 4.dp))
-                    BarButtons(buttons = buttons)
+                ButtonRow {
+                    Box(modifier = Modifier.weight(1f)) {
+                        StartButtons(look = look, buttons = buttons, showChapter = !isNarrow)
+                    }
+                    if (!isNarrow) skipButton()
+                    EndButtons(look = look, buttons = buttons)
                 }
             }
+            seekBar(Modifier.fillMaxWidth().then(look.barModifier()))
         }
     }
 }
 
+@Composable
+private fun ButtonRow(content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+/** Behind the seek bar and each group of buttons above it. */
 private fun PlayerLook.barModifier(): Modifier = when (this) {
-    PlayerLook.Floating -> Modifier.playerBar(RoundedCornerShape(26.dp)).padding(horizontal = 6.dp)
+    PlayerLook.Floating -> Modifier.playerBar().padding(horizontal = 6.dp)
     PlayerLook.Panel -> Modifier.playerBar(RoundedCornerShape(16.dp), alpha = 0.8f).padding(horizontal = 6.dp)
     PlayerLook.Classic, PlayerLook.Wave -> Modifier
 }
@@ -362,27 +350,6 @@ private fun PlayButton(playback: PlaybackButtons, isFilled: Boolean) {
                 ),
             )
         }
-    }
-}
-
-/** The buttons that make room for the tracks in the bar. */
-@Composable
-internal fun PanelTopButtons(isPipAvailable: Boolean, onLock: () -> Unit, onPip: () -> Unit) {
-    ControlsButton(
-        icon = Icons.Default.LockOpen,
-        onClick = onLock,
-        title = stringResource(TLMR.strings.player_button_lock),
-        horizontalSpacing = TopBarSpacing,
-        verticalSpacing = TopBarSpacing,
-    )
-    if (isPipAvailable) {
-        ControlsButton(
-            icon = Icons.Default.PictureInPictureAlt,
-            onClick = onPip,
-            title = stringResource(TLMR.strings.player_button_pip),
-            horizontalSpacing = TopBarSpacing,
-            verticalSpacing = TopBarSpacing,
-        )
     }
 }
 
@@ -452,80 +419,72 @@ private fun TimeText(text: String, onClick: (() -> Unit)? = null) {
     )
 }
 
+/** The lock, the rotation, the speed and the chapter. */
 @Composable
-private fun BarButtons(buttons: BottomButtons) {
-    val spacing = 11.dp
-    SpeedButton(
-        speed = buttons.speed,
-        onSpeedChange = buttons.onSpeedChange,
-        onLongClick = buttons.onSpeedLongClick,
-        horizontalSpacing = spacing,
-    )
-    if (!buttons.hasTracks) {
+private fun StartButtons(look: PlayerLook, buttons: BottomButtons, showChapter: Boolean) {
+    Row(modifier = look.barModifier(), verticalAlignment = Alignment.CenterVertically) {
         ControlsButton(
             icon = Icons.Default.LockOpen,
             onClick = buttons.onLock,
             title = stringResource(TLMR.strings.player_button_lock),
-            horizontalSpacing = spacing,
+            horizontalSpacing = ButtonSpacing,
+            verticalSpacing = TopBarSpacing,
         )
-    }
-    ControlsButton(
-        icon = Icons.Default.ScreenRotation,
-        onClick = buttons.onRotate,
-        title = stringResource(TLMR.strings.player_button_rotate),
-        horizontalSpacing = spacing,
-    )
-    if (!buttons.hasTracks && buttons.isPipAvailable) {
         ControlsButton(
-            icon = Icons.Default.PictureInPictureAlt,
-            onClick = buttons.onPip,
-            title = stringResource(TLMR.strings.player_button_pip),
-            horizontalSpacing = spacing,
+            icon = Icons.Default.ScreenRotation,
+            onClick = buttons.onRotate,
+            title = stringResource(TLMR.strings.player_button_rotate),
+            horizontalSpacing = ButtonSpacing,
+            verticalSpacing = TopBarSpacing,
         )
+        SpeedButton(
+            speed = buttons.speed,
+            onSpeedChange = buttons.onSpeedChange,
+            onLongClick = buttons.onSpeedLongClick,
+            horizontalSpacing = ButtonSpacing,
+            verticalSpacing = TopBarSpacing,
+        )
+        if (showChapter && buttons.chapter != null) {
+            val hasBar = look == PlayerLook.Floating || look == PlayerLook.Panel
+            CurrentChapter(
+                chapter = buttons.chapter,
+                onClick = buttons.onChapterClick,
+                // The bar behind it is dark already
+                color = if (hasBar) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.55f),
+            )
+        }
     }
-    ControlsButton(
-        icon = Icons.Default.AspectRatio,
-        onClick = buttons.onAspect,
-        title = stringResource(TLMR.strings.player_button_aspect),
-        horizontalSpacing = spacing,
-    )
-    if (buttons.hasTracks) TrackButtons(buttons = buttons, spacing = spacing)
 }
 
+/** Picture in picture, and how the video fits the screen. */
 @Composable
-private fun TrackButtons(buttons: BottomButtons, spacing: Dp) {
-    ControlsButton(
-        icon = Icons.Default.Subtitles,
-        onClick = buttons.onSubtitles,
-        onLongClick = buttons.onSubtitlesLongClick,
-        title = stringResource(AYMR.strings.pref_player_subtitle),
-        horizontalSpacing = spacing,
-    )
-    ControlsButton(
-        icon = Icons.Default.Audiotrack,
-        onClick = buttons.onAudio,
-        onLongClick = buttons.onAudioLongClick,
-        title = stringResource(AYMR.strings.pref_player_audio),
-        horizontalSpacing = spacing,
-    )
-    if (buttons.isEpisodeOnline) {
+private fun EndButtons(look: PlayerLook, buttons: BottomButtons) {
+    Row(modifier = look.barModifier(), verticalAlignment = Alignment.CenterVertically) {
+        if (buttons.isPipAvailable) {
+            ControlsButton(
+                icon = Icons.Default.PictureInPictureAlt,
+                onClick = buttons.onPip,
+                title = stringResource(TLMR.strings.player_button_pip),
+                horizontalSpacing = ButtonSpacing,
+                verticalSpacing = TopBarSpacing,
+            )
+        }
         ControlsButton(
-            icon = Icons.Default.HighQuality,
-            onClick = buttons.onQuality,
-            onLongClick = buttons.onQuality,
-            title = stringResource(TLMR.strings.cast_quality),
-            horizontalSpacing = spacing,
+            icon = Icons.Default.AspectRatio,
+            onClick = buttons.onAspect,
+            title = stringResource(TLMR.strings.player_button_aspect),
+            horizontalSpacing = ButtonSpacing,
+            verticalSpacing = TopBarSpacing,
         )
     }
 }
 
-/** Below it the seek bar needs a line of its own, like in portrait. */
+/** Below it the buttons need two rows, like in portrait. */
 private val NarrowWidth = 600.dp
 
-/** From this width of the screen on the tracks fit into the bar of [PlayerLook.Panel]. */
-internal const val PANEL_MIN_WIDTH_DP = 680
+private val ButtonSpacing = 11.dp
 
 private val TopBarHeight = 44.dp
 
-/** Around the icons at the top, which makes the buttons as high as [TopBarHeight]. */
+/** Around the icons in the bars, which makes the buttons as high as [TopBarHeight]. */
 internal val TopBarSpacing = 12.dp

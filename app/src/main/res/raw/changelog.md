@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.21.26.0
+
+### Better
+
+- Player: the bar at the bottom only has the times and the progress now. Lock, rotate, speed and chapter are above it on the left, skip, picture in picture and screen fit on the right. It's the same in all four player looks
+
+### Fixed
+
+- A chapter without a name no longer shows a lone dot after its time
+
 ## 0.21.25.0
 
 ### Better

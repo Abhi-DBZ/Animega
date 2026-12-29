@@ -102,6 +102,7 @@ fun ControlsButton(
     onLongClick: () -> Unit = {},
     color: Color = Color.White,
     horizontalSpacing: Dp = MaterialTheme.padding.medium,
+    verticalSpacing: Dp = MaterialTheme.padding.medium,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -124,7 +125,7 @@ fun ControlsButton(
                 interactionSource,
                 ripple(),
             )
-            .padding(vertical = MaterialTheme.padding.medium, horizontal = horizontalSpacing),
+            .padding(vertical = verticalSpacing, horizontal = horizontalSpacing),
     ) {
         Text(
             text,

@@ -39,6 +39,7 @@ internal fun SpeedButton(
     onSpeedChange: (Float) -> Unit,
     onLongClick: () -> Unit,
     horizontalSpacing: Dp,
+    verticalSpacing: Dp,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -50,6 +51,7 @@ internal fun SpeedButton(
             onClick = { isMenuExpanded = true },
             onLongClick = onLongClick,
             horizontalSpacing = horizontalSpacing,
+            verticalSpacing = verticalSpacing,
         )
         PlaybackSpeedDropdown(
             expanded = isMenuExpanded,

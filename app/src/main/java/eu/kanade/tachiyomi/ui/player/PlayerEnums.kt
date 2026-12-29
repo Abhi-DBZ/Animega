@@ -65,7 +65,7 @@ enum class PlayerLook(val titleRes: StringResource) {
     /** Groups of buttons in rounded bars. */
     Floating(TLMR.strings.player_look_floating),
 
-    /** Nearly everything in one panel at the bottom. */
+    /** Darker bars with less round corners. */
     Panel(TLMR.strings.player_look_panel),
 
     /** No bars, and a wave for what was watched. */
