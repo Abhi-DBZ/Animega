@@ -3,6 +3,9 @@ package eu.kanade.presentation.reader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.BookmarkRemove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AdaptiveSheet
+import eu.kanade.presentation.components.SheetRow
+import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.ContentCopy
 import mihon.icons.materialsymbols.rounded.Photo
@@ -38,6 +43,8 @@ fun ReaderPageActionsDialog(
     onSaveCombined: () -> Unit,
     hasExtraPage: Boolean,
     // SY <--
+    isBookmarked: Boolean,
+    onToggleBookmark: () -> Unit,
 ) {
     var showSetCoverDialog by remember { mutableStateOf(false) }
     // SY -->
@@ -114,6 +121,19 @@ fun ReaderPageActionsDialog(
                 },
             )
         }
+        SheetRow(
+            title = stringResource(
+                if (isBookmarked) TLMR.strings.page_bookmark_remove else TLMR.strings.page_bookmark,
+            ),
+            shape = groupedRowShape(isFirst = true, isLast = true),
+            onClick = {
+                onToggleBookmark()
+                onDismissRequest()
+            },
+            modifier = Modifier.padding(bottom = 16.dp),
+            icon = if (isBookmarked) Icons.Outlined.BookmarkRemove else Icons.Outlined.BookmarkAdd,
+        )
+
         if (hasExtraPage) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),

@@ -51,6 +51,9 @@ class MangaRestorer(
                 },
                 tracks = backupManga.tracking.map { it.getTrackImpl() },
                 excludedScanlators = backupManga.excludedScanlators,
+                bookmarkedPages = backupManga.chapters
+                    .filter { it.bookmarkedPages.isNotEmpty() }
+                    .associate { it.url to it.bookmarkedPages },
             )
         }
 

@@ -59,6 +59,7 @@ class RestoreRepositoryImpl(
         restoreTracking(manga, entry.tracks)
         restoreHistory(manga, entry.history)
         restoreExcludedScanlators(manga, entry.excludedScanlators)
+        restorePageBookmarks(manga, entry.bookmarkedPages)
         return manga
     }
 
@@ -284,6 +285,16 @@ class RestoreRepositoryImpl(
                 `private` = track.private,
                 id = track.id,
             )
+        }
+    }
+
+    private suspend fun restorePageBookmarks(manga: Manga, bookmarkedPages: Map<String, List<Int>>) {
+        if (bookmarkedPages.isEmpty()) return
+        val now = System.currentTimeMillis()
+        chapterRepository.getChapterByMangaId(manga.id).forEach { chapter ->
+            bookmarkedPages[chapter.url]?.forEach { page ->
+                database.page_bookmarkQueries.insert(chapterId = chapter.id, page = page.toLong(), createdAt = now)
+            }
         }
     }
 

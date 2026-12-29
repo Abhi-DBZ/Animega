@@ -98,8 +98,11 @@ import tachiyomi.domain.history.manga.interactor.GetNextChapters
 import tachiyomi.domain.history.manga.interactor.UpsertMangaHistory
 import tachiyomi.domain.history.manga.model.MangaHistoryUpdate
 import tachiyomi.domain.items.chapter.interactor.GetChaptersByMangaId
+import tachiyomi.domain.items.chapter.interactor.GetPageBookmarks
+import tachiyomi.domain.items.chapter.interactor.SetPageBookmark
 import tachiyomi.domain.items.chapter.interactor.UpdateChapter
 import tachiyomi.domain.items.chapter.model.ChapterUpdate
+import tachiyomi.domain.items.chapter.model.PageBookmark
 import tachiyomi.domain.items.chapter.service.getChapterSort
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.manga.service.MangaSourceManager
@@ -138,6 +141,8 @@ class ReaderViewModel(
     private val chapterCache: ChapterCache,
     private val downloadCache: MangaDownloadCache,
     private val chapterPageCounts: ChapterPageCounts,
+    private val getPageBookmarks: GetPageBookmarks,
+    private val setPageBookmark: SetPageBookmark,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -197,7 +202,10 @@ class ReaderViewModel(
     /**
      * The visible page index of the currently loaded chapter. Used to restore from process kill.
      */
-    private var chapterPageIndex = savedState.get<Int>("page_index") ?: -1
+    private var chapterPageIndex = savedState.get<Int>("page_index")
+        // Where the reader was told to open
+        ?: savedState.get<Int>("page")
+        ?: -1
         set(value) {
             savedState["page_index"] = value
             field = value
@@ -335,6 +343,9 @@ class ReaderViewModel(
 
         if (hasValidArgs) {
             viewModelScope.launch { init() }
+            getPageBookmarks.subscribe(mangaId)
+                .onEach { bookmarks -> mutableState.update { it.copy(pageBookmarks = bookmarks) } }
+                .launchIn(viewModelScope)
         }
     }
 
@@ -1091,6 +1102,14 @@ class ReaderViewModel(
         mutableState.update { it.copy(dialog = Dialog.PageActions(page, extraPage)) }
     }
 
+    /** Bookmarks the page of the open dialog, or takes its bookmark away. */
+    fun togglePageBookmark() {
+        val page = (state.value.dialog as? Dialog.PageActions)?.page ?: return
+        val chapterId = page.chapter.chapter.id ?: return
+        val bookmarked = !state.value.isBookmarked(page)
+        viewModelScope.launchNonCancellable { setPageBookmark.await(chapterId, page.index, bookmarked) }
+    }
+
     fun openSettingsDialog() {
         mutableState.update { it.copy(dialog = Dialog.Settings) }
     }
@@ -1354,12 +1373,16 @@ class ReaderViewModel(
         val autoScroll: Boolean = false,
         val isAutoScrollEnabled: Boolean = false,
         val ehAutoscrollFreq: String = "",
+        val pageBookmarks: List<PageBookmark> = emptyList(),
     ) {
         val currentChapter: ReaderChapter?
             get() = viewerChapters?.currChapter
 
         val totalPages: Int
             get() = currentChapter?.pages?.size ?: -1
+
+        fun isBookmarked(page: ReaderPage): Boolean =
+            pageBookmarks.any { it.chapterId == page.chapter.chapter.id && it.page == page.index }
     }
 
     sealed interface Dialog {

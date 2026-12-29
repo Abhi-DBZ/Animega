@@ -732,6 +732,8 @@ class ReaderActivity : BaseActivity() {
             }
 
             is ReaderViewModel.Dialog.PageActions -> {
+                val pageActions = state.dialog as? ReaderViewModel.Dialog.PageActions
+                val isBookmarked = pageActions != null && state.isBookmarked(pageActions.page)
                 ReaderPageActionsDialog(
                     onDismissRequest = onDismissRequest,
                     onSetAsCover = viewModel::setAsCover,
@@ -739,7 +741,14 @@ class ReaderActivity : BaseActivity() {
                     onSave = viewModel::saveImage,
                     onShareCombined = ::shareCombinedImages,
                     onSaveCombined = ::saveCombinedImages,
-                    hasExtraPage = (state.dialog as? ReaderViewModel.Dialog.PageActions)?.extraPage != null,
+                    hasExtraPage = pageActions?.extraPage != null,
+                    isBookmarked = isBookmarked,
+                    onToggleBookmark = {
+                        viewModel.togglePageBookmark()
+                        toast(
+                            if (isBookmarked) TLMR.strings.page_bookmark_removed else TLMR.strings.page_bookmark_added,
+                        )
+                    },
                 )
             }
 
@@ -1082,6 +1091,15 @@ class ReaderActivity : BaseActivity() {
         lifecycleScope.launch {
             viewModel.loadPickedChapter(chapter)
             moveToPageIndex(chapter.requestedPage)
+        }
+    }
+
+    /** Goes to the start of the [chapter] a chapter transition leads to, which may already be the current one. */
+    fun readOn(chapter: ReaderChapter) {
+        lifecycleScope.launch {
+            viewModel.loadPickedChapter(chapter)
+            // It stays on the transition, which offers to retry, if the chapter couldn't be loaded
+            if (viewModel.state.value.currentChapter == chapter) moveToPageIndex(0)
         }
     }
 

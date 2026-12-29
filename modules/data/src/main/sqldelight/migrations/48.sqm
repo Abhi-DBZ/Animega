@@ -1,0 +1,9 @@
+-- Pages the user bookmarked in the reader. page is the index of the page in its chapter.
+CREATE TABLE page_bookmark(
+    chapter_id INTEGER NOT NULL,
+    page INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY(chapter_id, page),
+    FOREIGN KEY(chapter_id) REFERENCES chapter (id)
+    ON DELETE CASCADE
+);

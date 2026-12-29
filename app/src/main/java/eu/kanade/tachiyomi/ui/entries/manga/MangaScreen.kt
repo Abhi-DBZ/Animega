@@ -361,6 +361,10 @@ private fun MangaDetailContent(
         chapterSwipeEndAction = viewModel.chapterSwipeEndAction,
         navigateUp = navigator::pop,
         onChapterClicked = { openChapter(context, it) },
+        onPageBookmarkClicked = {
+            context.startActivity(ReaderActivity.newIntent(context, it.mangaId, it.chapterId, it.page))
+        },
+        onPageBookmarkRemoved = viewModel::removePageBookmark,
         onDownloadChapter = viewModel::runChapterDownloadActions.takeIf { !successState.source.isLocalOrStub() },
         downloadProgressProvider = viewModel::getDownloadProgress,
         onAddToLibraryClicked = {

@@ -1,0 +1,30 @@
+-- Pages the user bookmarked in the reader. page is the index of the page in its chapter.
+CREATE TABLE page_bookmark(
+    chapter_id INTEGER NOT NULL,
+    page INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY(chapter_id, page),
+    FOREIGN KEY(chapter_id) REFERENCES chapter (id)
+    ON DELETE CASCADE
+);
+
+getByMangaIds:
+SELECT
+    chapter.manga_id,
+    page_bookmark.chapter_id,
+    chapter.remote_name,
+    page_bookmark.page
+FROM page_bookmark
+JOIN chapter
+ON chapter.id = page_bookmark.chapter_id
+WHERE chapter.manga_id IN :mangaIds
+ORDER BY chapter.manga_id, chapter.remote_order DESC, page_bookmark.page;
+
+insert:
+INSERT OR IGNORE INTO page_bookmark(chapter_id, page, created_at)
+VALUES (:chapterId, :page, :createdAt);
+
+remove:
+DELETE FROM page_bookmark
+WHERE chapter_id = :chapterId
+AND page = :page;

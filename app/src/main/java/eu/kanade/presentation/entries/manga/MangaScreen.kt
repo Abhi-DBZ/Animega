@@ -67,6 +67,7 @@ import eu.kanade.presentation.entries.manga.components.ExpandableMangaDescriptio
 import eu.kanade.presentation.entries.manga.components.MangaActionRow
 import eu.kanade.presentation.entries.manga.components.MangaChapterListItem
 import eu.kanade.presentation.entries.manga.components.MangaInfoBox
+import eu.kanade.presentation.entries.manga.components.PageBookmarksRow
 import eu.kanade.presentation.entries.manga.components.RelatedMangasRow
 import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.data.download.manga.model.MangaDownload
@@ -83,6 +84,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.domain.entries.manga.model.Manga
 import tachiyomi.domain.items.chapter.model.Chapter
+import tachiyomi.domain.items.chapter.model.PageBookmark
 import tachiyomi.domain.items.chapter.service.missingChaptersCount
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.manga.model.StubMangaSource
@@ -110,6 +112,8 @@ fun MangaScreen(
     chapterSwipeEndAction: LibraryPreferences.ChapterSwipeAction,
     navigateUp: () -> Unit,
     onChapterClicked: (Chapter) -> Unit,
+    onPageBookmarkClicked: (PageBookmark) -> Unit,
+    onPageBookmarkRemoved: (PageBookmark) -> Unit,
     onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     onAddToLibraryClicked: () -> Unit,
     onWebViewClicked: (() -> Unit)?,
@@ -183,6 +187,8 @@ fun MangaScreen(
             chapterSwipeEndAction = chapterSwipeEndAction,
             navigateUp = navigateUp,
             onChapterClicked = onChapterClicked,
+            onPageBookmarkClicked = onPageBookmarkClicked,
+            onPageBookmarkRemoved = onPageBookmarkRemoved,
             onDownloadChapter = onDownloadChapter,
             downloadProgressProvider = downloadProgressProvider,
             onAddToLibraryClicked = onAddToLibraryClicked,
@@ -231,6 +237,8 @@ fun MangaScreen(
             nextUpdate = nextUpdate,
             navigateUp = navigateUp,
             onChapterClicked = onChapterClicked,
+            onPageBookmarkClicked = onPageBookmarkClicked,
+            onPageBookmarkRemoved = onPageBookmarkRemoved,
             onDownloadChapter = onDownloadChapter,
             downloadProgressProvider = downloadProgressProvider,
             onAddToLibraryClicked = onAddToLibraryClicked,
@@ -283,6 +291,8 @@ private fun MangaScreenSmallImpl(
     chapterSwipeEndAction: LibraryPreferences.ChapterSwipeAction,
     navigateUp: () -> Unit,
     onChapterClicked: (Chapter) -> Unit,
+    onPageBookmarkClicked: (PageBookmark) -> Unit,
+    onPageBookmarkRemoved: (PageBookmark) -> Unit,
     onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     onAddToLibraryClicked: () -> Unit,
     onWebViewClicked: (() -> Unit)?,
@@ -620,6 +630,19 @@ private fun MangaScreenSmallImpl(
                     }
                     // KMK <--
 
+                    if (state.pageBookmarks.isNotEmpty()) {
+                        item(
+                            key = EntryScreenItem.PAGE_BOOKMARKS,
+                            contentType = EntryScreenItem.PAGE_BOOKMARKS,
+                        ) {
+                            PageBookmarksRow(
+                                bookmarks = state.pageBookmarks,
+                                onOpen = onPageBookmarkClicked,
+                                onRemove = onPageBookmarkRemoved,
+                            )
+                        }
+                    }
+
                     item(
                         key = EntryScreenItem.ITEM_HEADER,
                         contentType = EntryScreenItem.ITEM_HEADER,
@@ -668,6 +691,8 @@ fun MangaScreenLargeImpl(
     chapterSwipeEndAction: LibraryPreferences.ChapterSwipeAction,
     navigateUp: () -> Unit,
     onChapterClicked: (Chapter) -> Unit,
+    onPageBookmarkClicked: (PageBookmark) -> Unit,
+    onPageBookmarkRemoved: (PageBookmark) -> Unit,
     onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     onAddToLibraryClicked: () -> Unit,
     onWebViewClicked: (() -> Unit)?,
@@ -942,6 +967,19 @@ fun MangaScreenLargeImpl(
                                 bottom = contentPadding.calculateBottomPadding(),
                             ),
                         ) {
+                            if (state.pageBookmarks.isNotEmpty()) {
+                                item(
+                                    key = EntryScreenItem.PAGE_BOOKMARKS,
+                                    contentType = EntryScreenItem.PAGE_BOOKMARKS,
+                                ) {
+                                    PageBookmarksRow(
+                                        bookmarks = state.pageBookmarks,
+                                        onOpen = onPageBookmarkClicked,
+                                        onRemove = onPageBookmarkRemoved,
+                                    )
+                                }
+                            }
+
                             item(
                                 key = EntryScreenItem.ITEM_HEADER,
                                 contentType = EntryScreenItem.ITEM_HEADER,

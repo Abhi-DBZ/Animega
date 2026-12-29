@@ -27,6 +27,8 @@ data class BackupChapter(
     @ProtoNumber(12) var version: Long = 0,
     @ProtoNumber(13) var memo: ByteArray = JsonObjectEmptyBytes,
     @ProtoNumber(100) var dateUploadOverride: Long = 0,
+    /** The indexes of the pages bookmarked in the reader. */
+    @ProtoNumber(101) var bookmarkedPages: List<Int> = emptyList(),
 ) {
     fun toChapterImpl(): Chapter {
         return Chapter.create().copy(

@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.AbstractComposeView
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
+import tachiyomi.domain.entries.manga.model.MangaCover
 
 /**
  * [ReaderTransitionPage] for the view-based viewers, in the theme of its reader-themed [context].
@@ -27,11 +28,13 @@ class ReaderTransitionView @JvmOverloads constructor(context: Context, attrs: At
     fun bind(
         transition: ChapterTransition,
         downloadState: TransitionDownloadState?,
+        cover: MangaCover?,
+        onReadOn: (ReaderChapter) -> Unit,
         onRetry: (ReaderChapter) -> Unit,
         onButtonPressChange: (pressed: Boolean) -> Unit = {},
         statusPadding: PaddingValues = PaddingValues(),
     ) {
-        data = Data(transition, downloadState, onRetry, onButtonPressChange, statusPadding)
+        data = Data(transition, downloadState, cover, onReadOn, onRetry, onButtonPressChange, statusPadding)
     }
 
     @Composable
@@ -42,6 +45,8 @@ class ReaderTransitionView @JvmOverloads constructor(context: Context, attrs: At
             ReaderTransitionPage(
                 transition = data.transition,
                 downloadState = data.downloadState,
+                cover = data.cover,
+                onReadOn = data.onReadOn,
                 onRetry = data.onRetry,
                 onButtonPressChange = data.onButtonPressChange,
                 statusPadding = data.statusPadding,
@@ -52,6 +57,8 @@ class ReaderTransitionView @JvmOverloads constructor(context: Context, attrs: At
     private data class Data(
         val transition: ChapterTransition,
         val downloadState: TransitionDownloadState?,
+        val cover: MangaCover?,
+        val onReadOn: (ReaderChapter) -> Unit,
         val onRetry: (ReaderChapter) -> Unit,
         val onButtonPressChange: (pressed: Boolean) -> Unit,
         val statusPadding: PaddingValues,

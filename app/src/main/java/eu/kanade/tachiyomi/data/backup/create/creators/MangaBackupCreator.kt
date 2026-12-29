@@ -15,6 +15,7 @@ import tachiyomi.domain.entries.manga.model.Manga
 import tachiyomi.domain.entries.manga.repository.MangaRepository
 import tachiyomi.domain.history.manga.repository.MangaHistoryRepository
 import tachiyomi.domain.items.chapter.repository.ChapterRepository
+import tachiyomi.domain.items.chapter.repository.PageBookmarkRepository
 import tachiyomi.domain.track.manga.repository.MangaTrackRepository
 
 @Inject
@@ -24,6 +25,7 @@ class MangaBackupCreator(
     private val categoryRepository: MangaCategoryRepository,
     private val historyRepository: MangaHistoryRepository,
     private val trackRepository: MangaTrackRepository,
+    private val pageBookmarkRepository: PageBookmarkRepository,
 ) {
 
     /**
@@ -57,6 +59,12 @@ class MangaBackupCreator(
         }
         val historyByMangaId = if (options.history) historyRepository.getHistoryByMangaIds(mangaIds) else emptyMap()
 
+        val bookmarkedPagesByChapterId = if (options.chapters) {
+            pageBookmarkRepository.getPageBookmarks(mangaIds).groupBy({ it.chapterId }, { it.page })
+        } else {
+            emptyMap()
+        }
+
         return mangas.map { manga ->
             val mangaObject = manga.toBackupManga()
             val chapters = chaptersByMangaId[manga.id].orEmpty()
@@ -64,7 +72,9 @@ class MangaBackupCreator(
             mangaObject.excludedScanlators = excludedScanlatorsByMangaId[manga.id].orEmpty()
 
             if (options.chapters) {
-                mangaObject.chapters = chapters.map { it.toBackupChapter() }
+                mangaObject.chapters = chapters.map {
+                    it.toBackupChapter().copy(bookmarkedPages = bookmarkedPagesByChapterId[it.id].orEmpty())
+                }
             }
 
             if (options.categories) {

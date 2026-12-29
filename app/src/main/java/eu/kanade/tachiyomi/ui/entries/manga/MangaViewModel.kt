@@ -103,11 +103,14 @@ import tachiyomi.domain.entries.manga.model.Manga
 import tachiyomi.domain.entries.manga.model.MangaRemoteUpdate
 import tachiyomi.domain.entries.manga.model.MangaUpdate
 import tachiyomi.domain.entries.manga.repository.MangaRepository
+import tachiyomi.domain.items.chapter.interactor.GetPageBookmarks
 import tachiyomi.domain.items.chapter.interactor.SetMangaDefaultChapterFlags
+import tachiyomi.domain.items.chapter.interactor.SetPageBookmark
 import tachiyomi.domain.items.chapter.interactor.UpdateChapter
 import tachiyomi.domain.items.chapter.model.Chapter
 import tachiyomi.domain.items.chapter.model.ChapterUpdate
 import tachiyomi.domain.items.chapter.model.NoChaptersException
+import tachiyomi.domain.items.chapter.model.PageBookmark
 import tachiyomi.domain.items.chapter.service.calculateChapterGap
 import tachiyomi.domain.items.chapter.service.getChapterSort
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -163,6 +166,8 @@ class MangaViewModel(
     // KMK <--
     private val refreshTracks: RefreshMangaTracks,
     private val coverCache: MangaCoverCache,
+    private val getPageBookmarks: GetPageBookmarks,
+    private val setPageBookmark: SetPageBookmark,
 ) : ViewModel() {
 
     val state: StateFlow<State>
@@ -268,6 +273,13 @@ class MangaViewModel(
                 }
         }
 
+        viewModelScope.launchIO {
+            getPageBookmarks.subscribe(mangaId)
+                .collectLatest { bookmarks ->
+                    updateSuccessState { it.copy(pageBookmarks = bookmarks) }
+                }
+        }
+
         observeDownloads()
 
         viewModelScope.launchIO {
@@ -291,6 +303,7 @@ class MangaViewModel(
                     chapters = chapters,
                     availableScanlators = getAvailableScanlators.await(mangaId),
                     excludedScanlators = getExcludedScanlators.await(mangaId),
+                    pageBookmarks = getPageBookmarks.await(mangaId),
                     isRefreshingData = needRefreshInfo || needRefreshChapter,
                     dialog = null,
                     downloadedOnly = basePreferences.downloadedOnly.get(),
@@ -742,6 +755,12 @@ class MangaViewModel(
      */
     private fun moveMangaToCategory(category: Category?) {
         moveMangaToCategories(listOfNotNull(category))
+    }
+
+    fun removePageBookmark(bookmark: PageBookmark) {
+        viewModelScope.launchNonCancellable {
+            setPageBookmark.await(bookmark.chapterId, bookmark.page, bookmarked = false)
+        }
     }
 
     // Manga info - end
@@ -1467,6 +1486,7 @@ class MangaViewModel(
             val chapters: List<ChapterList.Item>,
             val availableScanlators: Set<String>,
             val excludedScanlators: Set<String>,
+            val pageBookmarks: List<PageBookmark> = emptyList(),
             val trackingCount: Int = 0,
             val hasLoggedInTrackers: Boolean = false,
             val isRefreshingData: Boolean = false,

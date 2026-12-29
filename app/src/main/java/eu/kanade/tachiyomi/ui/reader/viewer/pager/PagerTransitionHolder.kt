@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ReaderTransitionView
 import eu.kanade.tachiyomi.ui.reader.viewer.transitionDownloadState
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.widget.ViewPagerAdapter
+import tachiyomi.domain.entries.manga.model.asMangaCover
 
 /**
  * View of the ViewPager that contains a chapter transition.
@@ -29,7 +30,7 @@ class PagerTransitionHolder(
     init {
         orientation = VERTICAL
         gravity = Gravity.CENTER
-        val sidePadding = 64.dpToPx
+        val sidePadding = 32.dpToPx
         setPadding(sidePadding, 0, sidePadding, 0)
 
         val transitionView = ReaderTransitionView(context)
@@ -42,6 +43,8 @@ class PagerTransitionHolder(
                 viewer.activity.viewModel.manga,
                 viewer.activity.viewModel.source,
             ),
+            cover = viewer.activity.viewModel.manga?.asMangaCover(),
+            onReadOn = viewer.activity::readOn,
             onRetry = viewer.activity::requestPreloadChapter,
             onButtonPressChange = { pressed -> viewer.pager.setGestureDetectorEnabled(!pressed) },
         )

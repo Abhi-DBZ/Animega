@@ -12,6 +12,8 @@ data class RestoredManga(
     val history: List<RestoredHistory>,
     val tracks: List<MangaTrack>,
     val excludedScanlators: List<String>,
+    /** The indexes of the bookmarked pages by the URL of their chapter. */
+    val bookmarkedPages: Map<String, List<Int>> = emptyMap(),
 )
 
 data class RestoredHistory(

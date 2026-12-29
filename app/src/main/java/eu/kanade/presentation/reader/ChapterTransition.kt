@@ -3,13 +3,14 @@ package eu.kanade.presentation.reader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -22,124 +23,234 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import eu.kanade.presentation.entries.components.ItemCover
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.tachiyomi.data.database.models.manga.toDomainChapter
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.automirroredrounded.ArrowForward
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Warning
 import mihon.icons.materialsymbols.roundedfilled.CheckCircle
+import tachiyomi.domain.entries.manga.model.MangaCover
 import tachiyomi.domain.items.chapter.model.Chapter
 import tachiyomi.domain.items.chapter.service.calculateChapterGap
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.accent
-import tachiyomi.presentation.core.util.secondaryItemAlpha
 
+/**
+ * What is between two chapters.
+ *
+ * @param cover the cover of the manga, null while it isn't known.
+ * @param onReadOn goes to the next chapter, null while that isn't possible.
+ * @param onButtonPressChange tells the viewer to leave touches alone while the button is pressed.
+ */
 @Composable
 fun ChapterTransition(
     transition: ChapterTransition,
     currChapterDownloaded: Boolean,
     goingToChapterDownloaded: Boolean,
+    cover: MangaCover? = null,
+    onReadOn: (() -> Unit)? = null,
+    onButtonPressChange: (pressed: Boolean) -> Unit = {},
 ) {
     val currChapter = transition.from.chapter.toDomainChapter()
     val goingToChapter = transition.to?.chapter?.toDomainChapter()
 
     ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
-        when (transition) {
-            is ChapterTransition.Prev -> {
-                TransitionText(
-                    topLabel = stringResource(MR.strings.transition_previous),
-                    topChapter = goingToChapter,
-                    topChapterDownloaded = goingToChapterDownloaded,
-                    bottomLabel = stringResource(MR.strings.transition_current),
-                    bottomChapter = currChapter,
-                    bottomChapterDownloaded = currChapterDownloaded,
-                    fallbackLabel = stringResource(MR.strings.transition_no_previous),
-                    chapterGap = calculateChapterGap(currChapter, goingToChapter),
-                )
-            }
-
-            is ChapterTransition.Next -> {
-                TransitionText(
-                    topLabel = stringResource(MR.strings.transition_finished),
-                    topChapter = currChapter,
-                    topChapterDownloaded = currChapterDownloaded,
-                    bottomLabel = stringResource(MR.strings.transition_next),
-                    bottomChapter = goingToChapter,
-                    bottomChapterDownloaded = goingToChapterDownloaded,
-                    fallbackLabel = stringResource(MR.strings.transition_no_next),
-                    chapterGap = calculateChapterGap(goingToChapter, currChapter),
-                )
+        Column(
+            modifier = Modifier
+                .widthIn(max = 460.dp)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            when (transition) {
+                is ChapterTransition.Prev -> {
+                    if (goingToChapter != null) {
+                        ChapterCard(
+                            label = stringResource(MR.strings.action_previous_chapter),
+                            chapter = goingToChapter,
+                            downloaded = goingToChapterDownloaded,
+                            cover = cover,
+                        )
+                        GapWarning(calculateChapterGap(currChapter, goingToChapter))
+                    } else {
+                        NoChapterNotification(text = stringResource(MR.strings.transition_no_previous))
+                    }
+                    if (currChapter != null) {
+                        CurrentChapter(
+                            label = stringResource(MR.strings.transition_current),
+                            chapter = currChapter,
+                            downloaded = currChapterDownloaded,
+                        )
+                    }
+                }
+                is ChapterTransition.Next -> {
+                    if (currChapter != null) {
+                        CurrentChapter(
+                            label = stringResource(TLMR.strings.reader_finished),
+                            chapter = currChapter,
+                            downloaded = currChapterDownloaded,
+                            isFinished = true,
+                        )
+                    }
+                    if (goingToChapter != null) {
+                        GapWarning(calculateChapterGap(goingToChapter, currChapter))
+                        ChapterCard(
+                            label = stringResource(MR.strings.action_next_chapter),
+                            chapter = goingToChapter,
+                            downloaded = goingToChapterDownloaded,
+                            cover = cover,
+                        ) {
+                            ReadOnButton(onClick = onReadOn, onPressChange = onButtonPressChange)
+                        }
+                        Text(
+                            text = stringResource(TLMR.strings.reader_keep_swiping),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        NoChapterNotification(text = stringResource(MR.strings.transition_no_next))
+                    }
+                }
             }
         }
     }
 }
 
+/** The chapter on the reader's side of the transition, as a small row. */
 @Composable
-private fun TransitionText(
-    topLabel: String,
-    topChapter: Chapter?,
-    topChapterDownloaded: Boolean,
-    bottomLabel: String,
-    bottomChapter: Chapter?,
-    bottomChapterDownloaded: Boolean,
-    fallbackLabel: String,
-    chapterGap: Int,
-) {
-    Column(
-        modifier = Modifier
-            .widthIn(max = 460.dp)
-            .fillMaxWidth(),
+private fun CurrentChapter(label: String, chapter: Chapter, downloaded: Boolean, isFinished: Boolean = false) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (topChapter != null) {
-            ChapterText(
-                header = topLabel,
-                name = topChapter.name,
-                scanlator = topChapter.scanlator,
-                downloaded = topChapterDownloaded,
-            )
-
-            Spacer(Modifier.height(VerticalSpacerSize))
-        } else {
-            NoChapterNotification(
-                text = fallbackLabel,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
+        if (isFinished) {
+            Icon(
+                imageVector = MaterialSymbols.RoundedFilled.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.accent,
             )
         }
-
-        if (bottomChapter != null) {
-            if (chapterGap > 0) {
-                ChapterGapWarning(
-                    gapCount = chapterGap,
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                )
-            }
-
-            Spacer(Modifier.height(VerticalSpacerSize))
-
-            ChapterText(
-                header = bottomLabel,
-                name = bottomChapter.name,
-                scanlator = bottomChapter.scanlator,
-                downloaded = bottomChapterDownloaded,
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        } else {
-            NoChapterNotification(
-                text = fallbackLabel,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
+            Text(
+                text = chapter.name,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
+            ChapterDetails(scanlator = chapter.scanlator, downloaded = downloaded)
         }
     }
+}
+
+/** The chapter on the other side of the transition. */
+@Composable
+private fun ChapterCard(
+    label: String,
+    chapter: Chapter,
+    downloaded: Boolean,
+    cover: MangaCover?,
+    action: @Composable (() -> Unit)? = null,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (cover != null) {
+                    ItemCover.Book(
+                        data = cover,
+                        modifier = Modifier.width(60.dp),
+                        shape = RoundedCornerShape(12.dp),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.accent,
+                    )
+                    Text(
+                        text = chapter.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    ChapterDetails(scanlator = chapter.scanlator, downloaded = downloaded)
+                }
+            }
+            action?.invoke()
+        }
+    }
+}
+
+@Composable
+private fun ChapterDetails(scanlator: String?, downloaded: Boolean) {
+    val details = listOfNotNull(
+        scanlator?.takeIf { it.isNotBlank() },
+        stringResource(MR.strings.label_downloaded).takeIf { downloaded },
+    )
+    if (details.isEmpty()) return
+    Text(
+        text = details.joinToString(" · "),
+        modifier = Modifier.padding(top = 2.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun ReadOnButton(onClick: (() -> Unit)?, onPressChange: (pressed: Boolean) -> Unit) {
+    Button(
+        onClick = { onClick?.invoke() },
+        enabled = onClick != null,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .reportPress(onPressChange),
+    ) {
+        Text(text = stringResource(TLMR.strings.reader_read_on), maxLines = 1)
+        Icon(
+            imageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward,
+            contentDescription = null,
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .size(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun GapWarning(chapterGap: Int) {
+    if (chapterGap > 0) ChapterGapWarning(gapCount = chapterGap)
 }
 
 @Composable
@@ -203,73 +314,6 @@ private fun ChapterGapWarning(
     }
 }
 
-@Composable
-private fun ChapterHeaderText(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = text,
-        modifier = modifier,
-        style = MaterialTheme.typography.titleMedium,
-    )
-}
-
-@Composable
-private fun ChapterText(
-    header: String,
-    name: String,
-    scanlator: String?,
-    downloaded: Boolean,
-) {
-    Column {
-        ChapterHeaderText(
-            text = header,
-            modifier = Modifier.padding(bottom = 4.dp),
-        )
-
-        Text(
-            text = buildAnnotatedString {
-                if (downloaded) {
-                    appendInlineContent(DOWNLOADED_ICON_ID)
-                    append(' ')
-                }
-                append(name)
-            },
-            fontSize = 20.sp,
-            maxLines = 5,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLarge,
-            inlineContent = mapOf(
-                DOWNLOADED_ICON_ID to InlineTextContent(
-                    Placeholder(
-                        width = 22.sp,
-                        height = 22.sp,
-                        placeholderVerticalAlign = PlaceholderVerticalAlign.Center,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = MaterialSymbols.RoundedFilled.CheckCircle,
-                        contentDescription = stringResource(MR.strings.label_downloaded),
-                    )
-                },
-            ),
-        )
-
-        scanlator?.let {
-            Text(
-                text = it,
-                modifier = Modifier
-                    .secondaryItemAlpha()
-                    .padding(top = 2.dp),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
-}
-
 private val CardColor: CardColors
     @Composable
     get() = CardDefaults.outlinedCardColors(
@@ -277,8 +321,6 @@ private val CardColor: CardColors
         contentColor = MaterialTheme.colorScheme.onSurface,
     )
 
-private val VerticalSpacerSize = 24.dp
-private const val DOWNLOADED_ICON_ID = "downloaded"
 
 private fun previewChapter(name: String, scanlator: String, chapterNumber: Double) = Chapter.create().copy(
     id = 0L,
