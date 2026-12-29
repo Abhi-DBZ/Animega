@@ -169,6 +169,7 @@ fun BrowseAnimeSourceContent(
                 animeList = animeList,
                 columns = columns,
                 contentPadding = contentPadding,
+                showTitles = displayMode != LibraryDisplayMode.CoverOnlyGrid,
                 onAnimeClick = onAnimeClick,
                 onAnimeLongClick = onAnimeLongClick,
             )

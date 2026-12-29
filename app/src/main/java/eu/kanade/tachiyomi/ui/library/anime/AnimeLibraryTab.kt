@@ -183,7 +183,6 @@ fun AnimeLibraryTab() {
                         viewModel.activeCategoryIndex,
                     )
                 },
-                isSearching = state.searchQuery != null,
                 scrollBehavior = scrollBehavior.takeIf { !tabVisible }, // For scroll overlay when no tab
                 onSecretUnlock = {
                     scope.launch {

@@ -29,6 +29,15 @@ class SourcePreferences(
         LibraryDisplayMode.Serializer::deserialize,
     )
 
+    /** Negative for the same as in the library. */
+    val sourcePortraitColumns: Preference<Int> = preferenceStore.getInt("source_columns_portrait", -1)
+
+    /** Negative for the same as in the library. */
+    val sourceLandscapeColumns: Preference<Int> = preferenceStore.getInt("source_columns_landscape", -1)
+
+    /** The size of the titles in sp, negative for the same as in the library. */
+    val sourceTitleTextSize: Preference<Int> = preferenceStore.getInt("source_title_text_size", -1)
+
     val enabledLanguages: Preference<Set<String>> = preferenceStore.getStringSet(
         "source_languages",
         LocaleHelper.getDefaultEnabledLanguages(),

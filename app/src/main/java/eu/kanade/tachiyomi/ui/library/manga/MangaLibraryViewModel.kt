@@ -150,7 +150,8 @@ class MangaLibraryViewModel(
     init {
         viewModelScope.launchIO {
             combine(
-                state.map { it.searchQuery }.debounce(0.25.seconds),
+                // Opening the search doesn't change the list yet
+                state.map { it.searchQuery?.ifEmpty { null } }.distinctUntilChanged().debounce(0.25.seconds),
                 getLibraryFlow(),
                 getTracksPerManga.subscribe(),
                 combine(

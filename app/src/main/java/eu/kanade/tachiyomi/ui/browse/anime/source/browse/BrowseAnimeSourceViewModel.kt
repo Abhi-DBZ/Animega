@@ -1,11 +1,8 @@
 package eu.kanade.tachiyomi.ui.browse.anime.source.browse
 
-import android.content.res.Configuration
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
@@ -46,6 +43,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
@@ -216,7 +214,7 @@ class BrowseAnimeSourceViewModel(
     /**
      * Flow of Pager flow tied to [State.listing]
      */
-    private val hideInLibraryItems = sourcePreferences.hideInAnimeLibraryItems.get()
+    private val hideInLibraryItems = sourcePreferences.hideInAnimeLibraryItems.changes()
     val animePagerFlowFlow = state.map { it.listing }
         .distinctUntilChanged()
         .map(::pagingFlow)
@@ -244,29 +242,11 @@ class BrowseAnimeSourceViewModel(
                     .filterNotNull()
                     .stateIn(viewModelScope)
             }
-                .filter { !hideInLibraryItems || !it.value.favorite }
         }
             .cachedIn(viewModelScope)
-    }
-
-    fun getColumnsPreference(orientation: Int): GridCells {
-        val isLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE
-        val columns = if (isLandscape) {
-            libraryPreferences.animeLandscapeColumns
-        } else {
-            libraryPreferences.animePortraitColumns
-        }.get()
-        return if (columns == 0) GridCells.Adaptive(128.dp) else GridCells.Fixed(columns)
-    }
-
-    // returns the number from the size slider
-    fun getColumnsPreferenceForCurrentOrientation(orientation: Int): Int {
-        val isLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE
-        return if (isLandscape) {
-            libraryPreferences.animeLandscapeColumns
-        } else {
-            libraryPreferences.animePortraitColumns
-        }.get()
+            .combine(hideInLibraryItems) { titles, isHidden ->
+                if (isHidden) titles.filter { !it.value.favorite } else titles
+            }
     }
 
     fun resetFilters() {

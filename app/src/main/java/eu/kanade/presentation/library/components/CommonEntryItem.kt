@@ -75,7 +75,7 @@ private val ContinueViewingButtonListSpacing = 8.dp
 private const val GRID_SELECTED_COVER_ALPHA = 0.76f
 
 /** The corners of covers in a grid, and of the box around them that shows the selection. */
-internal val GridCoverCorner = 20.dp
+internal val GridCoverCorner = 14.dp
 internal val GridItemPadding = 4.dp
 internal val ListCoverShape = RoundedCornerShape(10.dp)
 internal val CoverBadgeShape = RoundedCornerShape(10.dp)

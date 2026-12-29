@@ -169,6 +169,7 @@ fun BrowseSourceContent(
                 mangaList = mangaList,
                 columns = columns,
                 contentPadding = contentPadding,
+                showTitles = displayMode != LibraryDisplayMode.CoverOnlyGrid,
                 onMangaClick = onMangaClick,
                 onMangaLongClick = onMangaLongClick,
             )

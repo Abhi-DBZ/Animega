@@ -133,7 +133,7 @@ fun TabbedScreen(
     Scaffold(
         topBar = {
             if (topBarOpacity == null && titleRes != null) {
-                SearchAwareTopBar(isSearching = searchQuery != null) { toolbar(null) }
+                toolbar(null)
             }
         },
         floatingActionButton = {

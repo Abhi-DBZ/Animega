@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.result.LocalResultEventBus
@@ -33,6 +32,8 @@ import eu.kanade.presentation.browse.components.SourceTabPager
 import eu.kanade.presentation.browse.components.SourceTopBar
 import eu.kanade.presentation.browse.components.rememberSourceTabsVisibility
 import eu.kanade.presentation.browse.components.rememberWebPageReturn
+import eu.kanade.presentation.browse.components.sourceColumns
+import eu.kanade.presentation.browse.components.sourceGridCells
 import eu.kanade.presentation.browse.manga.BrowseSourceContent
 import eu.kanade.presentation.browse.manga.MissingSourceScreen
 import eu.kanade.presentation.browse.manga.components.BrowseMangaSourceToolbar
@@ -179,14 +180,15 @@ fun BrowseMangaSourceScreen(
         floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
+        val columns = sourceColumns(isAnime = false)
         val mangaTitles = @Composable { listing: Listing, isShown: Boolean ->
             val mangaList = remember(listing) { viewModel.pagingFlow(listing) }.collectAsLazyPagingItems()
             if (isShown) SideEffect { shownList = mangaList }
             BrowseSourceContent(
                 source = source,
                 mangaList = mangaList,
-                columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
-                entries = viewModel.getColumnsPreferenceForCurrentOrientation(LocalConfiguration.current.orientation),
+                columns = sourceGridCells(columns),
+                entries = columns,
                 topBarHeight = topBarHeight,
                 displayMode = viewModel.displayMode,
                 snackbarHostState = snackbarHostState,

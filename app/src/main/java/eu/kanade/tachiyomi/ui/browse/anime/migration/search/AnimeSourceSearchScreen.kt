@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.result.LocalResultEventBus
@@ -15,6 +14,8 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.core.util.ifAnimeSourcesLoaded
 import eu.kanade.presentation.browse.anime.BrowseAnimeSourceContent
 import eu.kanade.presentation.browse.components.SourceFilterButton
+import eu.kanade.presentation.browse.components.sourceColumns
+import eu.kanade.presentation.browse.components.sourceGridCells
 import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.components.FloatingSearchBar
 import eu.kanade.presentation.components.StatusBarBackground
@@ -98,7 +99,7 @@ fun AnimeSourceSearchScreen(
         BrowseAnimeSourceContent(
             source = viewModel.source,
             animeList = viewModel.animePagerFlowFlow.collectAsLazyPagingItems(),
-            columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
+            columns = sourceGridCells(sourceColumns(isAnime = true)),
             displayMode = viewModel.displayMode,
             snackbarHostState = snackbarHostState,
             contentPadding = paddingValues,

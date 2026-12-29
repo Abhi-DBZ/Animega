@@ -15,7 +15,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
-import eu.kanade.presentation.components.SearchAwareTopBar
 import eu.kanade.presentation.components.appBarTitleAutoSize
 import eu.kanade.tachiyomi.ui.library.secretUnlockTaps
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -32,7 +31,6 @@ fun LibraryToolbar(
     onClickUnselectAll: () -> Unit,
     onClickSelectAll: () -> Unit,
     onClickInvertSelection: () -> Unit,
-    isSearching: Boolean,
     scrollBehavior: TopAppBarScrollBehavior?,
     navigateUp: (() -> Unit)? = null,
     onSecretUnlock: (() -> Unit)? = null,
@@ -44,14 +42,12 @@ fun LibraryToolbar(
         onClickInvertSelection = onClickInvertSelection,
     )
 
-    else -> SearchAwareTopBar(isSearching = isSearching) {
-        LibraryRegularToolbar(
-            title = title,
-            scrollBehavior = scrollBehavior,
-            navigateUp = navigateUp,
-            onSecretUnlock = onSecretUnlock,
-        )
-    }
+    else -> LibraryRegularToolbar(
+        title = title,
+        scrollBehavior = scrollBehavior,
+        navigateUp = navigateUp,
+        onSecretUnlock = onSecretUnlock,
+    )
 }
 
 @Composable

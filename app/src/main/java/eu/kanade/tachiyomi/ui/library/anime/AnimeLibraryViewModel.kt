@@ -165,7 +165,8 @@ class AnimeLibraryViewModel(
                 Pair<Int, AnimeLibrarySort>,
                 AnimeLibraryMap,
                 >(
-                state.map { it.searchQuery }.debounce(0.25.seconds),
+                // Opening the search doesn't change the list yet
+                state.map { it.searchQuery?.ifEmpty { null } }.distinctUntilChanged().debounce(0.25.seconds),
                 getLibraryFlow(),
                 getTracksPerAnime.subscribe(),
                 combine<Map<Long, TriState>, Unit, Pair<Map<Long, TriState>, Unit>>(

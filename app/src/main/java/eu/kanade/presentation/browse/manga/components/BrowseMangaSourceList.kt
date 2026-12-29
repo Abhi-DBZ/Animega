@@ -13,11 +13,13 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import eu.kanade.presentation.browse.BrowseSourceLoadingItem
 import eu.kanade.presentation.browse.InLibraryBadge
+import eu.kanade.presentation.browse.components.sourceTitleSize
 import eu.kanade.presentation.library.components.CommonEntryItemDefaults
 import eu.kanade.presentation.library.components.EntryListItem
 import kotlinx.coroutines.flow.StateFlow
 import tachiyomi.domain.entries.manga.model.Manga
 import tachiyomi.domain.entries.manga.model.MangaCover
+import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -29,6 +31,7 @@ fun BrowseMangaSourceList(
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
 ) {
+    val titleSize = sourceTitleSize()
     val sourceListState = rememberLazyListState()
     BoxWithConstraints {
         val density = LocalDensity.current
@@ -50,6 +53,7 @@ fun BrowseMangaSourceList(
                     manga = manga,
                     onClick = { onMangaClick(manga) },
                     onLongClick = { onMangaLongClick(manga) },
+                    titleSize = titleSize,
                     entries = entries,
                     containerHeight = containerHeightPx - topBarHeight,
                 )
@@ -71,11 +75,13 @@ private fun BrowseMangaSourceListItem(
     manga: Manga,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = onClick,
+    titleSize: Int = LibraryPreferences.DEFAULT_TITLE_TEXT_SIZE,
     entries: Int,
     containerHeight: Int,
 ) {
     EntryListItem(
         title = manga.title,
+        titleSize = titleSize,
         coverData = MangaCover(
             mangaId = manga.id,
             sourceId = manga.source,

@@ -3,6 +3,7 @@ package tachiyomi.presentation.core.util
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +22,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 
@@ -88,19 +90,23 @@ fun Modifier.showSoftKeyboard(show: Boolean): Modifier = if (show) {
 
 /**
  * For TextField, this modifier will clear focus when soft
- * keyboard is hidden.
+ * keyboard is hidden, as soon as it starts to go away.
  */
 fun Modifier.clearFocusOnSoftKeyboardHide(
     onFocusCleared: (() -> Unit)? = null,
 ): Modifier = composed {
     var isFocused by remember { mutableStateOf(false) }
     var keyboardShowedSinceFocused by remember { mutableStateOf(false) }
+    // A floating keyboard never does
+    var keyboardTookRoom by remember { mutableStateOf(false) }
     if (isFocused) {
         val imeVisible = WindowInsets.isImeVisible
         val focusManager = LocalFocusManager.current
-        LaunchedEffect(imeVisible) {
-            if (imeVisible) {
+        val takesRoom = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current) > 0
+        LaunchedEffect(imeVisible, takesRoom) {
+            if (imeVisible && (takesRoom || !keyboardTookRoom)) {
                 keyboardShowedSinceFocused = true
+                keyboardTookRoom = takesRoom
             } else if (keyboardShowedSinceFocused) {
                 focusManager.clearFocus()
                 onFocusCleared?.invoke()
@@ -112,6 +118,7 @@ fun Modifier.clearFocusOnSoftKeyboardHide(
         if (isFocused != it.isFocused) {
             if (isFocused) {
                 keyboardShowedSinceFocused = false
+                keyboardTookRoom = false
             }
             isFocused = it.isFocused
         }

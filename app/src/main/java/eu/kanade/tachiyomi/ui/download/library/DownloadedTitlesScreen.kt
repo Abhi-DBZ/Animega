@@ -28,7 +28,6 @@ import eu.kanade.presentation.components.FloatingSearchBar
 import eu.kanade.presentation.components.MediaCard
 import eu.kanade.presentation.components.MediaCardTabs
 import eu.kanade.presentation.components.MediaIcons
-import eu.kanade.presentation.components.SearchAwareTopBar
 import eu.kanade.presentation.download.library.catalog.DeleteDownloadedTitlesDialog
 import eu.kanade.presentation.download.library.catalog.DownloadedTitlesGrid
 import eu.kanade.presentation.download.library.catalog.DownloadedTitlesOverflowMenu
@@ -90,26 +89,24 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
                         texts = downloadedItemTexts(anime),
                     )
                 } else {
-                    SearchAwareTopBar(isSearching = controller.query != null) {
-                        AppBar(
-                            title = stringResource(TLMR.strings.downloads_library_title),
-                            navigateUp = navigator::pop,
-                            actions = {
-                                DownloadedTitlesOverflowMenu(
-                                    queued = controller.queued,
-                                    onOpenQueue = openQueue,
-                                    castConnected = controller.batch.castConnected,
-                                    onCast = controller.batch::openCast,
-                                    refreshEnabled = controller.canRefresh,
-                                    selectAllEnabled = controller.canSelectAll,
-                                    deleteAllEnabled = controller.canDeleteAll,
-                                    onRefresh = controller::refresh,
-                                    onSelectAll = controller::selectAllVisible,
-                                    onDeleteAll = controller::requestDeleteAll,
-                                )
-                            },
-                        )
-                    }
+                    AppBar(
+                        title = stringResource(TLMR.strings.downloads_library_title),
+                        navigateUp = navigator::pop,
+                        actions = {
+                            DownloadedTitlesOverflowMenu(
+                                queued = controller.queued,
+                                onOpenQueue = openQueue,
+                                castConnected = controller.batch.castConnected,
+                                onCast = controller.batch::openCast,
+                                refreshEnabled = controller.canRefresh,
+                                selectAllEnabled = controller.canSelectAll,
+                                deleteAllEnabled = controller.canDeleteAll,
+                                onRefresh = controller::refresh,
+                                onSelectAll = controller::selectAllVisible,
+                                onDeleteAll = controller::requestDeleteAll,
+                            )
+                        },
+                    )
                 }
             },
             floatingActionButton = {

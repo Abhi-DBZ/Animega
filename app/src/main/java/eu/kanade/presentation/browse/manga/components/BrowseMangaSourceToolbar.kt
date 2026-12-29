@@ -1,16 +1,14 @@
 package eu.kanade.presentation.browse.manga.components
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import eu.kanade.presentation.browse.components.SourceDisplaySheet
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
-import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.components.FloatingSearchBar
-import eu.kanade.presentation.components.RadioMenuItem
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.MangaSource
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -46,7 +44,7 @@ internal fun BrowseMangaSourceToolbar(
     val isLocalSource = source is LocalMangaSource
     val isConfigurableSource = source is ConfigurableSource
 
-    var selectingDisplayMode by remember { mutableStateOf(false) }
+    var choosingDisplay by remember { mutableStateOf(false) }
 
     FloatingSearchBar(
         searchQuery = searchQuery,
@@ -65,7 +63,7 @@ internal fun BrowseMangaSourceToolbar(
                         } else {
                             MaterialSymbols.Rounded.ViewModule
                         },
-                        onClick = { selectingDisplayMode = true },
+                        onClick = { choosingDisplay = true },
                     ),
                 )
                 if (isLocalSource) {
@@ -93,32 +91,14 @@ internal fun BrowseMangaSourceToolbar(
                 }
             },
         )
+    }
 
-        DropdownMenu(
-            expanded = selectingDisplayMode,
-            onDismissRequest = { selectingDisplayMode = false },
-        ) {
-            RadioMenuItem(
-                text = { Text(text = stringResource(MR.strings.action_display_comfortable_grid)) },
-                isChecked = displayMode == LibraryDisplayMode.ComfortableGrid,
-            ) {
-                selectingDisplayMode = false
-                onDisplayModeChange(LibraryDisplayMode.ComfortableGrid)
-            }
-            RadioMenuItem(
-                text = { Text(text = stringResource(MR.strings.action_display_grid)) },
-                isChecked = displayMode == LibraryDisplayMode.CompactGrid,
-            ) {
-                selectingDisplayMode = false
-                onDisplayModeChange(LibraryDisplayMode.CompactGrid)
-            }
-            RadioMenuItem(
-                text = { Text(text = stringResource(MR.strings.action_display_list)) },
-                isChecked = displayMode == LibraryDisplayMode.List,
-            ) {
-                selectingDisplayMode = false
-                onDisplayModeChange(LibraryDisplayMode.List)
-            }
-        }
+    if (choosingDisplay) {
+        SourceDisplaySheet(
+            isAnime = false,
+            displayMode = displayMode,
+            onDisplayModeChange = onDisplayModeChange,
+            onDismissRequest = { choosingDisplay = false },
+        )
     }
 }

@@ -13,11 +13,13 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import eu.kanade.presentation.browse.BrowseSourceLoadingItem
 import eu.kanade.presentation.browse.InLibraryBadge
+import eu.kanade.presentation.browse.components.sourceTitleSize
 import eu.kanade.presentation.library.components.CommonEntryItemDefaults
 import eu.kanade.presentation.library.components.EntryComfortableGridItem
 import kotlinx.coroutines.flow.StateFlow
 import tachiyomi.domain.entries.manga.model.Manga
 import tachiyomi.domain.entries.manga.model.MangaCover
+import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -28,6 +30,7 @@ fun BrowseMangaSourceComfortableGrid(
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
 ) {
+    val titleSize = sourceTitleSize()
     LazyVerticalGrid(
         columns = columns,
         contentPadding = contentPadding + PaddingValues(8.dp),
@@ -46,6 +49,7 @@ fun BrowseMangaSourceComfortableGrid(
                 manga = manga,
                 onClick = { onMangaClick(manga) },
                 onLongClick = { onMangaLongClick(manga) },
+                titleSize = titleSize,
             )
         }
 
@@ -62,9 +66,11 @@ private fun BrowseMangaSourceComfortableGridItem(
     manga: Manga,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = onClick,
+    titleSize: Int = LibraryPreferences.DEFAULT_TITLE_TEXT_SIZE,
 ) {
     EntryComfortableGridItem(
         title = manga.title,
+        titleSize = titleSize,
         coverData = MangaCover(
             mangaId = manga.id,
             sourceId = manga.source,

@@ -162,7 +162,6 @@ fun MangaLibraryTab() {
                         viewModel.activeCategoryIndex,
                     )
                 },
-                isSearching = state.searchQuery != null,
                 scrollBehavior = scrollBehavior.takeIf { !tabVisible }, // For scroll overlay when no tab
                 navigateUp = navigateUp,
                 onSecretUnlock = {

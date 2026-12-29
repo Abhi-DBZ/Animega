@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.21.17.0
+
+### New
+
+- Display settings for sources in Browse: covers only, items per row, text size, and hiding titles of your library
+
+### Better
+
+- The search opens and closes faster and more smoothly, together with the keyboard
+- The title of a page stays in place while searching
+- Covers in grids have less round corners
+
 ## 0.21.16.0
 
 ### Better

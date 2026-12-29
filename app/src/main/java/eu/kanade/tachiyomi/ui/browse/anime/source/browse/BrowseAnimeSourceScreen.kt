@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
@@ -43,6 +42,8 @@ import eu.kanade.presentation.browse.components.SourceTabPager
 import eu.kanade.presentation.browse.components.SourceTopBar
 import eu.kanade.presentation.browse.components.rememberSourceTabsVisibility
 import eu.kanade.presentation.browse.components.rememberWebPageReturn
+import eu.kanade.presentation.browse.components.sourceColumns
+import eu.kanade.presentation.browse.components.sourceGridCells
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.entries.anime.DuplicateAnimeDialog
@@ -218,14 +219,15 @@ fun BrowseAnimeSourceScreen(
         floatingActionButtonPosition = FabPosition.Center,
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
+        val columns = sourceColumns(isAnime = true)
         val animeTitles = @Composable { listing: Listing, isShown: Boolean ->
             val animeList = remember(listing) { viewModel.pagingFlow(listing) }.collectAsLazyPagingItems()
             if (isShown) SideEffect { shownList = animeList }
             BrowseAnimeSourceContent(
                 source = viewModel.source,
                 animeList = animeList,
-                columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
-                entries = viewModel.getColumnsPreferenceForCurrentOrientation(LocalConfiguration.current.orientation),
+                columns = sourceGridCells(columns),
+                entries = columns,
                 topBarHeight = topBarHeight,
                 displayMode = viewModel.displayMode,
                 snackbarHostState = snackbarHostState,

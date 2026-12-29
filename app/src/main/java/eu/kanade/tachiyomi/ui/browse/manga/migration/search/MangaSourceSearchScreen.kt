@@ -6,12 +6,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.components.SourceFilterButton
+import eu.kanade.presentation.browse.components.sourceColumns
+import eu.kanade.presentation.browse.components.sourceGridCells
 import eu.kanade.presentation.browse.manga.BrowseSourceContent
 import eu.kanade.presentation.components.AppSnackbarHost
 import eu.kanade.presentation.components.FloatingSearchBar
@@ -90,7 +91,7 @@ fun MangaSourceSearchScreen(
         BrowseSourceContent(
             source = source,
             mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems(),
-            columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
+            columns = sourceGridCells(sourceColumns(isAnime = false)),
             displayMode = viewModel.displayMode,
             snackbarHostState = snackbarHostState,
             contentPadding = paddingValues,

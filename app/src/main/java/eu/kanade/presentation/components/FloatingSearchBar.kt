@@ -1,15 +1,12 @@
 package eu.kanade.presentation.components
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,10 +18,14 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.browse.components.FloatingBar
 import eu.kanade.presentation.browse.components.SourceActionBarHeight
@@ -94,21 +96,23 @@ internal fun FloatingSearchBar(
 
     Row(
         modifier = modifier
+            // Always the same width, so the page isn't laid out again while the button grows
+            .fillMaxWidth()
             // The page keeps the bar off the navigation bar already
             .consumeWindowInsets(WindowInsets.navigationBars)
-            .imePadding()
+            .aboveKeyboard()
             .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FloatingBar(modifier = Modifier.weight(1f, fill = false)) {
             AnimatedContent(
                 targetState = searchQuery != null && hasAppeared,
                 transitionSpec = {
-                    val content = fadeIn(tween(durationMillis = 200, delayMillis = 60)) togetherWith
-                        fadeOut(tween(durationMillis = 90))
+                    val content = fadeIn(tween(durationMillis = 120, delayMillis = 30)) togetherWith
+                        fadeOut(tween(durationMillis = 60))
                     content using SizeTransform { _, _ ->
-                        spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+                        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = SearchStiffness)
                     }
                 },
                 contentAlignment = Alignment.CenterStart,
@@ -174,8 +178,13 @@ private fun RowScope.SearchField(
             .collect { if (isOpen) currentOnQueryChange(it) }
     }
     LaunchedEffect(query) {
-        // Another page can start a search too
-        if (query != null && query != state.text.toString()) state.setTextAndPlaceCursorAtEnd(query)
+        if (query == null) {
+            // Lets the keyboard go along with the field, not after it
+            focusManager.clearFocus()
+        } else if (query != state.text.toString()) {
+            // Another page can start a search too
+            state.setTextAndPlaceCursorAtEnd(query)
+        }
     }
     // Nothing was searched for, so going back once is enough. A page made for searching keeps its field
     val closeIfEmpty = { if (isOpen && state.text.isBlank()) currentOnQueryChange(null) }
@@ -233,21 +242,6 @@ private fun RowScope.SearchField(
     }
 }
 
-/** Leaves the room of a toolbar to the list while searching, except for the status bar. */
-@Composable
-internal fun SearchAwareTopBar(isSearching: Boolean, toolbar: @Composable () -> Unit) {
-    Box {
-        StatusBarBackground()
-        AnimatedVisibility(
-            visible = !isSearching,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
-        ) {
-            toolbar()
-        }
-    }
-}
-
 /** Keeps the status bar readable on a page without a toolbar. */
 @Composable
 internal fun StatusBarBackground() {
@@ -259,4 +253,25 @@ internal fun StatusBarBackground() {
     )
 }
 
+/**
+ * Follows the keyboard. The room for it is taken in one step and the bar only moves within, as a page that is laid out
+ * again for every frame of the keyboard stutters.
+ */
+@Composable
+private fun Modifier.aboveKeyboard(): Modifier {
+    val keyboard = WindowInsets.ime
+    val keyboardTarget = WindowInsets.imeAnimationTarget
+    var consumed by remember { mutableStateOf(WindowInsets(0)) }
+    return this
+        .onConsumedWindowInsetsChanged { consumed = it }
+        .windowInsetsPadding(keyboardTarget)
+        .offset {
+            val covered = consumed.getBottom(this)
+            val room = (keyboard.getBottom(this) - covered).coerceAtLeast(0)
+            val targetRoom = (keyboardTarget.getBottom(this) - covered).coerceAtLeast(0)
+            IntOffset(x = 0, y = targetRoom - room)
+        }
+}
+
 private val MaxSearchWidth = 480.dp
+private const val SearchStiffness = 800f

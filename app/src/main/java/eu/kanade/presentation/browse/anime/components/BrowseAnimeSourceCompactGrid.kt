@@ -13,11 +13,13 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import eu.kanade.presentation.browse.BrowseSourceLoadingItem
 import eu.kanade.presentation.browse.InLibraryBadge
+import eu.kanade.presentation.browse.components.sourceTitleSize
 import eu.kanade.presentation.library.components.CommonEntryItemDefaults
 import eu.kanade.presentation.library.components.EntryCompactGridItem
 import kotlinx.coroutines.flow.StateFlow
 import tachiyomi.domain.entries.anime.model.Anime
 import tachiyomi.domain.entries.anime.model.AnimeCover
+import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -27,7 +29,9 @@ fun BrowseAnimeSourceCompactGrid(
     contentPadding: PaddingValues,
     onAnimeClick: (Anime) -> Unit,
     onAnimeLongClick: (Anime) -> Unit,
+    showTitles: Boolean = true,
 ) {
+    val titleSize = sourceTitleSize()
     LazyVerticalGrid(
         columns = columns,
         contentPadding = contentPadding + PaddingValues(8.dp),
@@ -46,6 +50,8 @@ fun BrowseAnimeSourceCompactGrid(
                 anime = anime,
                 onClick = { onAnimeClick(anime) },
                 onLongClick = { onAnimeLongClick(anime) },
+                titleSize = titleSize,
+                showTitle = showTitles,
             )
         }
 
@@ -62,10 +68,13 @@ fun BrowseAnimeSourceCompactGridItem(
     anime: Anime,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = onClick,
+    titleSize: Int = LibraryPreferences.DEFAULT_TITLE_TEXT_SIZE,
+    showTitle: Boolean = true,
     isSelected: Boolean = false,
 ) {
     EntryCompactGridItem(
-        title = anime.title,
+        title = anime.title.takeIf { showTitle },
+        titleSize = titleSize,
         coverData = AnimeCover(
             animeId = anime.id,
             sourceId = anime.source,
