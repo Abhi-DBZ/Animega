@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.result.ResultEffect
-import eu.kanade.domain.ui.model.currentNavigationStyle
+import eu.kanade.domain.ui.model.rememberBarTabs
 import eu.kanade.presentation.components.TabbedScreen
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.main.MainActivity
@@ -19,7 +19,7 @@ import tachiyomi.i18n.MR
 fun UpdatesTab() {
     val context = LocalContext.current
     val navigator = LocalNavigator.current
-    val fromMore = TopLevelRoute.Updates in currentNavigationStyle().moreTabs
+    val fromMore = TopLevelRoute.Updates in rememberBarTabs().inMore
     // KMK -->
     // KMK <--
 

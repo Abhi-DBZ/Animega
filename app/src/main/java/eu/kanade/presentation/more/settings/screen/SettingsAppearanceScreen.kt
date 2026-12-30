@@ -10,19 +10,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.core.app.ActivityCompat
 import com.materialkolor.PaletteStyle
-import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.EntryHeader
 import eu.kanade.domain.ui.model.EntryLayout
-import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.domain.ui.model.StartScreen
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
+import eu.kanade.domain.ui.model.rememberBarTabs
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.screen.appearance.ChosenBarThumbnail
 import eu.kanade.presentation.more.settings.screen.appearance.SettingsCoversScreen
+import eu.kanade.presentation.more.settings.screen.appearance.SettingsNavigationStyleScreen
+import eu.kanade.presentation.more.settings.screen.appearance.SettingsTitlePagesScreen
 import eu.kanade.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.EntryLayoutPreferenceWidget
@@ -36,6 +38,7 @@ import mihon.app.di.appGraph
 import mihon.core.navigation.AppCustomThemeColorPickerRoute
 import mihon.core.navigation.AppLanguageRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
@@ -57,14 +60,9 @@ data object SettingsAppearanceScreen : SearchableSettings {
 
         return listOf(
             getThemeGroup(uiPreferences = uiPreferences),
-            // KMK -->
-            getAnimeInfoThemeGroup(uiPreferences = uiPreferences),
-            // KMK <--
-            getDisplayGroup(uiPreferences = uiPreferences),
-            // SY -->
-            getNavbarGroup(uiPreferences = uiPreferences),
-            getForkGroup(uiPreferences = uiPreferences),
-            // SY <--
+            getTitlePagesGroup(uiPreferences = uiPreferences),
+            getNavigationGroup(uiPreferences = uiPreferences),
+            getLanguageGroup(uiPreferences = uiPreferences),
         )
     }
 
@@ -159,16 +157,17 @@ data object SettingsAppearanceScreen : SearchableSettings {
     }
 
     @Composable
-    private fun getAnimeInfoThemeGroup(
+    private fun getTitlePagesGroup(
         uiPreferences: UiPreferences,
     ): Preference.PreferenceGroup {
+        val navigator = LocalNavigator.current
         val themeCoverBased by uiPreferences.themeCoverBased.collectAsState()
         val entryLayout by uiPreferences.entryLayout.collectAsState()
         val isModern = entryLayout == EntryLayout.NEW
         val usePanoramaCover by uiPreferences.usePanoramaCoverMangaInfo.collectAsState()
 
         return Preference.PreferenceGroup(
-            title = stringResource(TLMR.strings.pref_anime_info),
+            title = stringResource(TLMR.strings.pref_title_pages),
             preferenceItems = listOfNotNull(
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(TLMR.strings.pref_entry_layout),
@@ -197,6 +196,7 @@ data object SettingsAppearanceScreen : SearchableSettings {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.themeCoverBased,
                     title = stringResource(TLMR.strings.pref_theme_cover_based),
+                    subtitle = stringResource(TLMR.strings.pref_theme_cover_based_summary),
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = uiPreferences.themeCoverBasedStyle,
@@ -204,33 +204,47 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(TLMR.strings.pref_theme_cover_based_style),
                     enabled = themeCoverBased,
                 ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(TLMR.strings.pref_title_pages_more),
+                    subtitle = stringResource(TLMR.strings.pref_title_pages_more_summary),
+                    onClick = { navigator.push(SettingsTitlePagesScreen) },
+                ),
             ),
         )
     }
     // KMK <--
 
     @Composable
-    private fun getDisplayGroup(
+    private fun getNavigationGroup(
         uiPreferences: UiPreferences,
     ): Preference.PreferenceGroup {
         val context = LocalContext.current
         val navigator = LocalNavigator.current
-        val locale = LocalLocale.current
-        val is24HourSystem = rememberIs24HourSystem()
-
-        val now = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).toJavaLocalDateTime() }
-
-        val dateFormat by uiPreferences.dateFormat.collectAsState()
-        val formattedDateNow = remember(dateFormat) {
-            UiPreferences.dateFormat(dateFormat, locale.platformLocale).format(now)
-        }
+        val barStyle by uiPreferences.barStyle.collectAsState()
+        val startScreen by uiPreferences.startScreen.collectAsState()
+        val tabsInBar = rememberBarTabs().inBar
+        val isTablet = isTabletUi()
 
         return Preference.PreferenceGroup(
-            title = stringResource(MR.strings.pref_category_display),
+            title = stringResource(TLMR.strings.pref_category_navigation),
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
-                    title = stringResource(MR.strings.pref_app_language),
-                    onClick = { navigator.push(AppLanguageRoute) },
+                    title = stringResource(MR.strings.pref_navigation_style),
+                    // Tablets have the tabs at the side in every style
+                    subtitle = stringResource(if (isTablet) TLMR.strings.pref_bar_tabs else barStyle.titleRes),
+                    widget = if (isTablet) null else ({ ChosenBarThumbnail() }),
+                    onClick = { navigator.push(SettingsNavigationStyleScreen) },
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.startScreen,
+                    entries = StartScreen.entries
+                        .filter { it.tab in tabsInBar || it == startScreen }
+                        .associateWith { stringResource(it.titleRes) },
+                    title = stringResource(AYMR.strings.pref_start_screen),
+                    onValueChanged = {
+                        context.toast(MR.strings.requires_app_restart)
+                        true
+                    },
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(TLMR.strings.pref_covers),
@@ -247,28 +261,31 @@ data object SettingsAppearanceScreen : SearchableSettings {
                         true
                     },
                 ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = uiPreferences.startScreen,
-                    entries = StartScreen.entries
-                        .associateWith { stringResource(it.titleRes) }
-                        .toMap(),
-                    title = stringResource(AYMR.strings.pref_start_screen),
-                    onValueChanged = {
-                        context.toast(MR.strings.requires_app_restart)
-                        true
-                    },
-                ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = uiPreferences.navStyle,
-                    entries = NavStyle.entries
-                        .associateWith { stringResource(it.titleRes) }
-                        .toMap(),
-                    title = stringResource(MR.strings.pref_navigation_style),
-                    onValueChanged = { true },
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.showHomeTab,
-                    title = stringResource(MR.strings.pref_show_home_tab),
+            ),
+        )
+    }
+
+    @Composable
+    private fun getLanguageGroup(
+        uiPreferences: UiPreferences,
+    ): Preference.PreferenceGroup {
+        val navigator = LocalNavigator.current
+        val locale = LocalLocale.current
+        val is24HourSystem = rememberIs24HourSystem()
+
+        val now = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).toJavaLocalDateTime() }
+
+        val dateFormat by uiPreferences.dateFormat.collectAsState()
+        val formattedDateNow = remember(dateFormat) {
+            UiPreferences.dateFormat(dateFormat, locale.platformLocale).format(now)
+        }
+
+        return Preference.PreferenceGroup(
+            title = stringResource(TLMR.strings.pref_category_language_time),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.pref_app_language),
+                    onClick = { navigator.push(AppLanguageRoute) },
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = uiPreferences.dateFormat,
@@ -301,129 +318,9 @@ data object SettingsAppearanceScreen : SearchableSettings {
                         formattedDateNow,
                     ),
                 ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.showEpisodeTimestamps,
-                    title = stringResource(TLMR.strings.pref_show_episode_timestamp),
-                    subtitle = stringResource(TLMR.strings.pref_show_episode_timestamp_summary),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.showChapterTimestamps,
-                    title = stringResource(TLMR.strings.pref_show_chapter_timestamp),
-                    subtitle = stringResource(TLMR.strings.pref_show_chapter_timestamp_summary),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.imagesInDescription,
-                    title = stringResource(MR.strings.pref_display_images_description),
-                ),
             ),
         )
     }
-
-    // SY -->
-    @Composable
-    fun getForkGroup(uiPreferences: UiPreferences): Preference.PreferenceGroup {
-//        val previewsRowCount by uiPreferences.previewsRowCount().collectAsState()
-        // KMK -->
-        val context = LocalContext.current
-        val sourcePreferences = remember { context.appGraph.sourcePreferences }
-        val relatedAnimes by sourcePreferences.relatedAnimes.collectAsState()
-        val relatedMangasInOverflow by uiPreferences.expandRelatedAnimes.collectAsState()
-        val showCast by uiPreferences.showCast.collectAsState()
-        // KMK <--
-
-        return Preference.PreferenceGroup(
-            stringResource(TLMR.strings.pref_category_fork),
-            preferenceItems = listOf(
-                // KMK -->
-//                Preference.PreferenceItem.SwitchPreference(
-//                    pref = uiPreferences.usePanoramaCoverFlow(),
-//                    title = stringResource(KMR.strings.pref_panorama_cover_flow),
-//                    subtitle = stringResource(KMR.strings.pref_panorama_cover_flow_summary),
-//                ),
-                // KMK <--
-//                Preference.PreferenceItem.SwitchPreference(
-//                    pref = uiPreferences.expandFilters,
-//                    title = stringResource(SYMR.strings.toggle_expand_search_filters),
-//                ),
-//                // KMK -->
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.expandRelatedAnimes,
-                    title = stringResource(TLMR.strings.pref_expand_related_animes),
-                    subtitle = stringResource(TLMR.strings.pref_expand_related_animes_summary),
-                    enabled = relatedAnimes,
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.relatedAnimesInOverflow,
-                    enabled = !relatedMangasInOverflow,
-                    title = stringResource(TLMR.strings.put_related_animes_in_overflow),
-                    subtitle = stringResource(TLMR.strings.put_related_animes_in_overflow_summary),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.showHomeOnRelatedAnimes,
-                    title = stringResource(TLMR.strings.pref_show_home_on_related_animes),
-                    subtitle = stringResource(TLMR.strings.pref_show_home_on_related_animes_summary),
-                    enabled = relatedAnimes,
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.showCast,
-                    title = stringResource(TLMR.strings.pref_show_cast),
-                    subtitle = stringResource(TLMR.strings.pref_show_cast_summary),
-                ),
-                // KMK <--
-//                Preference.PreferenceItem.SwitchPreference(
-//                    pref = uiPreferences.recommendsInOverflow(),
-//                    title = stringResource(SYMR.strings.put_recommends_in_overflow),
-//                    subtitle = stringResource(SYMR.strings.put_recommends_in_overflow_summary),
-//                ),
-//                Preference.PreferenceItem.SwitchPreference(
-//                    pref = uiPreferences.mergeInOverflow(),
-//                    title = stringResource(SYMR.strings.put_merge_in_overflow),
-//                    subtitle = stringResource(SYMR.strings.put_merge_in_overflow_summary),
-//                ),
-//                Preference.PreferenceItem.SliderPreference(
-//                    value = previewsRowCount,
-//                    title = stringResource(SYMR.strings.pref_previews_row_count),
-//                    subtitle = if (previewsRowCount > 0) {
-//                        pluralStringResource(
-//                            SYMR.plurals.row_count,
-//                            previewsRowCount,
-//                            previewsRowCount,
-//                        )
-//                    } else {
-//                        stringResource(MR.strings.disabled)
-//                    },
-//                    min = 0,
-//                    max = 10,
-//                    onValueChanged = {
-//                        uiPreferences.previewsRowCount().set(it)
-//                        true
-//                    },
-//                ),
-            ),
-        )
-    }
-
-    @Composable
-    fun getNavbarGroup(uiPreferences: UiPreferences): Preference.PreferenceGroup {
-        return Preference.PreferenceGroup(
-            stringResource(TLMR.strings.pref_category_navbar),
-            preferenceItems = listOf(
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.showNavUpdates,
-                    title = stringResource(TLMR.strings.pref_hide_updates_button),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.showNavHistory,
-                    title = stringResource(TLMR.strings.pref_hide_history_button),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.bottomBarLabels,
-                    title = stringResource(TLMR.strings.pref_show_bottom_bar_labels),
-                ),
-            ),
-        )
-    }
-// SY <--
 }
 
 private val DateFormats = listOf(

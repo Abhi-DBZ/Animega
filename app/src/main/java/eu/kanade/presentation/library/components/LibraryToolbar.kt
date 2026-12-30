@@ -85,6 +85,7 @@ private fun LibraryRegularToolbar(
                 }
             }
         },
+        actions = { LibraryToolbarTools() },
         scrollBehavior = scrollBehavior,
         navigateUp = navigateUp,
     )

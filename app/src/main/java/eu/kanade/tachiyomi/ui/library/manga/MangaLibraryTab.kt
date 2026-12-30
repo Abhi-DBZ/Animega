@@ -27,7 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import eu.kanade.domain.ui.model.currentNavigationStyle
+import eu.kanade.domain.ui.model.rememberBarTabs
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.components.AppSnackbarHost
@@ -134,7 +134,7 @@ fun MangaLibraryTab() {
         startUpdate(lastUpdatedCategory, checkEveryEntry = true)
     }
 
-    val fromMore = TopLevelRoute.MangaLibrary in currentNavigationStyle().moreTabs
+    val fromMore = TopLevelRoute.MangaLibrary in rememberBarTabs().inMore
 
     val navigateUp: (() -> Unit)? = if (fromMore) {
         { navigator.pop() }

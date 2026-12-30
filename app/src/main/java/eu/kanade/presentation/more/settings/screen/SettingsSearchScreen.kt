@@ -33,6 +33,8 @@ import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.components.aboveKeyboard
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.appearance.SettingsCoversScreen
+import eu.kanade.presentation.more.settings.screen.appearance.SettingsNavigationStyleScreen
+import eu.kanade.presentation.more.settings.screen.appearance.SettingsTitlePagesScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAudioScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsCastScreen
@@ -269,6 +271,8 @@ private val playerSettingScreens: List<SearchableSettings> = listOf(
 private val settingScreens: List<SearchableSettings> = listOf(
     SettingsAppearanceScreen,
     SettingsCoversScreen,
+    SettingsNavigationStyleScreen,
+    SettingsTitlePagesScreen,
     SettingsLibraryScreen,
     SettingsReaderScreen,
     SettingsDownloadScreen,

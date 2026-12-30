@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.result.ResultEffect
+import eu.kanade.domain.ui.model.rememberBarTabs
 import eu.kanade.presentation.components.TabbedScreen
 import eu.kanade.tachiyomi.ui.browse.anime.source.animeSourcesTab
 import eu.kanade.tachiyomi.ui.browse.manga.source.mangaSourcesTab
@@ -20,7 +21,10 @@ import tachiyomi.i18n.MR
 fun BrowseTab() {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
+    val fromMore = TopLevelRoute.Browse in rememberBarTabs().inMore
+    val navigateUp: () -> Unit = { navigator.pop() }
     val tabs = listOf(animeSourcesTab(), mangaSourcesTab())
+        .map { it.copy(navigateUp = navigateUp.takeIf { fromMore }) }
     val state = rememberPagerState { tabs.size }
 
     fun searchSources() {

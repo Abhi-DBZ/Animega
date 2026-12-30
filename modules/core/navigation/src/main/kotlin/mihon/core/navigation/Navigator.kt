@@ -77,6 +77,14 @@ class Navigator internal constructor(internal val backStack: NavBackStack<NavKey
     }
 
     /**
+     * Puts [route] at the bottom, without closing what is on top of it.
+     */
+    fun replaceRoot(route: NavKey) {
+        backStack[0] = route
+        if (backStack.getOrNull(1) == route) backStack.removeAt(1)
+    }
+
+    /**
      * Replaces every route above the root with [route], leaving only the root if [route] is the root.
      */
     fun replaceAll(route: NavKey) {

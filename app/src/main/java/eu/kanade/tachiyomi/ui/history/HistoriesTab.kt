@@ -14,11 +14,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.domain.history.pageDistance
 import eu.kanade.domain.history.pagerBlend
-import eu.kanade.domain.ui.model.currentNavigationStyle
+import eu.kanade.domain.ui.model.rememberBarTabs
 import eu.kanade.presentation.components.MediaSegment
 import eu.kanade.presentation.components.TabbedScreen
 import eu.kanade.presentation.history.HistoryTopBarState
@@ -37,7 +38,7 @@ import tachiyomi.i18n.MR
 @Composable
 fun HistoriesTab() {
     val context = LocalContext.current
-    val fromMore = TopLevelRoute.History in currentNavigationStyle().moreTabs
+    val fromMore = TopLevelRoute.History in rememberBarTabs().inMore
     // Hoisted for history tab's search bar
     val mangaHistoryViewModel = metroViewModel<MangaHistoryViewModel>()
     val mangaHistoryState by mangaHistoryViewModel.state.collectAsStateWithLifecycle()
@@ -84,6 +85,14 @@ fun HistoriesTab() {
             scrollPageToTop = { topBar.scrollToTop(TabMedia[it]) },
             pageScrollState = { topBar.scrollState(TabMedia[it]) },
         )
+    }
+
+    ResultEffect<Unit>(resultKey = TopLevelRoute.History.searchEventKey) {
+        if (pagerState.currentPage == TAB_MANGA) {
+            mangaHistoryViewModel.updateSearchQuery("")
+        } else {
+            animeHistoryViewModel.search("")
+        }
     }
 
     LaunchedEffect(Unit) {

@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.SyncProblem
 import androidx.compose.material.icons.outlined.VideoSettings
@@ -36,7 +37,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.profile.ProfileCard
 import eu.kanade.presentation.more.settings.widget.MenuItemWidget
@@ -68,11 +68,7 @@ fun MoreScreen(
     onDownloadedOnlyChange: (Boolean) -> Unit,
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
-    // SY -->
-    showNavUpdates: Boolean,
-    showNavHistory: Boolean,
-    // SY <--
-    navStyle: NavStyle,
+    moreTabs: List<TopLevelRoute>,
     onClickTab: (TopLevelRoute) -> Unit,
     onClickProfile: () -> Unit,
     onClickSearch: () -> Unit,
@@ -88,7 +84,7 @@ fun MoreScreen(
     onClickAbout: () -> Unit,
 ) {
     val groups = listOf(
-        navStyle.moreTabs.map { tab ->
+        moreTabs.map { tab ->
             val isUpdates = tab == TopLevelRoute.Updates
             MenuEntry(
                 // Plain "Updates" reads like updates of the app
@@ -229,6 +225,7 @@ private data class MenuEntry(
 
 @Composable
 private fun TopLevelRoute.menuIcon(): ImageVector = when (this) {
+    TopLevelRoute.Home -> Icons.Outlined.Home
     TopLevelRoute.MangaLibrary -> Icons.Outlined.CollectionsBookmark
     TopLevelRoute.Updates -> ImageVector.vectorResource(R.drawable.ic_updates_outline_24dp)
     TopLevelRoute.History -> Icons.Outlined.History

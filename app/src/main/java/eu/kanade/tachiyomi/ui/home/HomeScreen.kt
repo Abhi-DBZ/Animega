@@ -13,7 +13,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -34,6 +33,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,15 +42,16 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastFilter
 import androidx.compose.ui.util.fastForEach
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -58,6 +59,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import androidx.navigation3.scene.Scene
+import eu.kanade.domain.ui.model.BarStyle
+import eu.kanade.domain.ui.model.rememberBarTabs
+import eu.kanade.presentation.components.LocalBarToolsHost
+import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
@@ -87,12 +92,15 @@ import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
+import mihon.core.navigation.SettingsSearchRoute
+import mihon.core.navigation.TitleSearchRoute
 import mihon.core.navigation.rememberNavigator
 import mihon.presentation.core.util.isTabletUi
 import soup.compose.material.motion.animation.materialSharedAxisX
 import soup.compose.material.motion.animation.rememberSlideDistance
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.presentation.core.components.material.LocalBottomBarRoom
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -105,22 +113,15 @@ sealed interface TopLevelRoute : NavKey {
     val reselectEventKey: String
         get() = "TabReselectEvent:$this"
 
-    @Composable
-    fun isEnabled(): Boolean = true
+    /** For a button outside of the page that starts its search. */
+    val searchEventKey: String
+        get() = "TabSearchEvent:$this"
 
     @Composable
     fun options(isSelected: Boolean): TabOptions
 
     @Serializable
     data object Home : TopLevelRoute {
-        @Composable
-        override fun isEnabled(): Boolean {
-            val context = LocalContext.current
-            val uiPreferences = remember { context.appGraph.uiPreferences }
-            val showHomeTab by uiPreferences.showHomeTab.collectAsState()
-            return showHomeTab
-        }
-
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
             return TabOptions(
@@ -159,13 +160,6 @@ sealed interface TopLevelRoute : NavKey {
     @Serializable
     data object Updates : TopLevelRoute {
         @Composable
-        override fun isEnabled(): Boolean {
-            val context = LocalContext.current
-            val showNavUpdates by remember { context.appGraph.uiPreferences.showNavUpdates }.collectAsState()
-            return showNavUpdates
-        }
-
-        @Composable
         override fun options(isSelected: Boolean): TabOptions {
             val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_updates_enter)
             return TabOptions(
@@ -177,13 +171,6 @@ sealed interface TopLevelRoute : NavKey {
 
     @Serializable
     data object History : TopLevelRoute {
-        @Composable
-        override fun isEnabled(): Boolean {
-            val context = LocalContext.current
-            val showNavHistory by remember { context.appGraph.uiPreferences.showNavHistory }.collectAsState()
-            return showNavHistory
-        }
-
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
             val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_history_enter)
@@ -225,7 +212,7 @@ fun HomeScreen() {
     val context = LocalContext.current
     val appGraph = remember(context) { context.appGraph }
     val uiPreferences = appGraph.uiPreferences
-    val navStyle by uiPreferences.navStyle.collectAsState()
+    val barTabs = rememberBarTabs()
     val navigator = LocalNavigator.current
     val resultEventBus = LocalResultEventBus.current
     val alwaysShowLabel by uiPreferences.bottomBarLabels.collectAsState()
@@ -240,123 +227,158 @@ fun HomeScreen() {
         castManager.reconnect()
     }
 
-    val showHomeTab by uiPreferences.showHomeTab.collectAsState()
-    val startScreenPref by uiPreferences.startScreen.collectAsState()
-
-    val effectiveStartTab = remember(showHomeTab, startScreenPref, navStyle) {
-        val configuredTab = startScreenPref.tab
-        val resolved = if (configuredTab == TopLevelRoute.Home && !showHomeTab) {
-            TopLevelRoute.AnimeLibrary
-        } else {
-            configuredTab
-        }
-        if (resolved in navStyle.moreTabs) {
-            if (showHomeTab) TopLevelRoute.Home else TopLevelRoute.AnimeLibrary
-        } else {
-            resolved
-        }
+    val startScreen by uiPreferences.startScreen.collectAsState()
+    val startTab = remember(startScreen, barTabs) {
+        listOf(startScreen.tab, TopLevelRoute.Home).firstOrNull { it in barTabs.inBar } ?: TopLevelRoute.AnimeLibrary
     }
 
-    val tabNavigator = rememberNavigator(effectiveStartTab)
+    val tabNavigator = rememberNavigator(startTab)
     var bottomNavVisible by remember { mutableStateOf(true) }
 
     ResultEffect<ShowBottomNavEvent> {
         bottomNavVisible = it.visible
     }
 
+    // A tab that was moved to More can't stay open here, as the bar has no way back from it
+    LaunchedEffect(barTabs) {
+        if (tabNavigator.routes.first() !in barTabs.inBar) tabNavigator.replaceRoot(startTab)
+        if (tabNavigator.current !in barTabs.inBar) tabNavigator.replaceAll(startTab)
+    }
+
     val tabletUi = isTabletUi()
+    val barStyle by uiPreferences.barStyle.collectAsState()
+    val barHasGlass by uiPreferences.barHasGlass.collectAsState()
+    val barHidesOnScroll by uiPreferences.barHidesOnScroll.collectAsState()
+    val hasGlass = barHasGlass && canBlurBehindBar
+    // The default bar stays below the page unless it needs the page behind it
+    val barFloats = !tabletUi && (barStyle != BarStyle.DEFAULT || hasGlass || barHidesOnScroll)
+    val floatingBar = rememberFloatingBarState(barStyle, barHidesOnScroll, tabNavigator.current)
+    val homeBarTabs = HomeBarTabs(
+        routes = barTabs.inBar,
+        open = tabNavigator.current,
+        onOpen = tabNavigator::replaceAll,
+        onReselect = { resultEventBus.sendResult(resultKey = it.reselectEventKey, result = Unit) },
+    )
+    fun search() {
+        val tools = floatingBar.toolsHost.tools
+        when (val tab = tabNavigator.current) {
+            TopLevelRoute.Browse -> homeBarTabs.onReselect(TopLevelRoute.Browse)
+
+            TopLevelRoute.History ->
+                resultEventBus.sendResult(resultKey = TopLevelRoute.History.searchEventKey, result = Unit)
+
+            TopLevelRoute.More -> navigator.openSettings(SettingsSearchRoute(), twoPane = false)
+
+            else -> {
+                val isLibrary = tab == TopLevelRoute.AnimeLibrary || tab == TopLevelRoute.MangaLibrary
+                if (isLibrary && tools != null) tools.onSearch() else navigator.push(TitleSearchRoute)
+            }
+        }
+    }
+
     Row(modifier = Modifier.fillMaxSize()) {
         if (tabletUi) {
             NavigationRail {
-                navStyle.tabs
-                    .fastFilter { it.isEnabled() }
-                    .fastForEach {
-                        NavigationRailItem(it, tabNavigator, alwaysShowLabel)
-                    }
+                barTabs.inBar.fastForEach {
+                    NavigationRailItem(it, tabNavigator, alwaysShowLabel)
+                }
             }
         }
         Scaffold(
             bottomBar = {
-                if (!tabletUi) {
+                if (!tabletUi && !barFloats) {
                     Column {
-                        val isConnected =
-                            castManager.castState.collectAsState().value == CastManager.CastState.CONNECTED
-                        val dlnaConnected = rememberConnectedCast() == ConnectedCast.DLNA
-                        val castControls by remember { appGraph.playerPreferences.castControls() }.collectAsState()
                         AnimatedVisibility(
-                            visible = (isConnected || dlnaConnected) && castControls == CastControls.MINI_PLAYER,
+                            visible = isMiniPlayerShown(castManager),
                             enter = expandVertically(),
                             exit = shrinkVertically(),
                         ) {
-                            val miniPlayerModifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                            if (dlnaConnected) {
-                                DlnaMiniController(miniPlayerModifier)
-                            } else {
-                                CastMiniController(castManager = castManager, modifier = miniPlayerModifier)
-                            }
+                            MiniPlayer(castManager)
                         }
 
                         AnimatedVisibility(
-                            visible = bottomNavVisible && tabNavigator.current !in navStyle.moreTabs,
+                            visible = bottomNavVisible,
                             enter = expandVertically(),
                             exit = shrinkVertically(),
                         ) {
-                            HomeBottomBar(
-                                tabs = navStyle.tabs.fastFilter { it.isEnabled() },
-                                tabNavigator = tabNavigator,
-                                alwaysShowLabel = alwaysShowLabel,
-                            )
+                            HomeBottomBar(tabs = homeBarTabs, alwaysShowLabel = alwaysShowLabel)
                         }
                     }
                 }
             },
             contentWindowInsets = WindowInsets(0),
         ) { contentPadding ->
-            Box(
+            BarStage(
+                hasGlass = barFloats && hasGlass,
                 modifier = Modifier
                     .padding(contentPadding)
                     .consumeWindowInsets(contentPadding),
+                bar = {
+                    if (barFloats) {
+                        FloatingHomeBar(
+                            state = floatingBar,
+                            isShown = bottomNavVisible,
+                            tabs = homeBarTabs,
+                            onSearch = ::search,
+                            alwaysShowLabel = alwaysShowLabel,
+                            miniPlayer = if (isMiniPlayerShown(castManager)) {
+                                { MiniPlayer(castManager) }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    }
+                },
             ) {
                 val tabStateHolder = rememberSaveableStateHolder()
                 val slideDistance = rememberSlideDistance(TAB_SLIDE_DISTANCE)
-                NavigatorDisplay(
-                    navigator = tabNavigator,
-                    entryDecorators = listOf(
-                        remember(tabStateHolder) {
-                            NavEntryDecorator { entry ->
-                                tabStateHolder.SaveableStateProvider(entry.contentKey) { entry.Content() }
+                CompositionLocalProvider(
+                    LocalBarToolsHost provides floatingBar.toolsHost.takeIf { barFloats },
+                    LocalBottomBarRoom provides if (barFloats) {
+                        floatingBar.room(isShown = bottomNavVisible, tabCount = barTabs.inBar.size)
+                    } else {
+                        0.dp
+                    },
+                ) {
+                    NavigatorDisplay(
+                        navigator = tabNavigator,
+                        modifier = if (barFloats) Modifier.nestedScroll(floatingBar.scroll) else Modifier,
+                        entryDecorators = listOf(
+                            remember(tabStateHolder) {
+                                NavEntryDecorator { entry ->
+                                    tabStateHolder.SaveableStateProvider(entry.contentKey) { entry.Content() }
+                                }
+                            },
+                        ),
+                        transitionSpec = { tabTransition(barTabs.inBar, slideDistance) },
+                        popTransitionSpec = { tabTransition(barTabs.inBar, slideDistance) },
+                        predictivePopTransitionSpec = { tabTransition(barTabs.inBar, slideDistance) },
+                        entryProvider = entryProvider {
+                            entry<TopLevelRoute.Home> {
+                                HomeTab()
+                            }
+                            entry<TopLevelRoute.AnimeLibrary> {
+                                AnimeLibraryTab()
+                            }
+                            entry<TopLevelRoute.MangaLibrary> {
+                                MangaLibraryTab()
+                            }
+                            entry<TopLevelRoute.Updates> {
+                                UpdatesTab()
+                            }
+                            entry<TopLevelRoute.History> {
+                                HistoriesTab()
+                            }
+                            entry<TopLevelRoute.Browse> {
+                                BrowseTab()
+                            }
+                            entry<TopLevelRoute.More> {
+                                MoreTab()
                             }
                         },
-                    ),
-                    transitionSpec = { tabTransition(navStyle.tabs, slideDistance) },
-                    popTransitionSpec = { tabTransition(navStyle.tabs, slideDistance) },
-                    predictivePopTransitionSpec = { tabTransition(navStyle.tabs, slideDistance) },
-                    entryProvider = entryProvider {
-                        entry<TopLevelRoute.Home> {
-                            HomeTab()
-                        }
-                        entry<TopLevelRoute.AnimeLibrary> {
-                            AnimeLibraryTab()
-                        }
-                        entry<TopLevelRoute.MangaLibrary> {
-                            MangaLibraryTab()
-                        }
-                        entry<TopLevelRoute.Updates> {
-                            UpdatesTab()
-                        }
-                        entry<TopLevelRoute.History> {
-                            HistoriesTab()
-                        }
-                        entry<TopLevelRoute.Browse> {
-                            BrowseTab()
-                        }
-                        entry<TopLevelRoute.More> {
-                            MoreTab()
-                        }
-                    },
-                )
+                    )
+                }
             }
         }
     }
@@ -368,7 +390,11 @@ fun HomeScreen() {
 
     ResultEffect<TabEvent> {
         val route = when (it) {
-            is TabEvent.Home -> if (showHomeTab) TopLevelRoute.Home else TopLevelRoute.AnimeLibrary
+            is TabEvent.Home -> if (TopLevelRoute.Home in barTabs.inBar) {
+                TopLevelRoute.Home
+            } else {
+                TopLevelRoute.AnimeLibrary
+            }
 
             is TabEvent.AnimeLibrary -> {
                 if (it.query != null) resultEventBus.sendResult(AnimeLibrarySearchEvent(it.query))
@@ -389,9 +415,7 @@ fun HomeScreen() {
             is TabEvent.More -> TopLevelRoute.More
         }
         // Without a place in the bar these open on top of the current tab, like from More
-        val opensOnTop = (route == TopLevelRoute.Updates || route == TopLevelRoute.History) &&
-            route in navStyle.moreTabs
-        if (opensOnTop) navigator.push(route) else tabNavigator.replaceAll(route)
+        if (route in barTabs.inMore) navigator.push(route) else tabNavigator.replaceAll(route)
 
         if (it is TabEvent.AnimeLibrary && it.animeIdToOpen != null) {
             navigator.push(AnimeRoute(it.animeIdToOpen))
@@ -405,6 +429,28 @@ fun HomeScreen() {
         if (it is TabEvent.More && it.toDownloads) {
             navigator.push(DownloadQueueRoute)
         }
+    }
+}
+
+@Composable
+private fun isMiniPlayerShown(castManager: CastManager): Boolean {
+    val context = LocalContext.current
+    val castState by castManager.castState.collectAsState()
+    val isConnected = castState == CastManager.CastState.CONNECTED || rememberConnectedCast() == ConnectedCast.DLNA
+    val castControls by remember { context.appGraph.playerPreferences.castControls() }.collectAsState()
+    return isConnected && castControls == CastControls.MINI_PLAYER
+}
+
+/** What plays on the TV. */
+@Composable
+private fun MiniPlayer(castManager: CastManager) {
+    val modifier = Modifier
+        .fillMaxWidth()
+        .background(MaterialTheme.colorScheme.surfaceVariant)
+    if (rememberConnectedCast() == ConnectedCast.DLNA) {
+        DlnaMiniController(modifier)
+    } else {
+        CastMiniController(castManager = castManager, modifier = modifier)
     }
 }
 

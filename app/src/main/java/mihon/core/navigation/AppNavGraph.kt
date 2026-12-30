@@ -1,5 +1,8 @@
 package mihon.core.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.domain.history.HistoryMedia
@@ -28,6 +31,8 @@ import eu.kanade.presentation.more.settings.screen.advanced.ClearDatabaseScreen
 import eu.kanade.presentation.more.settings.screen.appearance.AppCustomThemeColorPickerScreen
 import eu.kanade.presentation.more.settings.screen.appearance.AppLanguageScreen
 import eu.kanade.presentation.more.settings.screen.appearance.SettingsCoversScreen
+import eu.kanade.presentation.more.settings.screen.appearance.SettingsNavigationStyleScreen
+import eu.kanade.presentation.more.settings.screen.appearance.SettingsTitlePagesScreen
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
@@ -87,6 +92,7 @@ import eu.kanade.tachiyomi.ui.entries.manga.notes.MangaNotesScreen
 import eu.kanade.tachiyomi.ui.entries.manga.track.MangaTrackInfoDialog
 import eu.kanade.tachiyomi.ui.history.HistoriesTab
 import eu.kanade.tachiyomi.ui.home.HomeScreen
+import eu.kanade.tachiyomi.ui.home.HomeTab
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.library.manga.MangaLibraryTab
 import eu.kanade.tachiyomi.ui.libraryupdateerror.LibraryUpdateErrorsScreen
@@ -107,6 +113,10 @@ import mihon.feature.upcoming.manga.UpcomingMangaScreen
 fun EntryProviderScope<NavKey>.appEntries() {
     entry<HomeRoute> {
         HomeScreen()
+    }
+    // The main tabs that are opened from More instead of the bar
+    entry<TopLevelRoute.Home> {
+        Box(modifier = Modifier.navigationBarsPadding()) { HomeTab() }
     }
     entry<TopLevelRoute.MangaLibrary> {
         MangaLibraryTab()
@@ -413,6 +423,12 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<SettingsCoversScreen> {
         SettingsCoversScreen.Content()
+    }
+    entry<SettingsNavigationStyleScreen> {
+        SettingsNavigationStyleScreen.Content()
+    }
+    entry<SettingsTitlePagesScreen> {
+        SettingsTitlePagesScreen.Content()
     }
     entry<SettingsBrowseScreen> {
         SettingsBrowseScreen.Content()

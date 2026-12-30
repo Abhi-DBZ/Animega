@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- Seven new looks for the bar with the main tabs: Folding, One panel, One row, Slim, Pill, Middle search and Side buttons. They are in Settings > Appearance > Navigation style, each with a small picture. The usual bar stays until you pick another one
+- The tabs in the bar are switched on and off one by one. The others are on the More page, Home too
+- The bar can be clear glass (Android 12 and newer) and can hide while you scroll
+
+### Better
+
+- Appearance is shorter: what belongs together is in one group, and the smaller options for title pages have a page of their own
+
+### Fixed
+
+- The bar disappeared when Manga or Browse was moved to More and then opened from a shortcut or another page, and the arrow of Manga did nothing there
+
 ## 0.21.29.0
 
 ### Better

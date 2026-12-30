@@ -91,6 +91,7 @@ import mihon.core.navigation.UpcomingAnimeRoute
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.components.material.LocalBottomBarRoom
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
@@ -334,7 +335,7 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
                                 .weight(MAIN_WEIGHT)
                                 .fillMaxHeight(),
                             state = listState,
-                            contentPadding = PaddingValues(bottom = 16.dp),
+                            contentPadding = PaddingValues(bottom = 16.dp + LocalBottomBarRoom.current),
                         ) {
                             item(key = "hero") {
                                 if (content.heroes.isEmpty()) {

@@ -3,6 +3,7 @@ package tachiyomi.presentation.core.components.material
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.union
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScaffoldDefaults
@@ -11,6 +12,7 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -37,7 +39,7 @@ fun Scaffold(
     floatingActionButtonPosition: FabPosition = FabPosition.End,
     containerColor: Color = MaterialTheme.colorScheme.background,
     contentColor: Color = contentColorFor(containerColor),
-    contentWindowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
+    contentWindowInsets: WindowInsets = pageWindowInsets(),
     content: @Composable (PaddingValues) -> Unit,
 ) {
     var fabHeight by remember { mutableIntStateOf(0) }
@@ -65,6 +67,16 @@ fun Scaffold(
         }
         content(paddingValues)
     }
+}
+
+/** How high something is that floats over the end of the page, like the bar with the main tabs. */
+val LocalBottomBarRoom = compositionLocalOf { 0.dp }
+
+@Composable
+private fun pageWindowInsets(): WindowInsets {
+    val room = LocalBottomBarRoom.current
+    val insets = ScaffoldDefaults.contentWindowInsets
+    return if (room > 0.dp) insets.union(WindowInsets(bottom = room)) else insets
 }
 
 private class FabAwarePaddingValues(

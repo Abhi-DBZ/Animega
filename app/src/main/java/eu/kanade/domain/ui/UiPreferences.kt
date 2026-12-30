@@ -6,6 +6,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.domain.ui.model.BarStyle
 import eu.kanade.domain.ui.model.EntryHeader
 import eu.kanade.domain.ui.model.EntryLayout
 import eu.kanade.domain.ui.model.NavStyle
@@ -13,6 +14,7 @@ import eu.kanade.domain.ui.model.StartScreen
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
+import eu.kanade.domain.ui.model.rememberBarTabs
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.isDynamicColorAvailable
 import logcat.LogPriority
@@ -56,6 +58,16 @@ class UiPreferences(
 
     val startScreen: Preference<StartScreen> = preferenceStore.getEnum("start_screen", StartScreen.HOME)
 
+    val barStyle: Preference<BarStyle> = preferenceStore.getEnum("pref_bar_style", BarStyle.DEFAULT)
+
+    /** The names of the tabs in the bar, empty until the user changes them. See [rememberBarTabs]. */
+    val barTabs: Preference<Set<String>> = preferenceStore.getStringSet("pref_bar_tabs", emptySet())
+
+    val barHasGlass: Preference<Boolean> = preferenceStore.getBoolean("pref_bar_has_glass", false)
+
+    val barHidesOnScroll: Preference<Boolean> = preferenceStore.getBoolean("pref_bar_hides_on_scroll", false)
+
+    // Only read until the tabs are changed, like the three switches for tabs below
     val navStyle: Preference<NavStyle> = preferenceStore.getEnum(
         "bottom_rail_nav_style",
         NavStyle.MOVE_UPDATES_AND_HISTORY_TO_MORE,

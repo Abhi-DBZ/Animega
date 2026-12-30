@@ -17,8 +17,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.base.BasePreferences
-import eu.kanade.domain.ui.UiPreferences
-import eu.kanade.domain.ui.model.currentNavigationStyle
+import eu.kanade.domain.ui.model.rememberBarTabs
 import eu.kanade.presentation.more.MoreScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
@@ -51,7 +50,6 @@ fun MoreTab() {
     val context = LocalContext.current
     val viewModel = metroViewModel<MoreViewModel>()
     val downloadQueueState by viewModel.downloadQueueState.collectAsState()
-    val navStyle = currentNavigationStyle()
     val twoPane = isTabletUi()
 
     MoreScreen(
@@ -60,11 +58,7 @@ fun MoreTab() {
         onDownloadedOnlyChange = { viewModel.downloadedOnly = it },
         incognitoMode = viewModel.incognitoMode,
         onIncognitoModeChange = { viewModel.incognitoMode = it },
-        // SY -->
-        showNavUpdates = viewModel.showNavUpdates,
-        showNavHistory = viewModel.showNavHistory,
-        // SY <--
-        navStyle = navStyle,
+        moreTabs = rememberBarTabs().inMore,
         onClickTab = navigator::push,
         onClickProfile = { navigator.openSettings(SettingsTrackingScreen, twoPane = twoPane) },
         onClickSearch = { navigator.openSettings(SettingsSearchRoute(), twoPane = twoPane) },
@@ -96,18 +90,10 @@ class MoreViewModel(
     private val downloadManager: MangaDownloadManager,
     private val animeDownloadManager: AnimeDownloadManager,
     preferences: BasePreferences,
-    // SY -->
-    uiPreferences: UiPreferences,
-    // SY <--
 ) : ViewModel() {
 
     var downloadedOnly by preferences.downloadedOnly.asState(viewModelScope)
     var incognitoMode by preferences.incognitoMode.asState(viewModelScope)
-
-    // SY -->
-    val showNavUpdates by uiPreferences.showNavUpdates.asState(viewModelScope)
-    val showNavHistory by uiPreferences.showNavHistory.asState(viewModelScope)
-    // SY <--
 
     private var _downloadQueueState: MutableStateFlow<DownloadQueueState> = MutableStateFlow(
         DownloadQueueState.Stopped,
