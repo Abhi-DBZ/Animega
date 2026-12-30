@@ -21,8 +21,6 @@
  */
 package eu.kanade.tachiyomi.ui.player
 
-import `is`.xyz.mpv.MPV
-import `is`.xyz.mpv.Utils
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.AudioManager
@@ -135,6 +133,8 @@ import eu.kanade.tachiyomi.util.lang.takeBytes
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.cacheImageDir
 import eu.kanade.tachiyomi.util.system.toast
+import `is`.xyz.mpv.MPV
+import `is`.xyz.mpv.Utils
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async

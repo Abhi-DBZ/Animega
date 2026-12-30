@@ -35,11 +35,12 @@ internal fun <T> storageTitles(
 ): StorageTitles<T> {
     val categories = allCategories.filter { !(hideHidden && it.hidden) && (unlocked || !it.secret) }
     val categoryIds = categories.mapTo(HashSet()) { it.id }
-    val visibleRows = if (unlocked) {
+    val unlockedRows = if (unlocked) {
         rows
     } else {
         SecretCategoryFilter.withoutSecretEntries(allCategories, rows, entryId, categoryId)
-    }.filter { categoryId(it) in categoryIds }
+    }
+    val visibleRows = unlockedRows.filter { categoryId(it) in categoryIds }
     val visibleIds = visibleRows.mapTo(HashSet(), entryId)
     val selected = categories.find { it.id == selectedId }
     return StorageTitles(

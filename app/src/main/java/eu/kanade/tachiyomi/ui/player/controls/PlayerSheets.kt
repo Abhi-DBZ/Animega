@@ -17,7 +17,6 @@
 
 package eu.kanade.tachiyomi.ui.player.controls
 
-import `is`.xyz.mpv.MPV
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,6 +43,7 @@ import eu.kanade.tachiyomi.ui.player.controls.components.sheets.VideoDownloadSta
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.priorityNames
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.videoOptionNames
 import eu.kanade.tachiyomi.ui.player.loader.HosterPriority
+import `is`.xyz.mpv.MPV
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import tachiyomi.domain.custombuttons.model.CustomButton
