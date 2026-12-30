@@ -209,4 +209,5 @@
     <string name="pref_auto_update_manga_on_mark_read">Cập nhật tiến độ khi được đánh dấu là đã đọc</string>
     <string name="pref_clear_chapter_cache">Dọn dẹp bộ nhớ đệm của chương/tập</string>
     <string name="pref_auto_clear_chapter_cache">Xóa bộ nhớ đệm của chương/tập mỗi lần mở ứng dụng</string>
+    <string name="no_available_videos">Không có video nào</string>
 </resources>

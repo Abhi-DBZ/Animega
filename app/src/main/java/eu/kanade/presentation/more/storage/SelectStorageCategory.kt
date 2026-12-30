@@ -47,4 +47,4 @@ fun SelectStorageCategory(
     }
 }
 
-private const val ALL_CATEGORIES_ID = -1L
+internal const val ALL_CATEGORIES_ID = -1L

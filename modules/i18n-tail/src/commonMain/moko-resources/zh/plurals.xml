@@ -6,4 +6,10 @@
     <plurals name="delete_downloads_title">
         <item quantity="other">删除 %d 个下载？</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="other">将从队列中移除 %d 集。</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="other">将从队列中移除 %d 章。</item>
+    </plurals>
 </resources>

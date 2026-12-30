@@ -7,16 +7,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +56,7 @@ private const val CALENDAR_PLACE = "homeCalendar"
 /**
  * The next seven days and what comes out on one of them, everything on AniList or only what's in the library.
  *
+ * @param onShowDay gets the day the calendar starts with, at first and when a new one starts.
  * @param onOpenAnime gets the id in the library, or else what airs.
  */
 @Composable
@@ -60,10 +65,14 @@ internal fun HomeCalendar(
     upcoming: List<UpcomingAnime>,
     onlyLibrary: Boolean,
     onChangeOnlyLibrary: (Boolean) -> Unit,
+    onRetry: () -> Unit,
+    onShowDay: (LocalDate) -> Unit,
     onOpenAnime: (libraryId: Long?, episode: AiringEpisode?) -> Unit,
 ) {
     val now = rememberNow()
     val today = remember(now) { now.toLocalDateTime(TimeZone.currentSystemDefault()).date }
+    val currentOnShowDay by rememberUpdatedState(onShowDay)
+    LaunchedEffect(today) { currentOnShowDay(today) }
     var chosenDay by rememberSaveable { mutableStateOf<String?>(null) }
     val day = chosenDay?.let { LocalDate.parse(it) }?.takeIf { it >= today } ?: today
 
@@ -110,7 +119,9 @@ internal fun HomeCalendar(
                 !onlyLibrary && airingWeek.isLoading -> repeat(3) { EpisodeSkeleton() }
 
                 !onlyLibrary && airingWeek.data == null -> {
-                    CalendarMessage(text = stringResource(TLMR.strings.title_search_failed))
+                    CalendarMessage(text = stringResource(TLMR.strings.title_search_failed)) {
+                        FilledTonalButton(onClick = onRetry) { Text(text = stringResource(MR.strings.action_retry)) }
+                    }
                 }
 
                 else -> CalendarMessage(
@@ -154,16 +165,22 @@ private fun DayEpisodes(
 }
 
 @Composable
-private fun CalendarMessage(text: String) {
-    Text(
-        text = text,
+private fun CalendarMessage(text: String, action: @Composable () -> Unit = {}) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 16.dp),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        action()
+    }
 }
 
 /** The seven days from [today] on in a card of their own, each with how many episodes air on it. */

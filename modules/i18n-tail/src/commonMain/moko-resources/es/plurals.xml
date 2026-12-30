@@ -76,4 +76,12 @@
         <item quantity="one">¿Eliminar %d descarga?</item>
         <item quantity="other">¿Eliminar %d descargas?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="one">Se quitará %d episodio de la cola.</item>
+        <item quantity="other">Se quitarán %d episodios de la cola.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="one">Se quitará %d capítulo de la cola.</item>
+        <item quantity="other">Se quitarán %d capítulos de la cola.</item>
+    </plurals>
 </resources>

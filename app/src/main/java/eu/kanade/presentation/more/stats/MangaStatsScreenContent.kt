@@ -13,6 +13,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun MangaStatsScreenContent(
     state: StatsScreenState.SuccessManga,
     paddingValues: PaddingValues,
+    onClickTitle: (Long) -> Unit,
 ) {
     StatsContent(
         numbers = StatsNumbers(
@@ -37,5 +38,6 @@ fun MangaStatsScreenContent(
             topTitles = stringResource(TLMR.strings.stats_read_most),
         ),
         contentPadding = paddingValues,
+        onClickTitle = onClickTitle,
     )
 }

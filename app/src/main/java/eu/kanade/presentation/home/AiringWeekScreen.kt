@@ -19,12 +19,14 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -90,18 +92,24 @@ fun AiringWeekScreen() {
                 heading = TLMR.strings.source_load_failed,
             )
 
-            is State.Loaded -> AiringWeek(items = current.items, contentPadding = contentPadding)
+            is State.Loaded -> AiringWeek(
+                items = current.items,
+                contentPadding = contentPadding,
+                onShowDay = screenModel::setToday,
+            )
         }
     }
 }
 
 @Composable
-private fun AiringWeek(items: List<AiringItem>, contentPadding: PaddingValues) {
+private fun AiringWeek(items: List<AiringItem>, contentPadding: PaddingValues, onShowDay: (LocalDate) -> Unit) {
     var onlyLibrary by rememberSaveable { mutableStateOf(false) }
     val shown = remember(items, onlyLibrary) { if (onlyLibrary) items.filter { it.libraryId != null } else items }
     val rows = remember(shown) { shown.toWeekRows() }
     val now = rememberNow()
     val today = remember(now) { now.toLocalDateTime(TimeZone.currentSystemDefault()).date }
+    val currentOnShowDay by rememberUpdatedState(onShowDay)
+    LaunchedEffect(today) { currentOnShowDay(today) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val shownDay by remember(rows) { derivedStateOf { rows.getOrNull(listState.firstVisibleItemIndex)?.day } }

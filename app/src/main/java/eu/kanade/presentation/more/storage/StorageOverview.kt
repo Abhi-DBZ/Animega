@@ -37,11 +37,14 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
-/** How much the downloads take, which titles take it, and what is left on the device. */
+/**
+ * How much the downloads take, which titles take it, and what is left on the device.
+ *
+ * @param leftOutSize what titles take that aren't in [items]. It counts, but has no part of the bar.
+ */
 @Composable
-internal fun StorageOverview(items: List<StorageItem>, modifier: Modifier = Modifier) {
-    val downloaded = remember(items) { items.filter { it.size > 0 } }
-    val total = remember(items) { items.sumOf { it.size } }
+internal fun StorageOverview(items: List<StorageItem>, leftOutSize: Long, modifier: Modifier = Modifier) {
+    val total = remember(items, leftOutSize) { items.sumOf { it.size } + leftOutSize }
     val freeBytes = rememberFreeBytes(total)
 
     Surface(
@@ -60,13 +63,13 @@ internal fun StorageOverview(items: List<StorageItem>, modifier: Modifier = Modi
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
             )
-            SegmentsBar(items = downloaded, total = total)
+            SegmentsBar(items = items, total = total)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = pluralStringResource(
                         TLMR.plurals.downloads_title_count,
-                        downloaded.size,
-                        downloaded.size,
+                        items.size,
+                        items.size,
                     ),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
@@ -105,7 +108,7 @@ private fun SegmentsBar(items: List<StorageItem>, total: Long) {
 }
 
 @Composable
-private fun rememberFreeBytes(usedByDownloads: Long): Long? {
+internal fun rememberFreeBytes(usedByDownloads: Long): Long? {
     val storageManager = LocalContext.current.appGraph.storageManager
     val freeBytes by produceState<Long?>(initialValue = null, usedByDownloads) {
         // The titles come in one by one

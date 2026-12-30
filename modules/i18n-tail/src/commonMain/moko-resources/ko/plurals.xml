@@ -6,4 +6,10 @@
     <plurals name="delete_downloads_title">
         <item quantity="other">다운로드 %d개를 삭제할까요?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="other">에피소드 %d개가 대기열에서 제거됩니다.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="other">챕터 %d개가 대기열에서 제거됩니다.</item>
+    </plurals>
 </resources>

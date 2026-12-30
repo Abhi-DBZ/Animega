@@ -106,7 +106,7 @@ class MangaStatsViewModel(
                 .filter { it.readCount > 0 && it.id !in secretIds }
                 .sortedByDescending { it.readCount }
                 .take(TOP_TITLES)
-                .map { StatsData.TopTitle(it.manga.title, it.manga.asMangaCover(), it.readCount.toInt()) }
+                .map { StatsData.TopTitle(it.id, it.manga.title, it.manga.asMangaCover(), it.readCount.toInt()) }
 
             state.update {
                 StatsScreenState.SuccessManga(

@@ -6,4 +6,10 @@
     <plurals name="delete_downloads_title">
         <item quantity="other">Xóa %d mục tải xuống?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="other">%d tập sẽ bị xóa khỏi hàng đợi.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="other">%d chương sẽ bị xóa khỏi hàng đợi.</item>
+    </plurals>
 </resources>

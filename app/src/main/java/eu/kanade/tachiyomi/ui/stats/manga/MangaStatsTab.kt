@@ -8,6 +8,7 @@ import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.more.stats.MangaStatsScreenContent
 import eu.kanade.presentation.more.stats.StatsScreenState
 import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.MangaRoute
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.screens.LoadingScreen
 
@@ -32,6 +33,7 @@ fun mangaStatsTab(): TabContent {
                 MangaStatsScreenContent(
                     state = state as StatsScreenState.SuccessManga,
                     paddingValues = contentPadding,
+                    onClickTitle = { navigator.push(MangaRoute(it)) },
                 )
             }
         },

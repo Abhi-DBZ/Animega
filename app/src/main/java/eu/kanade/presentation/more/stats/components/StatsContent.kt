@@ -1,6 +1,7 @@
 package eu.kanade.presentation.more.stats.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,9 +11,13 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -68,7 +73,12 @@ internal data class StatsLabels(
 )
 
 @Composable
-internal fun StatsContent(numbers: StatsNumbers, labels: StatsLabels, contentPadding: PaddingValues) {
+internal fun StatsContent(
+    numbers: StatsNumbers,
+    labels: StatsLabels,
+    contentPadding: PaddingValues,
+    onClickTitle: (Long) -> Unit,
+) {
     LazyColumn(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -78,7 +88,7 @@ internal fun StatsContent(numbers: StatsNumbers, labels: StatsLabels, contentPad
             item { WeekCard(days = numbers.week, label = labels.week) }
         }
         if (numbers.topTitles.isNotEmpty()) {
-            item { TopTitles(titles = numbers.topTitles, label = labels.topTitles) }
+            item { TopTitles(titles = numbers.topTitles, label = labels.topTitles, onClick = onClickTitle) }
         }
         item {
             TileRow {
@@ -206,12 +216,14 @@ private fun DayBar(day: StatsData.Day, highest: Int, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun TopTitles(titles: List<StatsData.TopTitle>, label: String) {
+private fun TopTitles(titles: List<StatsData.TopTitle>, label: String, onClick: (Long) -> Unit) {
     StatsHeading(text = label)
     titles.forEachIndexed { index, title ->
         PreferenceCard(shape = groupedRowShape(isFirst = index == 0, isLast = index == titles.lastIndex)) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier
+                    .clickable { onClick(title.id) }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -229,9 +241,14 @@ private fun TopTitles(titles: List<StatsData.TopTitle>, label: String) {
                 )
                 Text(
                     text = title.count.toString(),
-                    modifier = Modifier.padding(end = 4.dp),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

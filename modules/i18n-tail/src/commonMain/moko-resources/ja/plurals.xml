@@ -6,4 +6,10 @@
     <plurals name="delete_downloads_title">
         <item quantity="other">%d件のダウンロードを削除しますか？</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="other">%d件のエピソードがキューから削除されます。</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="other">%d件の章がキューから削除されます。</item>
+    </plurals>
 </resources>

@@ -73,4 +73,12 @@
         <item quantity="one">Delete %d download?</item>
         <item quantity="other">Delete %d downloads?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="one">%d episode will be removed from the queue.</item>
+        <item quantity="other">%d episodes will be removed from the queue.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="one">%d chapter will be removed from the queue.</item>
+        <item quantity="other">%d chapters will be removed from the queue.</item>
+    </plurals>
 </resources>

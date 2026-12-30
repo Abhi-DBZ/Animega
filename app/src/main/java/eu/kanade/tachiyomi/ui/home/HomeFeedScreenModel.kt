@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
@@ -113,18 +114,21 @@ class HomeFeedScreenModel(
             .take(NEW_LIMIT)
     }
 
+    /** The first day of the calendar. Home can stay open for longer than a day. */
+    private val today = MutableStateFlow(Clock.System.todayIn(TimeZone.currentSystemDefault()))
+
     /** What airs in the days Home shows, for the categories chosen on the calendar page. */
     private val upcomingEpisodes: Flow<List<UpcomingAnime>> = combine(
         upcomingPreferences.animeFilterExcludedCategories.changes(),
         upcomingPreferences.animeFilterIncludedCategories.changes(),
-    ) { excluded, included -> excluded to included }
-        .flatMapLatest { (excluded, included) ->
+        today,
+    ) { excluded, included, today -> Triple(excluded, included, today) }
+        .flatMapLatest { (excluded, included, today) ->
+            val end = today.plus(DAYS_PER_WEEK, DateTimeUnit.DAY)
             getUpcomingAnime.subscribe(excludedCategories = excluded, includedCategories = included)
+                .map { upcoming -> upcoming.filter { it.releaseDate < end } }
         }
-        .combine(secretEntries.anime) { upcoming, secret ->
-            val end = Clock.System.todayIn(TimeZone.currentSystemDefault()).plus(DAYS_PER_WEEK, DateTimeUnit.DAY)
-            upcoming.filter { it.anime.id !in secret && it.releaseDate < end }
-        }
+        .combine(secretEntries.anime) { upcoming, secret -> upcoming.filter { it.anime.id !in secret } }
         .distinctUntilChanged()
         // The rest of Home doesn't wait for it
         .onStart { emit(emptyList()) }
@@ -168,6 +172,7 @@ class HomeFeedScreenModel(
         viewModelScope.launch {
             sections.map { it.isShown(HomeSection.Calendar) }
                 .distinctUntilChanged()
+                .combine(today) { isShown, _ -> isShown }
                 .collectLatest { if (it) loadAiringWeek() }
         }
         viewModelScope.launchIO { airingTimes.update() }
@@ -183,6 +188,16 @@ class HomeFeedScreenModel(
     private suspend fun loadAiringWeek() {
         val loaded = orNull("the airing week") { getAiringWeek.await() }
         airingWeek.update { FromAniList(loaded ?: it.data, isLoading = false) }
+    }
+
+    fun retryAiringWeek() {
+        airingWeek.update { it.copy(isLoading = true) }
+        viewModelScope.launch { loadAiringWeek() }
+    }
+
+    /** Loads the calendar again once a new day starts. */
+    fun setToday(day: LocalDate) {
+        today.value = day
     }
 
     /** Asks for new suggestions once something else was watched or read. */

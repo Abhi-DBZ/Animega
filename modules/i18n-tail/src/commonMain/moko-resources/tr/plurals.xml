@@ -8,4 +8,12 @@
         <item quantity="one">%d indirme silinsin mi?</item>
         <item quantity="other">%d indirme silinsin mi?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="one">%d bölüm kuyruktan kaldırılacak.</item>
+        <item quantity="other">%d bölüm kuyruktan kaldırılacak.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="one">%d bölüm kuyruktan kaldırılacak.</item>
+        <item quantity="other">%d bölüm kuyruktan kaldırılacak.</item>
+    </plurals>
 </resources>

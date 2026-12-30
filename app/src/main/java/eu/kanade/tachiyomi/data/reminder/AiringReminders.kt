@@ -31,13 +31,18 @@ class AiringReminders(
     fun toggle(reminder: AiringReminder): Boolean {
         val isSet = get(reminder.mediaId)?.let { it.episode == reminder.episode } ?: false
         if (isSet) {
-            remove(reminder.mediaId)
-            AiringReminderJob.cancel(context, reminder.mediaId)
+            cancel(reminder.mediaId)
         } else {
             put(reminder)
             AiringReminderJob.schedule(context, reminder)
         }
         return !isSet
+    }
+
+    /** Takes the reminder of a title back. */
+    fun cancel(mediaId: Long) {
+        remove(mediaId)
+        AiringReminderJob.cancel(context, mediaId)
     }
 
     @Synchronized

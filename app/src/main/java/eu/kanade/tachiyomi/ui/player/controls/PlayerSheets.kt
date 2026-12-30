@@ -17,6 +17,7 @@
 
 package eu.kanade.tachiyomi.ui.player.controls
 
+import `is`.xyz.mpv.MPV
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,6 +29,7 @@ import eu.kanade.tachiyomi.ui.player.Decoder
 import eu.kanade.tachiyomi.ui.player.Panels
 import eu.kanade.tachiyomi.ui.player.PlayerViewModel.VideoTrack
 import eu.kanade.tachiyomi.ui.player.Sheets
+import eu.kanade.tachiyomi.ui.player.SleepTimer
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.AudioTracksSheet
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.ChaptersSheet
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.HosterPrioritySheet
@@ -42,7 +44,6 @@ import eu.kanade.tachiyomi.ui.player.controls.components.sheets.VideoDownloadSta
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.priorityNames
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.videoOptionNames
 import eu.kanade.tachiyomi.ui.player.loader.HosterPriority
-import `is`.xyz.mpv.MPV
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import tachiyomi.domain.custombuttons.model.CustomButton
@@ -102,8 +103,10 @@ fun PlayerSheets(
     onSpeedChange: (Float) -> Unit,
 
     // More sheet
-    sleepTimerTimeRemaining: Int,
+    sleepTimer: SleepTimer?,
+    episodeNumber: Double?,
     onStartSleepTimer: (Int) -> Unit,
+    onStopAfterEpisode: () -> Unit,
     buttons: ImmutableList<CustomButton>,
     showScreenshotButton: Boolean,
     onOpenScreenshot: () -> Unit,
@@ -225,8 +228,10 @@ fun PlayerSheets(
                 mpv = mpv,
                 selectedDecoder = decoder,
                 onSelectDecoder = onUpdateDecoder,
-                remainingTime = sleepTimerTimeRemaining,
+                sleepTimer = sleepTimer,
+                episodeNumber = episodeNumber,
                 onStartTimer = onStartSleepTimer,
+                onStopAfterEpisode = onStopAfterEpisode,
                 onDismissRequest = onDismissRequest,
                 onEnterFiltersPanel = { onOpenPanel(Panels.VideoFilters) },
                 customButtons = buttons,

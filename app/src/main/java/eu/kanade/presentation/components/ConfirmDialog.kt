@@ -37,6 +37,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * Asks before something is deleted.
  *
  * @param confirmLabel says what the button does, so the question is clear without reading the [text].
+ * @param dismissLabel for the button that changes nothing.
  * @param onConfirm has to close the dialog too.
  */
 @Composable
@@ -46,6 +47,7 @@ internal fun ConfirmDialog(
     onConfirm: () -> Unit,
     text: String? = null,
     confirmLabel: String = stringResource(MR.strings.action_delete),
+    dismissLabel: String = stringResource(MR.strings.action_cancel),
     confirmEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -101,7 +103,7 @@ internal fun ConfirmDialog(
                             .heightIn(min = 48.dp),
                         contentPadding = ButtonPadding,
                     ) {
-                        Text(text = stringResource(MR.strings.action_cancel), textAlign = TextAlign.Center)
+                        Text(text = dismissLabel, textAlign = TextAlign.Center)
                     }
                     Button(
                         onClick = onConfirm,

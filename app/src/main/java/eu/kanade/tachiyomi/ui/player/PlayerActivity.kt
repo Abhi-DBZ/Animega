@@ -21,6 +21,8 @@
  */
 package eu.kanade.tachiyomi.ui.player
 
+import `is`.xyz.mpv.MPV
+import `is`.xyz.mpv.MPVNode
 import android.annotation.SuppressLint
 import android.app.PictureInPictureParams
 import android.content.BroadcastReceiver
@@ -96,8 +98,6 @@ import eu.kanade.tachiyomi.ui.player.utils.toRequestedOrientation
 import eu.kanade.tachiyomi.util.system.powerManager
 import eu.kanade.tachiyomi.util.system.toShareIntent
 import eu.kanade.tachiyomi.util.system.toast
-import `is`.xyz.mpv.MPV
-import `is`.xyz.mpv.MPVNode
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -1803,6 +1803,7 @@ class PlayerActivity : BaseActivity() {
             return
         }
         if (viewModel.onEndOfFile(viewModel.playbackId)) return
+        if (viewModel.endSleepTimerWithEpisode()) return
         if (!playerPreferences.autoplayEnabled().get()) return
         // There is no room for the countdown in a small window
         if (isInPictureInPictureMode || !viewModel.hasNextEpisode.value) {

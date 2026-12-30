@@ -341,4 +341,21 @@
     <string name="pref_category_language_time">Dil ve saat</string>
     <string name="pref_timestamp_wrong_dates">Bir kaynağın tarihleri yanlışsa kapat</string>
     <string name="pref_theme_cover_based_summary">Sayfa renklerini kapaktan alır</string>
+    <string name="library_search_nothing">\"%1$s\" kütüphanende yok.</string>
+    <string name="library_search_everywhere">Her yerde ara</string>
+    <string name="storage_hidden_more">Gizli kategorilerde %1$s daha var</string>
+    <string name="storage_empty_title">Henüz bir şey indirilmedi</string>
+    <string name="storage_empty_message">İndirdiğin içerikler kapladıkları alanla burada görünür.</string>
+    <string name="downloads_cancel_all_title">Tüm indirmeler iptal edilsin mi?</string>
+    <string name="sleep_timer_stops_at">Durma saati: %1$s</string>
+    <string name="sleep_timer_turn_off">Kapat</string>
+    <string name="sleep_timer_other">Diğer</string>
+    <string name="sleep_timer_after_episode">Bu bölümden sonra</string>
+    <string name="sleep_timer_stops_after">%1$s. bölüm bitince durur</string>
+    <string name="sleep_timer_stops_after_this">Bu bölüm bitince durur</string>
+    <string name="recent_searches">Son aramalar</string>
+    <string name="cast_disabled">Yayınlama kapalı</string>
+    <string name="cast_minimize">Küçült</string>
+    <string name="action_clear_download_issues">Temizle</string>
+    <string name="delete_removed_downloads_keep">Tut</string>
 </resources>

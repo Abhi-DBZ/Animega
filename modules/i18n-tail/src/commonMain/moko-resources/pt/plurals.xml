@@ -8,4 +8,12 @@
         <item quantity="one">Eliminar %d transferência?</item>
         <item quantity="other">Eliminar %d transferências?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="one">%d episódio será removido da fila.</item>
+        <item quantity="other">%d episódios serão removidos da fila.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="one">%d capítulo será removido da fila.</item>
+        <item quantity="other">%d capítulos serão removidos da fila.</item>
+    </plurals>
 </resources>

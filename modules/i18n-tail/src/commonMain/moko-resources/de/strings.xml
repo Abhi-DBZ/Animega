@@ -1033,4 +1033,18 @@
     <string name="pref_category_language_time">Sprache und Zeit</string>
     <string name="pref_timestamp_wrong_dates">Ausschalten, wenn eine Quelle falsche Daten hat</string>
     <string name="pref_theme_cover_based_summary">Die Seite übernimmt die Farben des Covers</string>
+    <string name="library_search_nothing">\"%1$s\" ist nicht in deiner Bibliothek.</string>
+    <string name="library_search_everywhere">Überall suchen</string>
+    <string name="storage_hidden_more">%1$s mehr in versteckten Kategorien</string>
+    <string name="storage_empty_title">Noch nichts heruntergeladen</string>
+    <string name="storage_empty_message">Heruntergeladene Titel erscheinen hier mit ihrem Speicherplatz.</string>
+    <string name="downloads_cancel_all_title">Alle Downloads abbrechen?</string>
+    <string name="sleep_timer_stops_at">Stoppt um %1$s</string>
+    <string name="sleep_timer_turn_off">Ausschalten</string>
+    <string name="sleep_timer_other">Andere</string>
+    <string name="sleep_timer_after_episode">Nach dieser Folge</string>
+    <string name="sleep_timer_stops_after">Stoppt, wenn Folge %1$s endet</string>
+    <string name="sleep_timer_stops_after_this">Stoppt, wenn diese Folge endet</string>
+    <string name="recent_searches">Zuletzt gesucht</string>
+    <string name="cast_disabled">Streamen ist deaktiviert</string>
 </resources>

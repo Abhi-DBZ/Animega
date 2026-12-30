@@ -7,19 +7,27 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.history.HistoryMedia
+import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.parseRecentSearches
+import eu.kanade.domain.ui.model.toRecentSearchesPreference
+import eu.kanade.domain.ui.model.withRecentSearch
+import eu.kanade.domain.ui.model.withoutRecentSearch
 import eu.kanade.tachiyomi.data.anilist.FindInLibrary
 import eu.kanade.tachiyomi.data.anilist.TitleSearch
 import eu.kanade.tachiyomi.data.home.AniListMedia
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import logcat.LogPriority
@@ -33,7 +41,14 @@ import kotlin.time.Duration.Companion.milliseconds
 class TitleSearchScreenModel(
     private val titleSearch: TitleSearch,
     private val findInLibrary: FindInLibrary,
+    uiPreferences: UiPreferences,
+    private val basePreferences: BasePreferences,
 ) : ViewModel() {
+
+    private val recentPreference = uiPreferences.recentTitleSearches
+    val recentSearches: StateFlow<List<String>> = recentPreference.changes()
+        .map(::parseRecentSearches)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, parseRecentSearches(recentPreference.get()))
 
     private val mutableQuery = MutableStateFlow("")
     val query: StateFlow<String> = mutableQuery.asStateFlow()
@@ -52,6 +67,21 @@ class TitleSearchScreenModel(
 
     fun setQuery(text: String) {
         mutableQuery.value = text
+    }
+
+    /** Keeps what is searched for now, once it's clear that it was typed to the end. */
+    fun rememberSearch() {
+        val text = mutableQuery.value.trim()
+        if (text.length < MIN_LENGTH || basePreferences.incognitoMode.get()) return
+        changeRecentSearches { it.withRecentSearch(text) }
+    }
+
+    fun forgetSearch(text: String) = changeRecentSearches { it.withoutRecentSearch(text) }
+
+    fun forgetAllSearches() = recentPreference.delete()
+
+    private fun changeRecentSearches(change: (List<String>) -> List<String>) {
+        recentPreference.set(change(parseRecentSearches(recentPreference.get())).toRecentSearchesPreference())
     }
 
     fun retry() = attempts.update { it + 1 }

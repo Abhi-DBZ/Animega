@@ -12,4 +12,16 @@
         <item quantity="many">Удалить %d загрузок?</item>
         <item quantity="other">Удалить %d загрузки?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="one">Из очереди будет удалена %d серия.</item>
+        <item quantity="few">Из очереди будут удалены %d серии.</item>
+        <item quantity="many">Из очереди будет удалено %d серий.</item>
+        <item quantity="other">Из очереди будет удалено %d серии.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="one">Из очереди будет удалена %d глава.</item>
+        <item quantity="few">Из очереди будут удалены %d главы.</item>
+        <item quantity="many">Из очереди будет удалено %d глав.</item>
+        <item quantity="other">Из очереди будет удалено %d главы.</item>
+    </plurals>
 </resources>

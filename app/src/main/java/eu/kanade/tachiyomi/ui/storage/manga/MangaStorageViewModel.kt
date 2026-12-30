@@ -12,7 +12,6 @@ import eu.kanade.tachiyomi.data.download.manga.MangaDownloadManager
 import eu.kanade.tachiyomi.ui.storage.CommonStorageViewModel
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.domain.category.manga.interactor.GetMangaCategories
-import tachiyomi.domain.category.manga.interactor.GetVisibleMangaCategories
 import tachiyomi.domain.entries.manga.interactor.GetLibraryManga
 import tachiyomi.domain.library.manga.LibraryManga
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -25,7 +24,6 @@ class MangaStorageViewModel(
     downloadCache: MangaDownloadCache,
     private val getLibraries: GetLibraryManga,
     getCategories: GetMangaCategories,
-    getVisibleCategories: GetVisibleMangaCategories,
     private val downloadManager: MangaDownloadManager,
     private val sourceManager: MangaSourceManager,
     libraryPreferences: LibraryPreferences,
@@ -33,13 +31,7 @@ class MangaStorageViewModel(
     downloadCacheChanges = downloadCache.changes,
     downloadCacheIsInitializing = downloadCache.isInitializing,
     libraries = getLibraries.subscribe(),
-    categories = { hideHiddenCategories ->
-        if (hideHiddenCategories) {
-            getVisibleCategories.subscribe()
-        } else {
-            getCategories.subscribe()
-        }
-    },
+    categories = getCategories.subscribe(),
     getDownloadSize = { downloadManager.getDownloadSize(manga) },
     getDownloadCount = { downloadManager.getDownloadCount(manga) },
     getId = { id },

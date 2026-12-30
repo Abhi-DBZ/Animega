@@ -383,4 +383,5 @@
     <string name="player_chapter_type_opening">البداية</string>
     <string name="player_chapter_type_ending">النهاية</string>
     <string name="player_chapter_type_recap">إعادة</string>
+    <string name="no_available_videos">لا توجد فيديوهات متاحة</string>
 </resources>

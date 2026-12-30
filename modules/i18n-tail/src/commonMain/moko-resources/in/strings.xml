@@ -1008,4 +1008,18 @@
     <string name="pref_category_language_time">Bahasa dan waktu</string>
     <string name="pref_timestamp_wrong_dates">Matikan jika tanggal dari sumber salah</string>
     <string name="pref_theme_cover_based_summary">Halaman mengambil warna dari sampul</string>
+    <string name="library_search_nothing">\"%1$s\" tidak ada di Pustaka kamu.</string>
+    <string name="library_search_everywhere">Cari di mana saja</string>
+    <string name="storage_hidden_more">%1$s lagi ada di kategori tersembunyi</string>
+    <string name="storage_empty_title">Belum ada unduhan</string>
+    <string name="storage_empty_message">Judul yang kamu unduh muncul di sini beserta ruang yang dipakai.</string>
+    <string name="downloads_cancel_all_title">Batalkan semua unduhan?</string>
+    <string name="sleep_timer_stops_at">Berhenti pukul %1$s</string>
+    <string name="sleep_timer_turn_off">Matikan</string>
+    <string name="sleep_timer_other">Lainnya</string>
+    <string name="sleep_timer_after_episode">Setelah episode ini</string>
+    <string name="sleep_timer_stops_after">Berhenti saat episode %1$s selesai</string>
+    <string name="sleep_timer_stops_after_this">Berhenti saat episode ini selesai</string>
+    <string name="recent_searches">Terbaru</string>
+    <string name="cast_disabled">Transmisi dinonaktifkan</string>
 </resources>

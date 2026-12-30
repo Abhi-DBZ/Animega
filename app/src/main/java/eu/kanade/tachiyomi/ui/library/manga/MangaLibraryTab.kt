@@ -38,6 +38,7 @@ import eu.kanade.presentation.library.DeleteRemovedDownloadsDialog
 import eu.kanade.presentation.library.components.LibraryActionBar
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.NothingDueSnackbarEffect
+import eu.kanade.presentation.library.components.NothingInLibrary
 import eu.kanade.presentation.library.manga.MangaLibraryContent
 import eu.kanade.presentation.library.manga.MangaLibrarySettingsDialog
 import eu.kanade.tachiyomi.data.library.LibraryUpdateKind
@@ -279,6 +280,13 @@ fun MangaLibraryTab() {
                     heading = MR.strings.information_empty_library,
                 )
             }
+
+            // Grouped by something, a search or filter that finds nothing leaves no group either
+            state.categories.isEmpty() -> NothingInLibrary(
+                searchQuery = state.searchQuery,
+                onSearchEverywhere = { navigator.push(GlobalMangaSearchRoute(it)) },
+                modifier = Modifier.padding(contentPadding),
+            )
 
             // A new pager for the library with or without the secret categories, opened on the page the
             // view model picked for it

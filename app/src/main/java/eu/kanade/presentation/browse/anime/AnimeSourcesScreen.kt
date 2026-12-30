@@ -1,9 +1,7 @@
 package eu.kanade.presentation.browse.anime
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,10 +12,10 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.browse.SourceEntry
 import eu.kanade.presentation.browse.SourceList
 import eu.kanade.presentation.browse.SourceListLinks
+import eu.kanade.presentation.browse.SourceOptionsSheet
 import eu.kanade.presentation.browse.anime.components.AnimeSourceIcon
 import eu.kanade.tachiyomi.ui.browse.anime.source.AnimeSourcesViewModel
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSourceViewModel.Listing
@@ -70,39 +68,20 @@ fun AnimeSourcesScreen(
 }
 
 @Composable
-fun AnimeSourceOptionsDialog(
+fun AnimeSourceOptionsSheet(
     source: AnimeSource,
     onClickPin: () -> Unit,
     onClickDisable: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        title = {
-            Text(text = source.visualName)
-        },
-        text = {
-            Column {
-                val textId = if (Pin.Pinned in source.pin) MR.strings.action_unpin else MR.strings.action_pin
-                Text(
-                    text = stringResource(textId),
-                    modifier = Modifier
-                        .clickable(onClick = onClickPin)
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-                )
-                if (source.id != LocalAnimeSource.ID) {
-                    Text(
-                        text = stringResource(MR.strings.action_disable),
-                        modifier = Modifier
-                            .clickable(onClick = onClickDisable)
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                    )
-                }
-            }
-        },
-        onDismissRequest = onDismiss,
-        confirmButton = {},
+    SourceOptionsSheet(
+        name = source.name,
+        language = LocaleHelper.getSourceDisplayName(source.lang, LocalContext.current),
+        isPinned = Pin.Pinned in source.pin,
+        onClickPin = onClickPin,
+        onClickDisable = onClickDisable.takeIf { source.id != LocalAnimeSource.ID },
+        onDismiss = onDismiss,
+        icon = { AnimeSourceIcon(source = source) },
     )
 }
 

@@ -90,4 +90,14 @@
         <item quantity="many">Excluir %d downloads?</item>
         <item quantity="other">Excluir %d downloads?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="one">%d episódio será removido da fila.</item>
+        <item quantity="many">%d episódios serão removidos da fila.</item>
+        <item quantity="other">%d episódios serão removidos da fila.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="one">%d capítulo será removido da fila.</item>
+        <item quantity="many">%d capítulos serão removidos da fila.</item>
+        <item quantity="other">%d capítulos serão removidos da fila.</item>
+    </plurals>
 </resources>

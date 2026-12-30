@@ -242,6 +242,8 @@ fun HomeFeedScreen(screenModel: HomeFeedScreenModel) {
                     upcoming = content.upcomingEpisodes,
                     onlyLibrary = onlyLibrary,
                     onChangeOnlyLibrary = onlyLibraryPreference::set,
+                    onRetry = screenModel::retryAiringWeek,
+                    onShowDay = screenModel::setToday,
                     onOpenAnime = { libraryId, episode ->
                         if (libraryId != null) {
                             openTitle(HistoryMedia.Anime, libraryId)

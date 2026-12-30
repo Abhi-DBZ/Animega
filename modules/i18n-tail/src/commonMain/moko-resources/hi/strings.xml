@@ -1008,4 +1008,18 @@
     <string name="pref_category_language_time">भाषा और समय</string>
     <string name="pref_timestamp_wrong_dates">अगर किसी स्रोत की तारीखें गलत हों तो बंद करें</string>
     <string name="pref_theme_cover_based_summary">पेज अपने रंग कवर से लेता है</string>
+    <string name="library_search_nothing">\"%1$s\" आपकी लाइब्रेरी में नहीं है।</string>
+    <string name="library_search_everywhere">हर जगह खोजें</string>
+    <string name="storage_hidden_more">%1$s और छिपी श्रेणियों में है</string>
+    <string name="storage_empty_title">अभी कुछ डाउनलोड नहीं हुआ</string>
+    <string name="storage_empty_message">डाउनलोड किए गए शीर्षक यहाँ दिखेंगे, साथ में वे कितनी जगह लेते हैं।</string>
+    <string name="downloads_cancel_all_title">सभी डाउनलोड रद्द करें?</string>
+    <string name="sleep_timer_stops_at">%1$s पर रुकेगा</string>
+    <string name="sleep_timer_turn_off">बंद करें</string>
+    <string name="sleep_timer_other">अन्य</string>
+    <string name="sleep_timer_after_episode">इस एपिसोड के बाद</string>
+    <string name="sleep_timer_stops_after">एपिसोड %1$s खत्म होने पर रुकेगा</string>
+    <string name="sleep_timer_stops_after_this">यह एपिसोड खत्म होने पर रुकेगा</string>
+    <string name="recent_searches">हाल की</string>
+    <string name="cast_disabled">कास्ट बंद है</string>
 </resources>

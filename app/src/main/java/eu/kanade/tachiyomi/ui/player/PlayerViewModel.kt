@@ -21,6 +21,8 @@
  */
 package eu.kanade.tachiyomi.ui.player
 
+import `is`.xyz.mpv.MPV
+import `is`.xyz.mpv.Utils
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.AudioManager
@@ -133,8 +135,6 @@ import eu.kanade.tachiyomi.util.lang.takeBytes
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.cacheImageDir
 import eu.kanade.tachiyomi.util.system.toast
-import `is`.xyz.mpv.MPV
-import `is`.xyz.mpv.Utils
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -198,6 +198,7 @@ import java.util.Date
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.ceil
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 private const val NETWORK_STREAM_ANIME_ID = Long.MIN_VALUE + 101
 private const val NETWORK_STREAM_EPISODE_ID = Long.MIN_VALUE + 102
@@ -453,8 +454,8 @@ class PlayerViewModel(
     val isSeekingForwards = _isSeekingForwards.asStateFlow()
 
     private var timerJob: Job? = null
-    private val _remainingTime = MutableStateFlow(0)
-    val remainingTime = _remainingTime.asStateFlow()
+    private val _sleepTimer = MutableStateFlow<SleepTimer?>(null)
+    val sleepTimer = _sleepTimer.asStateFlow()
 
     private val _customButtons = MutableStateFlow<CustomButtonFetchState>(CustomButtonFetchState.Loading)
     val customButtons = _customButtons.asStateFlow()
@@ -482,17 +483,38 @@ class PlayerViewModel(
      */
     fun startTimer(seconds: Int) {
         timerJob?.cancel()
-        _remainingTime.value = seconds
+        _sleepTimer.value = null
         if (seconds < 1) return
+        val endsAt = Clock.System.now() + seconds.seconds
         timerJob = viewModelScope.launch {
-            for (time in seconds downTo 0) {
-                _remainingTime.value = time
-                delay(1000)
+            for (secondsLeft in seconds downTo 1) {
+                _sleepTimer.value = SleepTimer.Time(seconds, secondsLeft, endsAt)
+                delay(1.seconds)
             }
+            _sleepTimer.value = null
             pause()
             withUIContext { context.toast(AYMR.strings.toast_sleep_timer_ended) }
         }
     }
+
+    /** Sets the sleep timer to the end of the episode that plays. */
+    fun stopAfterEpisode() {
+        timerJob?.cancel()
+        cancelUpNext()
+        _sleepTimer.value = SleepTimer.EndOfEpisode
+    }
+
+    /** The episode came to its end. Returns whether the sleep timer waited for that, so that nothing else may start. */
+    fun endSleepTimerWithEpisode(): Boolean {
+        if (_sleepTimer.value != SleepTimer.EndOfEpisode) return false
+        _sleepTimer.value = null
+        eventChannel.trySend(Event.ShowToast(context.stringResource(AYMR.strings.toast_sleep_timer_ended)))
+        return true
+    }
+
+    /** Whether the next episode may start by itself after this one. */
+    private val mayGoOn: Boolean
+        get() = hasNextEpisode.value && _sleepTimer.value != SleepTimer.EndOfEpisode
 
     fun isEpisodeOnline(): Boolean? {
         val anime = currentAnime.value ?: return null
@@ -3360,7 +3382,7 @@ class PlayerViewModel(
                 openingMode = playerPreferences.openingSkipMode().get(),
                 endingMode = playerPreferences.endingSkipMode().get(),
                 countdownSeconds = playerPreferences.waitingTimeIntroSkip().get(),
-                hasNextEpisode = hasNextEpisode.value,
+                hasNextEpisode = mayGoOn,
             ),
         )
         applyChapterSkipAction(action)
@@ -3413,7 +3435,7 @@ class PlayerViewModel(
             }
 
             is ChapterSkipPlanner.Action.EndOfEpisode -> {
-                if (playerPreferences.autoplayEnabled().get() && hasNextEpisode.value) {
+                if (playerPreferences.autoplayEnabled().get() && mayGoOn) {
                     playNextEpisodeAfterEnding()
                 } else {
                     updateSkipIntroButton(action.chapter.type)
@@ -3425,7 +3447,7 @@ class PlayerViewModel(
                 }
             }
 
-            is ChapterSkipPlanner.Action.PlayNext -> playNextEpisodeAfterEnding()
+            is ChapterSkipPlanner.Action.PlayNext -> if (mayGoOn) playNextEpisodeAfterEnding()
         }
     }
 

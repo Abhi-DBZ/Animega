@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -13,9 +17,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.more.settings.widget.PrefsHorizontalPadding
 import eu.kanade.presentation.more.settings.widget.groupedRowShape
+import eu.kanade.tachiyomi.util.toSize
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.domain.category.model.Category
+import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import kotlin.random.Random
 
@@ -34,7 +43,10 @@ fun StorageScreenContent(
         }
 
         is StorageScreenState.Success -> {
-            if (isTabletUi()) {
+            val hasNothing = state.items.isEmpty() && !state.isLoading
+            if (hasNothing && state.selectedCategory.id == ALL_CATEGORIES_ID) {
+                NothingDownloaded(leftOutSize = state.leftOutSize, modifier = modifier.padding(contentPadding))
+            } else if (isTabletUi()) {
                 Row(modifier = modifier.padding(contentPadding)) {
                     StorageHeader(
                         state = state,
@@ -70,14 +82,44 @@ private fun StorageHeader(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        StorageOverview(items = state.items)
+        StorageOverview(items = state.items, leftOutSize = state.leftOutSize)
         SelectStorageCategory(
             selectedCategory = state.selectedCategory,
             categories = state.categories,
             onCategorySelected = onCategorySelected,
             modifier = Modifier.padding(bottom = 8.dp),
         )
+        if (state.leftOutSize > 0L) {
+            StorageNote(text = stringResource(TLMR.strings.storage_hidden_more, state.leftOutSize.toSize()))
+        }
     }
+}
+
+@Composable
+private fun StorageNote(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier
+            .padding(horizontal = PrefsHorizontalPadding + 4.dp)
+            .padding(bottom = 12.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun NothingDownloaded(leftOutSize: Long, modifier: Modifier = Modifier) {
+    val freeBytes = rememberFreeBytes(leftOutSize)
+    EmptyScreen(
+        message = listOfNotNull(
+            stringResource(TLMR.strings.storage_empty_message),
+            leftOutSize.takeIf { it > 0L }?.let { stringResource(TLMR.strings.storage_hidden_more, it.toSize()) },
+            freeBytes?.let { stringResource(TLMR.strings.downloads_free, it.toSize()) },
+        ).joinToString("\n\n"),
+        modifier = modifier,
+        icon = Icons.Outlined.Download,
+        heading = TLMR.strings.storage_empty_title,
+    )
 }
 
 @Composable
@@ -92,6 +134,9 @@ private fun StorageList(
     val largestSize = remember(state.items) { state.items.maxOfOrNull { it.size } ?: 0L }
     LazyColumn(modifier = modifier, contentPadding = contentPadding) {
         if (header != null) item { header() }
+        if (state.items.isEmpty() && !state.isLoading) {
+            item { StorageNote(text = stringResource(TLMR.strings.storage_empty_title)) }
+        }
         itemsIndexed(items = state.items, key = { _, item -> item.id }) { index, item ->
             StorageItem(
                 item = item,

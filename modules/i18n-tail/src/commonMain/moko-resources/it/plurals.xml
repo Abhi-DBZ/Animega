@@ -8,4 +8,12 @@
         <item quantity="one">Eliminare %d download?</item>
         <item quantity="other">Eliminare %d download?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="one">%d episodio verrà rimosso dalla coda.</item>
+        <item quantity="other">%d episodi verranno rimossi dalla coda.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="one">%d capitolo verrà rimosso dalla coda.</item>
+        <item quantity="other">%d capitoli verranno rimossi dalla coda.</item>
+    </plurals>
 </resources>

@@ -106,7 +106,7 @@ class AnimeStatsViewModel(
                 .filter { it.seenCount > 0 && it.id !in secretIds }
                 .sortedByDescending { it.seenCount }
                 .take(TOP_TITLES)
-                .map { StatsData.TopTitle(it.anime.title, it.anime.asAnimeCover(), it.seenCount.toInt()) }
+                .map { StatsData.TopTitle(it.id, it.anime.title, it.anime.asAnimeCover(), it.seenCount.toInt()) }
 
             state.update {
                 StatsScreenState.SuccessAnime(

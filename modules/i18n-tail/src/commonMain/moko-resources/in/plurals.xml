@@ -54,4 +54,10 @@
     <plurals name="delete_downloads_title">
         <item quantity="other">Hapus %d unduhan?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="other">%d episode akan dihapus dari antrean.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="other">%d bab akan dihapus dari antrean.</item>
+    </plurals>
 </resources>

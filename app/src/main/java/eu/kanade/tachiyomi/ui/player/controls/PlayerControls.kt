@@ -701,7 +701,8 @@ fun PlayerControls(
         val selectedHosterVideoIndex by viewModel.selectedHosterVideoIndex.collectAsState()
         val decoder by viewModel.currentDecoder.collectAsState()
         val speed by viewModel.playbackSpeed.collectAsState()
-        val sleepTimerTimeRemaining by viewModel.remainingTime.collectAsState()
+        val sleepTimer by viewModel.sleepTimer.collectAsState()
+        val currentEpisode by viewModel.currentEpisode.collectAsState()
         val showSubtitles by subtitlePreferences.screenshotSubtitles().collectAsState()
         val currentSource by viewModel.currentSource.collectAsState()
         val showFailedHosters by playerPreferences.showFailedHosters().collectAsState()
@@ -758,8 +759,10 @@ fun PlayerControls(
             onUpdateDecoder = viewModel::updateDecoder,
             speed = speed,
             onSpeedChange = { viewModel.mpv.setPropertyDouble("speed", it.toFixed(2).toDouble()) },
-            sleepTimerTimeRemaining = sleepTimerTimeRemaining,
+            sleepTimer = sleepTimer,
+            episodeNumber = currentEpisode?.episode_number?.toDouble(),
             onStartSleepTimer = viewModel::startTimer,
+            onStopAfterEpisode = viewModel::stopAfterEpisode,
             buttons = customButtons.getButtons().toImmutableList(),
             showScreenshotButton = longPressGesture == LongPressGesture.Speed,
             onOpenScreenshot = {

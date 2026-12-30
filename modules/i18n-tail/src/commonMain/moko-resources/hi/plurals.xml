@@ -72,4 +72,12 @@
         <item quantity="one">%d डाउनलोड हटाएँ?</item>
         <item quantity="other">%d डाउनलोड हटाएँ?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="one">%d एपिसोड कतार से हट जाएगा।</item>
+        <item quantity="other">%d एपिसोड कतार से हट जाएँगे।</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="one">%d अध्याय कतार से हट जाएगा।</item>
+        <item quantity="other">%d अध्याय कतार से हट जाएँगे।</item>
+    </plurals>
 </resources>

@@ -120,6 +120,10 @@ class UiPreferences(
     val homeCalendarOnlyLibrary: Preference<Boolean> =
         preferenceStore.getBoolean("pref_home_calendar_only_library", false)
 
+    /** See [eu.kanade.domain.ui.model.parseRecentSearches]. Stays on this phone and out of backups. */
+    val recentTitleSearches: Preference<String> =
+        preferenceStore.getString(Preference.appStateKey("recent_title_searches"), "")
+
     /** For those who used the app before [AppTheme.ANIMEGA] became the default and never chose a theme. */
     fun keepFormerDefaultTheme() {
         val name = preferenceStore.getString(appTheme.key(), "").get()

@@ -6,16 +6,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,9 +69,11 @@ fun TitleSearchScreen() {
     val navigator = LocalNavigator.current
     val query by screenModel.query.collectAsState()
     val state by screenModel.state.collectAsState()
+    val recentSearches by screenModel.recentSearches.collectAsState()
     var shownMedia by rememberSaveable { mutableStateOf<HistoryMedia?>(null) }
 
     fun searchExtensions(media: HistoryMedia, text: String) {
+        screenModel.rememberSearch()
         navigator.push(
             when (media) {
                 HistoryMedia.Anime -> GlobalAnimeSearchRoute(text)
@@ -74,6 +83,7 @@ fun TitleSearchScreen() {
     }
 
     fun open(result: Result) {
+        screenModel.rememberSearch()
         val id = result.libraryId
         when {
             id == null -> navigator.push(TitleInfoRoute(result.item.id, anime = result.media == HistoryMedia.Anime))
@@ -87,6 +97,7 @@ fun TitleSearchScreen() {
             SearchToolbar(
                 searchQuery = query,
                 onChangeSearchQuery = { screenModel.setQuery(it.orEmpty()) },
+                onSearch = { screenModel.rememberSearch() },
                 onClickCloseSearch = navigator::pop,
                 placeholderText = stringResource(TLMR.strings.title_search_hint),
             )
@@ -99,7 +110,16 @@ fun TitleSearchScreen() {
         }
         LazyColumn(contentPadding = contentPadding.aboveKeyboard()) {
             when (current) {
-                State.Empty -> item { SearchMessage(TLMR.strings.title_search_intro) }
+                State.Empty -> if (recentSearches.isEmpty()) {
+                    item { SearchMessage(TLMR.strings.title_search_intro) }
+                } else {
+                    recentSearches(
+                        searches = recentSearches,
+                        onClick = screenModel::setQuery,
+                        onRemove = screenModel::forgetSearch,
+                        onClear = screenModel::forgetAllSearches,
+                    )
+                }
 
                 State.Failed -> item {
                     SearchMessage(TLMR.strings.title_search_failed) {
@@ -129,6 +149,62 @@ fun TitleSearchScreen() {
                 item(key = "extensions") {
                     ExtensionSearch(query = query.trim(), onClick = { searchExtensions(it, query.trim()) })
                 }
+            }
+        }
+    }
+}
+
+private fun LazyListScope.recentSearches(
+    searches: List<String>,
+    onClick: (String) -> Unit,
+    onRemove: (String) -> Unit,
+    onClear: () -> Unit,
+) {
+    item(key = "recent") {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(TLMR.strings.recent_searches),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.accent,
+            )
+            TextButton(onClick = onClear) {
+                Text(text = stringResource(TLMR.strings.action_clear_download_issues))
+            }
+        }
+    }
+    items(items = searches, key = { "recent_$it" }) { search ->
+        Row(
+            modifier = Modifier
+                .animateItem()
+                .fillMaxWidth()
+                .clickable { onClick(search) }
+                .padding(start = 16.dp, end = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.History,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = search,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            IconButton(onClick = { onRemove(search) }) {
+                Icon(
+                    imageVector = Icons.Outlined.Close,
+                    contentDescription = stringResource(MR.strings.action_remove),
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

@@ -1,10 +1,8 @@
 package eu.kanade.presentation.history.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.outlined.Delete
@@ -12,17 +10,16 @@ import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.domain.history.HistoryRow
 import eu.kanade.presentation.components.AdaptiveSheet
+import eu.kanade.presentation.components.SheetAction
+import eu.kanade.presentation.components.SheetItemHeader
+import eu.kanade.presentation.entries.components.ItemCover
 import eu.kanade.presentation.history.HistoryActions
 import eu.kanade.presentation.history.itemLabel
 import tachiyomi.i18n.MR
@@ -45,28 +42,20 @@ fun HistoryRowSheet(
 
     AdaptiveSheet(onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.padding(vertical = MaterialTheme.padding.small)) {
-            Text(
-                text = entry.title,
-                modifier = Modifier.padding(
-                    horizontal = MaterialTheme.padding.medium,
-                    vertical = MaterialTheme.padding.small,
-                ),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = supportingLine(
+            SheetItemHeader(
+                title = entry.title,
+                subtitle = supportingLine(
                     media.itemLabel(entry),
                     rememberViewedTime(entry, timeFormatter),
                     media.progressText(entry),
                 ),
-                modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            ) {
+                ItemCover.Book(
+                    data = entry.coverData,
+                    modifier = Modifier.width(44.dp),
+                    shape = MaterialTheme.shapes.small,
+                )
+            }
 
             actions.onCast?.let { onCast ->
                 SheetAction(Icons.Default.Cast, stringResource(TLMR.strings.action_cast)) {
@@ -106,26 +95,4 @@ fun HistoryRowSheet(
 private fun markSeenLabel(media: HistoryMedia): String = when (media) {
     HistoryMedia.Anime -> stringResource(AYMR.strings.action_mark_as_seen)
     HistoryMedia.Manga -> stringResource(MR.strings.action_mark_as_read)
-}
-
-@Composable
-private fun SheetAction(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.mediumSmall),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            text = label,
-            modifier = Modifier.padding(start = MaterialTheme.padding.medium),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-    }
 }

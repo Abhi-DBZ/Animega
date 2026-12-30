@@ -7,6 +7,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.more.stats.AnimeStatsScreenContent
 import eu.kanade.presentation.more.stats.StatsScreenState
+import mihon.core.navigation.AnimeRoute
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.screens.LoadingScreen
@@ -32,6 +33,7 @@ fun animeStatsTab(): TabContent {
                 AnimeStatsScreenContent(
                     state = state as StatsScreenState.SuccessAnime,
                     paddingValues = contentPadding,
+                    onClickTitle = { navigator.push(AnimeRoute(it)) },
                 )
             }
         },

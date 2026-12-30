@@ -19,7 +19,6 @@ import androidx.work.WorkInfo
 import androidx.work.WorkQuery
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import aniyomi.util.nullIfBlank
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.tachiyomi.animesource.UnmeteredSource
@@ -33,6 +32,7 @@ import eu.kanade.tachiyomi.data.library.LibraryUpdateErrorLog
 import eu.kanade.tachiyomi.data.library.LibraryUpdateKind
 import eu.kanade.tachiyomi.data.library.LibraryUpdateProgress
 import eu.kanade.tachiyomi.data.library.UpdatingEntries
+import eu.kanade.tachiyomi.data.library.inTagGroup
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.track.TrackStatus
@@ -250,6 +250,8 @@ class AnimeLibraryUpdateJob(private val context: Context, workerParams: WorkerPa
             libraryAnime.filter { it.category == categoryId }
         } else if (
             group == AnimeLibraryGroup.BY_DEFAULT ||
+            // The whole library, not one of its groups
+            (groupExtra == null && group != AnimeLibraryGroup.UNGROUPED) ||
             groupAnimeLibraryUpdateType == AnimeGroupLibraryMode.GLOBAL ||
             (
                 groupAnimeLibraryUpdateType == AnimeGroupLibraryMode.ALL_BUT_UNGROUPED &&
@@ -287,22 +289,17 @@ class AnimeLibraryUpdateJob(private val context: Context, workerParams: WorkerPa
                 }
 
                 AnimeLibraryGroup.BY_SOURCE -> {
-                    val sourceExtra = groupExtra?.nullIfBlank()?.toIntOrNull()
-                    val source = libraryAnime.map { it.anime.source }
-                        .distinct()
-                        .sorted()
-                        .getOrNull(sourceExtra ?: -1)
-
-                    if (source != null) libraryAnime.filter { it.anime.source == source } else emptyList()
+                    val source = groupExtra?.toLongOrNull()
+                    libraryAnime.filter { it.anime.source == source }
                 }
 
                 AnimeLibraryGroup.BY_TAG -> {
-                    val tagExtra = groupExtra?.nullIfBlank()?.toIntOrNull()
-                    val tag = libraryAnime.map { it.anime.genre }
-                        .distinct()
-                        .getOrNull(tagExtra ?: -1)
-
-                    if (tag != null) libraryAnime.filter { it.anime.genre == tag } else emptyList()
+                    val tagGroup = groupExtra?.toLongOrNull()
+                    if (tagGroup != null) {
+                        libraryAnime.inTagGroup(tagGroup, entryId = { it.id }, tags = { it.anime.genre })
+                    } else {
+                        emptyList()
+                    }
                 }
 
                 AnimeLibraryGroup.BY_STATUS -> {

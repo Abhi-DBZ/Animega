@@ -16,4 +16,20 @@
         <item quantity="many">حذف %d تنزيلًا؟</item>
         <item quantity="other">حذف %d تنزيل؟</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="zero">لن تُزال أي حلقة من قائمة الانتظار.</item>
+        <item quantity="one">ستُزال حلقة واحدة (%d) من قائمة الانتظار.</item>
+        <item quantity="two">ستُزال حلقتان (%d) من قائمة الانتظار.</item>
+        <item quantity="few">ستُزال %d حلقات من قائمة الانتظار.</item>
+        <item quantity="many">ستُزال %d حلقة من قائمة الانتظار.</item>
+        <item quantity="other">ستُزال %d حلقة من قائمة الانتظار.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="zero">لن يُزال أي فصل من قائمة الانتظار.</item>
+        <item quantity="one">سيُزال فصل واحد (%d) من قائمة الانتظار.</item>
+        <item quantity="two">سيُزال فصلان (%d) من قائمة الانتظار.</item>
+        <item quantity="few">ستُزال %d فصول من قائمة الانتظار.</item>
+        <item quantity="many">سيُزال %d فصلاً من قائمة الانتظار.</item>
+        <item quantity="other">سيُزال %d فصل من قائمة الانتظار.</item>
+    </plurals>
 </resources>

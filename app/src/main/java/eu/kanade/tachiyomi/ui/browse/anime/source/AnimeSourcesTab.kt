@@ -10,7 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.SourceListLinks
-import eu.kanade.presentation.browse.anime.AnimeSourceOptionsDialog
+import eu.kanade.presentation.browse.anime.AnimeSourceOptionsSheet
 import eu.kanade.presentation.browse.anime.AnimeSourceUiModel
 import eu.kanade.presentation.browse.anime.AnimeSourcesScreen
 import eu.kanade.presentation.components.AppBar
@@ -96,7 +96,7 @@ fun animeSourcesTab(): TabContent {
 
             state.dialog?.let { dialog ->
                 val source = dialog.source
-                AnimeSourceOptionsDialog(
+                AnimeSourceOptionsSheet(
                     source = source,
                     onClickPin = {
                         viewModel.togglePin(source)

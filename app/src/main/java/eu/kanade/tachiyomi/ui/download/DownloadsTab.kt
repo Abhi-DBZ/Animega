@@ -47,9 +47,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.icerock.moko.resources.PluralsResource
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.ConfirmDialog
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.components.NestedMenuItem
 import eu.kanade.presentation.components.SegmentedTabRow
@@ -67,6 +69,7 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -278,6 +281,15 @@ private fun AnimeActions(
         AppBarActions(persistentListOf(issuesAction))
     } else {
         var sortExpanded by remember { mutableStateOf(false) }
+        var isCancelling by remember { mutableStateOf(false) }
+        if (isCancelling) {
+            CancelAllDialog(
+                count = animeDownloadList.sumOf { it.downloads.size },
+                countText = TLMR.plurals.downloads_cancel_episodes,
+                onDismissRequest = { isCancelling = false },
+                onConfirm = animeViewModel::clearQueue,
+            )
+        }
         val onDismissRequest = { sortExpanded = false }
         DropdownMenu(
             expanded = sortExpanded,
@@ -358,7 +370,7 @@ private fun AnimeActions(
                 ),
                 AppBar.OverflowAction(
                     title = stringResource(MR.strings.action_cancel_all),
-                    onClick = { animeViewModel.clearQueue() },
+                    onClick = { isCancelling = true },
                 ),
                 issuesAction,
             ),
@@ -373,6 +385,15 @@ private fun MangaActions(
 ) {
     if (mangaDownloadList.isNotEmpty()) {
         var sortExpanded by remember { mutableStateOf(false) }
+        var isCancelling by remember { mutableStateOf(false) }
+        if (isCancelling) {
+            CancelAllDialog(
+                count = mangaDownloadList.sumOf { it.downloads.size },
+                countText = TLMR.plurals.downloads_cancel_chapters,
+                onDismissRequest = { isCancelling = false },
+                onConfirm = mangaScreenModel::clearQueue,
+            )
+        }
         val onDismissRequest = { sortExpanded = false }
         DropdownMenu(
             expanded = sortExpanded,
@@ -453,9 +474,29 @@ private fun MangaActions(
                 ),
                 AppBar.OverflowAction(
                     title = stringResource(MR.strings.action_cancel_all),
-                    onClick = { mangaScreenModel.clearQueue() },
+                    onClick = { isCancelling = true },
                 ),
             ),
         )
     }
+}
+
+@Composable
+private fun CancelAllDialog(
+    count: Int,
+    countText: PluralsResource,
+    onDismissRequest: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    ConfirmDialog(
+        title = stringResource(TLMR.strings.downloads_cancel_all_title),
+        onDismissRequest = onDismissRequest,
+        onConfirm = {
+            onConfirm()
+            onDismissRequest()
+        },
+        text = pluralStringResource(countText, count, count),
+        confirmLabel = stringResource(MR.strings.action_cancel_all),
+        dismissLabel = stringResource(TLMR.strings.delete_removed_downloads_keep),
+    )
 }

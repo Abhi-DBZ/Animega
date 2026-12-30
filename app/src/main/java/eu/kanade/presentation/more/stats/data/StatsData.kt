@@ -55,6 +55,7 @@ sealed interface StatsData {
 
     /** One of the titles most was watched or read of. */
     data class TopTitle(
+        val id: Long,
         val title: String,
         val cover: EntryCover,
         val count: Int,

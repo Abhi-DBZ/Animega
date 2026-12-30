@@ -1113,4 +1113,18 @@
     <string name="pref_category_language_time">Language and time</string>
     <string name="pref_timestamp_wrong_dates">Turn off if a source has wrong dates</string>
     <string name="pref_theme_cover_based_summary">The page takes its colors from the cover</string>
+    <string name="library_search_nothing">\"%1$s\" isn\'t in your Library.</string>
+    <string name="library_search_everywhere">Search everywhere</string>
+    <string name="storage_hidden_more">%1$s more is in hidden categories</string>
+    <string name="storage_empty_title">Nothing downloaded yet</string>
+    <string name="storage_empty_message">Titles you download show up here with the space they take.</string>
+    <string name="downloads_cancel_all_title">Cancel all downloads?</string>
+    <string name="sleep_timer_stops_at">Stops at %1$s</string>
+    <string name="sleep_timer_turn_off">Turn off</string>
+    <string name="sleep_timer_other">Other</string>
+    <string name="sleep_timer_after_episode">After this episode</string>
+    <string name="sleep_timer_stops_after">Stops when episode %1$s ends</string>
+    <string name="sleep_timer_stops_after_this">Stops when this episode ends</string>
+    <string name="recent_searches">Recent</string>
+    <string name="cast_disabled">Cast is disabled</string>
 </resources>

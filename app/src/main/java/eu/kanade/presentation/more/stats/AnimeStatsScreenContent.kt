@@ -13,6 +13,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun AnimeStatsScreenContent(
     state: StatsScreenState.SuccessAnime,
     paddingValues: PaddingValues,
+    onClickTitle: (Long) -> Unit,
 ) {
     StatsContent(
         numbers = StatsNumbers(
@@ -37,5 +38,6 @@ fun AnimeStatsScreenContent(
             topTitles = stringResource(TLMR.strings.stats_watched_most),
         ),
         contentPadding = paddingValues,
+        onClickTitle = onClickTitle,
     )
 }

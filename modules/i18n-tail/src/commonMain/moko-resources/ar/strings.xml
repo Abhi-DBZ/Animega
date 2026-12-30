@@ -345,4 +345,21 @@
     <string name="pref_category_language_time">اللغة والوقت</string>
     <string name="pref_timestamp_wrong_dates">أوقفه إذا كانت تواريخ المصدر خاطئة</string>
     <string name="pref_theme_cover_based_summary">تأخذ الصفحة ألوانها من الغلاف</string>
+    <string name="library_search_nothing">\"%1$s\" غير موجود في مكتبتك.</string>
+    <string name="library_search_everywhere">البحث في كل مكان</string>
+    <string name="storage_hidden_more">%1$s أخرى في فئات مخفية</string>
+    <string name="storage_empty_title">لم يتم تنزيل أي شيء بعد</string>
+    <string name="storage_empty_message">ستظهر هنا العناوين التي تنزّلها مع المساحة التي تشغلها.</string>
+    <string name="downloads_cancel_all_title">إلغاء كل التنزيلات؟</string>
+    <string name="sleep_timer_stops_at">يتوقف عند %1$s</string>
+    <string name="sleep_timer_turn_off">إيقاف</string>
+    <string name="sleep_timer_other">أخرى</string>
+    <string name="sleep_timer_after_episode">بعد هذه الحلقة</string>
+    <string name="sleep_timer_stops_after">يتوقف عند انتهاء الحلقة %1$s</string>
+    <string name="sleep_timer_stops_after_this">يتوقف عند انتهاء هذه الحلقة</string>
+    <string name="recent_searches">الأخيرة</string>
+    <string name="cast_disabled">البث معطّل</string>
+    <string name="cast_minimize">تصغير</string>
+    <string name="action_clear_download_issues">مسح</string>
+    <string name="delete_removed_downloads_keep">إبقاء</string>
 </resources>

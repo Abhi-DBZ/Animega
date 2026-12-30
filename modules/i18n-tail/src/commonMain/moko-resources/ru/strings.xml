@@ -343,4 +343,21 @@
     <string name="pref_category_language_time">Язык и время</string>
     <string name="pref_timestamp_wrong_dates">Отключите, если у источника неверные даты</string>
     <string name="pref_theme_cover_based_summary">Страница берёт цвета с обложки</string>
+    <string name="library_search_nothing">\"%1$s\" нет в вашей библиотеке.</string>
+    <string name="library_search_everywhere">Искать везде</string>
+    <string name="storage_hidden_more">Ещё %1$s в скрытых категориях</string>
+    <string name="storage_empty_title">Пока ничего не загружено</string>
+    <string name="storage_empty_message">Здесь появятся загруженные тайтлы и место, которое они занимают.</string>
+    <string name="downloads_cancel_all_title">Отменить все загрузки?</string>
+    <string name="sleep_timer_stops_at">Остановится в %1$s</string>
+    <string name="sleep_timer_turn_off">Выключить</string>
+    <string name="sleep_timer_other">Другое</string>
+    <string name="sleep_timer_after_episode">После этой серии</string>
+    <string name="sleep_timer_stops_after">Остановится в конце серии %1$s</string>
+    <string name="sleep_timer_stops_after_this">Остановится в конце этой серии</string>
+    <string name="recent_searches">Недавние</string>
+    <string name="cast_disabled">Трансляция отключена</string>
+    <string name="cast_minimize">Свернуть</string>
+    <string name="action_clear_download_issues">Очистить</string>
+    <string name="delete_removed_downloads_keep">Оставить</string>
 </resources>

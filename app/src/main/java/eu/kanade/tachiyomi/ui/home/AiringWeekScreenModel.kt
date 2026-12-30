@@ -12,8 +12,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import kotlin.time.Clock
 
 /** All episodes that air from today on for a week. */
 @Inject
@@ -26,11 +30,19 @@ class AiringWeekScreenModel(
     private val mutableState = MutableStateFlow<State>(State.Loading)
     val state: StateFlow<State> = mutableState.asStateFlow()
 
+    private var loadedOn: LocalDate? = null
+
     init {
         load()
     }
 
+    /** Loads the week again once a new day starts. */
+    fun setToday(day: LocalDate) {
+        if (loadedOn?.let { day > it } == true) load()
+    }
+
     fun load() {
+        loadedOn = Clock.System.todayIn(TimeZone.currentSystemDefault())
         mutableState.value = State.Loading
         viewModelScope.launch {
             mutableState.value = try {

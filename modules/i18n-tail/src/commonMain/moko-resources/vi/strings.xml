@@ -340,4 +340,21 @@
     <string name="pref_category_language_time">Ngôn ngữ và thời gian</string>
     <string name="pref_timestamp_wrong_dates">Tắt nếu nguồn có ngày sai</string>
     <string name="pref_theme_cover_based_summary">Trang lấy màu từ ảnh bìa</string>
+    <string name="library_search_nothing">\"%1$s\" không có trong Thư viện của bạn.</string>
+    <string name="library_search_everywhere">Tìm ở mọi nơi</string>
+    <string name="storage_hidden_more">Còn %1$s trong các danh mục ẩn</string>
+    <string name="storage_empty_title">Chưa tải gì</string>
+    <string name="storage_empty_message">Các bộ bạn tải sẽ hiện ở đây cùng dung lượng chúng chiếm.</string>
+    <string name="downloads_cancel_all_title">Hủy tất cả lượt tải xuống?</string>
+    <string name="sleep_timer_stops_at">Dừng lúc %1$s</string>
+    <string name="sleep_timer_turn_off">Tắt</string>
+    <string name="sleep_timer_other">Khác</string>
+    <string name="sleep_timer_after_episode">Sau tập này</string>
+    <string name="sleep_timer_stops_after">Dừng khi tập %1$s kết thúc</string>
+    <string name="sleep_timer_stops_after_this">Dừng khi tập này kết thúc</string>
+    <string name="recent_searches">Gần đây</string>
+    <string name="cast_disabled">Tính năng truyền đã tắt</string>
+    <string name="cast_minimize">Thu nhỏ</string>
+    <string name="action_clear_download_issues">Xóa</string>
+    <string name="delete_removed_downloads_keep">Giữ lại</string>
 </resources>

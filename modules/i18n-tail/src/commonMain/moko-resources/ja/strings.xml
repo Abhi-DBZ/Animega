@@ -340,4 +340,21 @@
     <string name="pref_category_language_time">言語と時刻</string>
     <string name="pref_timestamp_wrong_dates">ソースの日付が間違っている場合はオフにします</string>
     <string name="pref_theme_cover_based_summary">ページの色を表紙に合わせます</string>
+    <string name="library_search_nothing">\"%1$s\"はライブラリにありません。</string>
+    <string name="library_search_everywhere">すべてから検索</string>
+    <string name="storage_hidden_more">非表示のカテゴリにさらに%1$sあります</string>
+    <string name="storage_empty_title">まだダウンロードがありません</string>
+    <string name="storage_empty_message">ダウンロードした作品と使用容量がここに表示されます。</string>
+    <string name="downloads_cancel_all_title">すべてのダウンロードをキャンセルしますか？</string>
+    <string name="sleep_timer_stops_at">%1$sに停止します</string>
+    <string name="sleep_timer_turn_off">オフにする</string>
+    <string name="sleep_timer_other">その他</string>
+    <string name="sleep_timer_after_episode">このエピソードの後</string>
+    <string name="sleep_timer_stops_after">エピソード%1$sの終了時に停止します</string>
+    <string name="sleep_timer_stops_after_this">このエピソードの終了時に停止します</string>
+    <string name="recent_searches">最近の検索</string>
+    <string name="cast_disabled">キャストは無効です</string>
+    <string name="cast_minimize">最小化</string>
+    <string name="action_clear_download_issues">消去</string>
+    <string name="delete_removed_downloads_keep">残す</string>
 </resources>

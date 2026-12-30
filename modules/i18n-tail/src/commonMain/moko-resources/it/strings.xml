@@ -341,4 +341,21 @@
     <string name="pref_category_language_time">Lingua e ora</string>
     <string name="pref_timestamp_wrong_dates">Disattiva se una fonte ha date sbagliate</string>
     <string name="pref_theme_cover_based_summary">La pagina prende i colori dalla copertina</string>
+    <string name="library_search_nothing">\"%1$s\" non è nella tua libreria.</string>
+    <string name="library_search_everywhere">Cerca ovunque</string>
+    <string name="storage_hidden_more">Altri %1$s in categorie nascoste</string>
+    <string name="storage_empty_title">Ancora nessun download</string>
+    <string name="storage_empty_message">I titoli che scarichi compaiono qui con lo spazio che occupano.</string>
+    <string name="downloads_cancel_all_title">Annullare tutti i download?</string>
+    <string name="sleep_timer_stops_at">Si ferma alle %1$s</string>
+    <string name="sleep_timer_turn_off">Disattiva</string>
+    <string name="sleep_timer_other">Altro</string>
+    <string name="sleep_timer_after_episode">Dopo questo episodio</string>
+    <string name="sleep_timer_stops_after">Si ferma alla fine dell\'episodio %1$s</string>
+    <string name="sleep_timer_stops_after_this">Si ferma alla fine di questo episodio</string>
+    <string name="recent_searches">Recenti</string>
+    <string name="cast_disabled">La trasmissione è disattivata</string>
+    <string name="cast_minimize">Riduci a icona</string>
+    <string name="action_clear_download_issues">Cancella</string>
+    <string name="delete_removed_downloads_keep">Mantieni</string>
 </resources>

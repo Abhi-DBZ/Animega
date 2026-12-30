@@ -17,6 +17,10 @@
 
 package eu.kanade.tachiyomi.ui.player.controls.components.sheets
 
+import `is`.xyz.mpv.MPV
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
@@ -51,6 +55,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SurroundSound
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -70,21 +75,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import eu.kanade.presentation.components.timeText
 import eu.kanade.presentation.player.components.PlayerSheet
+import eu.kanade.presentation.util.formatEpisodeNumber
 import eu.kanade.tachiyomi.ui.player.Decoder
+import eu.kanade.tachiyomi.ui.player.SleepTimer
 import eu.kanade.tachiyomi.ui.player.execute
 import eu.kanade.tachiyomi.ui.player.executeLongPress
 import eu.kanade.tachiyomi.ui.player.settings.AudioChannels
 import eu.kanade.tachiyomi.ui.player.utils.Anime4KMode
 import eu.kanade.tachiyomi.ui.player.utils.applyAnime4K
-import `is`.xyz.mpv.MPV
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import mihon.app.di.appGraph
 import tachiyomi.domain.custombuttons.model.CustomButton
 import tachiyomi.i18n.MR
@@ -102,8 +112,10 @@ fun MoreSheet(
     mpv: MPV,
     selectedDecoder: Decoder,
     onSelectDecoder: (Decoder) -> Unit,
-    remainingTime: Int,
+    sleepTimer: SleepTimer?,
+    episodeNumber: Double?,
     onStartTimer: (Int) -> Unit,
+    onStopAfterEpisode: () -> Unit,
     onDismissRequest: () -> Unit,
     onEnterFiltersPanel: () -> Unit,
     customButtons: ImmutableList<CustomButton>,
@@ -129,7 +141,7 @@ fun MoreSheet(
             when (openChoice) {
                 null -> {
                     TrackSheetTitle(title = stringResource(AYMR.strings.player_sheets_more_title))
-                    SleepTimerRow(remainingTime = remainingTime, onStartTimer = onStartTimer)
+                    SleepTimerRow(timer = sleepTimer, onOpen = { openChoice = MoreChoice.SleepTimer })
                     MenuRow(
                         icon = Icons.Default.Tune,
                         title = stringResource(AYMR.strings.player_sheets_filters_title),
@@ -145,6 +157,14 @@ fun MoreSheet(
                     MoreChoiceRows(selectedDecoder = selectedDecoder, onOpen = { openChoice = it })
                     if (customButtons.isNotEmpty()) CustomButtons(mpv = mpv, buttons = customButtons)
                 }
+
+                MoreChoice.SleepTimer -> SleepTimerChoice(
+                    timer = sleepTimer,
+                    episodeNumber = episodeNumber,
+                    onStart = onStartTimer,
+                    onStopAfterEpisode = onStopAfterEpisode,
+                    onBack = onBack,
+                )
 
                 MoreChoice.Decoding -> DecodingChoice(
                     selected = selectedDecoder,
@@ -163,23 +183,117 @@ fun MoreSheet(
 }
 
 /** What opens its options in place of the list. */
-private enum class MoreChoice { Decoding, Sharpness, AudioChannels, Statistics }
+private enum class MoreChoice { SleepTimer, Decoding, Sharpness, AudioChannels, Statistics }
 
 @Composable
-private fun SleepTimerRow(remainingTime: Int, onStartTimer: (Int) -> Unit) {
-    var isDialogShown by remember { mutableStateOf(false) }
+private fun SleepTimerRow(timer: SleepTimer?, onOpen: () -> Unit) {
     MenuRow(
         icon = Icons.Outlined.Timer,
         title = stringResource(AYMR.strings.timer_title),
-        value = remainingTime.takeIf { it > 0 }?.let { DateUtils.formatElapsedTime(it.toLong()) },
-        onClick = { isDialogShown = true },
+        value = when (timer) {
+            null -> null
+            is SleepTimer.Time -> DateUtils.formatElapsedTime(timer.secondsLeft.toLong())
+            SleepTimer.EndOfEpisode -> stringResource(TLMR.strings.sleep_timer_after_episode)
+        },
+        opensMore = true,
+        onClick = onOpen,
     )
+}
+
+/** @param episodeNumber of the episode that plays, null or negative if it has none. */
+@Composable
+private fun SleepTimerChoice(
+    timer: SleepTimer?,
+    episodeNumber: Double?,
+    onStart: (Int) -> Unit,
+    onStopAfterEpisode: () -> Unit,
+    onBack: () -> Unit,
+) {
+    var isDialogShown by rememberSaveable { mutableStateOf(false) }
+    val minutes = (timer as? SleepTimer.Time)?.let { it.seconds / 60 }
+
+    TrackSheetTitle(title = stringResource(AYMR.strings.timer_title), onBack = onBack)
+    FlowRow(
+        modifier = Modifier.padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+    ) {
+        TimerChip(
+            text = stringResource(TLMR.strings.sleep_timer_after_episode),
+            isSelected = timer == SleepTimer.EndOfEpisode,
+            onClick = onStopAfterEpisode,
+        )
+        SLEEP_TIMER_MINUTES.forEach {
+            TimerChip(text = durationText(it), isSelected = it == minutes, onClick = { onStart(it * 60) })
+        }
+        TimerChip(
+            text = stringResource(TLMR.strings.sleep_timer_other),
+            isSelected = minutes != null && minutes !in SLEEP_TIMER_MINUTES,
+            onClick = { isDialogShown = true },
+        )
+    }
+    if (timer != null) SleepTimerEnd(timer, episodeNumber, onTurnOff = { onStart(0) })
     if (isDialogShown) {
         TimePickerDialog(
-            remainingTime = remainingTime,
+            remainingTime = (timer as? SleepTimer.Time)?.secondsLeft ?: 0,
             onDismissRequest = { isDialogShown = false },
-            onTimeSelect = onStartTimer,
+            onTimeSelect = onStart,
         )
+    }
+}
+
+@Composable
+private fun TimerChip(text: String, isSelected: Boolean, onClick: () -> Unit) {
+    FilterChip(selected = isSelected, onClick = onClick, label = { Text(text = text) })
+}
+
+/** Says when the player stops, with a button to let it play on. */
+@Composable
+private fun SleepTimerEnd(timer: SleepTimer, episodeNumber: Double?, onTurnOff: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, top = 4.dp, end = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Timer,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.accent,
+        )
+        Text(
+            text = when (timer) {
+                is SleepTimer.Time -> stringResource(
+                    TLMR.strings.sleep_timer_stops_at,
+                    timeText(timer.endsAt.toLocalDateTime(TimeZone.currentSystemDefault()).time),
+                )
+
+                SleepTimer.EndOfEpisode -> if (episodeNumber != null && episodeNumber >= 0) {
+                    stringResource(TLMR.strings.sleep_timer_stops_after, formatEpisodeNumber(episodeNumber))
+                } else {
+                    stringResource(TLMR.strings.sleep_timer_stops_after_this)
+                }
+            },
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        TextButton(onClick = onTurnOff) { Text(text = stringResource(TLMR.strings.sleep_timer_turn_off)) }
+    }
+}
+
+/** "15 min", "1.5 hours" */
+@Composable
+private fun durationText(minutes: Int): String {
+    val locale = LocalLocale.current.platformLocale
+    return remember(minutes, locale) {
+        if (minutes < 60) {
+            MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT)
+                .format(Measure(minutes, MeasureUnit.MINUTE))
+        } else {
+            MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE)
+                .format(Measure(minutes / 60.0, MeasureUnit.HOUR))
+        }
     }
 }
 
@@ -424,6 +538,7 @@ private fun OptionRow(title: String, isSelected: Boolean, onClick: () -> Unit) {
 }
 
 private const val STATISTICS_PAGES = 5
+private val SLEEP_TIMER_MINUTES = listOf(15, 30, 45, 60, 90)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -72,4 +72,12 @@
         <item quantity="one">%d Download löschen?</item>
         <item quantity="other">%d Downloads löschen?</item>
     </plurals>
+    <plurals name="downloads_cancel_episodes">
+        <item quantity="one">%d Folge wird aus der Warteschlange entfernt.</item>
+        <item quantity="other">%d Folgen werden aus der Warteschlange entfernt.</item>
+    </plurals>
+    <plurals name="downloads_cancel_chapters">
+        <item quantity="one">%d Kapitel wird aus der Warteschlange entfernt.</item>
+        <item quantity="other">%d Kapitel werden aus der Warteschlange entfernt.</item>
+    </plurals>
 </resources>

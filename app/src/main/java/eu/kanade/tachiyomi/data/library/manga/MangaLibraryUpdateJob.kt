@@ -20,7 +20,6 @@ import androidx.work.WorkManager
 import androidx.work.WorkQuery
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import aniyomi.util.nullIfBlank
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.entries.manga.interactor.UpdateManga
 import eu.kanade.domain.entries.manga.model.toSManga
@@ -35,6 +34,7 @@ import eu.kanade.tachiyomi.data.library.LibraryUpdateErrorLog
 import eu.kanade.tachiyomi.data.library.LibraryUpdateKind
 import eu.kanade.tachiyomi.data.library.LibraryUpdateProgress
 import eu.kanade.tachiyomi.data.library.UpdatingEntries
+import eu.kanade.tachiyomi.data.library.inTagGroup
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.track.TrackStatus
@@ -251,6 +251,8 @@ class MangaLibraryUpdateJob(private val context: Context, workerParams: WorkerPa
             libraryManga.filter { it.category == categoryId }
         } else if (
             group == MangaLibraryGroup.BY_DEFAULT ||
+            // The whole library, not one of its groups
+            (groupExtra == null && group != MangaLibraryGroup.UNGROUPED) ||
             groupMangaLibraryUpdateType == MangaGroupLibraryMode.GLOBAL ||
             (
                 groupMangaLibraryUpdateType == MangaGroupLibraryMode.ALL_BUT_UNGROUPED &&
@@ -288,21 +290,17 @@ class MangaLibraryUpdateJob(private val context: Context, workerParams: WorkerPa
                 }
 
                 MangaLibraryGroup.BY_SOURCE -> {
-                    val sourceExtra = groupExtra?.nullIfBlank()?.toIntOrNull()
-                    val source = libraryManga.map { it.manga.source }
-                        .distinct()
-                        .sorted()
-                        .getOrNull(sourceExtra ?: -1)
-
-                    if (source != null) libraryManga.filter { it.manga.source == source } else emptyList()
+                    val source = groupExtra?.toLongOrNull()
+                    libraryManga.filter { it.manga.source == source }
                 }
 
                 MangaLibraryGroup.BY_TAG -> {
-                    val tagExtra = groupExtra?.nullIfBlank()?.toIntOrNull()
-                    val tag = libraryManga.map { it.manga.genre }
-                        .distinct()
-                        .getOrNull(tagExtra ?: -1)
-                    if (tag != null) libraryManga.filter { it.manga.genre == tag } else emptyList()
+                    val tagGroup = groupExtra?.toLongOrNull()
+                    if (tagGroup != null) {
+                        libraryManga.inTagGroup(tagGroup, entryId = { it.id }, tags = { it.manga.genre })
+                    } else {
+                        emptyList()
+                    }
                 }
 
                 MangaLibraryGroup.BY_STATUS -> {
