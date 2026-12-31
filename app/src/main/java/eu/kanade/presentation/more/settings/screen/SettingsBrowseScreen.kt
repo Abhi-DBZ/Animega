@@ -155,6 +155,7 @@ data object SettingsBrowseScreen : SearchableSettings {
             ),
         )
     }
+
     @Composable
     private fun storesAdded(count: Long): String = if (count == 0L) {
         stringResource(TLMR.strings.stores_none)

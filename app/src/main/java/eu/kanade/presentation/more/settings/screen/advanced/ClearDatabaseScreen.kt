@@ -183,7 +183,7 @@ fun ClearDatabaseScreen() {
                         contentPadding = contentPadding,
                         actionLabel = stringResource(MR.strings.action_delete),
                         actionEnabled = s.selection.isNotEmpty(),
-                            disabledHint = stringResource(TLMR.strings.hint_choose_one),
+                        disabledHint = stringResource(TLMR.strings.hint_choose_one),
                         onClickAction = {
                             if (confirmClear) viewModel.showConfirmation() else clearSelected(keepReadManga = true)
                         },
