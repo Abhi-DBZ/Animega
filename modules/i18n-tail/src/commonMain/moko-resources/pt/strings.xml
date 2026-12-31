@@ -316,7 +316,6 @@
     <string name="bar_style_one_row">Uma linha</string>
     <string name="bar_style_slim">Fina</string>
     <string name="bar_style_pill">Pílula</string>
-    <string name="bar_style_middle_search">Pesquisa ao centro</string>
     <string name="bar_style_side_buttons">Botões laterais</string>
     <string name="bar_style_default_summary">A barra habitual, com a pesquisa e o filtro por cima</string>
     <string name="bar_style_folding_summary">Encolhe para uma linha ao deslizar para baixo</string>
@@ -324,7 +323,6 @@
     <string name="bar_style_one_row_summary">Tudo numa linha, sem nomes</string>
     <string name="bar_style_slim_summary">Uma barra mais baixa com uma linha fina no separador aberto</string>
     <string name="bar_style_pill_summary">Só o separador aberto tem nome. A pesquisa está em todas as páginas</string>
-    <string name="bar_style_middle_search_summary">Um botão de pesquisa ao centro, em todas as páginas</string>
     <string name="bar_style_side_buttons_summary">Pesquisa e filtro um por cima do outro à direita</string>
     <string name="pref_bar_tabs">Separadores na barra</string>
     <string name="pref_bar_tabs_summary">Os que desativar passam para a página Mais</string>

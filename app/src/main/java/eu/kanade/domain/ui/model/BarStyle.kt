@@ -30,13 +30,6 @@ enum class BarStyle(
         filterOnTop = true,
         alwaysHasSearch = true,
     ),
-    MIDDLE_SEARCH(
-        titleRes = TLMR.strings.bar_style_middle_search,
-        summaryRes = TLMR.strings.bar_style_middle_search_summary,
-        menuOnTop = true,
-        filterOnTop = true,
-        alwaysHasSearch = true,
-    ),
     SIDE_BUTTONS(
         titleRes = TLMR.strings.bar_style_side_buttons,
         summaryRes = TLMR.strings.bar_style_side_buttons_summary,

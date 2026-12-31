@@ -4,7 +4,7 @@
 
 ### Better
 
-- Middle search: the search button is in line with the tabs now. It no longer sticks out over the covers or lies on top of a tab
+- Navigation style: Middle search is gone. If you used it, the usual bar is back
 - Navigation style: the small pictures are plain drawings instead of tiny copies of your library
 
 ## 0.21.30.0

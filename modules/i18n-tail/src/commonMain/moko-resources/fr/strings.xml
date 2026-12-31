@@ -1008,7 +1008,6 @@
     <string name="bar_style_one_row">Une ligne</string>
     <string name="bar_style_slim">Fine</string>
     <string name="bar_style_pill">Pilule</string>
-    <string name="bar_style_middle_search">Recherche au centre</string>
     <string name="bar_style_side_buttons">Boutons latéraux</string>
     <string name="bar_style_default_summary">La barre habituelle, avec la recherche et le filtre au-dessus</string>
     <string name="bar_style_folding_summary">Se réduit à une ligne quand vous faites défiler vers le bas</string>
@@ -1016,7 +1015,6 @@
     <string name="bar_style_one_row_summary">Tout sur une ligne, sans noms</string>
     <string name="bar_style_slim_summary">Une barre plus basse avec une ligne fine sur l’onglet ouvert</string>
     <string name="bar_style_pill_summary">Seul l’onglet ouvert a un nom. La recherche est sur chaque page</string>
-    <string name="bar_style_middle_search_summary">Un bouton de recherche au centre, sur chaque page</string>
     <string name="bar_style_side_buttons_summary">Recherche et filtre l’un au-dessus de l’autre à droite</string>
     <string name="pref_bar_tabs">Onglets de la barre</string>
     <string name="pref_bar_tabs_summary">Ceux que vous désactivez passent dans la page Plus</string>

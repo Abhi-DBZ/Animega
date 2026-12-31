@@ -315,7 +315,6 @@
     <string name="bar_style_one_row">一列</string>
     <string name="bar_style_slim">スリム</string>
     <string name="bar_style_pill">ピル</string>
-    <string name="bar_style_middle_search">中央に検索</string>
     <string name="bar_style_side_buttons">横のボタン</string>
     <string name="bar_style_default_summary">いつものバー。検索とフィルターはその上</string>
     <string name="bar_style_folding_summary">下にスクロールすると一列に縮みます</string>
@@ -323,7 +322,6 @@
     <string name="bar_style_one_row_summary">すべて一列、名前なし</string>
     <string name="bar_style_slim_summary">低めのバー。開いているタブに細い線</string>
     <string name="bar_style_pill_summary">開いているタブだけ名前を表示。検索はどのページにもあります</string>
-    <string name="bar_style_middle_search_summary">中央の検索ボタン。どのページにもあります</string>
     <string name="bar_style_side_buttons_summary">検索とフィルターを右側に縦に並べます</string>
     <string name="pref_bar_tabs">バーのタブ</string>
     <string name="pref_bar_tabs_summary">オフにしたタブは「その他」に移ります</string>

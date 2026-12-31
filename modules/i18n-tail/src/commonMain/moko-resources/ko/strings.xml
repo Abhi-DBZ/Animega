@@ -315,7 +315,6 @@
     <string name="bar_style_one_row">한 줄</string>
     <string name="bar_style_slim">얇은 막대</string>
     <string name="bar_style_pill">알약</string>
-    <string name="bar_style_middle_search">가운데 검색</string>
     <string name="bar_style_side_buttons">옆쪽 버튼</string>
     <string name="bar_style_default_summary">평소의 막대. 검색과 필터는 그 위에 있습니다</string>
     <string name="bar_style_folding_summary">아래로 스크롤하면 한 줄로 줄어듭니다</string>
@@ -323,7 +322,6 @@
     <string name="bar_style_one_row_summary">모두 한 줄에, 이름 없이</string>
     <string name="bar_style_slim_summary">더 낮은 막대. 열린 탭에 얇은 선</string>
     <string name="bar_style_pill_summary">열린 탭만 이름이 있습니다. 검색은 모든 페이지에 있습니다</string>
-    <string name="bar_style_middle_search_summary">가운데 검색 버튼, 모든 페이지에</string>
     <string name="bar_style_side_buttons_summary">검색과 필터가 오른쪽에 위아래로 있습니다</string>
     <string name="pref_bar_tabs">막대의 탭</string>
     <string name="pref_bar_tabs_summary">끈 탭은 더보기 페이지로 옮겨집니다</string>

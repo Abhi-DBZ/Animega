@@ -316,7 +316,6 @@
     <string name="bar_style_one_row">Una riga</string>
     <string name="bar_style_slim">Sottile</string>
     <string name="bar_style_pill">Pillola</string>
-    <string name="bar_style_middle_search">Ricerca al centro</string>
     <string name="bar_style_side_buttons">Pulsanti laterali</string>
     <string name="bar_style_default_summary">La solita barra, con ricerca e filtro sopra</string>
     <string name="bar_style_folding_summary">Si riduce a una riga quando scorri in basso</string>
@@ -324,7 +323,6 @@
     <string name="bar_style_one_row_summary">Tutto in una riga, senza nomi</string>
     <string name="bar_style_slim_summary">Una barra più bassa con una linea sottile sulla scheda aperta</string>
     <string name="bar_style_pill_summary">Solo la scheda aperta ha un nome. La ricerca è in ogni pagina</string>
-    <string name="bar_style_middle_search_summary">Un pulsante di ricerca al centro, in ogni pagina</string>
     <string name="bar_style_side_buttons_summary">Ricerca e filtro uno sopra l’altro a destra</string>
     <string name="pref_bar_tabs">Schede nella barra</string>
     <string name="pref_bar_tabs_summary">Quelle disattivate passano alla pagina Altro</string>

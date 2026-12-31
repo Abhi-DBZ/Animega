@@ -315,7 +315,6 @@
     <string name="bar_style_one_row">单行</string>
     <string name="bar_style_slim">纤细</string>
     <string name="bar_style_pill">胶囊</string>
-    <string name="bar_style_middle_search">中间搜索</string>
     <string name="bar_style_side_buttons">侧边按钮</string>
     <string name="bar_style_default_summary">平常的底栏，搜索和筛选在上方</string>
     <string name="bar_style_folding_summary">向下滚动时缩成一行</string>
@@ -323,7 +322,6 @@
     <string name="bar_style_one_row_summary">全部在一行，不显示名称</string>
     <string name="bar_style_slim_summary">更矮的底栏，打开的标签上有细线</string>
     <string name="bar_style_pill_summary">只有打开的标签显示名称。每个页面都有搜索</string>
-    <string name="bar_style_middle_search_summary">中间的搜索按钮，每个页面都有</string>
     <string name="bar_style_side_buttons_summary">搜索和筛选在右侧上下排列</string>
     <string name="pref_bar_tabs">底栏标签</string>
     <string name="pref_bar_tabs_summary">关闭的标签会移到“更多”页面</string>

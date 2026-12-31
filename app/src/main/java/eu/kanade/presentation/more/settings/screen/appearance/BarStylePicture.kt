@@ -67,7 +67,7 @@ internal fun BarStylePicture(
 }
 
 /** How the open tab is marked. */
-private enum class SketchMark { COLOR, LINE, AREA, ICON_AREA }
+private enum class SketchMark { LINE, AREA, ICON_AREA }
 
 /** Draws in units of its own, with [PICTURE_WIDTH] or more of them next to each other. */
 private class BarSketch(
@@ -132,13 +132,6 @@ private class BarSketch(
                 val bar = Rect(MARGIN, button.top, button.left - GAP, button.bottom)
                 drawPanel(bar)
                 drawTabs(bar.deflate(2.5f), SketchMark.AREA, hasNames = !hasManyTabs, namesBeside = !hasManyTabs)
-            }
-
-            BarStyle.MIDDLE_SEARCH -> {
-                val bar = Rect(0f, height - BAR_HEIGHT, width, height)
-                // The lower corners are outside of the picture
-                drawPanel(bar.copy(bottom = height + 12f), radius = 10f)
-                drawTabs(bar, SketchMark.COLOR, hasSearch = true)
             }
 
             BarStyle.SIDE_BUTTONS -> {
@@ -215,29 +208,17 @@ private class BarSketch(
         drawFilter(area.center)
     }
 
-    /**
-     * @param namesBeside the open tab is wider, with its name next to the dot.
-     * @param hasSearch puts the search in the middle of the tabs.
-     */
+    /** @param namesBeside the open tab is wider, with its name next to the dot. */
     private fun drawTabs(
         area: Rect,
         mark: SketchMark,
         hasNames: Boolean = true,
         namesBeside: Boolean = false,
-        hasSearch: Boolean = false,
     ) {
         val openWeight = if (namesBeside) 2.5f else 1f
-        val slot = area.width / (tabCount - 1 + openWeight + if (hasSearch) 1 else 0)
+        val slot = area.width / (tabCount - 1 + openWeight)
         var left = area.left
         repeat(tabCount) { index ->
-            if (hasSearch && index == (tabCount + 1) / 2) {
-                val center = Offset(left + slot / 2, area.center.y)
-                val halfWidth = min(10f, slot / 2 - 1f)
-                val button = Rect(center.x - halfWidth, center.y - 7f, center.x + halfWidth, center.y + 7f)
-                drawPanel(button, color = fieldColor)
-                drawSearch(center)
-                left += slot
-            }
             val isOpen = index == 0
             val right = left + if (isOpen) slot * openWeight else slot
             drawTab(
@@ -271,7 +252,7 @@ private class BarSketch(
                 drawPanel(line, radius = 0.8f, color = accent)
             }
 
-            SketchMark.COLOR, null -> Unit
+            null -> Unit
         }
         drawDot(dot, color)
         if (hasName) {

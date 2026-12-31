@@ -316,7 +316,6 @@
     <string name="bar_style_one_row">Tek satır</string>
     <string name="bar_style_slim">İnce</string>
     <string name="bar_style_pill">Hap</string>
-    <string name="bar_style_middle_search">Ortada arama</string>
     <string name="bar_style_side_buttons">Yan düğmeler</string>
     <string name="bar_style_default_summary">Her zamanki çubuk, arama ve filtre üstünde</string>
     <string name="bar_style_folding_summary">Aşağı kaydırınca tek satıra küçülür</string>
@@ -324,7 +323,6 @@
     <string name="bar_style_one_row_summary">Her şey tek satırda, adlar olmadan</string>
     <string name="bar_style_slim_summary">Açık sekmede ince çizgisi olan daha alçak bir çubuk</string>
     <string name="bar_style_pill_summary">Yalnızca açık sekmenin adı var. Arama her sayfada</string>
-    <string name="bar_style_middle_search_summary">Ortada bir arama düğmesi, her sayfada</string>
     <string name="bar_style_side_buttons_summary">Arama ve filtre sağda üst üste</string>
     <string name="pref_bar_tabs">Çubuktaki sekmeler</string>
     <string name="pref_bar_tabs_summary">Kapattıkların Daha fazla sayfasına taşınır</string>

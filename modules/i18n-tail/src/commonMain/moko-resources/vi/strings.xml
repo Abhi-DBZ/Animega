@@ -315,7 +315,6 @@
     <string name="bar_style_one_row">Một hàng</string>
     <string name="bar_style_slim">Mỏng</string>
     <string name="bar_style_pill">Viên thuốc</string>
-    <string name="bar_style_middle_search">Tìm kiếm ở giữa</string>
     <string name="bar_style_side_buttons">Nút bên cạnh</string>
     <string name="bar_style_default_summary">Thanh quen thuộc, tìm kiếm và bộ lọc ở phía trên</string>
     <string name="bar_style_folding_summary">Thu lại thành một hàng khi cuộn xuống</string>
@@ -323,7 +322,6 @@
     <string name="bar_style_one_row_summary">Tất cả trên một hàng, không có tên</string>
     <string name="bar_style_slim_summary">Thanh thấp hơn với đường mảnh ở thẻ đang mở</string>
     <string name="bar_style_pill_summary">Chỉ thẻ đang mở có tên. Tìm kiếm có ở mọi trang</string>
-    <string name="bar_style_middle_search_summary">Nút tìm kiếm ở giữa, có ở mọi trang</string>
     <string name="bar_style_side_buttons_summary">Tìm kiếm và bộ lọc xếp chồng ở bên phải</string>
     <string name="pref_bar_tabs">Các thẻ trên thanh</string>
     <string name="pref_bar_tabs_summary">Những thẻ bạn tắt sẽ chuyển sang trang Thêm</string>

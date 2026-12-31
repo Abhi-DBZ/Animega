@@ -320,7 +320,6 @@
     <string name="bar_style_one_row">صف واحد</string>
     <string name="bar_style_slim">نحيف</string>
     <string name="bar_style_pill">كبسولة</string>
-    <string name="bar_style_middle_search">البحث في الوسط</string>
     <string name="bar_style_side_buttons">أزرار جانبية</string>
     <string name="bar_style_default_summary">الشريط المعتاد، والبحث والتصفية فوقه</string>
     <string name="bar_style_folding_summary">يتقلص إلى صف واحد عند التمرير للأسفل</string>
@@ -328,7 +327,6 @@
     <string name="bar_style_one_row_summary">كل شيء في صف واحد، بدون أسماء</string>
     <string name="bar_style_slim_summary">شريط أقل ارتفاعًا مع خط رفيع على علامة التبويب المفتوحة</string>
     <string name="bar_style_pill_summary">علامة التبويب المفتوحة فقط لها اسم. البحث في كل صفحة</string>
-    <string name="bar_style_middle_search_summary">زر بحث في الوسط، في كل صفحة</string>
     <string name="bar_style_side_buttons_summary">البحث والتصفية فوق بعضهما على الجانب</string>
     <string name="pref_bar_tabs">علامات التبويب في الشريط</string>
     <string name="pref_bar_tabs_summary">ما توقفه ينتقل إلى صفحة المزيد</string>

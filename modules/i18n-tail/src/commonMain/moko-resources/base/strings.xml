@@ -1088,7 +1088,6 @@
     <string name="bar_style_one_row">One row</string>
     <string name="bar_style_slim">Slim</string>
     <string name="bar_style_pill">Pill</string>
-    <string name="bar_style_middle_search">Middle search</string>
     <string name="bar_style_side_buttons">Side buttons</string>
     <string name="bar_style_default_summary">The usual bar, with search and filter above it</string>
     <string name="bar_style_folding_summary">Shrinks to one row while you scroll down</string>
@@ -1096,7 +1095,6 @@
     <string name="bar_style_one_row_summary">Everything in one row, without names</string>
     <string name="bar_style_slim_summary">A lower bar with a thin line on the open tab</string>
     <string name="bar_style_pill_summary">Only the open tab has a name. Search is on every page</string>
-    <string name="bar_style_middle_search_summary">A search button in the middle, on every page</string>
     <string name="bar_style_side_buttons_summary">Search and filter above each other on the right</string>
     <string name="pref_bar_tabs">Tabs in the bar</string>
     <string name="pref_bar_tabs_summary">The ones you turn off move to the More page</string>

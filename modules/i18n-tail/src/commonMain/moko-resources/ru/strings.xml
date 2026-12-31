@@ -318,7 +318,6 @@
     <string name="bar_style_one_row">Один ряд</string>
     <string name="bar_style_slim">Тонкая</string>
     <string name="bar_style_pill">Капсула</string>
-    <string name="bar_style_middle_search">Поиск в центре</string>
     <string name="bar_style_side_buttons">Кнопки сбоку</string>
     <string name="bar_style_default_summary">Обычная панель, поиск и фильтр над ней</string>
     <string name="bar_style_folding_summary">Сжимается в один ряд при прокрутке вниз</string>
@@ -326,7 +325,6 @@
     <string name="bar_style_one_row_summary">Всё в один ряд, без названий</string>
     <string name="bar_style_slim_summary">Панель пониже с тонкой линией на открытой вкладке</string>
     <string name="bar_style_pill_summary">Название есть только у открытой вкладки. Поиск на каждой странице</string>
-    <string name="bar_style_middle_search_summary">Кнопка поиска в центре, на каждой странице</string>
     <string name="bar_style_side_buttons_summary">Поиск и фильтр друг над другом справа</string>
     <string name="pref_bar_tabs">Вкладки на панели</string>
     <string name="pref_bar_tabs_summary">Отключённые переходят на страницу «Ещё»</string>

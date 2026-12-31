@@ -1010,7 +1010,6 @@
     <string name="bar_style_one_row">Una fila</string>
     <string name="bar_style_slim">Fina</string>
     <string name="bar_style_pill">Píldora</string>
-    <string name="bar_style_middle_search">Búsqueda central</string>
     <string name="bar_style_side_buttons">Botones laterales</string>
     <string name="bar_style_default_summary">La barra de siempre, con la búsqueda y el filtro encima</string>
     <string name="bar_style_folding_summary">Se reduce a una fila al desplazarte hacia abajo</string>
@@ -1018,7 +1017,6 @@
     <string name="bar_style_one_row_summary">Todo en una fila, sin nombres</string>
     <string name="bar_style_slim_summary">Una barra más baja con una línea fina en la pestaña abierta</string>
     <string name="bar_style_pill_summary">Solo la pestaña abierta tiene nombre. La búsqueda está en todas las páginas</string>
-    <string name="bar_style_middle_search_summary">Un botón de búsqueda en el centro, en todas las páginas</string>
     <string name="bar_style_side_buttons_summary">Búsqueda y filtro uno sobre otro a la derecha</string>
     <string name="pref_bar_tabs">Pestañas de la barra</string>
     <string name="pref_bar_tabs_summary">Las que desactives pasan a la página Más</string>

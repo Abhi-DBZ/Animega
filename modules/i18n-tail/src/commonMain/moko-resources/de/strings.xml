@@ -1008,7 +1008,6 @@
     <string name="bar_style_one_row">Eine Reihe</string>
     <string name="bar_style_slim">Schmal</string>
     <string name="bar_style_pill">Pille</string>
-    <string name="bar_style_middle_search">Suche in der Mitte</string>
     <string name="bar_style_side_buttons">Knöpfe an der Seite</string>
     <string name="bar_style_default_summary">Die gewohnte Leiste, Suche und Filter darüber</string>
     <string name="bar_style_folding_summary">Wird beim Herunterscrollen zu einer Reihe</string>
@@ -1016,7 +1015,6 @@
     <string name="bar_style_one_row_summary">Alles in einer Reihe, ohne Namen</string>
     <string name="bar_style_slim_summary">Eine niedrigere Leiste mit einer dünnen Linie am offenen Tab</string>
     <string name="bar_style_pill_summary">Nur der offene Tab hat einen Namen. Die Suche ist auf jeder Seite</string>
-    <string name="bar_style_middle_search_summary">Ein Suchknopf in der Mitte, auf jeder Seite</string>
     <string name="bar_style_side_buttons_summary">Suche und Filter rechts übereinander</string>
     <string name="pref_bar_tabs">Tabs in der Leiste</string>
     <string name="pref_bar_tabs_summary">Ausgeschaltete Tabs sind auf der Seite „Mehr“</string>

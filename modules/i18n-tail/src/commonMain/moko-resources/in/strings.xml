@@ -983,7 +983,6 @@
     <string name="bar_style_one_row">Satu baris</string>
     <string name="bar_style_slim">Ramping</string>
     <string name="bar_style_pill">Pil</string>
-    <string name="bar_style_middle_search">Pencarian di tengah</string>
     <string name="bar_style_side_buttons">Tombol samping</string>
     <string name="bar_style_default_summary">Bilah biasa, dengan pencarian dan filter di atasnya</string>
     <string name="bar_style_folding_summary">Mengecil jadi satu baris saat menggulir ke bawah</string>
@@ -991,7 +990,6 @@
     <string name="bar_style_one_row_summary">Semua dalam satu baris, tanpa nama</string>
     <string name="bar_style_slim_summary">Bilah lebih rendah dengan garis tipis pada tab yang terbuka</string>
     <string name="bar_style_pill_summary">Hanya tab yang terbuka punya nama. Pencarian ada di setiap halaman</string>
-    <string name="bar_style_middle_search_summary">Tombol pencarian di tengah, di setiap halaman</string>
     <string name="bar_style_side_buttons_summary">Pencarian dan filter bertumpuk di kanan</string>
     <string name="pref_bar_tabs">Tab di bilah</string>
     <string name="pref_bar_tabs_summary">Yang dimatikan pindah ke halaman Lainnya</string>

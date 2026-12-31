@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -148,14 +147,6 @@ internal fun HomeBar(
             }
             RoundSearchButton(onClick = onSearch, modifier = Modifier.size(PillHeight))
         }
-
-        BarStyle.MIDDLE_SEARCH -> MiddleSearchBar(
-            tabs = tabs,
-            onSearch = onSearch,
-            showsAllLabels = showsAllLabels,
-            windowInsets = windowInsets,
-            modifier = modifier,
-        )
 
         BarStyle.SIDE_BUTTONS -> Column(
             modifier = floating,
@@ -290,6 +281,9 @@ private fun PanelBar(
                     modifier = Modifier.padding(start = 2.dp, end = 2.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    val fieldColor = MaterialTheme.colorScheme.run {
+                        if (isBarOfGlass) onSurface.copy(alpha = GLASS_MARK_ALPHA) else surfaceContainerHighest
+                    }
                     SearchHint(
                         onClick = tools.onSearch,
                         modifier = Modifier
@@ -351,68 +345,6 @@ private fun SingleRowBar(tabs: HomeBarTabs, tools: BarTools?, modifier: Modifier
     }
 }
 
-/** The search has a place of its own between the tabs, at their height. */
-@Composable
-private fun MiddleSearchBar(
-    tabs: HomeBarTabs,
-    onSearch: () -> Unit,
-    showsAllLabels: Boolean,
-    windowInsets: WindowInsets,
-    modifier: Modifier = Modifier,
-) {
-    BarSurface(
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        modifier = modifier,
-        color = NavigationBarDefaults.containerColor,
-    ) {
-        Row(
-            modifier = Modifier
-                .windowInsetsPadding(windowInsets)
-                .fillMaxWidth()
-                .height(64.dp)
-                .padding(horizontal = 6.dp),
-        ) {
-            val middle = (tabs.routes.size + 1) / 2
-            tabs.routes.forEachIndexed { index, tab ->
-                if (index == middle) MiddleSearchButton(onClick = onSearch)
-                BarTabItem(tab = tab, tabs = tabs, look = TabLook.PLAIN, showsAllLabels = showsAllLabels)
-            }
-        }
-    }
-}
-
-/** As wide as a tab. The area behind the icon tells that it opens something instead of being one. */
-@Composable
-private fun RowScope.MiddleSearchButton(onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    Box(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                role = Role.Button,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .padding(horizontal = 2.dp)
-                .widthIn(max = 56.dp)
-                .fillMaxWidth()
-                .height(40.dp)
-                .clip(CircleShape)
-                .background(fieldColor)
-                .indication(interactionSource, ripple()),
-            contentAlignment = Alignment.Center,
-        ) {
-            SearchIcon()
-        }
-    }
-}
-
 @Composable
 private fun RoundSearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     BarSurface(shape = CircleShape, modifier = modifier, elevation = FloatingBarElevation) {
@@ -432,13 +364,6 @@ private fun SearchIcon() {
         contentDescription = stringResource(MR.strings.action_search),
     )
 }
-
-/** Behind a search that is part of a bar. */
-private val fieldColor: Color
-    @Composable
-    get() = MaterialTheme.colorScheme.run {
-        if (isBarOfGlass) onSurface.copy(alpha = GLASS_MARK_ALPHA) else surfaceContainerHighest
-    }
 
 /** Looks like a text field, which only opens in its place. */
 @Composable
@@ -463,10 +388,7 @@ private fun SearchHint(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 /** How a tab looks and how the open one is marked. */
 private enum class TabLook {
-    /** Colored icon and name. */
-    PLAIN,
-
-    /** Like [PLAIN], with a line at the top. */
+    /** Colored icon and name, with a line at the top. */
     LINE,
 
     /** On a colored area. */

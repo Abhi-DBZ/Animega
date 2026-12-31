@@ -983,7 +983,6 @@
     <string name="bar_style_one_row">एक पंक्ति</string>
     <string name="bar_style_slim">पतला</string>
     <string name="bar_style_pill">पिल</string>
-    <string name="bar_style_middle_search">बीच में खोज</string>
     <string name="bar_style_side_buttons">किनारे के बटन</string>
     <string name="bar_style_default_summary">सामान्य बार, खोज और फ़िल्टर उसके ऊपर</string>
     <string name="bar_style_folding_summary">नीचे स्क्रॉल करने पर एक पंक्ति में सिमट जाता है</string>
@@ -991,7 +990,6 @@
     <string name="bar_style_one_row_summary">सब कुछ एक पंक्ति में, नामों के बिना</string>
     <string name="bar_style_slim_summary">नीचा बार, खुले टैब पर पतली रेखा</string>
     <string name="bar_style_pill_summary">केवल खुले टैब का नाम दिखता है। खोज हर पेज पर है</string>
-    <string name="bar_style_middle_search_summary">बीच में खोज बटन, हर पेज पर</string>
     <string name="bar_style_side_buttons_summary">दाईं ओर खोज और फ़िल्टर एक के ऊपर एक</string>
     <string name="pref_bar_tabs">बार के टैब</string>
     <string name="pref_bar_tabs_summary">जिन्हें आप बंद करते हैं वे "अधिक" पेज पर चले जाते हैं</string>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -101,6 +102,7 @@ internal fun BarStylePicker(value: BarStyle, onChange: (BarStyle) -> Unit) {
                         modifier = Modifier.weight(1f),
                     )
                 }
+                if (styles.size == 1) Spacer(modifier = Modifier.weight(1f))
             }
         }
     }
