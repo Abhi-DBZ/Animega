@@ -328,7 +328,7 @@ fun QualitySheetHosterContent(
             }
         }
 
-        if (showsFailed || showsHidden && hiddenCount > 0) {
+        if (showsFailed || (showsHidden && hiddenCount > 0)) {
             hosterContent(
                 hosters = failedHosters,
                 expandedState = expandedState,
@@ -342,7 +342,7 @@ fun QualitySheetHosterContent(
             )
         }
 
-        if (showsEmpty || showsHidden && hiddenCount > 0) {
+        if (showsEmpty || (showsHidden && hiddenCount > 0)) {
             hosterContent(
                 hosters = emptyHosters,
                 expandedState = expandedState,
