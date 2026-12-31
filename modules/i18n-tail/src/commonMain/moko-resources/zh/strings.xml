@@ -386,4 +386,15 @@
     <string name="pref_advanced_file_names_summary">用于有问题的存储或来源</string>
     <string name="pref_advanced_logs">日志</string>
     <string name="pref_advanced_logs_summary">日志查看器、详细日志和调试信息</string>
+    <string name="pref_player_servers_more">服务器的更多选项</string>
+    <string name="pref_player_servers_more_summary">失败的服务器、提前结束和已完成的下载</string>
+    <string name="pref_player_stored">已保存的链接和视频</string>
+    <string name="pref_player_stored_summary">保留时间和清除</string>
+    <string name="pref_player_loading">加载</string>
+    <string name="pref_player_loading_info">快速开始、内存缓冲和分段重试将在下次打开播放器时生效</string>
+    <string name="pref_cast_more">投屏的更多选项</string>
+    <string name="pref_cast_more_summary">播放、连接和本地服务器</string>
+    <string name="pref_cast_playback">播放</string>
+    <string name="pref_cast_connection">连接</string>
+    <string name="tri_state_excluded">已排除</string>
 </resources>

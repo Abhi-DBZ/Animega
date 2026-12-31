@@ -23,12 +23,15 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.CheckBoxOutlineBlank
 import mihon.icons.materialsymbols.roundedfilled.CheckBox
 import mihon.icons.materialsymbols.roundedfilled.DisabledByDefault
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.accent
@@ -80,8 +83,16 @@ fun <T> TriStateListDialog(
                     LazyColumn(state = listState) {
                         itemsIndexed(items = items) { index, item ->
                             val state = selected[index]
+                            val stateName = stringResource(
+                                when (state) {
+                                    State.UNCHECKED -> MR.strings.not_selected
+                                    State.CHECKED -> MR.strings.selected
+                                    State.INVERSED -> TLMR.strings.tri_state_excluded
+                                },
+                            )
                             Row(
                                 modifier = Modifier
+                                    .semantics { stateDescription = stateName }
                                     .clip(MaterialTheme.shapes.small)
                                     .clickable {
                                         selected[index] = when (state) {
@@ -106,13 +117,7 @@ fun <T> TriStateListDialog(
                                     } else {
                                         MaterialTheme.colorScheme.accent
                                     },
-                                    contentDescription = stringResource(
-                                        when (state) {
-                                            State.UNCHECKED -> MR.strings.disabled
-                                            State.CHECKED -> MR.strings.disabled
-                                            State.INVERSED -> MR.strings.disabled
-                                        },
-                                    ),
+                                    contentDescription = null,
                                 )
                                 Text(text = itemLabel(item))
                             }

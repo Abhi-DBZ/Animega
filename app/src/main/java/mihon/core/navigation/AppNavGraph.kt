@@ -52,13 +52,16 @@ import eu.kanade.presentation.more.settings.screen.library.SettingsLibrarySwipes
 import eu.kanade.presentation.more.settings.screen.library.SettingsLibraryUpdatesScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAudioScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsCastMoreScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsCastScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsDecoderScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsGesturesScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsMainScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsMoreScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsPlayerScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsServersMoreScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsServersScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsStoredScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsSubtitleScreen
 import eu.kanade.presentation.more.settings.screen.player.custombutton.PlayerSettingsCustomButtonScreen
 import eu.kanade.presentation.more.settings.screen.player.editor.PlayerSettingsEditorScreen
@@ -505,8 +508,17 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<PlayerSettingsCastScreen> {
         PlayerSettingsCastScreen.Content()
     }
+    entry<PlayerSettingsCastMoreScreen> {
+        PlayerSettingsCastMoreScreen.Content()
+    }
     entry<PlayerSettingsServersScreen> {
         PlayerSettingsServersScreen.Content()
+    }
+    entry<PlayerSettingsServersMoreScreen> {
+        PlayerSettingsServersMoreScreen.Content()
+    }
+    entry<PlayerSettingsStoredScreen> {
+        PlayerSettingsStoredScreen.Content()
     }
     entry<PlayerSettingsMoreScreen> {
         PlayerSettingsMoreScreen.Content()

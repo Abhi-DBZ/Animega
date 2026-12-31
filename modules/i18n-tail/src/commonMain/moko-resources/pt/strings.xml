@@ -387,4 +387,15 @@
     <string name="pref_advanced_file_names_summary">Para armazenamento ou fontes com problemas</string>
     <string name="pref_advanced_logs">Registos</string>
     <string name="pref_advanced_logs_summary">Visualizador, registos detalhados e informações de depuração</string>
+    <string name="pref_player_servers_more">Mais para os servidores</string>
+    <string name="pref_player_servers_more_summary">Servidores com falha, finais antecipados e transferências concluídas</string>
+    <string name="pref_player_stored">Ligações e vídeos guardados</string>
+    <string name="pref_player_stored_summary">Durante quanto tempo ficam e como limpar</string>
+    <string name="pref_player_loading">Carregamento</string>
+    <string name="pref_player_loading_info">O início rápido, a memória intermédia e a repetição de partes aplicam-se na próxima vez que o leitor abrir</string>
+    <string name="pref_cast_more">Mais para a transmissão</string>
+    <string name="pref_cast_more_summary">Reprodução, ligação e servidor local</string>
+    <string name="pref_cast_playback">Reprodução</string>
+    <string name="pref_cast_connection">Ligação</string>
+    <string name="tri_state_excluded">Excluído</string>
 </resources>

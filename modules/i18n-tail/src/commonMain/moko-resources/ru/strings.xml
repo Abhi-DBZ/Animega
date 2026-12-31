@@ -389,4 +389,15 @@
     <string name="pref_advanced_file_names_summary">Для хранилищ и источников с проблемами</string>
     <string name="pref_advanced_logs">Журналы</string>
     <string name="pref_advanced_logs_summary">Просмотр журнала, подробные записи и отладка</string>
+    <string name="pref_player_servers_more">Ещё для серверов</string>
+    <string name="pref_player_servers_more_summary">Сбои серверов, ранний конец и готовые загрузки</string>
+    <string name="pref_player_stored">Сохранённые ссылки и видео</string>
+    <string name="pref_player_stored_summary">Срок хранения и очистка</string>
+    <string name="pref_player_loading">Загрузка видео</string>
+    <string name="pref_player_loading_info">Быстрый старт, буфер памяти и повтор частей действуют со следующего открытия плеера</string>
+    <string name="pref_cast_more">Ещё для трансляции</string>
+    <string name="pref_cast_more_summary">Воспроизведение, подключение и локальный сервер</string>
+    <string name="pref_cast_playback">Воспроизведение</string>
+    <string name="pref_cast_connection">Подключение</string>
+    <string name="tri_state_excluded">Исключено</string>
 </resources>

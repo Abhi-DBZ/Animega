@@ -386,4 +386,15 @@
     <string name="pref_advanced_file_names_summary">Cho bộ nhớ hoặc nguồn gặp sự cố</string>
     <string name="pref_advanced_logs">Nhật ký</string>
     <string name="pref_advanced_logs_summary">Trình xem nhật ký, nhật ký chi tiết và thông tin gỡ lỗi</string>
+    <string name="pref_player_servers_more">Thêm cho máy chủ</string>
+    <string name="pref_player_servers_more_summary">Máy chủ lỗi, kết thúc sớm và bản tải xong</string>
+    <string name="pref_player_stored">Liên kết và video đã lưu</string>
+    <string name="pref_player_stored_summary">Thời gian lưu và cách xóa</string>
+    <string name="pref_player_loading">Tải video</string>
+    <string name="pref_player_loading_info">Khởi động nhanh, bộ đệm và thử lại từng phần có hiệu lực ở lần mở trình phát tiếp theo</string>
+    <string name="pref_cast_more">Thêm cho truyền phát</string>
+    <string name="pref_cast_more_summary">Phát, kết nối và máy chủ cục bộ</string>
+    <string name="pref_cast_playback">Phát</string>
+    <string name="pref_cast_connection">Kết nối</string>
+    <string name="tri_state_excluded">Đã loại trừ</string>
 </resources>

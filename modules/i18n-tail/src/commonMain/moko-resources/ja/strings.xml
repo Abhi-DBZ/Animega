@@ -386,4 +386,15 @@
     <string name="pref_advanced_file_names_summary">問題が起きるストレージやソース向け</string>
     <string name="pref_advanced_logs">ログ</string>
     <string name="pref_advanced_logs_summary">ログビューア、詳細ログ、デバッグ情報</string>
+    <string name="pref_player_servers_more">サーバーのその他の設定</string>
+    <string name="pref_player_servers_more_summary">失敗したサーバー、早すぎる終了、完了したダウンロード</string>
+    <string name="pref_player_stored">保存したリンクと動画</string>
+    <string name="pref_player_stored_summary">保存期間と消去</string>
+    <string name="pref_player_loading">読み込み</string>
+    <string name="pref_player_loading_info">高速開始、メモリバッファ、部分の再試行は、次にプレーヤーを開いたときから有効です</string>
+    <string name="pref_cast_more">キャストのその他の設定</string>
+    <string name="pref_cast_more_summary">再生、接続、ローカルサーバー</string>
+    <string name="pref_cast_playback">再生</string>
+    <string name="pref_cast_connection">接続</string>
+    <string name="tri_state_excluded">除外</string>
 </resources>

@@ -387,4 +387,15 @@
     <string name="pref_advanced_file_names_summary">Sorun çıkaran depolama veya kaynaklar için</string>
     <string name="pref_advanced_logs">Günlükler</string>
     <string name="pref_advanced_logs_summary">Günlük görüntüleyici, ayrıntılı günlükler ve hata ayıklama bilgisi</string>
+    <string name="pref_player_servers_more">Sunucular için daha fazlası</string>
+    <string name="pref_player_servers_more_summary">Başarısız sunucular, erken bitiş ve biten indirmeler</string>
+    <string name="pref_player_stored">Saklanan bağlantılar ve videolar</string>
+    <string name="pref_player_stored_summary">Ne kadar saklandıkları ve temizleme</string>
+    <string name="pref_player_loading">Yükleme</string>
+    <string name="pref_player_loading_info">Hızlı başlatma, bellek arabelleği ve parçaları yeniden deneme oynatıcı bir sonraki açılışında geçerli olur</string>
+    <string name="pref_cast_more">Yayınlama için daha fazlası</string>
+    <string name="pref_cast_more_summary">Oynatma, bağlantı ve yerel sunucu</string>
+    <string name="pref_cast_playback">Oynatma</string>
+    <string name="pref_cast_connection">Bağlantı</string>
+    <string name="tri_state_excluded">Hariç</string>
 </resources>

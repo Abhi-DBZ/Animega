@@ -391,4 +391,15 @@
     <string name="pref_advanced_file_names_summary">لوحدات التخزين أو المصادر التي تسبب مشاكل</string>
     <string name="pref_advanced_logs">السجلات</string>
     <string name="pref_advanced_logs_summary">عارض السجل والسجلات المفصّلة ومعلومات التصحيح</string>
+    <string name="pref_player_servers_more">المزيد للخوادم</string>
+    <string name="pref_player_servers_more_summary">الخوادم الفاشلة والنهاية المبكرة والتنزيلات المكتملة</string>
+    <string name="pref_player_stored">الروابط والفيديوهات المخزنة</string>
+    <string name="pref_player_stored_summary">مدة الاحتفاظ بها ومسحها</string>
+    <string name="pref_player_loading">التحميل</string>
+    <string name="pref_player_loading_info">تسري البداية السريعة والذاكرة المؤقتة وإعادة تحميل الأجزاء عند فتح المشغل في المرة القادمة</string>
+    <string name="pref_cast_more">المزيد للبث</string>
+    <string name="pref_cast_more_summary">التشغيل والاتصال والخادم المحلي</string>
+    <string name="pref_cast_playback">التشغيل</string>
+    <string name="pref_cast_connection">الاتصال</string>
+    <string name="tri_state_excluded">مستبعد</string>
 </resources>

@@ -45,12 +45,15 @@ import eu.kanade.presentation.more.settings.screen.library.SettingsLibrarySwipes
 import eu.kanade.presentation.more.settings.screen.library.SettingsLibraryUpdatesScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAudioScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsCastMoreScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsCastScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsDecoderScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsGesturesScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsMoreScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsPlayerScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsServersMoreScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsServersScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsStoredScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsSubtitleScreen
 import eu.kanade.presentation.more.settings.screen.reader.SettingsReaderControlsScreen
 import eu.kanade.presentation.more.settings.screen.reader.SettingsReaderEInkScreen
@@ -271,7 +274,10 @@ private fun getLocalizedBreadcrumb(nodes: List<String>, isLtr: Boolean): String 
 private val playerSettingScreens: List<SearchableSettings> = listOf(
     PlayerSettingsPlayerScreen,
     PlayerSettingsCastScreen,
+    PlayerSettingsCastMoreScreen,
     PlayerSettingsServersScreen,
+    PlayerSettingsServersMoreScreen,
+    PlayerSettingsStoredScreen,
     PlayerSettingsMoreScreen,
     PlayerSettingsGesturesScreen,
     PlayerSettingsDecoderScreen,

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.domain.history.HistoryMedia
 import eu.kanade.presentation.components.libraryCoverTitle
 import eu.kanade.presentation.components.weekdayInitialText
+import eu.kanade.presentation.history.components.card.HistoryEpisodesToggle
 import eu.kanade.presentation.updates.components.rememberNow
 import eu.kanade.tachiyomi.data.anilist.AiringEpisode
 import eu.kanade.tachiyomi.data.reminder.toReminder
@@ -50,7 +51,7 @@ import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Instant
 
-private const val MAX_EPISODES = 5
+private const val COLLAPSED_EPISODES = 2
 private const val CALENDAR_PLACE = "homeCalendar"
 
 /**
@@ -80,7 +81,11 @@ internal fun HomeCalendar(
     val episodes = remember(week, upcoming, onlyLibrary) {
         if (onlyLibrary) upcoming.map { it.toCalendarEpisode(week) } else week.map { it.toCalendarEpisode() }
     }
-    val shown = remember(episodes, day, now) { episodes.filter { it.day == day }.mostUseful(now) }
+    val dayEpisodes = remember(episodes, day) { episodes.filter { it.day == day } }
+    var isExpanded by rememberSaveable(day.toString(), onlyLibrary) { mutableStateOf(false) }
+    val shown = remember(dayEpisodes, isExpanded, now) {
+        if (isExpanded) dayEpisodes else dayEpisodes.mostUseful(now)
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
@@ -114,9 +119,18 @@ internal fun HomeCalendar(
                 modifier = Modifier.padding(12.dp),
             )
             when {
-                shown.isNotEmpty() -> DayEpisodes(shown, now, isToday = day == today, onOpenAnime = onOpenAnime)
+                shown.isNotEmpty() -> {
+                    DayEpisodes(shown, now, isToday = day == today, onOpenAnime = onOpenAnime)
+                    if (dayEpisodes.size > COLLAPSED_EPISODES) {
+                        HistoryEpisodesToggle(
+                            expanded = isExpanded,
+                            hiddenCount = dayEpisodes.size - COLLAPSED_EPISODES,
+                            onToggle = { isExpanded = !isExpanded },
+                        )
+                    }
+                }
 
-                !onlyLibrary && airingWeek.isLoading -> repeat(3) { EpisodeSkeleton() }
+                !onlyLibrary && airingWeek.isLoading -> repeat(COLLAPSED_EPISODES) { EpisodeSkeleton() }
 
                 !onlyLibrary && airingWeek.data == null -> {
                     CalendarMessage(text = stringResource(TLMR.strings.title_search_failed)) {
@@ -292,5 +306,5 @@ private fun UpcomingAnime.toCalendarEpisode(week: List<AiringItem>): CalendarEpi
 /** A few of the episodes of a day, starting with the next one. Fills up with the last ones that are out already. */
 internal fun List<CalendarEpisode>.mostUseful(now: Instant): List<CalendarEpisode> {
     val next = indexOfFirst { it.airingAt == null || it.airingAt > now }.takeIf { it >= 0 } ?: size
-    return drop(next.coerceAtMost((size - MAX_EPISODES).coerceAtLeast(0))).take(MAX_EPISODES)
+    return drop(next.coerceAtMost((size - COLLAPSED_EPISODES).coerceAtLeast(0))).take(COLLAPSED_EPISODES)
 }

@@ -4,9 +4,15 @@
 
 ### Better
 
+- Home: the calendar shows two episodes, with a button for the rest of the day
+- Player settings: Servers and Casting have shorter texts and the smaller options on pages of their own
 - The settings of Reader, Downloads, Library and Advanced are shorter. What is used most is on the first page, the rest is on small pages behind it. Nothing is removed, and the search in the settings finds everything
 - Navigation style: Middle search is gone. If you used it, the usual bar is back
 - Navigation style: the small pictures are plain drawings instead of tiny copies of your library
+
+### Fixed
+
+- Picking categories: screen readers said "Disabled" for every category, even for picked ones
 
 ## 0.21.30.0
 
