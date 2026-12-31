@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -38,7 +38,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -291,9 +290,6 @@ private fun PanelBar(
                     modifier = Modifier.padding(start = 2.dp, end = 2.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val fieldColor = MaterialTheme.colorScheme.run {
-                        if (isBarOfGlass) onSurface.copy(alpha = GLASS_MARK_ALPHA) else surfaceContainerHighest
-                    }
                     SearchHint(
                         onClick = tools.onSearch,
                         modifier = Modifier
@@ -355,6 +351,7 @@ private fun SingleRowBar(tabs: HomeBarTabs, tools: BarTools?, modifier: Modifier
     }
 }
 
+/** The search has a place of its own between the tabs, at their height. */
 @Composable
 private fun MiddleSearchBar(
     tabs: HomeBarTabs,
@@ -363,38 +360,55 @@ private fun MiddleSearchBar(
     windowInsets: WindowInsets,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-        BarSurface(
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            modifier = Modifier.padding(top = MiddleButtonRise),
-            color = NavigationBarDefaults.containerColor,
+    BarSurface(
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        modifier = modifier,
+        color = NavigationBarDefaults.containerColor,
+    ) {
+        Row(
+            modifier = Modifier
+                .windowInsetsPadding(windowInsets)
+                .fillMaxWidth()
+                .height(64.dp)
+                .padding(horizontal = 6.dp),
         ) {
-            Row(
-                modifier = Modifier
-                    .windowInsetsPadding(windowInsets)
-                    .fillMaxWidth()
-                    .height(64.dp)
-                    .selectableGroup(),
-            ) {
-                val half = (tabs.routes.size + 1) / 2
-                tabs.routes.forEachIndexed { index, tab ->
-                    if (index == half) Spacer(modifier = Modifier.width(MiddleButtonSize + 12.dp))
-                    BarTabItem(tab = tab, tabs = tabs, look = TabLook.PLAIN, showsAllLabels = showsAllLabels)
-                }
+            val middle = (tabs.routes.size + 1) / 2
+            tabs.routes.forEachIndexed { index, tab ->
+                if (index == middle) MiddleSearchButton(onClick = onSearch)
+                BarTabItem(tab = tab, tabs = tabs, look = TabLook.PLAIN, showsAllLabels = showsAllLabels)
             }
         }
-        Surface(
-            onClick = onSearch,
+    }
+}
+
+/** As wide as a tab. The area behind the icon tells that it opens something instead of being one. */
+@Composable
+private fun RowScope.MiddleSearchButton(onClick: () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
             modifier = Modifier
+                .padding(horizontal = 2.dp)
+                .widthIn(max = 56.dp)
+                .fillMaxWidth()
+                .height(40.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.background)
-                .padding(6.dp)
-                .size(MiddleButtonSize),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+                .background(fieldColor)
+                .indication(interactionSource, ripple()),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(contentAlignment = Alignment.Center) { SearchIcon() }
+            SearchIcon()
         }
     }
 }
@@ -418,6 +432,13 @@ private fun SearchIcon() {
         contentDescription = stringResource(MR.strings.action_search),
     )
 }
+
+/** Behind a search that is part of a bar. */
+private val fieldColor: Color
+    @Composable
+    get() = MaterialTheme.colorScheme.run {
+        if (isBarOfGlass) onSurface.copy(alpha = GLASS_MARK_ALPHA) else surfaceContainerHighest
+    }
 
 /** Looks like a text field, which only opens in its place. */
 @Composable
@@ -579,7 +600,5 @@ private fun RowScope.BarTabItem(
 }
 
 private val PillHeight = 56.dp
-private val MiddleButtonSize = 56.dp
-private val MiddleButtonRise = 18.dp
 private const val OPEN_TAB_WEIGHT = 2.5f
 private const val GLASS_MARK_ALPHA = 0.14f
