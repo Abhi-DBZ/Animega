@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.download.library
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -18,18 +19,28 @@ import kotlinx.coroutines.flow.flowOf
 import tachiyomi.domain.entries.anime.model.asAnimeCover
 import tachiyomi.domain.entries.manga.model.asMangaCover
 
-/** The download that's running, or the next one while the queue is paused. Nothing if the queue is empty. */
+/**
+ * The download that's running, or the next one while the queue is paused. Nothing if the queue is empty.
+ *
+ * @param onShownChange tells whether it's on the screen.
+ */
 @Composable
 internal fun DownloadingNow(
     anime: Boolean,
     viewModel: DownloadedTitlesViewModel,
     onOpenQueue: () -> Unit,
+    onShownChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val secretIds by remember(anime) { viewModel.secretIds(anime) }.collectAsStateWithLifecycle(initialValue = null)
     val hidden = secretIds ?: return
     val download = if (anime) activeAnimeDownload(hidden) else activeMangaDownload(hidden)
-    if (download != null) DownloadingNowSection(download = download, onOpenQueue = onOpenQueue, modifier = modifier)
+    if (download == null) return
+    DisposableEffect(Unit) {
+        onShownChange(true)
+        onDispose { onShownChange(false) }
+    }
+    DownloadingNowSection(download = download, onOpenQueue = onOpenQueue, modifier = modifier)
 }
 
 @Composable

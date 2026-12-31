@@ -1,5 +1,8 @@
 package eu.kanade.presentation.browse.manga.components
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,26 +69,29 @@ internal fun BrowseMangaSourceToolbar(
                         onClick = { choosingDisplay = true },
                     ),
                 )
-                if (isLocalSource) {
-                    add(
-                        AppBar.OverflowAction(
-                            title = stringResource(MR.strings.label_help),
-                            onClick = onHelpClick,
-                        ),
-                    )
-                } else {
-                    add(
-                        AppBar.OverflowAction(
-                            title = stringResource(MR.strings.action_open_in_web_view),
-                            onClick = onWebViewClick,
-                        ),
-                    )
-                }
+                val pageTitle = stringResource(
+                    if (isLocalSource) MR.strings.label_help else MR.strings.action_open_in_web_view,
+                )
+                val onPageClick = if (isLocalSource) onHelpClick else onWebViewClick
                 if (isConfigurableSource) {
+                    add(AppBar.OverflowAction(title = pageTitle, onClick = onPageClick))
                     add(
                         AppBar.OverflowAction(
                             title = stringResource(MR.strings.action_settings),
                             onClick = onSettingsClick,
+                        ),
+                    )
+                } else {
+                    // A menu for a single thing would only be one more tap
+                    add(
+                        AppBar.Action(
+                            title = pageTitle,
+                            icon = if (isLocalSource) {
+                                Icons.AutoMirrored.Outlined.HelpOutline
+                            } else {
+                                Icons.Outlined.Public
+                            },
+                            onClick = onPageClick,
                         ),
                     )
                 }

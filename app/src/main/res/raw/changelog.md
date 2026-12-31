@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Better
+
+- Browse: Choose sources is a card under Manage, next to Extensions, Migrate and Downloads. The menu that repeated two of them is gone
+- Pages of titles: one Filter button instead of two. It moves to the top bar when you scroll past the heading of the list
+- Reader: the menu leaves out the web page and Share if they have a button at the bottom
+- Download queue: Retry is only the button on the row, no longer in its menu too
+- Downloads: the menu leaves out the queue while the running download is on the page
+- Extensions with a single source no longer offer to enable or disable all
+- Updates, the log viewer and sources without settings: a button instead of a menu with one option
+
 ## 0.21.32.0
 
 ### Better

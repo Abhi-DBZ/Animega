@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -20,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.PushPin
@@ -36,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
@@ -77,6 +78,7 @@ class SourceListLinks(
     val extensionUpdates: Int,
     val onClickDownloads: () -> Unit,
     val onClickExtensions: () -> Unit,
+    val onClickChooseSources: () -> Unit,
     val onClickMigrate: () -> Unit,
 )
 
@@ -139,6 +141,18 @@ private fun NoSourcesScreen(links: SourceListLinks, modifier: Modifier = Modifie
                 stringRes = MR.strings.label_extensions,
                 icon = Icons.Outlined.Extension,
                 onClick = links.onClickExtensions,
+            ),
+            // All of them could be switched off
+            EmptyScreenAction(
+                stringRes = TLMR.strings.browse_choose_sources,
+                icon = Icons.Outlined.Checklist,
+                onClick = links.onClickChooseSources,
+            ),
+            // Titles of a removed source can still move to another one
+            EmptyScreenAction(
+                stringRes = MR.strings.label_migration,
+                icon = Icons.Outlined.SwapHoriz,
+                onClick = links.onClickMigrate,
             ),
             // They stay reachable without any source installed
             EmptyScreenAction(
@@ -230,39 +244,59 @@ private fun PinButton(source: SourceEntry) {
 
 private fun LazyListScope.manageCards(links: SourceListLinks) {
     item(key = "manage", contentType = "manage") {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val cardModifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-            ManageCard(
-                icon = Icons.Outlined.Extension,
-                label = stringResource(MR.strings.label_extensions),
-                onClick = links.onClickExtensions,
-                modifier = cardModifier,
-                badgeCount = links.extensionUpdates,
-            )
-            ManageCard(
-                icon = Icons.Outlined.SwapHoriz,
-                label = stringResource(MR.strings.label_migration),
-                onClick = links.onClickMigrate,
-                modifier = cardModifier,
-            )
-            ManageCard(
-                icon = Icons.Outlined.Download,
-                label = stringResource(TLMR.strings.downloads_library_title),
-                onClick = links.onClickDownloads,
-                modifier = cardModifier,
-            )
+            ManageRow { cardModifier ->
+                ManageCard(
+                    icon = Icons.Outlined.Extension,
+                    label = stringResource(MR.strings.label_extensions),
+                    onClick = links.onClickExtensions,
+                    modifier = cardModifier,
+                    badgeCount = links.extensionUpdates,
+                )
+                ManageCard(
+                    icon = Icons.Outlined.Checklist,
+                    label = stringResource(TLMR.strings.browse_choose_sources),
+                    onClick = links.onClickChooseSources,
+                    modifier = cardModifier,
+                )
+            }
+            ManageRow { cardModifier ->
+                ManageCard(
+                    icon = Icons.Outlined.SwapHoriz,
+                    label = stringResource(MR.strings.label_migration),
+                    onClick = links.onClickMigrate,
+                    modifier = cardModifier,
+                )
+                ManageCard(
+                    icon = Icons.Outlined.Download,
+                    label = stringResource(TLMR.strings.downloads_library_title),
+                    onClick = links.onClickDownloads,
+                    modifier = cardModifier,
+                )
+            }
         }
     }
 }
 
-/** A round icon with its name below. [badgeCount] sits on the icon's corner. */
+/** Two cards of the same size. */
+@Composable
+private fun ManageRow(cards: @Composable RowScope.(cardModifier: Modifier) -> Unit) {
+    Row(
+        modifier = Modifier.height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        cards(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+        )
+    }
+}
+
+/** A round icon with its name next to it. [badgeCount] sits on the icon's corner. */
 @Composable
 private fun ManageCard(
     icon: ImageVector,
@@ -277,9 +311,10 @@ private fun ManageCard(
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             BadgedBox(
                 badge = {
@@ -309,9 +344,7 @@ private fun ManageCard(
             }
             Text(
                 text = label,
-                modifier = Modifier.padding(top = 8.dp),
                 style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

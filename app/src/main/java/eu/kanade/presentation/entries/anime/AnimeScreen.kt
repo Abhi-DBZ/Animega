@@ -79,6 +79,7 @@ import eu.kanade.presentation.entries.anime.components.ExpandableAnimeDescriptio
 import eu.kanade.presentation.entries.anime.components.NextEpisodeAiringListItem
 import eu.kanade.presentation.entries.anime.components.OutlinedButtonWithArrow
 import eu.kanade.presentation.entries.anime.components.RelatedAnimesRow
+import eu.kanade.presentation.entries.components.CAST_ROW_KEY
 import eu.kanade.presentation.entries.components.EntryBadges
 import eu.kanade.presentation.entries.components.EntryBottomActionMenu
 import eu.kanade.presentation.entries.components.EntryContinue
@@ -89,6 +90,7 @@ import eu.kanade.presentation.entries.components.NothingMatchesFilters
 import eu.kanade.presentation.entries.components.entryCardShape
 import eu.kanade.presentation.entries.components.entryScore
 import eu.kanade.presentation.entries.components.minutesLeft
+import eu.kanade.presentation.entries.components.rememberIsItemHeaderGone
 import eu.kanade.presentation.entries.components.titleWithoutNumber
 import eu.kanade.presentation.util.formatEpisodeNumber
 import eu.kanade.tachiyomi.animesource.AnimeSource
@@ -488,6 +490,7 @@ private fun AnimeScreenSmallImpl(
     }
 
     var toolbarHeight by remember { mutableIntStateOf(0) }
+    val isItemHeaderGone by rememberIsItemHeaderGone(itemListState) { toolbarHeight }
 
     val isAnySelected by remember {
         derivedStateOf {
@@ -550,7 +553,7 @@ private fun AnimeScreenSmallImpl(
                     title = state.anime.title,
                     hasFilters = hasFilters,
                     navigateUp = navigateUp,
-                    onClickFilter = onFilterClicked,
+                    onClickFilter = onFilterClicked.takeIf { !modern || isItemHeaderGone },
                     onClickShare = onShareClicked,
                     onClickDownload = onDownloadActionClicked,
                     castConnected = castConnected,
@@ -757,7 +760,7 @@ private fun AnimeScreenSmallImpl(
                     // Cast row should appear below the genres/tags, but only when trackers are in use
                     if (state.hasLoggedInTrackers && showCast) {
                         item(
-                            key = "cast_row",
+                            key = CAST_ROW_KEY,
                             contentType = "cast_row",
                             span = { GridItemSpan(maxLineSpan) },
                         ) {
@@ -1065,6 +1068,7 @@ fun AnimeScreenLargeImpl(
     val hideMissingChapters by libraryPreferences.hideMissingChapters.collectAsState()
 
     val itemListState = rememberLazyGridState()
+    val isItemHeaderGone by rememberIsItemHeaderGone(itemListState) { topBarHeight }
     val hasFilters = remember(state) {
         when (state.anime.fetchType) {
             FetchType.Seasons -> state.anime.seasonsFiltered(state.downloadedOnly)
@@ -1101,7 +1105,7 @@ fun AnimeScreenLargeImpl(
                     title = state.anime.title,
                     hasFilters = hasFilters,
                     navigateUp = navigateUp,
-                    onClickFilter = onFilterButtonClicked,
+                    onClickFilter = onFilterButtonClicked.takeIf { !modern || isItemHeaderGone },
                     onClickShare = onShareClicked,
                     onClickDownload = onDownloadActionClicked,
                     castConnected = castConnected,

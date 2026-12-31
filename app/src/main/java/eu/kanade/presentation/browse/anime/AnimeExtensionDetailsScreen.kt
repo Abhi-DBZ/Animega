@@ -77,20 +77,29 @@ fun AnimeExtensionDetailsScreen(
                 navigateUp = navigateUp,
                 actions = {
                     AppBarActions(
-                        actions = listOf(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_enable_all),
-                                onClick = onClickEnableAll,
-                            ),
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_disable_all),
-                                onClick = onClickDisableAll,
-                            ),
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.pref_clear_cookies),
-                                onClick = onClickClearCookies,
-                            ),
-                        ),
+                        actions = buildList {
+                            // With a single source its own switch does the same
+                            if (state.sources.size > 1) {
+                                add(
+                                    AppBar.OverflowAction(
+                                        title = stringResource(MR.strings.action_enable_all),
+                                        onClick = onClickEnableAll,
+                                    ),
+                                )
+                                add(
+                                    AppBar.OverflowAction(
+                                        title = stringResource(MR.strings.action_disable_all),
+                                        onClick = onClickDisableAll,
+                                    ),
+                                )
+                            }
+                            add(
+                                AppBar.OverflowAction(
+                                    title = stringResource(MR.strings.pref_clear_cookies),
+                                    onClick = onClickClearCookies,
+                                ),
+                            )
+                        },
                     )
                 },
                 scrollBehavior = scrollBehavior,

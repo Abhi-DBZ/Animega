@@ -41,12 +41,13 @@ import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
 
+/** @param onClickFilter null while the heading of the list shows its own button for it. */
 @Composable
 fun EntryToolbar(
     title: String,
     hasFilters: Boolean,
     navigateUp: () -> Unit,
-    onClickFilter: () -> Unit,
+    onClickFilter: (() -> Unit)?,
     onClickShare: (() -> Unit)?,
     onClickDownload: ((DownloadAction) -> Unit)?,
     onClickEditCategory: (() -> Unit)?,
@@ -193,14 +194,16 @@ fun EntryToolbar(
                                 ),
                             )
                         }
-                        add(
-                            AppBar.Action(
-                                title = stringResource(MR.strings.action_filter),
-                                icon = MaterialSymbols.Rounded.FilterList,
-                                iconTint = filterTint,
-                                onClick = onClickFilter,
-                            ),
-                        )
+                        if (onClickFilter != null) {
+                            add(
+                                AppBar.Action(
+                                    title = stringResource(MR.strings.action_filter),
+                                    icon = MaterialSymbols.Rounded.FilterList,
+                                    iconTint = filterTint,
+                                    onClick = onClickFilter,
+                                ),
+                            )
+                        }
                         add(
                             AppBar.Action(
                                 title = stringResource(MR.strings.action_menu_overflow_description),

@@ -46,6 +46,7 @@ fun mangaSourcesTab(): TabContent {
         extensionUpdates = extensionUpdates,
         onClickDownloads = { navigator.push(DownloadedTitlesRoute(anime = false)) },
         onClickExtensions = { navigator.push(ExtensionsRoute(anime = false)) },
+        onClickChooseSources = { navigator.push(MangaSourcesFilterRoute) },
         onClickMigrate = { navigator.push(MigrationSourcesRoute(anime = false)) },
     )
 
@@ -67,18 +68,6 @@ fun mangaSourcesTab(): TabContent {
                 title = stringResource(TLMR.strings.browse_search_sources),
                 icon = Icons.Outlined.Search,
                 onClick = { navigator.push(GlobalMangaSearchRoute()) },
-            ),
-            AppBar.OverflowAction(
-                title = stringResource(TLMR.strings.browse_choose_sources),
-                onClick = { navigator.push(MangaSourcesFilterRoute) },
-            ),
-            AppBar.OverflowAction(
-                title = stringResource(MR.strings.label_extensions),
-                onClick = links.onClickExtensions,
-            ),
-            AppBar.OverflowAction(
-                title = stringResource(MR.strings.label_migration),
-                onClick = links.onClickMigrate,
             ),
         ),
         content = { contentPadding, snackbarHostState ->

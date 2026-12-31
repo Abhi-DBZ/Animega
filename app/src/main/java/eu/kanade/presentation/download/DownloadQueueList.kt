@@ -388,7 +388,6 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                 onMoveSeries = onMoveSeries,
                 onCancel = onCancel,
                 onCancelSeries = onCancelSeries,
-                onRetry = onRetry.takeIf { hasFailed },
                 onRetryWithOtherVideo = onRetryWithOtherVideo.takeIf { animeState is AnimeDownloadItemState.Failed },
             )
         }
@@ -487,7 +486,6 @@ private fun DownloadQueueItemMenu(
     onMoveSeries: (toTop: Boolean) -> Unit,
     onCancel: () -> Unit,
     onCancelSeries: () -> Unit,
-    onRetry: (() -> Unit)?,
     onRetryWithOtherVideo: (() -> Unit)?,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -500,15 +498,6 @@ private fun DownloadQueueItemMenu(
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = closeMenu) {
-            if (onRetry != null) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(MR.strings.action_retry)) },
-                    onClick = {
-                        closeMenu()
-                        onRetry()
-                    },
-                )
-            }
             if (onRetryWithOtherVideo != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(TLMR.strings.action_retry_with_other_video)) },

@@ -25,12 +25,13 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The catalog's more actions. [castConnected] is null when cast is off or the media can't be cast, which hides
- * [onCast]: it picks a device, or opens the controls of the connected one.
+ * [onCast]: it picks a device, or opens the controls of the connected one. [onOpenQueue] is null while the page
+ * itself leads to the queue.
  */
 @Composable
 internal fun DownloadedTitlesOverflowMenu(
     queued: Int,
-    onOpenQueue: () -> Unit,
+    onOpenQueue: (() -> Unit)?,
     castConnected: Boolean?,
     onCast: () -> Unit,
     refreshEnabled: Boolean,
@@ -46,19 +47,25 @@ internal fun DownloadedTitlesOverflowMenu(
             Icon(Icons.Outlined.MoreVert, stringResource(TLMR.strings.downloads_more_actions))
         }
         PopupMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = {
-                    val label = stringResource(MR.strings.label_download_queue)
-                    Text(
-                        if (queued > 0) stringResource(TLMR.strings.downloads_queue_count, label, queued) else label,
-                    )
-                },
-                leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null) },
-                onClick = {
-                    expanded = false
-                    onOpenQueue()
-                },
-            )
+            if (onOpenQueue != null) {
+                DropdownMenuItem(
+                    text = {
+                        val label = stringResource(MR.strings.label_download_queue)
+                        Text(
+                            if (queued > 0) {
+                                stringResource(TLMR.strings.downloads_queue_count, label, queued)
+                            } else {
+                                label
+                            },
+                        )
+                    },
+                    leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null) },
+                    onClick = {
+                        expanded = false
+                        onOpenQueue()
+                    },
+                )
+            }
             if (castConnected != null) {
                 DropdownMenuItem(
                     text = {

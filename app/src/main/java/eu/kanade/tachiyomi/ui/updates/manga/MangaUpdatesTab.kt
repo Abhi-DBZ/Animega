@@ -8,6 +8,7 @@ import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.FlipToBack
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -178,8 +179,9 @@ fun mangaUpdatesTab(
                     icon = Icons.Outlined.Refresh,
                     onClick = { viewModel.updateLibrary() },
                 ),
-                AppBar.OverflowAction(
+                AppBar.Action(
                     title = stringResource(MR.strings.action_display),
+                    icon = Icons.Outlined.Visibility,
                     onClick = { showDisplaySheet = true },
                 ),
             )

@@ -62,6 +62,7 @@ import eu.kanade.presentation.entries.components.MissingItemCountListItem
 import eu.kanade.presentation.entries.components.NothingMatchesFilters
 import eu.kanade.presentation.entries.components.entryCardShape
 import eu.kanade.presentation.entries.components.entryScore
+import eu.kanade.presentation.entries.components.rememberIsItemHeaderGone
 import eu.kanade.presentation.entries.components.titleWithoutNumber
 import eu.kanade.presentation.entries.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.entries.manga.components.ExpandableMangaDescription
@@ -354,6 +355,8 @@ private fun MangaScreenSmallImpl(
     downloadProgressProvider: (Long) -> Int = { 0 },
 ) {
     val chapterListState = rememberLazyListState()
+    var toolbarHeight by remember { mutableIntStateOf(0) }
+    val isItemHeaderGone by rememberIsItemHeaderGone(chapterListState) { toolbarHeight }
 
     val (chapters, listItem, isAnySelected) = remember(state) {
         Triple(
@@ -414,7 +417,7 @@ private fun MangaScreenSmallImpl(
                 title = state.manga.title,
                 hasFilters = state.filterActive,
                 navigateUp = navigateUp,
-                onClickFilter = onFilterClicked,
+                onClickFilter = onFilterClicked.takeIf { !modern || isItemHeaderGone },
                 onClickShare = onShareClicked,
                 onClickDownload = onDownloadActionClicked,
                 onClickEditCategory = onEditCategoryClicked,
@@ -436,6 +439,7 @@ private fun MangaScreenSmallImpl(
                 titleAlphaProvider = { titleAlpha },
                 backgroundAlphaProvider = { backgroundAlpha },
                 isManga = true,
+                modifier = Modifier.onSizeChanged { toolbarHeight = it.height },
                 onClickRelatedAnimes = null,
             )
         },
@@ -794,6 +798,7 @@ fun MangaScreenLargeImpl(
     var topBarHeight by remember { mutableIntStateOf(0) }
 
     val chapterListState = rememberLazyListState()
+    val isItemHeaderGone by rememberIsItemHeaderGone(chapterListState) { topBarHeight }
 
     BackHandler(onBack = {
         if (isAnySelected) {
@@ -813,7 +818,7 @@ fun MangaScreenLargeImpl(
                 title = state.manga.title,
                 hasFilters = state.filterActive,
                 navigateUp = navigateUp,
-                onClickFilter = onFilterButtonClicked,
+                onClickFilter = onFilterButtonClicked.takeIf { !modern || isItemHeaderGone },
                 onClickShare = onShareClicked,
                 onClickDownload = onDownloadActionClicked,
                 onClickEditCategory = onEditCategoryClicked,

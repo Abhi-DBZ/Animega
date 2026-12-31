@@ -16,8 +16,10 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,6 +68,7 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
         val state by viewModel.titles(anime).collectAsStateWithLifecycle()
         val otherState by viewModel.titles(!anime).collectAsStateWithLifecycle()
         val gridState = rememberLazyGridState()
+        var isDownloadingShown by remember { mutableStateOf(false) }
         // The list starts at its top again, as the cards above it go away and come back
         val changeQuery = { query: String? ->
             if ((controller.query == null) != (query == null)) gridState.requestScrollToItem(0)
@@ -104,7 +107,7 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
                         actions = {
                             DownloadedTitlesOverflowMenu(
                                 queued = controller.queued,
-                                onOpenQueue = openQueue,
+                                onOpenQueue = openQueue.takeUnless { isDownloadingShown },
                                 castConnected = controller.batch.castConnected,
                                 onCast = controller.batch::openCast,
                                 refreshEnabled = controller.canRefresh,
@@ -171,6 +174,7 @@ fun DownloadedTitlesScreen(initialAnime: Boolean) {
                                 anime = anime,
                                 viewModel = viewModel,
                                 onOpenQueue = openQueue,
+                                onShownChange = { isDownloadingShown = it },
                                 modifier = modifier,
                             )
                         },

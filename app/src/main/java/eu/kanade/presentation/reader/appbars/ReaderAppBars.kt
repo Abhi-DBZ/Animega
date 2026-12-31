@@ -46,6 +46,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.reader.components.ChapterNavigator
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderBottomButton
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import kotlinx.collections.immutable.persistentListOf
@@ -162,7 +163,10 @@ fun ReaderAppBars(
                                                 onClick = onToggleBookmarked,
                                             ),
                                         )
-                                        onOpenInWebView?.let {
+                                        // What has a button at the bottom isn't repeated here
+                                        onOpenInWebView?.takeUnless {
+                                            ReaderBottomButton.WebView.isIn(enabledButtons)
+                                        }?.let {
                                             add(
                                                 AppBar.OverflowAction(
                                                     title = stringResource(MR.strings.action_open_in_web_view),
@@ -178,7 +182,7 @@ fun ReaderAppBars(
                                                 ),
                                             )
                                         }
-                                        onShare?.let {
+                                        onShare?.takeUnless { ReaderBottomButton.Share.isIn(enabledButtons) }?.let {
                                             add(
                                                 AppBar.OverflowAction(
                                                     title = stringResource(MR.strings.action_share),

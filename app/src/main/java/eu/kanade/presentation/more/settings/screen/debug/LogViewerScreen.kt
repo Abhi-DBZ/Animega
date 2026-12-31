@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -121,8 +123,9 @@ fun LogViewerScreen() {
                                 icon = MaterialSymbols.Rounded.Share,
                                 onClick = viewModel::share,
                             ),
-                            AppBar.OverflowAction(
+                            AppBar.Action(
                                 title = stringResource(TLMR.strings.log_viewer_action_clear),
+                                icon = Icons.Outlined.Delete,
                                 onClick = { showClearDialog = true },
                             ),
                         ),
