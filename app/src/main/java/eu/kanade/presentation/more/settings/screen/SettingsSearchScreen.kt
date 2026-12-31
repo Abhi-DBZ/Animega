@@ -32,9 +32,17 @@ import eu.kanade.presentation.components.RowText
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.components.aboveKeyboard
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.screen.advanced.SettingsFileNamesScreen
+import eu.kanade.presentation.more.settings.screen.advanced.SettingsLogsScreen
+import eu.kanade.presentation.more.settings.screen.advanced.SettingsNetworkScreen
 import eu.kanade.presentation.more.settings.screen.appearance.SettingsCoversScreen
 import eu.kanade.presentation.more.settings.screen.appearance.SettingsNavigationStyleScreen
 import eu.kanade.presentation.more.settings.screen.appearance.SettingsTitlePagesScreen
+import eu.kanade.presentation.more.settings.screen.downloads.SettingsAutoDownloadScreen
+import eu.kanade.presentation.more.settings.screen.downloads.SettingsDownloadConversionScreen
+import eu.kanade.presentation.more.settings.screen.downloads.SettingsDownloadServersScreen
+import eu.kanade.presentation.more.settings.screen.library.SettingsLibrarySwipesScreen
+import eu.kanade.presentation.more.settings.screen.library.SettingsLibraryUpdatesScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAudioScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsCastScreen
@@ -44,6 +52,10 @@ import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsMoreScre
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsPlayerScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsServersScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsSubtitleScreen
+import eu.kanade.presentation.more.settings.screen.reader.SettingsReaderControlsScreen
+import eu.kanade.presentation.more.settings.screen.reader.SettingsReaderEInkScreen
+import eu.kanade.presentation.more.settings.screen.reader.SettingsReaderLongStripScreen
+import eu.kanade.presentation.more.settings.screen.reader.SettingsReaderPagedScreen
 import eu.kanade.presentation.more.settings.widget.PreferenceCard
 import eu.kanade.presentation.more.settings.widget.groupedRowShape
 import mihon.core.navigation.LocalBackButtonVisibility
@@ -274,13 +286,25 @@ private val settingScreens: List<SearchableSettings> = listOf(
     SettingsNavigationStyleScreen,
     SettingsTitlePagesScreen,
     SettingsLibraryScreen,
+    SettingsLibraryUpdatesScreen,
+    SettingsLibrarySwipesScreen,
     SettingsReaderScreen,
+    SettingsReaderPagedScreen,
+    SettingsReaderLongStripScreen,
+    SettingsReaderControlsScreen,
+    SettingsReaderEInkScreen,
     SettingsDownloadScreen,
+    SettingsAutoDownloadScreen,
+    SettingsDownloadConversionScreen,
+    SettingsDownloadServersScreen,
     SettingsTrackingScreen,
     SettingsBrowseScreen,
     SettingsDataScreen,
     SettingsSecurityScreen,
     SettingsAdvancedScreen,
+    SettingsNetworkScreen,
+    SettingsFileNamesScreen,
+    SettingsLogsScreen,
 )
 
 private data class SettingsData(

@@ -4,6 +4,7 @@
 
 ### Better
 
+- The settings of Reader, Downloads, Library and Advanced are shorter. What is used most is on the first page, the rest is on small pages behind it. Nothing is removed, and the search in the settings finds everything
 - Navigation style: Middle search is gone. If you used it, the usual bar is back
 - Navigation style: the small pictures are plain drawings instead of tiny copies of your library
 

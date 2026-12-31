@@ -16,6 +16,8 @@ import androidx.fragment.app.FragmentActivity
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.screen.library.SettingsLibrarySwipesScreen
+import eu.kanade.presentation.more.settings.screen.library.SettingsLibraryUpdatesScreen
 import eu.kanade.presentation.more.settings.widget.TriStateListDialog
 import eu.kanade.tachiyomi.data.library.anime.AnimeLibraryUpdateJob
 import eu.kanade.tachiyomi.data.library.manga.MangaLibraryUpdateJob
@@ -28,12 +30,7 @@ import mihon.app.di.appGraph
 import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.core.common.i18n.stringResource
-import tachiyomi.domain.category.anime.interactor.GetAnimeCategories
-import tachiyomi.domain.category.manga.interactor.GetMangaCategories
-import tachiyomi.domain.category.manga.interactor.ResetMangaCategoryFlags
 import tachiyomi.domain.category.model.Category
-import tachiyomi.domain.library.anime.model.AnimeGroupLibraryMode
-import tachiyomi.domain.library.manga.model.MangaGroupLibraryMode
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.DEVICE_CHARGING
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.DEVICE_NETWORK_NOT_METERED
@@ -42,11 +39,6 @@ import tachiyomi.domain.library.service.LibraryPreferences.Companion.ENTRY_HAS_U
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.ENTRY_NON_COMPLETED
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.ENTRY_NON_VIEWED
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.ENTRY_OUTSIDE_RELEASE_PERIOD
-import tachiyomi.domain.library.service.LibraryPreferences.Companion.MARK_DUPLICATE_CHAPTER_READ_EXISTING
-import tachiyomi.domain.library.service.LibraryPreferences.Companion.MARK_DUPLICATE_CHAPTER_READ_NEW
-import tachiyomi.domain.library.service.LibraryPreferences.Companion.MARK_DUPLICATE_EPISODE_SEEN_EXISTING
-import tachiyomi.domain.library.service.LibraryPreferences.Companion.MARK_DUPLICATE_EPISODE_SEEN_NEW
-import tachiyomi.domain.library.service.LibraryPreferences.ProgressBannerStyle
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
@@ -77,10 +69,7 @@ data object SettingsLibraryScreen : SearchableSettings {
                 libraryPreferences,
             ),
             getGlobalUpdateGroup(allCategories, allAnimeCategories, libraryPreferences),
-            getSeasonBehaviorGroup(libraryPreferences),
-            getAnimeBehaviorGroup(libraryPreferences),
-            getBehaviorGroup(libraryPreferences),
-            getRemovalGroup(libraryPreferences),
+            getItemsGroup(libraryPreferences),
         )
     }
 
@@ -183,11 +172,10 @@ data object SettingsLibraryScreen : SearchableSettings {
         libraryPreferences: LibraryPreferences,
     ): Preference.PreferenceGroup {
         val context = LocalContext.current
+        val navigator = LocalNavigator.current
 
         val autoUpdateIntervalPref = libraryPreferences.autoUpdateInterval
-        val autoUpdateRestrictions by libraryPreferences.autoUpdateMangaRestrictions.collectAsState()
         val autoUpdateInterval by autoUpdateIntervalPref.collectAsState()
-        val showProgressBanner by libraryPreferences.showProgressBanner.collectAsState()
 
         val animeAutoUpdateCategoriesPref = libraryPreferences.animeUpdateCategories
         val animeAutoUpdateCategoriesExcludePref =
@@ -244,7 +232,7 @@ data object SettingsLibraryScreen : SearchableSettings {
         }
 
         return Preference.PreferenceGroup(
-            title = stringResource(MR.strings.pref_category_library_update),
+            title = stringResource(MR.strings.label_recent_updates),
             preferenceItems = listOf(
                 Preference.PreferenceItem.ListPreference(
                     preference = autoUpdateIntervalPref,
@@ -282,6 +270,16 @@ data object SettingsLibraryScreen : SearchableSettings {
                         true
                     },
                 ),
+                Preference.PreferenceItem.MultiSelectListPreference(
+                    preference = libraryPreferences.autoUpdateMangaRestrictions,
+                    entries = mapOf(
+                        ENTRY_HAS_UNVIEWED to stringResource(AYMR.strings.pref_update_only_completely_read),
+                        ENTRY_NON_VIEWED to stringResource(MR.strings.pref_update_only_started),
+                        ENTRY_NON_COMPLETED to stringResource(MR.strings.pref_update_only_non_completed),
+                        ENTRY_OUTSIDE_RELEASE_PERIOD to stringResource(MR.strings.pref_update_only_in_release_period),
+                    ),
+                    title = stringResource(MR.strings.pref_library_update_smart_update),
+                ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(AYMR.strings.anime_categories),
                     subtitle = getCategoriesLabel(
@@ -300,228 +298,30 @@ data object SettingsLibraryScreen : SearchableSettings {
                     ),
                     onClick = { showMangaCategoriesDialog = true },
                 ),
-                // SY -->
-                Preference.PreferenceItem.ListPreference(
-                    preference = libraryPreferences.groupAnimeLibraryUpdateType,
-                    title = stringResource(TLMR.strings.anime_library_group_updates),
-                    entries = mapOf(
-                        AnimeGroupLibraryMode.GLOBAL to stringResource(
-                            TLMR.strings.library_group_updates_global,
-                        ),
-                        AnimeGroupLibraryMode.ALL_BUT_UNGROUPED to stringResource(
-                            TLMR.strings.library_group_updates_all_but_ungrouped,
-                        ),
-                        AnimeGroupLibraryMode.ALL to stringResource(
-                            TLMR.strings.library_group_updates_all,
-                        ),
-                    ),
-                ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = libraryPreferences.groupMangaLibraryUpdateType,
-                    title = stringResource(TLMR.strings.manga_library_group_updates),
-                    entries = mapOf(
-                        MangaGroupLibraryMode.GLOBAL to stringResource(
-                            TLMR.strings.library_group_updates_global,
-                        ),
-                        MangaGroupLibraryMode.ALL_BUT_UNGROUPED to stringResource(
-                            TLMR.strings.library_group_updates_all_but_ungrouped,
-                        ),
-                        MangaGroupLibraryMode.ALL to stringResource(
-                            TLMR.strings.library_group_updates_all,
-                        ),
-                    ),
-                ),
-                // SY <--
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.autoUpdateMetadata,
-                    title = stringResource(MR.strings.pref_library_update_refresh_metadata),
-                    subtitle = stringResource(MR.strings.pref_library_update_refresh_metadata_summary),
-                ),
-                Preference.PreferenceItem.MultiSelectListPreference(
-                    preference = libraryPreferences.autoUpdateMangaRestrictions,
-                    entries = mapOf(
-                        ENTRY_HAS_UNVIEWED to stringResource(AYMR.strings.pref_update_only_completely_read),
-                        ENTRY_NON_VIEWED to stringResource(MR.strings.pref_update_only_started),
-                        ENTRY_NON_COMPLETED to stringResource(MR.strings.pref_update_only_non_completed),
-                        ENTRY_OUTSIDE_RELEASE_PERIOD to stringResource(MR.strings.pref_update_only_in_release_period),
-                    ),
-                    title = stringResource(MR.strings.pref_library_update_smart_update),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.useTrackerAiringTime,
-                    title = stringResource(TLMR.strings.pref_use_tracker_airing_time),
-                    subtitle = stringResource(TLMR.strings.pref_use_tracker_airing_time_summary),
-                    enabled = ENTRY_OUTSIDE_RELEASE_PERIOD in autoUpdateRestrictions,
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.manualUpdateIgnoresReleasePeriod,
-                    title = stringResource(TLMR.strings.pref_manual_update_ignores_release_period),
-                    subtitle = stringResource(TLMR.strings.pref_manual_update_ignores_release_period_summary),
-                    enabled = ENTRY_OUTSIDE_RELEASE_PERIOD in autoUpdateRestrictions,
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.notifySkippedUpdates,
-                    title = stringResource(TLMR.strings.pref_notify_skipped_updates),
-                    subtitle = stringResource(TLMR.strings.pref_notify_skipped_updates_summary),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.newShowUpdatesCount,
-                    title = stringResource(AYMR.strings.pref_library_update_show_tab_badge),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.showProgressBanner,
-                    title = stringResource(TLMR.strings.pref_library_progress_banner),
-                    subtitle = stringResource(TLMR.strings.pref_library_progress_banner_summary),
-                ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = libraryPreferences.progressBannerStyle,
-                    entries = mapOf(
-                        ProgressBannerStyle.SIMPLE to stringResource(TLMR.strings.progress_banner_simple),
-                        ProgressBannerStyle.DETAILED to stringResource(TLMR.strings.progress_banner_detailed),
-                    ),
-                    title = stringResource(TLMR.strings.pref_library_progress_banner_style),
-                    enabled = showProgressBanner,
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(TLMR.strings.pref_library_update_more),
+                    subtitle = stringResource(TLMR.strings.pref_library_update_more_summary),
+                    onClick = { navigator.push(SettingsLibraryUpdatesScreen) },
                 ),
             ),
         )
     }
 
     @Composable
-    private fun getRemovalGroup(
-        libraryPreferences: LibraryPreferences,
-    ): Preference.PreferenceGroup {
+    private fun getItemsGroup(libraryPreferences: LibraryPreferences): Preference.PreferenceGroup {
+        val navigator = LocalNavigator.current
         return Preference.PreferenceGroup(
-            title = stringResource(TLMR.strings.pref_library_removal),
+            title = stringResource(TLMR.strings.pref_library_items),
             preferenceItems = listOf(
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(TLMR.strings.pref_library_swipes),
+                    subtitle = stringResource(TLMR.strings.pref_library_swipes_summary),
+                    onClick = { navigator.push(SettingsLibrarySwipesScreen) },
+                ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = libraryPreferences.confirmLibraryRemoval,
                     title = stringResource(TLMR.strings.pref_confirm_library_removal),
                     subtitle = stringResource(TLMR.strings.pref_confirm_library_removal_summary),
-                ),
-            ),
-        )
-    }
-
-    @Composable
-    private fun getSeasonBehaviorGroup(
-        libraryPreferences: LibraryPreferences,
-    ): Preference.PreferenceGroup {
-        return Preference.PreferenceGroup(
-            title = stringResource(AYMR.strings.pref_library_season),
-            preferenceItems = listOf(
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.updateSeasonOnRefresh,
-                    title = stringResource(AYMR.strings.pref_update_seasons_refresh),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.updateSeasonOnLibraryUpdate,
-                    title = stringResource(AYMR.strings.pref_update_seasons_update),
-                ),
-            ),
-        )
-    }
-
-    @Composable
-    private fun getBehaviorGroup(
-        libraryPreferences: LibraryPreferences,
-    ): Preference.PreferenceGroup {
-        return Preference.PreferenceGroup(
-            title = stringResource(AYMR.strings.pref_behavior),
-            preferenceItems = listOf(
-                Preference.PreferenceItem.ListPreference(
-                    preference = libraryPreferences.swipeChapterStartAction,
-                    entries = mapOf(
-                        LibraryPreferences.ChapterSwipeAction.Disabled to
-                            stringResource(MR.strings.disabled),
-                        LibraryPreferences.ChapterSwipeAction.ToggleBookmark to
-                            stringResource(MR.strings.action_bookmark),
-                        LibraryPreferences.ChapterSwipeAction.ToggleRead to
-                            stringResource(MR.strings.action_mark_as_read),
-                        LibraryPreferences.ChapterSwipeAction.Download to
-                            stringResource(MR.strings.action_download),
-                    ),
-                    title = stringResource(MR.strings.pref_chapter_swipe_start),
-                ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = libraryPreferences.swipeChapterEndAction,
-                    entries = mapOf(
-                        LibraryPreferences.ChapterSwipeAction.Disabled to
-                            stringResource(MR.strings.disabled),
-                        LibraryPreferences.ChapterSwipeAction.ToggleBookmark to
-                            stringResource(MR.strings.action_bookmark),
-                        LibraryPreferences.ChapterSwipeAction.ToggleRead to
-                            stringResource(MR.strings.action_mark_as_read),
-                        LibraryPreferences.ChapterSwipeAction.Download to
-                            stringResource(MR.strings.action_download),
-                    ),
-                    title = stringResource(MR.strings.pref_chapter_swipe_end),
-                ),
-                Preference.PreferenceItem.MultiSelectListPreference(
-                    preference = libraryPreferences.markDuplicateReadChapterAsRead,
-                    entries = mapOf(
-                        MARK_DUPLICATE_CHAPTER_READ_EXISTING to
-                            stringResource(MR.strings.pref_mark_duplicate_read_chapter_read_existing),
-                        MARK_DUPLICATE_CHAPTER_READ_NEW to
-                            stringResource(MR.strings.pref_mark_duplicate_read_chapter_read_new),
-                    ),
-                    title = stringResource(MR.strings.pref_mark_duplicate_read_chapter_read),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.hideMissingChapters,
-                    title = stringResource(MR.strings.pref_hide_missing_chapter_indicators),
-                ),
-            ),
-        )
-    }
-
-    @Composable
-    private fun getAnimeBehaviorGroup(
-        libraryPreferences: LibraryPreferences,
-    ): Preference.PreferenceGroup {
-        return Preference.PreferenceGroup(
-            title = stringResource(AYMR.strings.pref_behavior_episode),
-            preferenceItems = listOf(
-                Preference.PreferenceItem.ListPreference(
-                    preference = libraryPreferences.swipeEpisodeStartAction,
-                    entries = mapOf(
-                        LibraryPreferences.EpisodeSwipeAction.Disabled to
-                            stringResource(MR.strings.disabled),
-                        LibraryPreferences.EpisodeSwipeAction.ToggleBookmark to
-                            stringResource(AYMR.strings.action_bookmark_episode),
-                        LibraryPreferences.EpisodeSwipeAction.ToggleFillermark to
-                            stringResource(AYMR.strings.action_fillermark_episode),
-                        LibraryPreferences.EpisodeSwipeAction.ToggleSeen to
-                            stringResource(AYMR.strings.action_mark_as_seen),
-                        LibraryPreferences.EpisodeSwipeAction.Download to
-                            stringResource(MR.strings.action_download),
-                    ),
-                    title = stringResource(AYMR.strings.pref_episode_swipe_start),
-                ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = libraryPreferences.swipeEpisodeEndAction,
-                    entries = mapOf(
-                        LibraryPreferences.EpisodeSwipeAction.Disabled to
-                            stringResource(MR.strings.disabled),
-                        LibraryPreferences.EpisodeSwipeAction.ToggleBookmark to
-                            stringResource(AYMR.strings.action_bookmark_episode),
-                        LibraryPreferences.EpisodeSwipeAction.ToggleFillermark to
-                            stringResource(AYMR.strings.action_fillermark_episode),
-                        LibraryPreferences.EpisodeSwipeAction.ToggleSeen to
-                            stringResource(AYMR.strings.action_mark_as_seen),
-                        LibraryPreferences.EpisodeSwipeAction.Download to
-                            stringResource(MR.strings.action_download),
-                    ),
-                    title = stringResource(AYMR.strings.pref_episode_swipe_end),
-                ),
-                Preference.PreferenceItem.MultiSelectListPreference(
-                    preference = libraryPreferences.markDuplicateSeenEpisodeAsSeen,
-                    entries = mapOf(
-                        MARK_DUPLICATE_EPISODE_SEEN_EXISTING to
-                            stringResource(AYMR.strings.pref_mark_duplicate_seen_episode_seen_existing),
-                        MARK_DUPLICATE_EPISODE_SEEN_NEW to
-                            stringResource(AYMR.strings.pref_mark_duplicate_seen_episode_seen_new),
-                    ),
-                    title = stringResource(AYMR.strings.pref_mark_duplicate_seen_episode_seen),
                 ),
             ),
         )

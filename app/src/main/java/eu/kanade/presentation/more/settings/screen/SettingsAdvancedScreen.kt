@@ -20,61 +20,36 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.core.net.toUri
 import eu.kanade.domain.base.BasePreferences
-import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.more.settings.Preference
-import eu.kanade.tachiyomi.data.download.anime.AnimeDownloadCache
-import eu.kanade.tachiyomi.data.download.manga.MangaDownloadCache
+import eu.kanade.presentation.more.settings.screen.advanced.SettingsFileNamesScreen
+import eu.kanade.presentation.more.settings.screen.advanced.SettingsLogsScreen
+import eu.kanade.presentation.more.settings.screen.advanced.SettingsNetworkScreen
 import eu.kanade.tachiyomi.data.library.anime.AnimeLibraryUpdateJob
 import eu.kanade.tachiyomi.data.library.anime.AnimeMetadataUpdateJob
 import eu.kanade.tachiyomi.data.library.manga.MangaLibraryUpdateJob
 import eu.kanade.tachiyomi.data.library.manga.MangaMetadataUpdateJob
-import eu.kanade.tachiyomi.network.NetworkHelper
-import eu.kanade.tachiyomi.network.NetworkPreferences
-import eu.kanade.tachiyomi.network.PREF_DOH_360
-import eu.kanade.tachiyomi.network.PREF_DOH_ADGUARD
-import eu.kanade.tachiyomi.network.PREF_DOH_ALIDNS
-import eu.kanade.tachiyomi.network.PREF_DOH_CLOUDFLARE
-import eu.kanade.tachiyomi.network.PREF_DOH_CONTROLD
-import eu.kanade.tachiyomi.network.PREF_DOH_CUSTOM
-import eu.kanade.tachiyomi.network.PREF_DOH_DNSPOD
-import eu.kanade.tachiyomi.network.PREF_DOH_GOOGLE
-import eu.kanade.tachiyomi.network.PREF_DOH_LIBREDNS
-import eu.kanade.tachiyomi.network.PREF_DOH_NJALLA
-import eu.kanade.tachiyomi.network.PREF_DOH_QUAD101
-import eu.kanade.tachiyomi.network.PREF_DOH_QUAD9
-import eu.kanade.tachiyomi.network.PREF_DOH_SHECAN
-import eu.kanade.tachiyomi.ui.more.OnboardingScreen
 import eu.kanade.tachiyomi.util.system.isReleaseBuildType
 import eu.kanade.tachiyomi.util.system.isShizukuInstalled
 import eu.kanade.tachiyomi.util.system.powerManager
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
 import eu.kanade.tachiyomi.util.system.toast
-import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.core.navigation.ClearAnimeDatabaseRoute
 import mihon.core.navigation.ClearDatabaseRoute
-import mihon.core.navigation.DebugInfoRoute
 import mihon.core.navigation.LocalNavigator
-import mihon.core.navigation.LogViewerRoute
 import mihon.core.navigation.OnboardingRoute
-import okhttp3.Headers
-import okhttp3.HttpUrl.Companion.toHttpUrl
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.entries.manga.interactor.ResetMangaViewerFlags
-import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.collectAsState
 import java.io.File
-import java.net.InetAddress
 
 @Serializable
 data object SettingsAdvancedScreen : SearchableSettings {
@@ -85,84 +60,34 @@ data object SettingsAdvancedScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val scope = rememberCoroutineScope()
         val context = LocalContext.current
-        val navigator = LocalNavigator.current
-
-        val graph = remember { context.appGraph }
-        val basePreferences = remember { graph.basePreferences }
-        val networkPreferences = remember { graph.networkPreferences }
-        val libraryPreferences = remember { graph.libraryPreferences }
-        val crashLogUtil = remember { graph.crashLogUtil }
+        val basePreferences = remember { context.appGraph.basePreferences }
 
         return listOf(
-            Preference.PreferenceItem.TextPreference(
-                title = stringResource(MR.strings.pref_dump_crash_logs),
-                subtitle = stringResource(MR.strings.pref_dump_crash_logs_summary),
-                onClick = {
-                    scope.launch {
-                        crashLogUtil.dumpLogs()
-                    }
-                },
-            ),
-            Preference.PreferenceItem.TextPreference(
-                title = stringResource(TLMR.strings.pref_log_viewer),
-                subtitle = stringResource(TLMR.strings.pref_log_viewer_summary),
-                onClick = { navigator.push(LogViewerRoute) },
-            ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = networkPreferences.verboseLogging(),
-                title = stringResource(MR.strings.pref_verbose_logging),
-                subtitle = stringResource(MR.strings.pref_verbose_logging_summary),
-                onValueChanged = {
-                    context.toast(MR.strings.requires_app_restart)
-                    true
-                },
-            ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = networkPreferences.redactSensitiveHeaders,
-                title = stringResource(MR.strings.pref_redact_sensitive_headers),
-                subtitle = stringResource(MR.strings.pref_redact_sensitive_headers_summary),
-                onValueChanged = {
-                    context.toast(MR.strings.requires_app_restart)
-                    true
-                },
-            ),
-            Preference.PreferenceItem.TextPreference(
-                title = stringResource(MR.strings.pref_debug_info),
-                onClick = { navigator.push(DebugInfoRoute) },
-            ),
-            Preference.PreferenceItem.TextPreference(
-                title = stringResource(MR.strings.pref_onboarding_guide),
-                onClick = { navigator.push(OnboardingRoute) },
-            ),
-            Preference.PreferenceItem.TextPreference(
-                title = stringResource(MR.strings.pref_manage_notifications),
-                onClick = {
-                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                    }
-                    context.startActivity(intent)
-                },
-            ),
-            getBackgroundActivityGroup(),
-            getDataGroup(),
-            getNetworkGroup(networkPreferences = networkPreferences),
-            getLibraryGroup(libraryPreferences = libraryPreferences),
+            getBackgroundGroup(),
+            getCleanUpGroup(),
             getExtensionsGroup(basePreferences = basePreferences),
-            // SY -->
-            // SY <--
+            getMoreGroup(),
         )
     }
 
     @Composable
-    private fun getBackgroundActivityGroup(): Preference.PreferenceGroup {
+    private fun getBackgroundGroup(): Preference.PreferenceGroup {
         val context = LocalContext.current
         val uriHandler = LocalUriHandler.current
 
         return Preference.PreferenceGroup(
-            title = stringResource(MR.strings.label_background_activity),
+            title = stringResource(TLMR.strings.pref_advanced_background),
             preferenceItems = listOf(
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.pref_manage_notifications),
+                    onClick = {
+                        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        }
+                        context.startActivity(intent)
+                    },
+                ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_disable_battery_optimization),
                     subtitle = stringResource(MR.strings.pref_disable_battery_optimization_summary),
@@ -195,13 +120,15 @@ data object SettingsAdvancedScreen : SearchableSettings {
     }
 
     @Composable
-    private fun getDataGroup(): Preference.PreferenceGroup {
+    private fun getCleanUpGroup(): Preference.PreferenceGroup {
+        val scope = rememberCoroutineScope()
         val context = LocalContext.current
         val libraryPreferences = remember { context.appGraph.libraryPreferences }
+        val networkHelper = remember { context.appGraph.networkHelper }
         val navigator = LocalNavigator.current
 
         return Preference.PreferenceGroup(
-            title = stringResource(MR.strings.label_data),
+            title = stringResource(TLMR.strings.pref_advanced_clean_up),
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_invalidate_download_cache),
@@ -213,43 +140,31 @@ data object SettingsAdvancedScreen : SearchableSettings {
                     },
                 ),
                 Preference.PreferenceItem.TextPreference(
-                    title = stringResource(AYMR.strings.pref_clear_manga_database),
-                    subtitle = stringResource(AYMR.strings.pref_clear_manga_database_summary),
-                    onClick = { navigator.push(ClearDatabaseRoute) },
+                    title = stringResource(MR.strings.pref_refresh_library_covers),
+                    onClick = {
+                        AnimeLibraryUpdateJob.startNow(context)
+                        MangaLibraryUpdateJob.startNow(context)
+                        AnimeMetadataUpdateJob.startNow(context)
+                        MangaMetadataUpdateJob.startNow(context)
+                    },
                 ),
                 Preference.PreferenceItem.TextPreference(
-                    title = stringResource(AYMR.strings.pref_clear_anime_database),
-                    subtitle = stringResource(AYMR.strings.pref_clear_anime_database_summary),
-                    onClick = { navigator.push(ClearAnimeDatabaseRoute) },
+                    title = stringResource(MR.strings.pref_reset_viewer_flags),
+                    subtitle = stringResource(MR.strings.pref_reset_viewer_flags_summary),
+                    onClick = {
+                        scope.launchNonCancellable {
+                            val success = context.appGraph.resetMangaViewerFlags.await()
+                            withUIContext {
+                                val message = if (success) {
+                                    MR.strings.pref_reset_viewer_flags_success
+                                } else {
+                                    MR.strings.pref_reset_viewer_flags_error
+                                }
+                                context.toast(message)
+                            }
+                        }
+                    },
                 ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.confirmDatabaseClear,
-                    title = stringResource(TLMR.strings.pref_confirm_database_clear),
-                    subtitle = stringResource(TLMR.strings.pref_confirm_database_clear_summary),
-                ),
-            ),
-        )
-    }
-
-    @Composable
-    private fun getNetworkGroup(
-        networkPreferences: NetworkPreferences,
-    ): Preference.PreferenceGroup {
-        val scope = rememberCoroutineScope()
-        val context = LocalContext.current
-        val networkHelper = remember { context.appGraph.networkHelper }
-
-        val userAgentPref = networkPreferences.defaultUserAgent()
-        val userAgent by userAgentPref.collectAsState()
-        val dohProviderPref = networkPreferences.dohProvider()
-        val dohProvider by dohProviderPref.collectAsState()
-        val dohCustomUrlPref = networkPreferences.dohCustomUrl()
-        val dohCustomBootstrapPref = networkPreferences.dohCustomBootstrap()
-        val errorDohCustomBootstrapInvalid = stringResource(TLMR.strings.error_doh_custom_bootstrap_invalid)
-
-        return Preference.PreferenceGroup(
-            title = stringResource(MR.strings.label_network),
-            preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_clear_cookies),
                     onClick = {
@@ -277,155 +192,21 @@ data object SettingsAdvancedScreen : SearchableSettings {
                         }
                     },
                 ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = networkPreferences.dohProvider(),
-                    entries = mapOf(
-                        -1 to stringResource(MR.strings.disabled),
-                        PREF_DOH_CLOUDFLARE to "Cloudflare",
-                        PREF_DOH_GOOGLE to "Google",
-                        PREF_DOH_ADGUARD to "AdGuard",
-                        PREF_DOH_QUAD9 to "Quad9",
-                        PREF_DOH_ALIDNS to "AliDNS",
-                        PREF_DOH_DNSPOD to "DNSPod",
-                        PREF_DOH_360 to "360",
-                        PREF_DOH_QUAD101 to "Quad 101",
-                        PREF_DOH_CONTROLD to "Control D",
-                        PREF_DOH_NJALLA to "Njalla",
-                        PREF_DOH_SHECAN to "Shecan",
-                        PREF_DOH_LIBREDNS to "LibreDNS",
-                        PREF_DOH_CUSTOM to "Custom",
-                    ),
-                    title = stringResource(MR.strings.pref_dns_over_https),
-                    onValueChanged = {
-                        context.toast(MR.strings.requires_app_restart)
-                        true
-                    },
-                ),
-                Preference.PreferenceItem.EditTextPreference(
-                    preference = dohCustomUrlPref,
-                    title = stringResource(TLMR.strings.pref_doh_custom_url),
-                    subtitle = stringResource(TLMR.strings.pref_doh_custom_url_summary),
-                    enabled = dohProvider == PREF_DOH_CUSTOM,
-                    onValueChanged = {
-                        val value = it.trim()
-                        try {
-                            val parsed = value.toHttpUrl()
-                            if (!parsed.scheme.equals("https", ignoreCase = true)) {
-                                context.toast(TLMR.strings.error_doh_custom_must_use_https)
-                                return@EditTextPreference false
-                            }
-                        } catch (e: Exception) {
-                            context.toast(TLMR.strings.error_doh_custom_invalid)
-                            return@EditTextPreference false
-                        }
-                        context.toast(MR.strings.requires_app_restart)
-                        true
-                    },
-                ),
-                Preference.PreferenceItem.EditTextPreference(
-                    preference = dohCustomBootstrapPref,
-                    title = stringResource(TLMR.strings.pref_doh_custom_bootstrap),
-                    subtitle = stringResource(TLMR.strings.pref_doh_custom_bootstrap_summary),
-                    enabled = dohProvider == PREF_DOH_CUSTOM,
-                    onValueChanged = {
-                        // Validate comma separated hosts by attempting to resolve them
-                        val raw = it.trim()
-                        if (raw.isEmpty()) {
-                            context.toast(MR.strings.requires_app_restart)
-                            return@EditTextPreference true
-                        }
-                        val parts = raw.split(',').map { p -> p.trim() }.filter { p -> p.isNotEmpty() }
-                        for (p in parts) {
-                            try {
-                                InetAddress.getByName(p)
-                            } catch (e: Exception) {
-                                context.toast(errorDohCustomBootstrapInvalid.format(p))
-                                return@EditTextPreference false
-                            }
-                        }
-                        context.toast(MR.strings.requires_app_restart)
-                        true
-                    },
-                ),
-                Preference.PreferenceItem.EditTextPreference(
-                    preference = userAgentPref,
-                    title = stringResource(MR.strings.pref_user_agent_string),
-                    onValueChanged = {
-                        try {
-                            // OkHttp checks for valid values internally
-                            Headers.Builder().add("User-Agent", it)
-                            context.toast(MR.strings.requires_app_restart)
-                        } catch (_: IllegalArgumentException) {
-                            context.toast(MR.strings.error_user_agent_string_invalid)
-                            return@EditTextPreference false
-                        }
-                        true
-                    },
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(AYMR.strings.pref_clear_manga_database),
+                    subtitle = stringResource(AYMR.strings.pref_clear_manga_database_summary),
+                    onClick = { navigator.push(ClearDatabaseRoute) },
                 ),
                 Preference.PreferenceItem.TextPreference(
-                    title = stringResource(MR.strings.pref_reset_user_agent_string),
-                    enabled = remember(userAgent) { userAgent != userAgentPref.defaultValue() },
-                    onClick = {
-                        userAgentPref.delete()
-                        context.toast(MR.strings.requires_app_restart)
-                    },
-                ),
-            ),
-        )
-    }
-
-    @Composable
-    private fun getLibraryGroup(
-        libraryPreferences: LibraryPreferences,
-    ): Preference.PreferenceGroup {
-        val scope = rememberCoroutineScope()
-        val context = LocalContext.current
-
-        return Preference.PreferenceGroup(
-            title = stringResource(MR.strings.label_library),
-            preferenceItems = listOf(
-                Preference.PreferenceItem.TextPreference(
-                    title = stringResource(MR.strings.pref_refresh_library_covers),
-                    onClick = {
-                        AnimeLibraryUpdateJob.startNow(context)
-                        MangaLibraryUpdateJob.startNow(context)
-                        AnimeMetadataUpdateJob.startNow(context)
-                        MangaMetadataUpdateJob.startNow(context)
-                    },
-                ),
-                Preference.PreferenceItem.TextPreference(
-                    title = stringResource(MR.strings.pref_reset_viewer_flags),
-                    subtitle = stringResource(MR.strings.pref_reset_viewer_flags_summary),
-                    onClick = {
-                        scope.launchNonCancellable {
-                            val success = context.appGraph.resetMangaViewerFlags.await()
-                            withUIContext {
-                                val message = if (success) {
-                                    MR.strings.pref_reset_viewer_flags_success
-                                } else {
-                                    MR.strings.pref_reset_viewer_flags_error
-                                }
-                                context.toast(message)
-                            }
-                        }
-                    },
+                    title = stringResource(AYMR.strings.pref_clear_anime_database),
+                    subtitle = stringResource(AYMR.strings.pref_clear_anime_database_summary),
+                    onClick = { navigator.push(ClearAnimeDatabaseRoute) },
                 ),
                 Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.updateMangaTitles,
-                    title = stringResource(MR.strings.pref_update_library_manga_titles),
-                    subtitle = stringResource(MR.strings.pref_update_library_manga_titles_summary),
+                    preference = libraryPreferences.confirmDatabaseClear,
+                    title = stringResource(TLMR.strings.pref_confirm_database_clear),
+                    subtitle = stringResource(TLMR.strings.pref_confirm_database_clear_summary),
                 ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.disallowNonAsciiFilenames,
-                    title = stringResource(MR.strings.pref_disallow_non_ascii_filenames),
-                    subtitle = stringResource(MR.strings.pref_disallow_non_ascii_filenames_details),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = libraryPreferences.enableChapterNameHash,
-                    title = stringResource(MR.strings.pref_enable_chapter_name_hash),
-                    subtitle = stringResource(MR.strings.pref_enable_chapter_name_hash_details),
-                ),
-
             ),
         )
     }
@@ -502,6 +283,48 @@ data object SettingsAdvancedScreen : SearchableSettings {
                         trustMangaExtension.revokeAll()
                         trustAnimeExtension.revokeAll()
                     },
+                ),
+            ),
+        )
+    }
+
+    @Composable
+    private fun getMoreGroup(): Preference.PreferenceGroup {
+        val scope = rememberCoroutineScope()
+        val context = LocalContext.current
+        val navigator = LocalNavigator.current
+        val crashLogUtil = remember { context.appGraph.crashLogUtil }
+
+        return Preference.PreferenceGroup(
+            title = stringResource(MR.strings.label_more),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.label_network),
+                    subtitle = stringResource(TLMR.strings.pref_advanced_network_summary),
+                    onClick = { navigator.push(SettingsNetworkScreen) },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(TLMR.strings.pref_advanced_file_names),
+                    subtitle = stringResource(TLMR.strings.pref_advanced_file_names_summary),
+                    onClick = { navigator.push(SettingsFileNamesScreen) },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(TLMR.strings.pref_advanced_logs),
+                    subtitle = stringResource(TLMR.strings.pref_advanced_logs_summary),
+                    onClick = { navigator.push(SettingsLogsScreen) },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.pref_dump_crash_logs),
+                    subtitle = stringResource(MR.strings.pref_dump_crash_logs_summary),
+                    onClick = {
+                        scope.launch {
+                            crashLogUtil.dumpLogs()
+                        }
+                    },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.pref_onboarding_guide),
+                    onClick = { navigator.push(OnboardingRoute) },
                 ),
             ),
         )

@@ -28,6 +28,9 @@ import eu.kanade.presentation.more.settings.screen.about.OpenSourceLicensesScree
 import eu.kanade.presentation.more.settings.screen.about.WhatsNewScreen
 import eu.kanade.presentation.more.settings.screen.advanced.ClearAnimeDatabaseScreen
 import eu.kanade.presentation.more.settings.screen.advanced.ClearDatabaseScreen
+import eu.kanade.presentation.more.settings.screen.advanced.SettingsFileNamesScreen
+import eu.kanade.presentation.more.settings.screen.advanced.SettingsLogsScreen
+import eu.kanade.presentation.more.settings.screen.advanced.SettingsNetworkScreen
 import eu.kanade.presentation.more.settings.screen.appearance.AppCustomThemeColorPickerScreen
 import eu.kanade.presentation.more.settings.screen.appearance.AppLanguageScreen
 import eu.kanade.presentation.more.settings.screen.appearance.SettingsCoversScreen
@@ -42,6 +45,11 @@ import eu.kanade.presentation.more.settings.screen.debug.BackupSchemaScreen
 import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
 import eu.kanade.presentation.more.settings.screen.debug.LogViewerScreen
 import eu.kanade.presentation.more.settings.screen.debug.WorkerInfoScreen
+import eu.kanade.presentation.more.settings.screen.downloads.SettingsAutoDownloadScreen
+import eu.kanade.presentation.more.settings.screen.downloads.SettingsDownloadConversionScreen
+import eu.kanade.presentation.more.settings.screen.downloads.SettingsDownloadServersScreen
+import eu.kanade.presentation.more.settings.screen.library.SettingsLibrarySwipesScreen
+import eu.kanade.presentation.more.settings.screen.library.SettingsLibraryUpdatesScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAudioScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsCastScreen
@@ -55,6 +63,10 @@ import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsSubtitle
 import eu.kanade.presentation.more.settings.screen.player.custombutton.PlayerSettingsCustomButtonScreen
 import eu.kanade.presentation.more.settings.screen.player.editor.PlayerSettingsEditorScreen
 import eu.kanade.presentation.more.settings.screen.player.editor.codeeditor.CodeEditScreen
+import eu.kanade.presentation.more.settings.screen.reader.SettingsReaderControlsScreen
+import eu.kanade.presentation.more.settings.screen.reader.SettingsReaderEInkScreen
+import eu.kanade.presentation.more.settings.screen.reader.SettingsReaderLongStripScreen
+import eu.kanade.presentation.more.settings.screen.reader.SettingsReaderPagedScreen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.ExtensionsScreen
 import eu.kanade.tachiyomi.ui.browse.MigrationSourcesScreen
@@ -418,6 +430,15 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<SettingsAdvancedScreen> {
         SettingsAdvancedScreen.Content()
     }
+    entry<SettingsNetworkScreen> {
+        SettingsNetworkScreen.Content()
+    }
+    entry<SettingsFileNamesScreen> {
+        SettingsFileNamesScreen.Content()
+    }
+    entry<SettingsLogsScreen> {
+        SettingsLogsScreen.Content()
+    }
     entry<SettingsAppearanceScreen> {
         SettingsAppearanceScreen.Content()
     }
@@ -439,11 +460,38 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<SettingsDownloadScreen> {
         SettingsDownloadScreen.Content()
     }
+    entry<SettingsAutoDownloadScreen> {
+        SettingsAutoDownloadScreen.Content()
+    }
+    entry<SettingsDownloadConversionScreen> {
+        SettingsDownloadConversionScreen.Content()
+    }
+    entry<SettingsDownloadServersScreen> {
+        SettingsDownloadServersScreen.Content()
+    }
     entry<SettingsLibraryScreen> {
         SettingsLibraryScreen.Content()
     }
+    entry<SettingsLibraryUpdatesScreen> {
+        SettingsLibraryUpdatesScreen.Content()
+    }
+    entry<SettingsLibrarySwipesScreen> {
+        SettingsLibrarySwipesScreen.Content()
+    }
     entry<SettingsReaderScreen> {
         SettingsReaderScreen.Content()
+    }
+    entry<SettingsReaderPagedScreen> {
+        SettingsReaderPagedScreen.Content()
+    }
+    entry<SettingsReaderLongStripScreen> {
+        SettingsReaderLongStripScreen.Content()
+    }
+    entry<SettingsReaderControlsScreen> {
+        SettingsReaderControlsScreen.Content()
+    }
+    entry<SettingsReaderEInkScreen> {
+        SettingsReaderEInkScreen.Content()
     }
     entry<SettingsSecurityScreen> {
         SettingsSecurityScreen.Content()
