@@ -21,6 +21,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -36,6 +37,8 @@ fun ItemHeader(
     modifier: Modifier = Modifier,
     fetchType: FetchType = FetchType.Episodes,
     modern: Boolean = false,
+    totalCount: Int? = null,
+    hasFilters: Boolean = false,
 ) {
     Row(
         modifier = modifier
@@ -64,7 +67,15 @@ fun ItemHeader(
                             FetchType.Episodes -> AYMR.plurals.anime_num_episodes
                         }
                     }
-                    pluralStringResource(pluralCount, count = itemCount, itemCount)
+                    if (hasFilters && totalCount != null && itemCount < totalCount) {
+                        stringResource(
+                            TLMR.strings.filters_shown_of_total,
+                            itemCount,
+                            pluralStringResource(pluralCount, count = totalCount, totalCount),
+                        )
+                    } else {
+                        pluralStringResource(pluralCount, count = itemCount, itemCount)
+                    }
                 },
                 style = if (modern) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -77,9 +88,16 @@ fun ItemHeader(
                 imageVector = MaterialSymbols.Rounded.FilterList,
                 contentDescription = stringResource(MR.strings.action_filter),
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+                    .background(
+                        if (hasFilters) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        },
+                        CircleShape,
+                    )
                     .padding(8.dp),
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = if (hasFilters) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
             )
         }
     }

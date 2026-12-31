@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.FilterListOff
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -40,12 +42,14 @@ import mihon.app.di.appGraph
 import tachiyomi.domain.updates.model.UpdatesQuickFilter
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
 import kotlin.time.Duration.Companion.seconds
 
@@ -68,6 +72,7 @@ fun AnimeUpdateScreen(
     onCastClicked: ((List<AnimeUpdatesItem>) -> Unit)?,
     onQuickFilterSelected: (UpdatesQuickFilter) -> Unit,
     onOpenMoreFilters: () -> Unit,
+    onClearFilters: () -> Unit,
 ) {
     BackHandler(enabled = state.selectionMode, onBack = { onSelectAll(false) })
 
@@ -108,7 +113,17 @@ fun AnimeUpdateScreen(
                     onSelect = onQuickFilterSelected,
                     modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
                 )
-                EmptyScreen(stringRes = MR.strings.information_no_recent, icon = Icons.Outlined.NewReleases)
+                EmptyScreen(
+                    stringRes = TLMR.strings.filters_no_match,
+                    actions = listOf(
+                        EmptyScreenAction(
+                            stringRes = TLMR.strings.downloads_clear_filters,
+                            icon = Icons.Outlined.FilterListOff,
+                            onClick = onClearFilters,
+                        ),
+                    ),
+                    icon = Icons.Outlined.FilterList,
+                )
             }
 
             else -> {

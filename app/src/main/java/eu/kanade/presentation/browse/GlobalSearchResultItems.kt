@@ -21,9 +21,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.browse.components.rememberWebPageReturn
 import eu.kanade.presentation.components.RowText
+import eu.kanade.presentation.util.formattedMessage
+import eu.kanade.tachiyomi.network.interceptor.needsCloudflareCheck
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.ArrowForward
 import mihon.icons.materialsymbols.rounded.Error
@@ -114,9 +118,15 @@ fun GlobalSearchLoadingResultItem() {
     }
 }
 
-/** @param onRetry asks this source again, null if that isn't possible. */
+/**
+ * @param onRetry asks this source again.
+ * @param onOpenSite opens its web page, for a check that only the user can pass.
+ */
 @Composable
-fun GlobalSearchErrorResultItem(message: String?, onRetry: (() -> Unit)? = null) {
+fun GlobalSearchErrorResultItem(error: Throwable, onRetry: () -> Unit, onOpenSite: () -> Unit) {
+    val context = LocalContext.current
+    val needsCheck = error.needsCloudflareCheck
+    val onWebPageOpened = rememberWebPageReturn(onReturn = onRetry)
     Surface(
         modifier = Modifier
             .padding(
@@ -140,12 +150,27 @@ fun GlobalSearchErrorResultItem(message: String?, onRetry: (() -> Unit)? = null)
                 tint = MaterialTheme.colorScheme.error,
             )
             RowText(
-                title = stringResource(TLMR.strings.source_no_answer),
-                subtitle = message ?: stringResource(MR.strings.unknown_error),
+                title = stringResource(
+                    if (needsCheck) TLMR.strings.source_needs_check else TLMR.strings.source_no_answer,
+                ),
+                subtitle = if (needsCheck) {
+                    stringResource(TLMR.strings.source_needs_check_summary)
+                } else {
+                    with(context) { error.formattedMessage }
+                },
                 modifier = Modifier.weight(1f),
                 subtitleMaxLines = 2,
             )
-            if (onRetry != null) {
+            if (needsCheck) {
+                TextButton(
+                    onClick = {
+                        onWebPageOpened()
+                        onOpenSite()
+                    },
+                ) {
+                    Text(text = stringResource(TLMR.strings.source_open_site))
+                }
+            } else {
                 TextButton(onClick = onRetry) {
                     Text(text = stringResource(MR.strings.action_retry))
                 }

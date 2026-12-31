@@ -1,6 +1,8 @@
 package eu.kanade.presentation.library.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.FilterListOff
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.runtime.Composable
@@ -16,10 +18,11 @@ import tachiyomi.presentation.core.screens.EmptyScreenAction
 internal fun NothingInLibrary(
     searchQuery: String?,
     onSearchEverywhere: (String) -> Unit,
+    onClearFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (searchQuery.isNullOrEmpty()) {
-        EmptyScreen(stringRes = MR.strings.error_no_match, modifier = modifier)
+        NoTitleMatchesFilters(onClearFilters = onClearFilters, modifier = modifier)
         return
     }
     EmptyScreen(
@@ -34,5 +37,22 @@ internal fun NothingInLibrary(
         ),
         icon = Icons.Outlined.SearchOff,
         heading = MR.strings.no_results_found,
+    )
+}
+
+/** Shown instead of titles that are all hidden by the filters of the library. */
+@Composable
+internal fun NoTitleMatchesFilters(onClearFilters: () -> Unit, modifier: Modifier = Modifier) {
+    EmptyScreen(
+        stringRes = TLMR.strings.filters_no_match,
+        modifier = modifier,
+        actions = listOf(
+            EmptyScreenAction(
+                stringRes = TLMR.strings.downloads_clear_filters,
+                icon = Icons.Outlined.FilterListOff,
+                onClick = onClearFilters,
+            ),
+        ),
+        icon = Icons.Outlined.FilterList,
     )
 }

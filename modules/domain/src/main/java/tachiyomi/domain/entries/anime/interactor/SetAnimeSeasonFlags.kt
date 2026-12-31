@@ -34,6 +34,21 @@ class SetAnimeSeasonFlags(
         return setFlag(anime, flag, Anime.SEASON_FILLERMARKED_MASK)
     }
 
+    suspend fun awaitClearFilters(anime: Anime): Boolean {
+        return animeRepository.updateAnime(
+            AnimeUpdate(
+                id = anime.id,
+                seasonFlags = anime.seasonFlags
+                    .setFlag(Anime.SHOW_ALL, Anime.SEASON_DOWNLOADED_MASK)
+                    .setFlag(Anime.SHOW_ALL, Anime.SEASON_UNSEEN_MASK)
+                    .setFlag(Anime.SHOW_ALL, Anime.SEASON_STARTED_MASK)
+                    .setFlag(Anime.SHOW_ALL, Anime.SEASON_COMPLETED_MASK)
+                    .setFlag(Anime.SHOW_ALL, Anime.SEASON_BOOKMARKED_MASK)
+                    .setFlag(Anime.SHOW_ALL, Anime.SEASON_FILLERMARKED_MASK),
+            ),
+        )
+    }
+
     suspend fun awaitSetSortingModeOrFlipOrder(anime: Anime, flag: Long): Boolean {
         val newFlags = anime.seasonFlags.let {
             if (anime.seasonSorting == flag) {

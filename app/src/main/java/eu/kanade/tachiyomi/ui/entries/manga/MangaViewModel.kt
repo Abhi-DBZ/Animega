@@ -1195,6 +1195,15 @@ class MangaViewModel(
         }
     }
 
+    /** Shows every chapter again. Hidden scanlators stay hidden, unless they are all there is. */
+    fun clearFilters() {
+        val state = successState ?: return
+        viewModelScope.launchNonCancellable {
+            setMangaChapterFlags.awaitClearFilters(state.manga)
+            if (state.chapters.isEmpty()) setExcludedScanlators.await(mangaId, emptySet())
+        }
+    }
+
     /**
      * Sets the read filter and requests an UI update.
      * @param state whether to display only unread chapters or all chapters.
@@ -1551,6 +1560,10 @@ class MangaViewModel(
 
             val scanlatorFilterActive: Boolean
                 get() = excludedScanlators.intersect(availableScanlators).isNotEmpty()
+
+            /** Whether this page has filters of its own on, apart from the "Downloaded only" mode of the app. */
+            val hasOwnFilters: Boolean
+                get() = scanlatorFilterActive || manga.chaptersFiltered(downloadedOnly = false)
 
             val filterActive: Boolean
                 get() = scanlatorFilterActive || manga.chaptersFiltered(downloadedOnly)

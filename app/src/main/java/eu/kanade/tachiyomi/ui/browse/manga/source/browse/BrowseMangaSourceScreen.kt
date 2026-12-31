@@ -70,10 +70,11 @@ data class BrowseMangaSearchEvent(
 fun BrowseMangaSourceScreen(
     sourceId: Long,
     listingQuery: String?,
+    genre: String? = null,
 ) {
     val viewModel =
         assistedMetroViewModel<BrowseMangaSourceViewModel, BrowseMangaSourceViewModel.Factory> {
-            create(sourceId = sourceId, listingQuery = listingQuery)
+            create(sourceId = sourceId, listingQuery = listingQuery, genre = genre)
         }
     val state by viewModel.state.collectAsState()
 
@@ -169,7 +170,11 @@ fun BrowseMangaSourceScreen(
                 onSettingsClick = { navigator.push(MangaSourcePreferencesRoute(sourceId)) },
                 filterButton = {
                     if (state.filters.isNotEmpty()) {
-                        SourceFilterButton(hasFilters = true, onClick = viewModel::openFilterSheet)
+                        SourceFilterButton(
+                            hasFilters = true,
+                            onClick = viewModel::openFilterSheet,
+                            activeCount = remember(state.listing) { viewModel.activeFilterCount(state.listing) },
+                        )
                     }
                 },
             )

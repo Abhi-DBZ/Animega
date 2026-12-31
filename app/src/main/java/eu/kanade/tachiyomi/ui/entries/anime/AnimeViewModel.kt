@@ -38,7 +38,9 @@ import eu.kanade.domain.entries.anime.interactor.SetAnimeViewerFlags
 import eu.kanade.domain.entries.anime.interactor.SyncRelatedAnimeWithSource
 import eu.kanade.domain.entries.anime.interactor.UpdateAnime
 import eu.kanade.domain.entries.anime.model.downloadedFilter
+import eu.kanade.domain.entries.anime.model.episodesFiltered
 import eu.kanade.domain.entries.anime.model.seasonDownloadedFilter
+import eu.kanade.domain.entries.anime.model.seasonsFiltered
 import eu.kanade.domain.entries.anime.model.toDomainAnime
 import eu.kanade.domain.entries.anime.model.toSAnime
 import eu.kanade.domain.items.episode.interactor.SetSeenStatus
@@ -1285,6 +1287,17 @@ class AnimeViewModel(
         }
     }
 
+    /** Shows every episode or season again. */
+    fun clearFilters() {
+        val anime = successState?.anime ?: return
+        viewModelScope.launchNonCancellable {
+            when (anime.fetchType) {
+                FetchType.Seasons -> setAnimeSeasonFlags.awaitClearFilters(anime)
+                FetchType.Episodes -> setAnimeEpisodeFlags.awaitClearFilters(anime)
+            }
+        }
+    }
+
     /**
      * Sets the seen filter and requests an UI update.
      * @param state whether to display only unseen episodes or all episodes.
@@ -2013,6 +2026,13 @@ class AnimeViewModel(
                 ?.isLoading(isRelatedMangasFetched)
                 ?: if (isRelatedMangasFetched == true) emptyList() else null
             // KMK <--
+
+            /** Whether this page has filters of its own on, apart from the "Downloaded only" mode of the app. */
+            val hasOwnFilters: Boolean
+                get() = when (anime.fetchType) {
+                    FetchType.Seasons -> anime.seasonsFiltered(downloadedOnly = false)
+                    FetchType.Episodes -> anime.episodesFiltered(downloadedOnly = false)
+                }
 
             val processedEpisodes by lazy {
                 episodes.applyFilters(anime).toList()

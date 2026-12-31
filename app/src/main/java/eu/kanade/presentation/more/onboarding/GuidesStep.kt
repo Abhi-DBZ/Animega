@@ -19,7 +19,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal class GuidesStep(
     private val onRestoreBackup: () -> Unit,
     private val onOpenAccounts: () -> Unit,
-    private val onOpenSources: () -> Unit,
+    private val onOpenStores: (isManga: Boolean) -> Unit,
 ) : OnboardingStep {
 
     override val titleRes = TLMR.strings.onboarding_ready_title
@@ -31,11 +31,15 @@ internal class GuidesStep(
     override fun Content() {
         val rows = listOf(
             Row(
-                TLMR.strings.onboarding_add_sources,
-                TLMR.strings.onboarding_add_sources_summary,
+                TLMR.strings.stores_anime,
+                TLMR.strings.stores_anime_summary,
                 MaterialSymbols.Rounded.Explore,
-                onOpenSources,
-            ),
+            ) { onOpenStores(false) },
+            Row(
+                TLMR.strings.stores_manga,
+                TLMR.strings.stores_manga_summary,
+                MaterialSymbols.Rounded.Explore,
+            ) { onOpenStores(true) },
             Row(
                 TLMR.strings.onboarding_connect_account,
                 TLMR.strings.onboarding_connect_account_summary,

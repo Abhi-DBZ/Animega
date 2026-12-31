@@ -91,6 +91,7 @@ fun animeUpdatesTab(
                 snackbarHostState = viewModel.snackbarHostState,
                 onQuickFilterSelected = viewModel::setQuickFilter,
                 onOpenMoreFilters = viewModel::showFilterDialog,
+                onClearFilters = viewModel::clearFilters,
                 onClickCover = { item -> navigator.push(AnimeRoute(item.update.animeId)) },
                 onSelectAll = viewModel::toggleAllSelection,
                 onInvertSelection = viewModel::invertSelection,

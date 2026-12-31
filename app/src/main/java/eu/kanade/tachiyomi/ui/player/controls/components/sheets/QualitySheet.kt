@@ -30,16 +30,22 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.player.components.PlayerSheet
@@ -49,6 +55,7 @@ import eu.kanade.tachiyomi.ui.player.loader.HosterPriority
 import eu.kanade.tachiyomi.ui.player.loader.VideoOptionPriority
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -207,6 +214,7 @@ fun QualitySheet(
                         onDownloadVideo = onDownloadVideo,
                         onCheckVideo = onCheckVideo,
                         downloadEnabled = canDownload,
+                        onReload = onReload,
                         modifier = modifier.padding(paddingValues = qualitySheetPadding),
                     )
                 } else {
@@ -221,6 +229,7 @@ fun QualitySheet(
                         onCheckVideo = onCheckVideo,
                         downloadEnabled = canDownload,
                         displayHosters = displayHosters,
+                        onReload = onReload,
                         modifier = modifier.padding(paddingValues = qualitySheetPadding),
                     )
                 }
@@ -239,8 +248,12 @@ fun QualitySheetVideoContent(
     onDownloadVideo: ((Int, Int) -> Unit)? = null,
     onCheckVideo: ((Int, Int) -> Unit)? = null,
     downloadEnabled: Boolean = true,
+    onReload: (() -> Unit)? = null,
 ) {
     LazyColumn(modifier = modifier.fillMaxWidth()) {
+        if (videoList.isEmpty()) {
+            item { NoServerWorks(onReload = onReload) }
+        }
         itemsIndexed(videoList) { videoIdx, video ->
             VideoTrack(
                 video = video,
@@ -268,7 +281,10 @@ fun QualitySheetHosterContent(
     onDownloadVideo: ((Int, Int) -> Unit)? = null,
     onCheckVideo: ((Int, Int) -> Unit)? = null,
     downloadEnabled: Boolean = true,
+    onReload: (() -> Unit)? = null,
 ) {
+    val (showsFailed, showsEmpty) = displayHosters
+    var showsHidden by rememberSaveable { mutableStateOf(false) }
     val validHosters = hosterState.withIndex().filter { (_, state) ->
         state is HosterState.Idle ||
             state is HosterState.Loading ||
@@ -281,7 +297,15 @@ fun QualitySheetHosterContent(
         state is HosterState.Ready && state.videoList.isEmpty()
     }
 
+    // An extension without servers has only a placeholder, which means nothing to the user
+    val hiddenCount = ((if (showsFailed) 0 else failedHosters.size) + (if (showsEmpty) 0 else emptyHosters.size))
+        .takeUnless { hosterState.singleOrNull()?.name == Hoster.NO_HOSTER_LIST } ?: 0
+
     LazyColumn(modifier = modifier.fillMaxWidth()) {
+        if (validHosters.isEmpty() && (hosterState.isNotEmpty() || onReload != null)) {
+            item { NoServerWorks(onReload = onReload) }
+        }
+
         hosterContent(
             hosters = validHosters,
             expandedState = expandedState,
@@ -294,7 +318,17 @@ fun QualitySheetHosterContent(
             downloadEnabled = downloadEnabled,
         )
 
-        if (displayHosters.first) {
+        if (hiddenCount > 0) {
+            item {
+                HiddenServersRow(
+                    count = hiddenCount,
+                    isExpanded = showsHidden,
+                    onClick = { showsHidden = !showsHidden },
+                )
+            }
+        }
+
+        if (showsFailed || showsHidden && hiddenCount > 0) {
             hosterContent(
                 hosters = failedHosters,
                 expandedState = expandedState,
@@ -308,7 +342,7 @@ fun QualitySheetHosterContent(
             )
         }
 
-        if (displayHosters.second) {
+        if (showsEmpty || showsHidden && hiddenCount > 0) {
             hosterContent(
                 hosters = emptyHosters,
                 expandedState = expandedState,
@@ -319,6 +353,62 @@ fun QualitySheetHosterContent(
                 onDownloadVideo = onDownloadVideo,
                 onCheckVideo = onCheckVideo,
                 downloadEnabled = downloadEnabled,
+            )
+        }
+    }
+}
+
+/** Shown instead of the servers when all of them failed. */
+@Composable
+private fun NoServerWorks(onReload: (() -> Unit)?) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.medium),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+    ) {
+        Text(
+            text = stringResource(TLMR.strings.player_no_server_works),
+            style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(TLMR.strings.player_no_server_works_summary),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        if (onReload != null) {
+            Button(onClick = onReload, modifier = Modifier.padding(top = MaterialTheme.padding.small)) {
+                Text(text = stringResource(MR.strings.action_retry))
+            }
+        }
+    }
+}
+
+/** Opens the servers that failed or had no video, which are left out by default. */
+@Composable
+private fun HiddenServersRow(count: Int, isExpanded: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .trackCard(color = Color.Transparent, onClick = onClick)
+            .heightIn(min = 46.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(TLMR.strings.player_servers_not_working, count),
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = MaterialTheme.padding.small),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

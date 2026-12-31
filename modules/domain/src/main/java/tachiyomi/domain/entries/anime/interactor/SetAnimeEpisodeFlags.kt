@@ -46,6 +46,19 @@ class SetAnimeEpisodeFlags(
         )
     }
 
+    suspend fun awaitClearFilters(anime: Anime): Boolean {
+        return animeRepository.updateAnime(
+            AnimeUpdate(
+                id = anime.id,
+                episodeFlags = anime.episodeFlags
+                    .setFlag(Anime.SHOW_ALL, Anime.EPISODE_UNSEEN_MASK)
+                    .setFlag(Anime.SHOW_ALL, Anime.EPISODE_DOWNLOADED_MASK)
+                    .setFlag(Anime.SHOW_ALL, Anime.EPISODE_BOOKMARKED_MASK)
+                    .setFlag(Anime.SHOW_ALL, Anime.EPISODE_FILLERMARKED_MASK),
+            ),
+        )
+    }
+
     suspend fun awaitSetDisplayMode(anime: Anime, flag: Long): Boolean {
         return animeRepository.updateAnime(
             AnimeUpdate(

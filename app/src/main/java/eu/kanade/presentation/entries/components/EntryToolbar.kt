@@ -34,9 +34,9 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.FlipToBack
+import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.SelectAll
 import tachiyomi.i18n.MR
-import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
@@ -82,6 +82,27 @@ fun EntryToolbar(
     fun onHomeClicked() = navigator.popTo { route -> route is BrowseAnimeSourceRoute }
     val context = LocalContext.current
     val isHomeEnabled = remember(context) { context.appGraph.uiPreferences.showHomeOnRelatedAnimes.get() }
+
+    var menuShown by remember { mutableStateOf(false) }
+    if (menuShown) {
+        EntryMenuSheet(
+            title = title,
+            onDismissRequest = { menuShown = false },
+            onClickShare = onClickShare,
+            onClickRefresh = onClickRefresh,
+            onClickEditInfo = onClickEditInfo,
+            onClickEditCategory = onClickEditCategory,
+            onClickMigrate = onClickMigrate,
+            onClickEditNotes = onClickEditNotes,
+            onClickSuggestions = onClickRelatedAnimes,
+            onClickAudioLanguage = changeAnimeAudioLanguage,
+            onClickIntroLength = changeAnimeSkipIntro,
+            onClickDetectOpenings = onClickDetectOpeningsEndings,
+            onClickAutoDownload = changeAnimeAutoDownload,
+            onClickServerOrder = onClickHosterPriority,
+            onClickSourceSettings = onClickSettings,
+        )
+    }
 
     val isActionMode = actionModeCounter > 0
     // Fades out when the bar gets its own background
@@ -180,111 +201,13 @@ fun EntryToolbar(
                                 onClick = onClickFilter,
                             ),
                         )
-                        // SY -->
-                        if (onClickEditInfo != null) {
-                            add(
-                                AppBar.OverflowAction(
-                                    title = stringResource(TLMR.strings.action_edit_info),
-                                    onClick = onClickEditInfo,
-                                ),
-                            )
-                        }
-                        // SY <--
-                        if (changeAnimeSkipIntro != null) {
-                            add(
-                                AppBar.OverflowAction(
-                                    title = stringResource(AYMR.strings.action_change_intro_length),
-                                    onClick = changeAnimeSkipIntro,
-                                ),
-                            )
-                        }
-                        if (changeAnimeAudioLanguage != null) {
-                            add(
-                                AppBar.OverflowAction(
-                                    title = stringResource(TLMR.strings.action_audio_language),
-                                    onClick = changeAnimeAudioLanguage,
-                                ),
-                            )
-                        }
-                        if (changeAnimeAutoDownload != null) {
-                            add(
-                                AppBar.OverflowAction(
-                                    title = stringResource(TLMR.strings.action_auto_download_new_episodes),
-                                    onClick = changeAnimeAutoDownload,
-                                ),
-                            )
-                        }
-                        if (onClickDetectOpeningsEndings != null) {
-                            add(
-                                AppBar.OverflowAction(
-                                    title = stringResource(TLMR.strings.action_detect_op_ed),
-                                    onClick = onClickDetectOpeningsEndings,
-                                ),
-                            )
-                        }
                         add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_webview_refresh),
-                                onClick = onClickRefresh,
+                            AppBar.Action(
+                                title = stringResource(MR.strings.action_menu_overflow_description),
+                                icon = MaterialSymbols.Rounded.MoreVert,
+                                onClick = { menuShown = true },
                             ),
                         )
-
-                        if (onClickEditCategory != null) {
-                            add(
-                                AppBar.OverflowAction(
-                                    title = stringResource(MR.strings.action_edit_categories),
-                                    onClick = onClickEditCategory,
-                                ),
-                            )
-                        }
-                        if (onClickMigrate != null) {
-                            add(
-                                AppBar.OverflowAction(
-                                    title = stringResource(MR.strings.action_migrate),
-                                    onClick = onClickMigrate,
-                                ),
-                            )
-                        }
-                        if (onClickShare != null) {
-                            add(
-                                AppBar.OverflowAction(
-                                    title = stringResource(MR.strings.action_share),
-                                    onClick = onClickShare,
-                                ),
-                            )
-                        }
-                        add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_notes),
-                                onClick = onClickEditNotes,
-                            ),
-                        )
-                        // KMK -->
-                        if (onClickRelatedAnimes != null) {
-                            add(
-                                AppBar.OverflowAction(
-                                    title = stringResource(TLMR.strings.pref_source_related_mangas),
-                                    onClick = onClickRelatedAnimes,
-                                ),
-                            )
-                        }
-                        // KMK <--
-                        if (onClickHosterPriority != null) {
-                            add(
-                                AppBar.OverflowAction(
-                                    title = stringResource(AYMR.strings.pref_hosters_priority),
-                                    onClick = onClickHosterPriority,
-                                ),
-                            )
-                        }
-                        if (onClickSettings != null) {
-                            add(
-                                AppBar.OverflowAction(
-                                    title = stringResource(AYMR.strings.settings),
-                                    onClick = onClickSettings,
-                                ),
-                            )
-                        }
                     },
                 )
             }

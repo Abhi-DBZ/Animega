@@ -95,6 +95,7 @@ data object PlayerSettingsMoreScreen : SearchableSettings {
         val panelOpacityPref = playerPreferences.panelOpacity()
         val panelOpacity by panelOpacityPref.collectAsState()
         val numberFormat = remember { NumberFormat.getPercentInstance() }
+        val secondsFormat = remember { NumberFormat.getNumberInstance() }
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_display),
@@ -123,9 +124,9 @@ data object PlayerSettingsMoreScreen : SearchableSettings {
                 Preference.PreferenceItem.ListPreference(
                     preference = hideTime,
                     entries = listOf(500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000).associateWith {
-                        stringResource(AYMR.strings.pref_player_time_to_disappear_summary, it)
+                        stringResource(TLMR.strings.time_seconds_short, secondsFormat.format(it / 1000f))
                     }.toPersistentMap(),
-                    title = stringResource(AYMR.strings.pref_player_time_to_disappear),
+                    title = stringResource(TLMR.strings.pref_player_hide_after),
                 ),
                 Preference.PreferenceItem.SliderPreference(
                     value = panelOpacity,

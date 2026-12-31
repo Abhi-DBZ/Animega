@@ -113,6 +113,7 @@ data object UpcomingMangaRoute : NavKey
 data class BrowseMangaSourceRoute(
     val sourceId: Long,
     val listingQuery: String?,
+    val genre: String? = null,
 ) : NavKey
 
 @Serializable
@@ -199,6 +200,7 @@ data class BrowseAnimeSourceRoute(
     val listingQuery: String?,
     val filtersJson: String? = null,
     val savedSearch: Long? = null,
+    val genre: String? = null,
 ) : NavKey
 
 @Serializable

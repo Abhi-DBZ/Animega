@@ -13,6 +13,8 @@ import eu.kanade.presentation.more.settings.screen.browse.components.ExtensionSt
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import mihon.core.navigation.LocalNavigator
+import tachiyomi.i18n.tail.TLMR
+import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 
 data class ExtensionStoreDeepLinkEvent(val url: String)
@@ -39,6 +41,7 @@ fun ExtensionStoresScreen(isManga: Boolean) {
     val successState = state as ExtensionStoreScreenState.Success
 
     ExtensionStoresScreen(
+        title = stringResource(if (isManga) TLMR.strings.stores_manga else TLMR.strings.stores_anime),
         state = successState,
         onClickCreate = { viewModel.showDialog(ExtensionStoreDialog.Create()) },
         onCopy = { context.copyToClipboard(it.indexUrl, it.indexUrl) },

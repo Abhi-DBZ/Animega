@@ -10,9 +10,11 @@ import androidx.compose.runtime.setValue
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.browse.FindingTitleScreen
 import eu.kanade.presentation.browse.manga.GlobalMangaSearchScreen
+import eu.kanade.tachiyomi.source.online.HttpSource
 import mihon.core.navigation.BrowseMangaSourceRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
+import mihon.core.navigation.WebViewRoute
 import tachiyomi.presentation.core.screens.LoadingScreen
 
 @Composable
@@ -80,6 +82,18 @@ fun GlobalMangaSearchScreen(
             onToggleResults = viewModel::toggleFilterResults,
             onRefresh = viewModel::refresh,
             onRetrySource = viewModel::retry,
+            onOpenSite = { source ->
+                (source as? HttpSource)?.let {
+                    navigator.push(
+                        WebViewRoute(
+                            url = it.getHomeUrl(),
+                            initialTitle = it.name,
+                            sourceId = it.id,
+                            closeWhenCleared = true,
+                        ),
+                    )
+                }
+            },
             onClickSource = {
                 navigator.push(BrowseMangaSourceRoute(it.id, state.searchQuery))
             },

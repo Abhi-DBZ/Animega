@@ -74,6 +74,7 @@ fun mangaUpdatesTab(
                 snackbarHostState = viewModel.snackbarHostState,
                 onQuickFilterSelected = viewModel::setQuickFilter,
                 onOpenMoreFilters = viewModel::showFilterDialog,
+                onClearFilters = viewModel::clearFilters,
                 onClickCover = { item -> navigator.push(MangaRoute(item.update.mangaId)) },
                 onSelectAll = viewModel::toggleAllSelection,
                 onInvertSelection = viewModel::invertSelection,

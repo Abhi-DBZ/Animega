@@ -18,7 +18,6 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
-import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Serializable
@@ -42,7 +41,22 @@ data object SettingsBrowseScreen : SearchableSettings {
 
         return listOf(
             Preference.PreferenceGroup(
-                title = stringResource(MR.strings.label_sources),
+                title = stringResource(MR.strings.extensionStores),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(TLMR.strings.stores_anime),
+                        subtitle = storesAdded(animeReposCount),
+                        onClick = { navigator.push(ExtensionStoresRoute(isManga = false)) },
+                    ),
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(TLMR.strings.stores_manga),
+                        subtitle = storesAdded(mangaReposCount),
+                        onClick = { navigator.push(ExtensionStoresRoute(isManga = true)) },
+                    ),
+                ),
+            ),
+            Preference.PreferenceGroup(
+                title = stringResource(TLMR.strings.browse_on_title_pages),
                 preferenceItems = listOf(
                     // KMK -->
                     Preference.PreferenceItem.SwitchPreference(
@@ -88,28 +102,6 @@ data object SettingsBrowseScreen : SearchableSettings {
                     Preference.PreferenceItem.SwitchPreference(
                         preference = sourcePreferences.hideInLibraryItems,
                         title = stringResource(AYMR.strings.pref_hide_in_manga_library_items),
-                    ),
-                    Preference.PreferenceItem.TextPreference(
-                        title = stringResource(AYMR.strings.label_anime_extension_repos),
-                        subtitle = pluralStringResource(
-                            MR.plurals.num_repos,
-                            animeReposCount.toInt(),
-                            animeReposCount,
-                        ),
-                        onClick = {
-                            navigator.push(ExtensionStoresRoute(isManga = false))
-                        },
-                    ),
-                    Preference.PreferenceItem.TextPreference(
-                        title = stringResource(AYMR.strings.label_manga_extension_repos),
-                        subtitle = pluralStringResource(
-                            MR.plurals.num_repos,
-                            mangaReposCount.toInt(),
-                            mangaReposCount,
-                        ),
-                        onClick = {
-                            navigator.push(ExtensionStoresRoute(isManga = true))
-                        },
                     ),
                 ),
             ),
@@ -162,5 +154,11 @@ data object SettingsBrowseScreen : SearchableSettings {
                 ),
             ),
         )
+    }
+    @Composable
+    private fun storesAdded(count: Long): String = if (count == 0L) {
+        stringResource(TLMR.strings.stores_none)
+    } else {
+        stringResource(TLMR.strings.stores_added, count)
     }
 }

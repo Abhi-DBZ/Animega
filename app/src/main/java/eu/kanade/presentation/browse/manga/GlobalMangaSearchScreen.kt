@@ -8,6 +8,7 @@ import androidx.compose.material3.FabPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
+import eu.kanade.presentation.browse.GlobalSearchEmptyScreen
 import eu.kanade.presentation.browse.GlobalSearchErrorResultItem
 import eu.kanade.presentation.browse.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.CoverRowSkeleton
@@ -20,10 +21,8 @@ import eu.kanade.tachiyomi.ui.browse.manga.source.globalsearch.MangaSearchViewMo
 import eu.kanade.tachiyomi.ui.browse.manga.source.globalsearch.MangaSourceFilter
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.entries.manga.model.Manga
-import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.screens.EmptyScreen
 
 @Composable
 fun GlobalMangaSearchScreen(
@@ -35,6 +34,7 @@ fun GlobalMangaSearchScreen(
     onToggleResults: () -> Unit,
     onRefresh: () -> Unit,
     onRetrySource: (CatalogueSource) -> Unit,
+    onOpenSite: (CatalogueSource) -> Unit,
     getManga: @Composable (Manga) -> State<Manga>,
     onClickSource: (CatalogueSource) -> Unit,
     onClickItem: (Manga) -> Unit,
@@ -63,8 +63,16 @@ fun GlobalMangaSearchScreen(
         },
         floatingActionButtonPosition = FabPosition.Center,
     ) { paddingValues ->
-        if (state.filteredItems.isEmpty() && !state.isSearching && !state.searchQuery.isNullOrBlank()) {
-            EmptyScreen(stringRes = MR.strings.no_results_found, modifier = Modifier.padding(paddingValues))
+        if (state.filteredItems.isEmpty() && !state.isSearching && state.hasSearched) {
+            GlobalSearchEmptyScreen(
+                total = state.total,
+                failed = state.items.count { it.value is MangaSearchItemResult.Error },
+                onSearchAll = { onChangeSearchFilter(MangaSourceFilter.All) }
+                    .takeIf { state.sourceFilter == MangaSourceFilter.PinnedOnly },
+                onRetry = onRefresh,
+                onShowFailed = onToggleResults,
+                modifier = Modifier.padding(paddingValues),
+            )
             return@Scaffold
         }
         GlobalSearchContent(
@@ -73,6 +81,7 @@ fun GlobalMangaSearchScreen(
             canRefresh = state.total > 0,
             onRefresh = onRefresh,
             onRetrySource = onRetrySource,
+            onOpenSite = onOpenSite,
             contentPadding = paddingValues,
             getManga = getManga,
             onClickSource = onClickSource,
@@ -89,6 +98,7 @@ internal fun GlobalSearchContent(
     canRefresh: Boolean,
     onRefresh: () -> Unit,
     onRetrySource: (CatalogueSource) -> Unit,
+    onOpenSite: (CatalogueSource) -> Unit,
     contentPadding: PaddingValues,
     getManga: @Composable (Manga) -> State<Manga>,
     onClickSource: (CatalogueSource) -> Unit,
@@ -133,8 +143,9 @@ internal fun GlobalSearchContent(
 
                             is MangaSearchItemResult.Error -> {
                                 GlobalSearchErrorResultItem(
-                                    message = result.throwable.message,
+                                    error = result.throwable,
                                     onRetry = { onRetrySource(source) },
+                                    onOpenSite = { onOpenSite(source) },
                                 )
                             }
                         }

@@ -34,6 +34,17 @@ class SetMangaChapterFlags(
         )
     }
 
+    suspend fun awaitClearFilters(manga: Manga): Boolean {
+        return mangaRepository.updateManga(
+            MangaUpdate(manga.id) {
+                chapterFlags = manga.chapterFlags
+                    .setFlag(Manga.SHOW_ALL, Manga.CHAPTER_UNREAD_MASK)
+                    .setFlag(Manga.SHOW_ALL, Manga.CHAPTER_DOWNLOADED_MASK)
+                    .setFlag(Manga.SHOW_ALL, Manga.CHAPTER_BOOKMARKED_MASK)
+            },
+        )
+    }
+
     suspend fun awaitSetDisplayMode(manga: Manga, flag: Long): Boolean {
         return mangaRepository.updateManga(
             MangaUpdate(manga.id) {

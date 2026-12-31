@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FlipToBack
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -74,7 +73,9 @@ import tachiyomi.domain.source.anime.model.StubAnimeSource
 import tachiyomi.domain.source.anime.service.AnimeSourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.mi.data.AnimeDatabase
+import tachiyomi.presentation.core.components.ActionButtonWithHint
 import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -210,26 +211,18 @@ fun ClearAnimeDatabaseScreen() {
                             }
                         }
 
-                        Button(
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                                .fillMaxWidth(),
+                        ActionButtonWithHint(
+                            label = stringResource(MR.strings.action_delete),
                             onClick = {
                                 if (confirmClear) {
                                     viewModel.showConfirmation()
                                 } else {
-                                    clearSelected(
-                                        keepWatchedAnime = true,
-                                    )
+                                    clearSelected(keepWatchedAnime = true)
                                 }
                             },
                             enabled = s.selection.isNotEmpty(),
-                        ) {
-                            Text(
-                                text = stringResource(MR.strings.action_delete),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                            )
-                        }
+                            disabledHint = stringResource(TLMR.strings.hint_choose_one),
+                        )
                     }
                 }
             }

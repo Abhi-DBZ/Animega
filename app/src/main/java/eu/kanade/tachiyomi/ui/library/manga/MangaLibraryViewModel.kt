@@ -560,6 +560,19 @@ class MangaLibraryViewModel(
     }
     // SY <--
 
+    /** Shows every title again. */
+    fun clearFilters() {
+        val filters = listOf(
+            libraryPreferences.filterDownloadedManga,
+            libraryPreferences.filterUnread,
+            libraryPreferences.filterStarted,
+            libraryPreferences.filterBookmarked,
+            libraryPreferences.filterCompleted,
+            libraryPreferences.filterIntervalCustom,
+        ) + trackerManager.loggedInTrackers().map { libraryPreferences.filterTrackedManga(it.id.toInt()) }
+        filters.forEach { it.delete() }
+    }
+
     /**
      * Flow of tracking filter preferences
      *

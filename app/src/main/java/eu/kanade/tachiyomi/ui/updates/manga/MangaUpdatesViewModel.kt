@@ -218,6 +218,14 @@ class MangaUpdatesViewModel(
         downloaded = downloadStateProvider() == MangaDownload.State.DOWNLOADED,
     )
 
+    fun clearFilters() {
+        updatesPreferences.mangaQuickFilter.delete()
+        updatesPreferences.filterBookmarked.delete()
+        updatesPreferences.filterExcludedScanlators.delete()
+        updatesPreferences.filterIncludedCategories.delete()
+        updatesPreferences.filterExcludedCategories.delete()
+    }
+
     fun setQuickFilter(filter: UpdatesQuickFilter) {
         updatesPreferences.mangaQuickFilter.set(filter)
     }

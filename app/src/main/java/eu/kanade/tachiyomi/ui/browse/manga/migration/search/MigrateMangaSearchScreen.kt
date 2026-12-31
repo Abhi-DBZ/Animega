@@ -7,10 +7,12 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.manga.MigrateMangaSearchScreen
+import eu.kanade.tachiyomi.source.online.HttpSource
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaMigrationListRoute
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.MangaSourceSearchRoute
+import mihon.core.navigation.WebViewRoute
 import mihon.feature.migration.list.MangaMatchOverrideEvent
 
 @Composable
@@ -42,6 +44,18 @@ fun MigrateMangaSearchScreen(mangaId: Long) {
         onToggleResults = screenModel::toggleFilterResults,
         onRefresh = screenModel::refresh,
         onRetrySource = screenModel::retry,
+        onOpenSite = { source ->
+            (source as? HttpSource)?.let {
+                navigator.push(
+                    WebViewRoute(
+                        url = it.getHomeUrl(),
+                        initialTitle = it.name,
+                        sourceId = it.id,
+                        closeWhenCleared = true,
+                    ),
+                )
+            }
+        },
         onClickSource = {
             navigator.push(
                 MangaSourceSearchRoute(dialogState.manga!!.id, it.id, state.searchQuery),

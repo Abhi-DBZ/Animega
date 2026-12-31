@@ -85,6 +85,7 @@ import eu.kanade.presentation.entries.components.EntryContinue
 import eu.kanade.presentation.entries.components.EntryToolbar
 import eu.kanade.presentation.entries.components.ItemHeader
 import eu.kanade.presentation.entries.components.MissingItemCountListItem
+import eu.kanade.presentation.entries.components.NothingMatchesFilters
 import eu.kanade.presentation.entries.components.entryCardShape
 import eu.kanade.presentation.entries.components.entryScore
 import eu.kanade.presentation.entries.components.minutesLeft
@@ -158,6 +159,7 @@ fun AnimeScreen(
     onTagSearch: (String) -> Unit,
 
     onFilterButtonClicked: () -> Unit,
+    onClearFilters: () -> Unit,
     onRefresh: () -> Unit,
     onContinueWatching: () -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -260,6 +262,7 @@ fun AnimeScreen(
             onTagSearch = onTagSearch,
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterClicked = onFilterButtonClicked,
+            onClearFilters = onClearFilters,
             onRefresh = onRefresh,
             onContinueWatching = onContinueWatching,
             onSearch = onSearch,
@@ -328,6 +331,7 @@ fun AnimeScreen(
             onTagSearch = onTagSearch,
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterButtonClicked = onFilterButtonClicked,
+            onClearFilters = onClearFilters,
             onRefresh = onRefresh,
             onContinueWatching = onContinueWatching,
             onSearch = onSearch,
@@ -403,6 +407,7 @@ private fun AnimeScreenSmallImpl(
     onCopyTagToClipboard: (tag: String) -> Unit,
 
     onFilterClicked: () -> Unit,
+    onClearFilters: () -> Unit,
     onRefresh: () -> Unit,
     onContinueWatching: () -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -476,6 +481,10 @@ private fun AnimeScreenSmallImpl(
             FetchType.Seasons -> state.anime.seasonsFiltered(state.downloadedOnly)
             FetchType.Episodes -> state.anime.episodesFiltered(state.downloadedOnly)
         }
+    }
+    val totalCount = when (state.anime.fetchType) {
+        FetchType.Seasons -> state.seasons.size
+        FetchType.Episodes -> state.episodes.size
     }
 
     var toolbarHeight by remember { mutableIntStateOf(0) }
@@ -850,8 +859,20 @@ private fun AnimeScreenSmallImpl(
                             onClick = onFilterClicked,
                             isManga = false,
                             fetchType = state.anime.fetchType,
+                            totalCount = totalCount,
+                            hasFilters = hasFilters,
                             modifier = Modifier.ignorePadding(offsetGridPaddingPx),
                         )
+                    }
+
+                    if (hasFilters && totalCount > 0 && seasons.isEmpty() && episodes.isEmpty()) {
+                        item(
+                            key = NOTHING_MATCHES_KEY,
+                            contentType = NOTHING_MATCHES_KEY,
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            NothingMatchesFilters(onClear = onClearFilters.takeIf { state.hasOwnFilters })
+                        }
                     }
 
                     when (state.anime.fetchType) {
@@ -955,6 +976,7 @@ fun AnimeScreenLargeImpl(
     onCopyTagToClipboard: (tag: String) -> Unit,
 
     onFilterButtonClicked: () -> Unit,
+    onClearFilters: () -> Unit,
     onRefresh: () -> Unit,
     onContinueWatching: () -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -1048,6 +1070,10 @@ fun AnimeScreenLargeImpl(
             FetchType.Seasons -> state.anime.seasonsFiltered(state.downloadedOnly)
             FetchType.Episodes -> state.anime.episodesFiltered(state.downloadedOnly)
         }
+    }
+    val totalCount = when (state.anime.fetchType) {
+        FetchType.Seasons -> state.seasons.size
+        FetchType.Episodes -> state.episodes.size
     }
 
     BackHandler(onBack = {
@@ -1328,8 +1354,20 @@ fun AnimeScreenLargeImpl(
                                     onClick = onFilterButtonClicked,
                                     isManga = false,
                                     fetchType = state.anime.fetchType,
+                                    totalCount = totalCount,
+                                    hasFilters = hasFilters,
                                     modifier = Modifier.ignorePadding(offsetGridPaddingPx),
                                 )
+                            }
+
+                            if (hasFilters && totalCount > 0 && seasons.isEmpty() && episodes.isEmpty()) {
+                                item(
+                                    key = NOTHING_MATCHES_KEY,
+                                    contentType = NOTHING_MATCHES_KEY,
+                                    span = { GridItemSpan(maxLineSpan) },
+                                ) {
+                                    NothingMatchesFilters(onClear = onClearFilters.takeIf { state.hasOwnFilters })
+                                }
                             }
 
                             when (state.anime.fetchType) {
@@ -1601,9 +1639,10 @@ private fun LazyGridScope.sharedEpisodeItems(
                         )
                     } else {
                         val name = episodeItem.episode.name
-                        // The preview is shown in place of the number
+                        // The number is in front of the name or on the preview, but a summary alone has no place for it
                         val hasPreview = showPreviews && !episodeItem.episode.previewUrl.isNullOrBlank()
-                        if (modern && !hasPreview) {
+                        val hasSummary = showSummaries && !episodeItem.episode.summary.isNullOrBlank()
+                        if (modern && (hasPreview || !hasSummary)) {
                             titleWithoutNumber(name, episodeItem.episode.episodeNumber)
                         } else {
                             name
@@ -1718,6 +1757,7 @@ private fun formatTime(milliseconds: Long, useDayFormat: Boolean = false): Strin
 }
 
 private val GRID_PADDING = 14.dp
+private const val NOTHING_MATCHES_KEY = "nothing-matches-filters"
 private fun Modifier.ignorePadding(gridPadding: Int) = layout { measurable, constraints ->
     val looseConstraints = constraints.offset(gridPadding * 2, 0)
     val placeable = measurable.measure(looseConstraints)

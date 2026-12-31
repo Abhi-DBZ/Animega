@@ -66,7 +66,11 @@ fun MangaSourceSearchScreen(
                 onClose = navigator::pop,
                 sideButton = {
                     if (state.filters.isNotEmpty()) {
-                        SourceFilterButton(hasFilters = true, onClick = viewModel::openFilterSheet)
+                        SourceFilterButton(
+                            hasFilters = true,
+                            onClick = viewModel::openFilterSheet,
+                            activeCount = remember(state.listing) { viewModel.activeFilterCount(state.listing) },
+                        )
                     }
                 },
             )

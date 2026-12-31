@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.update
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.LazyColumnWithAction
 import tachiyomi.presentation.core.components.SectionCard
@@ -71,6 +72,7 @@ fun CreateBackupScreen() {
             contentPadding = contentPadding,
             actionLabel = stringResource(MR.strings.action_create),
             actionEnabled = state.options.canCreate(),
+            disabledHint = stringResource(TLMR.strings.hint_choose_one),
             onClickAction = {
                 if (!BackupCreateJob.isManualJobRunning(context)) {
                     try {

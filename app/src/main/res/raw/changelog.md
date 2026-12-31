@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Better
+
+- Selecting episodes or chapters: at most five buttons, each with a word. The rest is behind More
+- The menu of a title is a sheet with groups instead of one long list
+- Manga downloads say what is happening, show which pages failed and can be tried again one by one
+- Search in all sources says why nothing is shown: no source picked, still to search, or really nothing found. A source behind a Cloudflare check can be opened from there
+- The filter button of a source shows how many filters are on
+- A list that is empty because of your filters says so, with a button to clear them: Library, Updates and the pages of titles
+- No server works: the player says so and offers to load them again or to show the hidden ones
+- Buttons that can't be used yet stay readable and say what is missing. Restoring a backup shows that the file is being checked
+- Extension stores have one name everywhere, and the first setup has a row for anime and one for manga
+- Player settings: subtitle and audio languages are picked from a list instead of typed as codes, and times are in seconds
+- Actors on the page of a title look like the rest of the app
+- Screenshots: a preview, clear names, and a question that fits what you picked
+- Long episode names get a second line
+
+### Fixed
+
+- "Skip Opening" shows by itself for ten seconds, without a tap on the screen first
+- Sync: choices that did nothing are gone, and what you pick is kept
+- "0 MB" next to downloaded episodes
+- Tapping a genre did nothing in some places
+- Updates: a single update was taller than the screen in landscape
+
 ## 0.21.31.0
 
 ### Better

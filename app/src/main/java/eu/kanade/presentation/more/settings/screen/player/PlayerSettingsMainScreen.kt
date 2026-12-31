@@ -43,6 +43,7 @@ import mihon.core.navigation.PlayerSettingsEditorRoute
 import mihon.core.navigation.SettingsSearchRoute
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -189,7 +190,7 @@ data class PlayerSettingsMainScreen(val mainSettings: Boolean) : NavKey {
             ),
             Item(
                 titleRes = AYMR.strings.pref_player_subtitle,
-                subtitleRes = AYMR.strings.pref_player_subtitle_summary,
+                subtitleRes = TLMR.strings.pref_subtitle_page_summary,
                 icon = Icons.Outlined.Subtitles,
                 screen = PlayerSettingsSubtitleScreen,
                 startsGroup = true,

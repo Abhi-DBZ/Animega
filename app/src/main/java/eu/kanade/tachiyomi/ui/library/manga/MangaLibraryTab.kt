@@ -285,6 +285,7 @@ fun MangaLibraryTab() {
             state.categories.isEmpty() -> NothingInLibrary(
                 searchQuery = state.searchQuery,
                 onSearchEverywhere = { navigator.push(GlobalMangaSearchRoute(it)) },
+                onClearFilters = viewModel::clearFilters,
                 modifier = Modifier.padding(contentPadding),
             )
 
@@ -298,6 +299,7 @@ fun MangaLibraryTab() {
                     contentPadding = contentPadding,
                     currentPage = { viewModel.activeCategoryIndex },
                     hasActiveFilters = state.hasActiveFilters,
+                    onClearFilters = viewModel::clearFilters,
                     showPageTabs = state.showCategoryTabs || !state.searchQuery.isNullOrEmpty(),
                     onChangeCurrentPage = { viewModel.activeCategoryIndex = it },
                     onMangaClicked = { navigator.push(MangaRoute(it)) },

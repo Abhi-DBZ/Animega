@@ -59,6 +59,7 @@ import eu.kanade.presentation.entries.components.EntryContinue
 import eu.kanade.presentation.entries.components.EntryToolbar
 import eu.kanade.presentation.entries.components.ItemHeader
 import eu.kanade.presentation.entries.components.MissingItemCountListItem
+import eu.kanade.presentation.entries.components.NothingMatchesFilters
 import eu.kanade.presentation.entries.components.entryCardShape
 import eu.kanade.presentation.entries.components.entryScore
 import eu.kanade.presentation.entries.components.titleWithoutNumber
@@ -124,6 +125,7 @@ fun MangaScreen(
     onTagSearch: (String) -> Unit,
 
     onFilterButtonClicked: () -> Unit,
+    onClearFilters: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -198,6 +200,7 @@ fun MangaScreen(
             onTagSearch = onTagSearch,
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterClicked = onFilterButtonClicked,
+            onClearFilters = onClearFilters,
             onRefresh = onRefresh,
             onContinueReading = onContinueReading,
             onSearch = onSearch,
@@ -248,6 +251,7 @@ fun MangaScreen(
             onTagSearch = onTagSearch,
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterButtonClicked = onFilterButtonClicked,
+            onClearFilters = onClearFilters,
             onRefresh = onRefresh,
             onContinueReading = onContinueReading,
             onSearch = onSearch,
@@ -304,6 +308,7 @@ private fun MangaScreenSmallImpl(
     onCopyTagToClipboard: (tag: String) -> Unit,
 
     onFilterClicked: () -> Unit,
+    onClearFilters: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -657,7 +662,18 @@ private fun MangaScreenSmallImpl(
                             missingItemsCount = missingChaptersCount,
                             onClick = onFilterClicked,
                             isManga = true,
+                            totalCount = state.chapters.size,
+                            hasFilters = state.filterActive,
                         )
+                    }
+
+                    if (state.filterActive && chapters.isEmpty()) {
+                        item(
+                            key = NOTHING_MATCHES_KEY,
+                            contentType = NOTHING_MATCHES_KEY,
+                        ) {
+                            NothingMatchesFilters(onClear = onClearFilters.takeIf { state.hasOwnFilters })
+                        }
                     }
 
                     sharedChapterItems(
@@ -704,6 +720,7 @@ fun MangaScreenLargeImpl(
     onCopyTagToClipboard: (tag: String) -> Unit,
 
     onFilterButtonClicked: () -> Unit,
+    onClearFilters: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -994,7 +1011,18 @@ fun MangaScreenLargeImpl(
                                     missingItemsCount = missingChaptersCount,
                                     onClick = onFilterButtonClicked,
                                     isManga = true,
+                                    totalCount = state.chapters.size,
+                                    hasFilters = state.filterActive,
                                 )
+                            }
+
+                            if (state.filterActive && chapters.isEmpty()) {
+                                item(
+                                    key = NOTHING_MATCHES_KEY,
+                                    contentType = NOTHING_MATCHES_KEY,
+                                ) {
+                                    NothingMatchesFilters(onClear = onClearFilters.takeIf { state.hasOwnFilters })
+                                }
                             }
 
                             sharedChapterItems(
@@ -1183,3 +1211,5 @@ private fun onChapterItemClick(
         else -> onChapterClicked(chapterItem.chapter)
     }
 }
+
+private const val NOTHING_MATCHES_KEY = "nothing-matches-filters"

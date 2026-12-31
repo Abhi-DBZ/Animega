@@ -28,6 +28,7 @@ import eu.kanade.domain.source.anime.interactor.InsertSavedSearch
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.anime.interactor.AddAnimeTracks
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.presentation.browse.components.activeCount
 import eu.kanade.tachiyomi.animesource.AnimeCatalogueSource
 import eu.kanade.tachiyomi.animesource.model.FilterList
 import eu.kanade.tachiyomi.data.cache.AnimeBackgroundCache
@@ -90,6 +91,7 @@ class BrowseAnimeSourceViewModel(
     @Assisted private val filtersJson: String? = null,
     @Assisted private val savedSearch: Long? = null,
     // SY <--
+    @Assisted private val genre: String? = null,
     sourceManager: AnimeSourceManager,
     sourcePreferences: SourcePreferences,
     private val libraryPreferences: LibraryPreferences,
@@ -125,6 +127,7 @@ class BrowseAnimeSourceViewModel(
             listingQuery: String?,
             filtersJson: String? = null,
             savedSearch: Long? = null,
+            genre: String? = null,
         ): BrowseAnimeSourceViewModel
     }
 
@@ -199,6 +202,8 @@ class BrowseAnimeSourceViewModel(
                     val section = homeSections.indexOfFirst { filterSerializer.serialize(it.filters) == filtersJson }
                     search(filters = filters, homeSection = section.takeIf { it >= 0 })
                 }
+            } else if (genre != null) {
+                searchGenre(genre)
             }
 
             getExhSavedSearch.subscribe(source.id, source::getFilterList)
@@ -462,6 +467,12 @@ class BrowseAnimeSourceViewModel(
                 categoryIds = categoryIds.toList(),
             )
         }
+    }
+
+    /** How many filters of [listing] the user has on. */
+    fun activeFilterCount(listing: Listing): Int {
+        val isFiltered = listing is Listing.Search && listing.homeSection == null
+        return if (isFiltered) listing.filters.activeCount(source.getFilterList()) else 0
     }
 
     fun openFilterSheet() {

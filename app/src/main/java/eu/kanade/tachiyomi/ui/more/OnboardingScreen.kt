@@ -7,11 +7,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.presentation.more.onboarding.OnboardingScreen
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
-import eu.kanade.presentation.more.settings.screen.SettingsBrowseScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
 import eu.kanade.presentation.more.settings.screen.openSettings
 import mihon.app.di.appGraph
+import mihon.core.navigation.ExtensionStoresRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.presentation.core.i18n.stringResource
@@ -47,13 +47,8 @@ fun OnboardingScreen() {
             SearchableSettings.highlightKey = restoreSettingKey
             navigator.openSettings(SettingsDataScreen, twoPane = twoPane)
         },
-        onOpenAccounts = {
-            finishOnboarding()
-            navigator.openSettings(SettingsTrackingScreen, twoPane = twoPane)
-        },
-        onOpenSources = {
-            finishOnboarding()
-            navigator.openSettings(SettingsBrowseScreen, twoPane = twoPane)
-        },
+        // These two come back here, so that the other steps aren't lost
+        onOpenAccounts = { navigator.push(SettingsTrackingScreen) },
+        onOpenStores = { isManga -> navigator.push(ExtensionStoresRoute(isManga)) },
     )
 }

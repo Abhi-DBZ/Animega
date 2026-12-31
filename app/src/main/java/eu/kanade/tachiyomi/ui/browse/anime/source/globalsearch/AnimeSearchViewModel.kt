@@ -152,7 +152,7 @@ abstract class AnimeSearchViewModel(
 
     private fun startSearch(query: String, reuseResults: Boolean, refresh: Boolean) {
         searchJob?.cancel()
-        state.update { it.copy(isSearching = true, isRefreshing = refresh) }
+        state.update { it.copy(isSearching = true, hasSearched = true, isRefreshing = refresh) }
 
         searchJob = viewModelScope.launch {
             val sources = getSelectedSources()
@@ -254,6 +254,7 @@ abstract class AnimeSearchViewModel(
         val sourceFilter: AnimeSourceFilter = AnimeSourceFilter.PinnedOnly,
         val onlyShowHasResults: Boolean = false,
         val isSearching: Boolean = false,
+        val hasSearched: Boolean = false,
         val isRefreshing: Boolean = false,
         val items: PersistentMap<AnimeSource, AnimeSearchItemResult> = persistentMapOf(),
     ) {

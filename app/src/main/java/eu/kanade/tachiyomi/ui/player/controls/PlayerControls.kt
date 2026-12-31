@@ -95,6 +95,7 @@ import eu.kanade.tachiyomi.ui.player.cast.dlna.openDlnaControls
 import eu.kanade.tachiyomi.ui.player.controls.components.BrightnessOverlay
 import eu.kanade.tachiyomi.ui.player.controls.components.BrightnessSlider
 import eu.kanade.tachiyomi.ui.player.controls.components.ControlsButton
+import eu.kanade.tachiyomi.ui.player.controls.components.FilledControlsButton
 import eu.kanade.tachiyomi.ui.player.controls.components.MAX_SPEED
 import eu.kanade.tachiyomi.ui.player.controls.components.MIN_SPEED
 import eu.kanade.tachiyomi.ui.player.controls.components.SpeedSlider
@@ -258,7 +259,7 @@ fun PlayerControls(
                     topLeftControls, topRightControls, castButton,
                     volumeSlider, brightnessSlider, speedSlider,
                     unlockControlsButton,
-                    centerControls, thumbnail, seekbar, playerUpdates, upNextCard,
+                    centerControls, thumbnail, seekbar, playerUpdates, upNextCard, skipPill,
                 ) = createRefs()
 
                 val hasPreviousEpisode by viewModel.hasPreviousEpisode.collectAsState()
@@ -671,6 +672,30 @@ fun PlayerControls(
                     }
                 }
 
+                // With the controls hidden it's there by itself for a while, as few would think of tapping first
+                var isSkipPillDue by remember { mutableStateOf(false) }
+                val lastSkipText = remember { mutableStateOf("") }
+                if (skipIntroButton != null) lastSkipText.value = skipIntroButton.orEmpty()
+                LaunchedEffect(skipIntroButton) {
+                    isSkipPillDue = skipIntroButton != null
+                    delay(SKIP_PILL_TIME)
+                    isSkipPillDue = false
+                }
+                val areBarsShown = controlsShown || seekBarShown || areControlsLocked
+                AnimatedVisibility(
+                    visible = isSkipPillDue && !areBarsShown && upNext == null && !activity.isInPictureInPictureMode,
+                    enter = fadeIn(playerControlsEnterAnimationSpec()),
+                    exit = fadeOut(playerControlsExitAnimationSpec()),
+                    modifier = Modifier
+                        .zIndex(1f)
+                        .constrainAs(skipPill) {
+                            end.linkTo(parent.end)
+                            bottom.linkTo(parent.bottom, spacing.large)
+                        },
+                ) {
+                    FilledControlsButton(text = lastSkipText.value, onClick = viewModel::onSkipIntro)
+                }
+
                 val thumbnailImage by viewModel.thumbnailImage.collectAsState()
                 ThumbnailPreview(
                     visible = isSeeking && !(swipeSeekLiveVideo && gestureSeekAmount != null),
@@ -844,6 +869,9 @@ fun PlayerControls(
 
 /** Lifts the brightness and the volume above the buttons at the bottom. */
 private val SideSliderBottomMargin = 40.dp
+
+/** How long the skip button is shown without the other controls, in milliseconds. */
+private const val SKIP_PILL_TIME = 10_000L
 
 fun <T> playerControlsExitAnimationSpec(): FiniteAnimationSpec<T> = tween(
     durationMillis = 300,

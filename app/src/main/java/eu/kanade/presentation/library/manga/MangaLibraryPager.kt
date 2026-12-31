@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.presentation.library.components.GlobalSearchItem
+import eu.kanade.presentation.library.components.NoTitleMatchesFilters
 import eu.kanade.tachiyomi.ui.library.manga.MangaLibraryItem
 import tachiyomi.domain.library.manga.LibraryManga
 import tachiyomi.domain.library.model.LibraryDisplayMode
@@ -33,6 +34,7 @@ fun MangaLibraryPager(
     state: PagerState,
     contentPadding: PaddingValues,
     hasActiveFilters: Boolean,
+    onClearFilters: () -> Unit,
     selectedManga: List<LibraryManga>,
     searchQuery: String?,
     onGlobalSearchClicked: () -> Unit,
@@ -62,6 +64,7 @@ fun MangaLibraryPager(
                 LibraryPagerEmptyScreen(
                     searchQuery = searchQuery,
                     hasActiveFilters = hasActiveFilters,
+                    onClearFilters = onClearFilters,
                     contentPadding = contentPadding,
                     onGlobalSearchClicked = onGlobalSearchClicked,
                 )
@@ -140,12 +143,12 @@ fun MangaLibraryPager(
 private fun LibraryPagerEmptyScreen(
     searchQuery: String?,
     hasActiveFilters: Boolean,
+    onClearFilters: () -> Unit,
     contentPadding: PaddingValues,
     onGlobalSearchClicked: () -> Unit,
 ) {
     val msg = when {
         !searchQuery.isNullOrEmpty() -> MR.strings.no_results_found
-        hasActiveFilters -> MR.strings.error_no_match
         else -> MR.strings.information_no_manga_category
     }
 
@@ -165,9 +168,13 @@ private fun LibraryPagerEmptyScreen(
             )
         }
 
-        EmptyScreen(
-            stringRes = msg,
-            modifier = Modifier.weight(1f),
-        )
+        if (searchQuery.isNullOrEmpty() && hasActiveFilters) {
+            NoTitleMatchesFilters(onClearFilters = onClearFilters, modifier = Modifier.weight(1f))
+        } else {
+            EmptyScreen(
+                stringRes = msg,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }

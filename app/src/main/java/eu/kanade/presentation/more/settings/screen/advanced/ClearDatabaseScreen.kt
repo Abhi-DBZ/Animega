@@ -65,6 +65,7 @@ import tachiyomi.domain.source.manga.model.MangaSourceWithCount
 import tachiyomi.domain.source.manga.model.Source
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.LazyColumnWithAction
 import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -182,6 +183,7 @@ fun ClearDatabaseScreen() {
                         contentPadding = contentPadding,
                         actionLabel = stringResource(MR.strings.action_delete),
                         actionEnabled = s.selection.isNotEmpty(),
+                            disabledHint = stringResource(TLMR.strings.hint_choose_one),
                         onClickAction = {
                             if (confirmClear) viewModel.showConfirmation() else clearSelected(keepReadManga = true)
                         },

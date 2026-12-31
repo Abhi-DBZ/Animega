@@ -592,6 +592,19 @@ class AnimeLibraryViewModel(
     }
     // SY <--
 
+    /** Shows every title again. */
+    fun clearFilters() {
+        val filters = listOf(
+            libraryPreferences.filterDownloadedAnime,
+            libraryPreferences.filterUnseen,
+            libraryPreferences.filterStartedAnime,
+            libraryPreferences.filterBookmarkedAnime,
+            libraryPreferences.filterCompletedAnime,
+            libraryPreferences.filterIntervalCustom,
+        ) + trackerManager.loggedInTrackers().map { libraryPreferences.filterTrackedAnime(it.id.toInt()) }
+        filters.forEach { it.delete() }
+    }
+
     /**
      * Flow of tracking filter preferences
      *

@@ -398,9 +398,10 @@ private fun MangaDetailContent(
         },
         onTagSearch = { performGenreSearch(navigator, resultEventBus, it, viewModel.source!!) },
         onFilterButtonClicked = viewModel::showSettingsDialog,
+        onClearFilters = viewModel::clearFilters,
         onRefresh = viewModel::fetchAllFromSource,
         onContinueReading = { continueReading(context, viewModel.getNextUnreadChapter()) },
-        onSearch = { query, global -> performSearch(navigator, resultEventBus, query, global) },
+        onSearch = { query, global -> performSearch(navigator, resultEventBus, query, global, viewModel.source) },
         onCoverClicked = viewModel::showCoverDialog,
         onShareClicked = { shareManga(context, viewModel.manga, viewModel.source) }.takeIf { isHttpSource },
         onDownloadActionClicked = viewModel::runDownloadAction.takeIf { !successState.source.isLocalOrStub() },
@@ -501,6 +502,7 @@ private fun performSearch(
     resultEventBus: ResultEventBus,
     query: String,
     global: Boolean,
+    source: MangaSource?,
 ) {
     if (global) {
         navigator.push(GlobalMangaSearchRoute(query))
@@ -522,6 +524,9 @@ private fun performSearch(
             navigator.pop()
             resultEventBus.sendResult(BrowseMangaSearchEvent(query))
         }
+
+        // Opened from a search or a suggestion, with no list to go back to: open the source
+        else -> source?.let { navigator.push(BrowseMangaSourceRoute(it.id, listingQuery = null)) }
     }
 }
 
@@ -536,11 +541,20 @@ private fun performGenreSearch(
     genreName: String,
     source: MangaSource,
 ) {
-    if (navigator.previous is BrowseMangaSourceRoute && source is HttpSource) {
-        navigator.pop()
-        resultEventBus.sendResult(BrowseMangaSearchEvent(genreName, genre = true))
-    } else {
-        performSearch(navigator, resultEventBus, genreName, global = false)
+    when {
+        navigator.previous is BrowseMangaSourceRoute && source is HttpSource -> {
+            navigator.pop()
+            resultEventBus.sendResult(BrowseMangaSearchEvent(genreName, genre = true))
+        }
+
+        navigator.previous is HomeRoute ||
+            navigator.previous is TopLevelRoute.MangaLibrary ||
+            navigator.previous is BrowseMangaSourceRoute -> {
+            performSearch(navigator, resultEventBus, genreName, global = false, source = source)
+        }
+
+        // Opened from a search or a suggestion, with no list to go back to
+        else -> navigator.push(BrowseMangaSourceRoute(source.id, listingQuery = null, genre = genreName))
     }
 }
 

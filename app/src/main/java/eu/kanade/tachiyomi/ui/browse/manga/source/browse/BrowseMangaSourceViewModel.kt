@@ -24,6 +24,7 @@ import eu.kanade.domain.entries.manga.model.toDomainManga
 import eu.kanade.domain.source.manga.interactor.GetMangaIncognitoState
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.manga.interactor.AddMangaTracks
+import eu.kanade.presentation.browse.components.activeCount
 import eu.kanade.tachiyomi.data.cache.MangaCoverCache
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.MangaSource
@@ -67,6 +68,7 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
 class BrowseMangaSourceViewModel(
     @Assisted private val sourceId: Long,
     @Assisted listingQuery: String?,
+    @Assisted private val genre: String? = null,
     private val sourceManager: MangaSourceManager,
     sourcePreferences: SourcePreferences,
     private val libraryPreferences: LibraryPreferences,
@@ -90,7 +92,7 @@ class BrowseMangaSourceViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     interface Factory : ManualViewModelAssistedFactory {
-        fun create(sourceId: Long, listingQuery: String?): BrowseMangaSourceViewModel
+        fun create(sourceId: Long, listingQuery: String?, genre: String? = null): BrowseMangaSourceViewModel
     }
 
     var displayMode by sourcePreferences.sourceDisplayMode.asState(viewModelScope)
@@ -118,6 +120,7 @@ class BrowseMangaSourceViewModel(
                         toolbarQuery = query,
                     )
                 }
+                if (genre != null) searchGenre(genre)
             } else {
                 state.update { it.copy(source = source) }
             }
@@ -344,6 +347,12 @@ class BrowseMangaSourceViewModel(
                 categoryIds = categoryIds.toList(),
             )
         }
+    }
+
+    /** How many filters of [listing] the user has on. */
+    fun activeFilterCount(listing: Listing): Int {
+        val isFiltered = listing is Listing.Search
+        return if (isFiltered) listing.filters.activeCount(source?.getFilterList() ?: FilterList()) else 0
     }
 
     fun openFilterSheet() {

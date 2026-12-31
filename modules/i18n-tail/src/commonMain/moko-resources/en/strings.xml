@@ -48,7 +48,6 @@
   <string name="pref_custom_color">Custom Color Picker</string>
   <string name="custom_color_description">Pick a color for the custom Theme</string>
   <string name="label_sync">Sync</string>
-  <string name="label_triggers">Triggers</string>
   <string name="update_30min">Every 30 minutes</string>
   <string name="update_1hour">Every hour</string>
   <string name="update_3hour">Every 3 hours</string>
@@ -81,14 +80,10 @@
   <string name="google_drive_login_failed">Failed to log in to Google Drive: %s</string>
   <string name="google_drive_not_signed_in">Not signed in to Google Drive</string>
   <string name="error_deleting_google_drive_lock_file">Error Deleting Google Drive Lock File</string>
-  <string name="pref_sync_options">Create sync triggers</string>
-  <string name="pref_sync_options_summ">Can be used to set sync triggers</string>
-  <string name="sync_on_chapter_read">Sync on Chapter Read</string>
-  <string name="sync_on_chapter_open">Sync on Chapter Open</string>
-  <string name="sync_on_episode_seen">Sync on Episode Seen</string>
-  <string name="sync_on_episode_open">Sync on Episode Open</string>
-  <string name="sync_on_app_start">Sync on App Start</string>
-  <string name="sync_on_app_resume">Sync on App Resume</string>
+  <string name="pref_sync_options">When to sync</string>
+  <string name="pref_sync_options_summ">When the app opens, or around a library update</string>
+  <string name="sync_on_app_start">When the app opens</string>
+  <string name="sync_on_app_resume">When you come back to the app</string>
   <string name="sync_library">Sync library</string>
   <string name="pref_category_navbar">Navbar</string>
   <string name="pref_hide_updates_button">Show updates in the nav</string>

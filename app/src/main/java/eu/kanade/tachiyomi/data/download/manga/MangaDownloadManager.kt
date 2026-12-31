@@ -79,6 +79,14 @@ class MangaDownloadManager(
         MangaDownloadJob.start(context, downloader)
     }
 
+    /**
+     * Tries a failed download again, and starts the downloader if it isn't running.
+     */
+    fun retryDownload(download: MangaDownload) {
+        downloader.retry(download)
+        startDownloads()
+    }
+
     fun pauseDownloads() {
         downloader.pause()
         downloader.stop()

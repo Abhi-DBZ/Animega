@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
+import eu.kanade.presentation.more.settings.widget.LanguagesPreferenceWidget
 import eu.kanade.tachiyomi.ui.player.settings.AudioChannels
 import eu.kanade.tachiyomi.ui.player.settings.DefaultAudioLanguage
 import kotlinx.collections.immutable.toImmutableMap
@@ -17,8 +18,6 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import java.util.Locale
-import java.util.MissingResourceException
 
 @Serializable
 data object PlayerSettingsAudioScreen : SearchableSettings {
@@ -39,6 +38,8 @@ data object PlayerSettingsAudioScreen : SearchableSettings {
         val boostCapPref = audioPreferences.volumeBoostCap()
         val boostCap by boostCapPref.collectAsState()
 
+        val languagesTitle = stringResource(AYMR.strings.pref_player_audio_lang)
+
         return listOf(
             Preference.PreferenceItem.ListPreference(
                 preference = defaultAudioLanguage,
@@ -50,47 +51,9 @@ data object PlayerSettingsAudioScreen : SearchableSettings {
                     "${entries[value]}\n${stringResource(TLMR.strings.pref_player_audio_default_language_summary)}"
                 },
             ),
-            Preference.PreferenceItem.EditTextInfoPreference(
-                preference = prefLangs,
-                dialogSubtitle = stringResource(AYMR.strings.pref_player_audio_lang_info),
-                title = stringResource(AYMR.strings.pref_player_audio_lang),
-                validate = { pref ->
-                    val langs = pref.split(",").filter(String::isNotEmpty).map(String::trim)
-                    langs.forEach {
-                        try {
-                            val locale = Locale.forLanguageTag(it)
-                            if (locale.isO3Language == locale.language &&
-                                locale.language == locale.getDisplayName(Locale.ENGLISH)
-                            ) {
-                                throw MissingResourceException("", "", "")
-                            }
-                        } catch (_: MissingResourceException) {
-                            return@EditTextInfoPreference false
-                        }
-                    }
-
-                    true
-                },
-                errorMessage = { pref ->
-                    val langs = pref.split(",").filter(String::isNotEmpty).map(String::trim)
-                    langs.forEach {
-                        try {
-                            val locale = Locale.forLanguageTag(it)
-                            if (locale.isO3Language == locale.language &&
-                                locale.language == locale.getDisplayName(Locale.ENGLISH)
-                            ) {
-                                throw MissingResourceException("", "", "")
-                            }
-                        } catch (_: MissingResourceException) {
-                            return@EditTextInfoPreference stringResource(
-                                AYMR.strings.pref_player_subtitle_invalid_lang,
-                                it,
-                            )
-                        }
-                    }
-                    ""
-                },
-            ),
+            Preference.PreferenceItem.CustomPreference(title = languagesTitle) {
+                LanguagesPreferenceWidget(preference = prefLangs, title = languagesTitle)
+            },
             Preference.PreferenceItem.SwitchPreference(
                 preference = pitchCorrection,
                 title = stringResource(AYMR.strings.pref_player_audio_pitch_correction),

@@ -51,7 +51,7 @@ fun OnboardingScreen(
     onComplete: () -> Unit,
     onRestoreBackup: () -> Unit,
     onOpenAccounts: () -> Unit,
-    onOpenSources: () -> Unit,
+    onOpenStores: (isManga: Boolean) -> Unit,
 ) {
     val slideDistance = rememberSlideDistance()
 
@@ -64,7 +64,7 @@ fun OnboardingScreen(
             GuidesStep(
                 onRestoreBackup = onRestoreBackup,
                 onOpenAccounts = onOpenAccounts,
-                onOpenSources = onOpenSources,
+                onOpenStores = onOpenStores,
             ),
         )
     }

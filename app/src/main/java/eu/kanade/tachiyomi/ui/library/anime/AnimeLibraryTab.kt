@@ -304,6 +304,7 @@ fun AnimeLibraryTab() {
             state.categories.isEmpty() -> NothingInLibrary(
                 searchQuery = state.searchQuery,
                 onSearchEverywhere = { navigator.push(GlobalAnimeSearchRoute(it)) },
+                onClearFilters = viewModel::clearFilters,
                 modifier = Modifier.padding(contentPadding),
             )
 
@@ -317,6 +318,7 @@ fun AnimeLibraryTab() {
                     contentPadding = contentPadding,
                     currentPage = { viewModel.activeCategoryIndex },
                     hasActiveFilters = state.hasActiveFilters,
+                    onClearFilters = viewModel::clearFilters,
                     showPageTabs = state.showCategoryTabs || !state.searchQuery.isNullOrEmpty(),
                     onChangeCurrentPage = { viewModel.activeCategoryIndex = it },
                     onAnimeClicked = { navigator.push(AnimeRoute(it)) },

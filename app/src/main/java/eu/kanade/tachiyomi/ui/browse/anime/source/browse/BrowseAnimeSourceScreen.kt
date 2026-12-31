@@ -81,6 +81,7 @@ fun BrowseAnimeSourceScreen(
     filtersJson: String? = null,
     savedSearch: Long? = null,
     // SY <--
+    genre: String? = null,
 ) {
     if (!ifAnimeSourcesLoaded()) {
         LoadingScreen()
@@ -94,6 +95,7 @@ fun BrowseAnimeSourceScreen(
                 listingQuery = listingQuery,
                 filtersJson = filtersJson,
                 savedSearch = savedSearch,
+                genre = genre,
             )
         }
     val state by viewModel.state.collectAsState()
@@ -208,7 +210,11 @@ fun BrowseAnimeSourceScreen(
                 filterButton = {
                     val hasFilters = state.filters.isNotEmpty()
                     if (hasFilters || state.savedSearches.isNotEmpty()) {
-                        SourceFilterButton(hasFilters = hasFilters, onClick = viewModel::openFilterSheet)
+                        SourceFilterButton(
+                            hasFilters = hasFilters,
+                            onClick = viewModel::openFilterSheet,
+                            activeCount = remember(state.listing) { viewModel.activeFilterCount(state.listing) },
+                        )
                     }
                 },
             )

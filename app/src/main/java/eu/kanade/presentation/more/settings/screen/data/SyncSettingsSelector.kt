@@ -52,7 +52,7 @@ fun SyncSettingsSelector() {
         LazyColumnWithAction(
             contentPadding = contentPadding,
             actionLabel = stringResource(TLMR.strings.label_sync),
-            actionEnabled = state.options.canCreate(),
+            actionEnabled = state.canSync,
             onClickAction = {
                 if (!SyncDataJob.isRunning(context)) {
                     model.syncNow(context)
@@ -64,13 +64,13 @@ fun SyncSettingsSelector() {
         ) {
             item {
                 SectionCard(MR.strings.label_library) {
-                    Options(BackupOptions.libraryOptions, state, model)
+                    Options(BackupOptions.libraryOptions.filter { it.isSynced }, state, model)
                 }
             }
 
             item {
                 SectionCard(MR.strings.label_settings) {
-                    Options(BackupOptions.settingsOptions, state, model)
+                    Options(BackupOptions.settingsOptions.filter { it.isSynced }, state, model)
                 }
             }
         }
@@ -120,7 +120,12 @@ class SyncSettingsSelectorModel(
     @Immutable
     data class State(
         val options: BackupOptions = BackupOptions(),
-    ) companion object {
+    ) {
+        val canSync: Boolean
+            get() = with(options) { libraryEntries || categories || appSettings || sourceSettings }
+    }
+
+    companion object {
         private fun syncOptionsToBackupOptions(syncSettings: SyncSettings): BackupOptions {
             return BackupOptions(
                 libraryEntries = syncSettings.libraryEntries,

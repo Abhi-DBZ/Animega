@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.tachiyomi.data.download.manga.model.MangaDownload
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.download.DownloadQueueEntry
 import eu.kanade.tachiyomi.ui.download.DownloadQueueSection
@@ -60,10 +63,12 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import sh.calvin.reorderable.rememberScroller
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.ListGroupHeader
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.accent
 
 @Composable
 fun DownloadQueueList(
@@ -78,6 +83,8 @@ fun DownloadQueueList(
     modifier: Modifier = Modifier,
     /** What an anime row shows, by episode id; read from Compose state so only changed rows recompose. */
     animeItemState: (episodeId: Long) -> AnimeDownloadItemState? = { null },
+    /** Whether manga downloads go on at the moment; an anime row knows that by its state. */
+    isRunning: Boolean = true,
     onRetry: ((DownloadQueueEntry) -> Unit)? = null,
     onRetryWithOtherVideo: ((DownloadQueueEntry) -> Unit)? = null,
 ) {
@@ -178,6 +185,7 @@ fun DownloadQueueList(
                         DownloadQueueItem(
                             download = download,
                             animeItemState = { currentAnimeItemState(it) },
+                            isRunning = isRunning,
                             isDragging = isDragging,
                             modifier = if (isDragging || download.key == lastDraggedKey) {
                                 Modifier.keepInSection(
@@ -315,6 +323,7 @@ private fun ReorderableCollectionItemScope.DownloadQueueHeader(
 private fun ReorderableCollectionItemScope.DownloadQueueItem(
     download: DownloadQueueEntry,
     animeItemState: (episodeId: Long) -> AnimeDownloadItemState?,
+    isRunning: Boolean,
     isDragging: Boolean,
     canMoveToTop: Boolean,
     canMoveToBottom: Boolean,
@@ -330,6 +339,12 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
 ) {
     val animeState by remember(download) {
         derivedStateOf { (download as? DownloadQueueEntry.Anime)?.let { animeItemState(it.download.episode.id) } }
+    }
+    val hasFailed = when (download) {
+        is DownloadQueueEntry.Anime -> animeState is AnimeDownloadItemState.Failed
+
+        is DownloadQueueEntry.Manga ->
+            download.download.statusFlow.collectAsState().value == MangaDownload.State.ERROR
     }
 
     Surface(
@@ -356,7 +371,15 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                     modifier = bodyModifier,
                 )
 
-                is DownloadQueueEntry.Manga -> MangaDownloadItemBody(download, bodyModifier)
+                is DownloadQueueEntry.Manga -> MangaDownloadItemBody(download, isRunning, bodyModifier)
+            }
+            if (hasFailed && onRetry != null) {
+                IconButton(onClick = onRetry) {
+                    Icon(
+                        imageVector = Icons.Outlined.Refresh,
+                        contentDescription = stringResource(MR.strings.action_retry),
+                    )
+                }
             }
             DownloadQueueItemMenu(
                 canMoveToTop = canMoveToTop,
@@ -365,7 +388,7 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                 onMoveSeries = onMoveSeries,
                 onCancel = onCancel,
                 onCancelSeries = onCancelSeries,
-                onRetry = onRetry.takeIf { animeState is AnimeDownloadItemState.Failed },
+                onRetry = onRetry.takeIf { hasFailed },
                 onRetryWithOtherVideo = onRetryWithOtherVideo.takeIf { animeState is AnimeDownloadItemState.Failed },
             )
         }
@@ -373,7 +396,8 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
 }
 
 @Composable
-private fun MangaDownloadItemBody(download: DownloadQueueEntry.Manga, modifier: Modifier) {
+private fun MangaDownloadItemBody(download: DownloadQueueEntry.Manga, isRunning: Boolean, modifier: Modifier) {
+    val status by download.download.statusFlow.collectAsState()
     val progress by remember(download) { download.progressFlow() }.collectAsState(null)
     val animatedProgress by animateFloatAsState(progress?.fraction ?: 0f, label = "progress")
     Column(
@@ -388,11 +412,11 @@ private fun MangaDownloadItemBody(download: DownloadQueueEntry.Manga, modifier: 
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            progress?.let {
+            if (isRunning && status == MangaDownload.State.DOWNLOADING) {
                 Text(
-                    text = "${it.downloadedPages}/${it.pageCount}",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
+                    text = stringResource(AYMR.strings.episode_download_progress, (animatedProgress * 100).toInt()),
+                    color = MaterialTheme.colorScheme.accent,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                 )
             }
         }
@@ -402,13 +426,43 @@ private fun MangaDownloadItemBody(download: DownloadQueueEntry.Manga, modifier: 
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.bodySmall,
         )
-        LinearProgressIndicator(
-            progress = { animatedProgress },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = MaterialTheme.padding.extraSmall),
-        )
+        // A bar that never started would look like it's stuck
+        if (animatedProgress > 0f || status == MangaDownload.State.DOWNLOADING) {
+            LinearProgressIndicator(
+                progress = { animatedProgress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = MaterialTheme.padding.extraSmall),
+                color = if (isRunning) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+            )
+        }
+        MangaDownloadStatusText(status = status, progress = progress, isRunning = isRunning)
     }
+}
+
+/** What this download is doing, or why it stopped. */
+@Composable
+private fun MangaDownloadStatusText(status: MangaDownload.State, progress: PagesProgress?, isRunning: Boolean) {
+    val hasFailed = status == MangaDownload.State.ERROR
+    val pages = progress?.takeIf { it.pageCount > 0 }
+        ?.let { stringResource(TLMR.strings.download_pages_done, it.downloadedPages, it.pageCount) }
+    val text = when {
+        hasFailed && progress != null && progress.failedPages > 0 ->
+            stringResource(TLMR.strings.download_pages_failed, progress.failedPages)
+
+        hasFailed -> stringResource(TLMR.strings.download_chapter_failed)
+
+        !isRunning -> listOfNotNull(stringResource(TLMR.strings.download_state_paused), pages).joinToString(" · ")
+
+        status == MangaDownload.State.DOWNLOADING && pages != null -> pages
+
+        else -> stringResource(TLMR.strings.download_state_queued)
+    }
+    Text(
+        text = text,
+        color = if (hasFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+    )
 }
 
 @Composable
@@ -530,6 +584,7 @@ private class PagesProgress(
     val pageCount: Int,
     val downloadedPages: Int,
     val totalProgress: Int,
+    val failedPages: Int = 0,
 ) {
     val fraction = if (pageCount == 0) 0f else totalProgress / (pageCount * 100f)
 }
@@ -548,6 +603,7 @@ private fun DownloadQueueEntry.Manga.progressFlow() = download.pagesFlow.flatMap
                 pageCount = pages.size,
                 downloadedPages = states.count { (status, _) -> status == Page.State.READY },
                 totalProgress = states.sumOf { (_, progress) -> progress },
+                failedPages = states.count { (status, _) -> status == Page.State.ERROR },
             )
         }
     }

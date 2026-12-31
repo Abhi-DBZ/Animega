@@ -227,6 +227,12 @@ class AnimeUpdatesViewModel(
         downloaded = downloadStateProvider() == AnimeDownload.State.DOWNLOADED,
     )
 
+    fun clearFilters() {
+        updatesPreferences.animeQuickFilter.delete()
+        updatesPreferences.animeFilterBookmarked.delete()
+        updatesPreferences.animeFilterFillermarked.delete()
+    }
+
     fun setQuickFilter(filter: UpdatesQuickFilter) {
         updatesPreferences.animeQuickFilter.set(filter)
     }

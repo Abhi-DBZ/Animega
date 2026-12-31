@@ -2,16 +2,18 @@ package eu.kanade.presentation.more.settings.screen.player
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
+import eu.kanade.presentation.more.settings.widget.LanguagesPreferenceWidget
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
-import java.util.Locale
-import java.util.MissingResourceException
+import tachiyomi.presentation.core.util.collectAsState
 
 @Serializable
 data object PlayerSettingsSubtitleScreen : SearchableSettings {
@@ -29,58 +31,26 @@ data object PlayerSettingsSubtitleScreen : SearchableSettings {
         val whitelist = subtitlePreferences.subtitleWhitelist()
         val blacklist = subtitlePreferences.subtitleBlacklist()
         val blackBars = subtitlePreferences.subtitleBlackBars()
+        val whitelistValue by whitelist.collectAsState()
+        val blacklistValue by blacklist.collectAsState()
+        val notSet = stringResource(TLMR.strings.tracking_not_set)
+        val languagesTitle = stringResource(AYMR.strings.pref_player_subtitle_lang)
 
         return listOf(
-            Preference.PreferenceItem.EditTextInfoPreference(
-                preference = langPref,
-                dialogSubtitle = stringResource(AYMR.strings.pref_player_subtitle_lang_info),
-                title = stringResource(AYMR.strings.pref_player_subtitle_lang),
-                validate = { pref ->
-                    val langs = pref.split(",").filter(String::isNotEmpty).map(String::trim)
-                    langs.forEach {
-                        try {
-                            val locale = Locale.forLanguageTag(it)
-                            if (locale.isO3Language == locale.language &&
-                                locale.language == locale.getDisplayName(Locale.ENGLISH)
-                            ) {
-                                throw MissingResourceException("", "", "")
-                            }
-                        } catch (_: MissingResourceException) {
-                            return@EditTextInfoPreference false
-                        }
-                    }
-
-                    true
-                },
-                errorMessage = { pref ->
-                    val langs = pref.split(",").filter(String::isNotEmpty).map(String::trim)
-                    langs.forEach {
-                        try {
-                            val locale = Locale.forLanguageTag(it)
-                            if (locale.isO3Language == locale.language &&
-                                locale.language == locale.getDisplayName(Locale.ENGLISH)
-                            ) {
-                                throw MissingResourceException("", "", "")
-                            }
-                        } catch (_: MissingResourceException) {
-                            return@EditTextInfoPreference stringResource(
-                                AYMR.strings.pref_player_subtitle_invalid_lang,
-                                it,
-                            )
-                        }
-                    }
-                    ""
-                },
-            ),
+            Preference.PreferenceItem.CustomPreference(title = languagesTitle) {
+                LanguagesPreferenceWidget(preference = langPref, title = languagesTitle)
+            },
             Preference.PreferenceItem.EditTextInfoPreference(
                 preference = whitelist,
-                dialogSubtitle = stringResource(AYMR.strings.pref_player_subtitle_whitelist_info),
-                title = stringResource(AYMR.strings.pref_player_subtitle_whitelist),
+                dialogSubtitle = stringResource(TLMR.strings.pref_subtitle_prefer_named_info),
+                title = stringResource(TLMR.strings.pref_subtitle_prefer_named),
+                subtitle = if (whitelistValue.isBlank()) notSet else "%s",
             ),
             Preference.PreferenceItem.EditTextInfoPreference(
                 preference = blacklist,
-                dialogSubtitle = stringResource(AYMR.strings.pref_player_subtitle_blacklist_info),
-                title = stringResource(AYMR.strings.pref_player_subtitle_blacklist),
+                dialogSubtitle = stringResource(TLMR.strings.pref_subtitle_never_named_info),
+                title = stringResource(TLMR.strings.pref_subtitle_never_named),
+                subtitle = if (blacklistValue.isBlank()) notSet else "%s",
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = blackBars,

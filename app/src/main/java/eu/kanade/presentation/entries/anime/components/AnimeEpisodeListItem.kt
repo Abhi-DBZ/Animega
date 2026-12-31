@@ -1,5 +1,6 @@
 package eu.kanade.presentation.entries.anime.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
@@ -143,7 +145,7 @@ fun AnimeEpisodeListItem(
                 .padding(start = if (hasNumber) 12.dp else 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
         ) {
             if (summary.isNullOrBlank() && (previewUrl.isNullOrBlank() || cardShape != null)) {
-                EpisodeThumbnail(previewUrl = previewUrl, isCard = true)
+                EpisodeThumbnail(previewUrl = previewUrl, isCard = true, number = number)
                 if (number != null && hasNumber) {
                     EntryNumber(number = number, isNext = isNext, isDone = seen)
                 }
@@ -160,8 +162,7 @@ fun AnimeEpisodeListItem(
                     downloadStateProvider = downloadStateProvider,
                     downloadProgressProvider = downloadProgressProvider,
                     onDownloadClick = onDownloadClick,
-                    fileSize = fileSize ?: 0L, // AM (FILE_SIZE
-
+                    fileSize = fileSize, // AM (FILE_SIZE
                 )
                 return@Row
             }
@@ -171,7 +172,7 @@ fun AnimeEpisodeListItem(
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    EpisodeThumbnail(previewUrl = previewUrl, isCard = cardShape != null)
+                    EpisodeThumbnail(previewUrl = previewUrl, isCard = cardShape != null, number = number)
 
                     Column {
                         Row(
@@ -197,7 +198,7 @@ fun AnimeEpisodeListItem(
                                     downloadStateProvider = downloadStateProvider,
                                     downloadProgressProvider = downloadProgressProvider,
                                     onDownloadClick = onDownloadClick,
-                                    fileSize = fileSize ?: 0L, // AM (FILE_SIZE
+                                    fileSize = fileSize, // AM (FILE_SIZE
                                 )
                             }
                         }
@@ -231,7 +232,7 @@ fun AnimeEpisodeListItem(
                             downloadStateProvider = downloadStateProvider,
                             downloadProgressProvider = downloadProgressProvider,
                             onDownloadClick = onDownloadClick,
-                            fileSize = fileSize ?: 0L, // AM (FILE_SIZE
+                            fileSize = fileSize, // AM (FILE_SIZE
                         )
                     }
                 }
@@ -264,7 +265,7 @@ private fun RowScope.SimpleEpisodeListItemImpl(
         Text(
             text = title,
             style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             color = LocalContentColor.current.copy(alpha = if (seen) DISABLED_ALPHA else 1f),
         )
@@ -272,6 +273,7 @@ private fun RowScope.SimpleEpisodeListItemImpl(
         EpisodeInformation(
             seen = seen,
             date = date,
+            fileSize = fileSize.takeIf { downloadStateProvider() == AnimeDownload.State.DOWNLOADED },
             watchProgress = watchProgress,
             highlightProgress = highlightProgress,
             fillermark = fillermark,
@@ -285,7 +287,7 @@ private fun RowScope.SimpleEpisodeListItemImpl(
         downloadStateProvider = downloadStateProvider,
         downloadProgressProvider = downloadProgressProvider,
         onDownloadClick = onDownloadClick,
-        fileSize = fileSize ?: 0L, // AM (FILE_SIZE
+        fileSize = null, // AM (FILE_SIZE
     )
 }
 
@@ -398,6 +400,7 @@ private val swipeActionThreshold = 56.dp
 private fun EpisodeThumbnail(
     previewUrl: String?,
     isCard: Boolean,
+    number: String?,
 ) {
     if (previewUrl != null) {
         // Size from the row, not the screen: in the two-pane layout the episode list only gets
@@ -413,6 +416,19 @@ private fun EpisodeThumbnail(
                     .crossfade(true)
                     .build(),
             )
+            if (number != null) {
+                Text(
+                    text = number,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(6.dp)
+                        .background(Color.Black.copy(alpha = 0.7f), CircleShape)
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                    color = Color.White,
+                    maxLines = 1,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
         }
     }
 }
@@ -457,6 +473,7 @@ private fun EpisodeInformation(
     highlightProgress: Boolean,
     fillermark: Boolean,
     scanlator: String?,
+    fileSize: Long? = null,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         val subtitleStyle = MaterialTheme.typography.bodySmall
@@ -481,6 +498,13 @@ private fun EpisodeInformation(
                     text = date,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+                if (fileSize != null || watchProgress != null || scanlator != null) DotSeparatorText()
+            }
+            if (fileSize != null) {
+                Text(
+                    text = formatFileSize(fileSize),
+                    maxLines = 1,
                 )
                 if (watchProgress != null || scanlator != null) DotSeparatorText()
             }
@@ -515,7 +539,7 @@ private fun BookmarkDownloadIcons(
     downloadStateProvider: () -> AnimeDownload.State,
     downloadProgressProvider: () -> EpisodeDownloadProgress,
     onDownloadClick: ((EpisodeDownloadAction) -> Unit)?,
-    fileSize: Long, // AM (FILE_SIZE
+    fileSize: Long?, // AM (FILE_SIZE
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (bookmark) {

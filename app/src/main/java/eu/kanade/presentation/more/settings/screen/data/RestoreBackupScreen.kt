@@ -4,20 +4,26 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -42,6 +48,7 @@ import kotlinx.coroutines.flow.update
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.LazyColumnWithAction
 import tachiyomi.presentation.core.components.SectionCard
@@ -69,6 +76,7 @@ fun RestoreBackupScreen(uri: String) {
             contentPadding = contentPadding,
             actionLabel = stringResource(MR.strings.action_restore),
             actionEnabled = state.canRestore && state.options.canRestore(),
+            disabledHint = stringResource(TLMR.strings.hint_choose_one).takeIf { state.canRestore },
             onClickAction = {
                 viewModel.startRestore()
                 navigator.pop()
@@ -78,6 +86,10 @@ fun RestoreBackupScreen(uri: String) {
                 item {
                     WarningBanner(MR.strings.restore_miui_warning)
                 }
+            }
+
+            if (state.isChecking) {
+                item { CheckingBackup() }
             }
 
             if (state.canRestore) {
@@ -100,6 +112,21 @@ fun RestoreBackupScreen(uri: String) {
                 errorMessageItem(state.error)
             }
         }
+    }
+}
+
+/** A large backup takes a moment to read, and nothing else is shown until then. */
+@Composable
+private fun CheckingBackup() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(MaterialTheme.padding.large),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
+        Text(text = stringResource(TLMR.strings.backup_checking), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -234,6 +261,7 @@ class RestoreBackupViewModel(
             it.copy(
                 error = error,
                 canRestore = canRestore,
+                isChecking = false,
             )
         }
     }
@@ -242,6 +270,7 @@ class RestoreBackupViewModel(
     data class State(
         val error: Any? = null,
         val canRestore: Boolean = false,
+        val isChecking: Boolean = true,
         val options: RestoreOptions = RestoreOptions(),
     )
 }

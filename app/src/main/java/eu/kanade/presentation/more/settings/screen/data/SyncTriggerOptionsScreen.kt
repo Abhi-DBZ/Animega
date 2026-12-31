@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings.screen.data
 
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
@@ -20,10 +21,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import mihon.core.navigation.LocalNavigator
-import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.LabeledCheckbox
-import tachiyomi.presentation.core.components.LazyColumnWithAction
 import tachiyomi.presentation.core.components.SectionCard
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -43,16 +42,9 @@ fun SyncTriggerOptionsScreen() {
             )
         },
     ) { contentPadding ->
-        LazyColumnWithAction(
-            contentPadding = contentPadding,
-            actionLabel = stringResource(MR.strings.action_save),
-            actionEnabled = true,
-            onClickAction = {
-                navigator.pop()
-            },
-        ) {
+        LazyColumn(contentPadding = contentPadding) {
             item {
-                SectionCard(TLMR.strings.label_triggers) {
+                SectionCard {
                     Options(SyncTriggerOptions.mainOptions, state, model)
                 }
             }
@@ -73,7 +65,6 @@ private fun Options(
             onCheckedChange = {
                 model.toggle(option.setter, it)
             },
-            enabled = option.enabled(state.options),
         )
     }
 }

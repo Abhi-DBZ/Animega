@@ -57,7 +57,7 @@ class SyncPreferences(
             animeHistory = preferenceStore.getBoolean("anime_history", true).get(),
             appSettings = preferenceStore.getBoolean("appSettings", true).get(),
             sourceSettings = preferenceStore.getBoolean("sourceSettings", true).get(),
-            privateSettings = preferenceStore.getBoolean("privateSettings", true).get(),
+            privateSettings = preferenceStore.getBoolean("privateSettings", false).get(),
         )
     }
 
@@ -70,25 +70,17 @@ class SyncPreferences(
         preferenceStore.getBoolean("episodes", true).set(syncSettings.episodes)
         preferenceStore.getBoolean("tracking", true).set(syncSettings.tracking)
         preferenceStore.getBoolean("anime_tracking", true).set(syncSettings.animeTracking)
-        preferenceStore.getBoolean("anime_history", true).set(syncSettings.history)
+        preferenceStore.getBoolean("history", true).set(syncSettings.history)
+        preferenceStore.getBoolean("anime_history", true).set(syncSettings.animeHistory)
         preferenceStore.getBoolean("appSettings", true).set(syncSettings.appSettings)
         preferenceStore.getBoolean("sourceSettings", true).set(syncSettings.sourceSettings)
-        preferenceStore.getBoolean("privateSettings", true).set(syncSettings.privateSettings)
+        preferenceStore.getBoolean("privateSettings", false).set(syncSettings.privateSettings)
     }
 
     fun getSyncTriggerOptions(): SyncTriggerOptions {
         return SyncTriggerOptions(
             syncOnAppStart = preferenceStore.getBoolean("sync_on_app_start", false).get(),
             syncOnAppResume = preferenceStore.getBoolean("sync_on_app_resume", false).get(),
-
-            // Manga
-            syncOnChapterRead = preferenceStore.getBoolean("sync_on_chapter_read", false).get(),
-            syncOnChapterOpen = preferenceStore.getBoolean("sync_on_chapter_open", false).get(),
-
-            // Anime
-            syncOnEpisodeSeen = preferenceStore.getBoolean("sync_on_episode_seen", false).get(),
-            syncOnEpisodeOpen = preferenceStore.getBoolean("sync_on_episode_open", false).get(),
-
             syncOnLibraryUpdate = syncOnLibraryUpdate().get(),
             syncAfterLibraryUpdate = syncAfterLibraryUpdate().get(),
         )
@@ -99,19 +91,6 @@ class SyncPreferences(
             .set(syncTriggerOptions.syncOnAppStart)
         preferenceStore.getBoolean("sync_on_app_resume", false)
             .set(syncTriggerOptions.syncOnAppResume)
-
-        // Manga
-        preferenceStore.getBoolean("sync_on_chapter_read", false)
-            .set(syncTriggerOptions.syncOnChapterRead)
-        preferenceStore.getBoolean("sync_on_chapter_open", false)
-            .set(syncTriggerOptions.syncOnChapterOpen)
-
-        // Anime
-        preferenceStore.getBoolean("sync_on_episode_seen", false)
-            .set(syncTriggerOptions.syncOnEpisodeSeen)
-        preferenceStore.getBoolean("sync_on_episode_open", false)
-            .set(syncTriggerOptions.syncOnEpisodeOpen)
-
         syncOnLibraryUpdate().set(syncTriggerOptions.syncOnLibraryUpdate)
         syncAfterLibraryUpdate().set(syncTriggerOptions.syncAfterLibraryUpdate)
     }

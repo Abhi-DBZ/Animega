@@ -261,6 +261,7 @@ private fun AnimeDetailContent(
         },
         onTagSearch = { performGenreSearch(navigator, resultEventBus, it, viewModel.source!!) },
         onFilterButtonClicked = viewModel::showSettingsDialog,
+        onClearFilters = viewModel::clearFilters,
         onRefresh = viewModel::fetchAllFromSource,
         onContinueWatching = {
             val nextEpisode = viewModel.getNextUnseenEpisode()
@@ -272,7 +273,7 @@ private fun AnimeDetailContent(
                 }
             }
         },
-        onSearch = { query, global -> performSearch(navigator, resultEventBus, query, global) },
+        onSearch = { query, global -> performSearch(navigator, resultEventBus, query, global, viewModel.source) },
         onCoverClicked = viewModel::showImagesDialog,
         onShareClicked = {
             shareAnime(
@@ -700,6 +701,7 @@ private fun performSearch(
     resultEventBus: ResultEventBus,
     query: String,
     global: Boolean,
+    source: AnimeSource?,
 ) {
     if (global) {
         navigator.push(GlobalAnimeSearchRoute(query))
@@ -716,6 +718,9 @@ private fun performSearch(
             navigator.pop()
             resultEventBus.sendResult(BrowseAnimeSearchEvent(query))
         }
+
+        // Opened from a search or a suggestion, with no list to go back to: open the source
+        else -> source?.let { navigator.push(BrowseAnimeSourceRoute(it.id, listingQuery = null)) }
     }
 }
 
@@ -730,11 +735,19 @@ private fun performGenreSearch(
     genreName: String,
     source: AnimeSource,
 ) {
-    if (navigator.previous is BrowseAnimeSourceRoute && source is AnimeHttpSource) {
-        navigator.pop()
-        resultEventBus.sendResult(BrowseAnimeSearchEvent(genreName, genre = true))
-    } else {
-        performSearch(navigator, resultEventBus, genreName, global = false)
+    when {
+        navigator.previous is BrowseAnimeSourceRoute && source is AnimeHttpSource -> {
+            navigator.pop()
+            resultEventBus.sendResult(BrowseAnimeSearchEvent(genreName, genre = true))
+        }
+
+        navigator.previous is HomeRoute ||
+            navigator.previous is BrowseAnimeSourceRoute -> {
+            performSearch(navigator, resultEventBus, genreName, global = false, source = source)
+        }
+
+        // Opened from a search or a suggestion, with no list to go back to
+        else -> navigator.push(BrowseAnimeSourceRoute(source.id, listingQuery = null, genre = genreName))
     }
 }
 

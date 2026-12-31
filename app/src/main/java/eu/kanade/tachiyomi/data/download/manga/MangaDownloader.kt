@@ -112,6 +112,11 @@ class MangaDownloader(
      * The throttler used to control the download speed.
      */
     private val throttler = Throttler()
+
+    /**
+     * Counts what is tried again, since the queue itself stays the same then and nobody would look at it.
+     */
+    private val retries = MutableStateFlow(0)
     private var downloaderJob: Job? = null
 
     /**
@@ -160,6 +165,15 @@ class MangaDownloader(
         launchDownloaderJob()
 
         return pending.isNotEmpty()
+    }
+
+    /**
+     * Puts a failed download back in line. It starts right away if the downloader is running.
+     */
+    fun retry(download: MangaDownload) {
+        if (download.status != MangaDownload.State.ERROR) return
+        download.status = MangaDownload.State.QUEUE
+        retries.update { it + 1 }
     }
 
     /**
@@ -219,7 +233,8 @@ class MangaDownloader(
             val activeDownloadsFlow = combine(
                 queueState,
                 downloadPreferences.parallelSourceLimit.changes(),
-            ) { a, b -> a to b }.transformLatest { (queue, parallelCount) ->
+                retries,
+            ) { a, b, _ -> a to b }.transformLatest { (queue, parallelCount) ->
                 while (true) {
                     val activeDownloads = queue.asSequence()
                         .filter { it.status.value <= MangaDownload.State.DOWNLOADING.value }
@@ -277,7 +292,7 @@ class MangaDownloader(
     ) = launchIO {
         val slots = Semaphore(downloadPreferences.parallelPageLimit.get())
         while (true) {
-            val download = queueState
+            val download = combine(queueState, retries) { queue, _ -> queue }
                 .map { queue ->
                     queue.firstOrNull {
                         it.source == source &&

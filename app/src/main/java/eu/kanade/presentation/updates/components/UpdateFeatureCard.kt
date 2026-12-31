@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -42,8 +42,8 @@ private val HeroHeight = 210.dp
 // Room under the text for the progress bar so it never touches the episode line.
 private val ProgressBarClearance = 10.dp
 private const val WIDE_ASPECT_RATIO = 4f / 3f
-private const val WIDE_SCREEN_ASPECT_RATIO = 16f / 9f
-private val WideScreenMaxHeight = 280.dp
+private val WideMaxHeight = 280.dp
+private const val WIDE_MAX_SCREEN_PART = 0.55f
 
 /** Size of the large card of a day or of one of the two cards under it. */
 enum class UpdateFeatureSize { HERO, WIDE }
@@ -95,7 +95,7 @@ fun UpdateFeatureCard(
                 ) {
                     Modifier.height(HeroHeight)
                 } else {
-                    Modifier.aspectRatio(WIDE_ASPECT_RATIO)
+                    Modifier.aspectRatioUpTo(WIDE_ASPECT_RATIO, maxWideHeight())
                 },
             )
             .clip(shape)
@@ -180,6 +180,11 @@ fun UpdateFeatureCard(
         }
     }
 }
+
+/** Leaves room for the next day, also on a phone held sideways. */
+@Composable
+private fun maxWideHeight(): Dp =
+    minOf(WideMaxHeight, LocalConfiguration.current.screenHeightDp.dp * WIDE_MAX_SCREEN_PART)
 
 /**
  * Takes the full width at [ratio], but no taller than [maxHeight]: a card spanning a whole landscape row

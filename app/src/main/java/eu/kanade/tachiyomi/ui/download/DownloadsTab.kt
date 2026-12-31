@@ -125,10 +125,11 @@ fun DownloadsTab() {
                             modifier = Modifier.weight(1f, false),
                             overflow = TextOverflow.Ellipsis,
                         )
-                        if (animeDownloadCount > 0) {
+                        val shownCount = if (state.currentPage == 0) animeDownloadCount else mangaDownloadCount
+                        if (shownCount > 0) {
                             val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
                             Pill(
-                                text = "$animeDownloadCount",
+                                text = "$shownCount",
                                 modifier = Modifier.padding(start = 4.dp),
                                 color = MaterialTheme.colorScheme.onBackground
                                     .copy(alpha = pillAlpha),
@@ -163,9 +164,9 @@ fun DownloadsTab() {
                     text = {
                         val id = when (state.currentPage) {
                             0 -> if (animeIsRunning) {
-                                AYMR.strings.action_stop
+                                MR.strings.action_pause
                             } else {
-                                AYMR.strings.action_continue
+                                MR.strings.action_resume
                             }
 
                             1 -> if (mangaIsRunning) {

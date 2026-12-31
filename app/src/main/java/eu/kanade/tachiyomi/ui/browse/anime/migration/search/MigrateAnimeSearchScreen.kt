@@ -7,11 +7,13 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.anime.MigrateAnimeSearchScreen
+import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import mihon.core.navigation.AnimeMigrationListRoute
 import mihon.core.navigation.AnimeRoute
 import mihon.core.navigation.AnimeSourceSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MigrateSeasonSelectRoute
+import mihon.core.navigation.WebViewRoute
 import mihon.feature.migration.list.AnimeMatchOverrideEvent
 
 @Composable
@@ -43,6 +45,18 @@ fun MigrateAnimeSearchScreen(animeId: Long) {
         onToggleResults = viewModel::toggleFilterResults,
         onRefresh = viewModel::refresh,
         onRetrySource = viewModel::retry,
+        onOpenSite = { source ->
+            (source as? AnimeHttpSource)?.let {
+                navigator.push(
+                    WebViewRoute(
+                        url = it.getHomeUrl(),
+                        initialTitle = it.name,
+                        sourceId = it.id,
+                        closeWhenCleared = true,
+                    ),
+                )
+            }
+        },
         onClickSource = {
             navigator.push(
                 AnimeSourceSearchRoute(dialogState.anime!!.id, it.id, state.searchQuery),

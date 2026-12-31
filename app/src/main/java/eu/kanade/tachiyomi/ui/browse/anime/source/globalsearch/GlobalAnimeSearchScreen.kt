@@ -11,9 +11,11 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.core.util.ifAnimeSourcesLoaded
 import eu.kanade.presentation.browse.FindingTitleScreen
 import eu.kanade.presentation.browse.anime.GlobalAnimeSearchScreen
+import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import mihon.core.navigation.AnimeRoute
 import mihon.core.navigation.BrowseAnimeSourceRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.WebViewRoute
 import tachiyomi.presentation.core.screens.LoadingScreen
 
 @Composable
@@ -88,6 +90,18 @@ fun GlobalAnimeSearchScreen(
         onToggleResults = viewModel::toggleFilterResults,
         onRefresh = viewModel::refresh,
         onRetrySource = viewModel::retry,
+        onOpenSite = { source ->
+            (source as? AnimeHttpSource)?.let {
+                navigator.push(
+                    WebViewRoute(
+                        url = it.getHomeUrl(),
+                        initialTitle = it.name,
+                        sourceId = it.id,
+                        closeWhenCleared = true,
+                    ),
+                )
+            }
+        },
         onClickSource = { source ->
             navigator.push(
                 BrowseAnimeSourceRoute(

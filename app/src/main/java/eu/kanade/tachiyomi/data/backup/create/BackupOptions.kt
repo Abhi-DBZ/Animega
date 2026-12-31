@@ -76,6 +76,7 @@ data class BackupOptions(
                 getter = BackupOptions::readEntries,
                 setter = { options, enabled -> options.copy(readEntries = enabled) },
                 enabled = { it.libraryEntries },
+                isSynced = false,
             ),
         )
 
@@ -89,11 +90,13 @@ data class BackupOptions(
                 label = MR.strings.extensionStores,
                 getter = BackupOptions::extensionStores,
                 setter = { options, enabled -> options.copy(extensionStores = enabled) },
+                isSynced = false,
             ),
             Entry(
                 label = AYMR.strings.custom_button_settings,
                 getter = BackupOptions::customButton,
                 setter = { options, enabled -> options.copy(customButton = enabled) },
+                isSynced = false,
             ),
             Entry(
                 label = MR.strings.source_settings,
@@ -132,10 +135,12 @@ data class BackupOptions(
         )
     }
 
+    /** @param isSynced false for what is only in a backup: a sync doesn't send it. */
     data class Entry(
         val label: StringResource,
         val getter: (BackupOptions) -> Boolean,
         val setter: (BackupOptions, Boolean) -> BackupOptions,
         val enabled: (BackupOptions) -> Boolean = { true },
+        val isSynced: Boolean = true,
     )
 }
