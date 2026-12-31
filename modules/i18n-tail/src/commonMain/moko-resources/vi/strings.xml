@@ -451,4 +451,13 @@
     <string name="screenshot_confirm_background">Dùng ảnh này làm nền?</string>
     <string name="screenshot_confirm_thumbnail">Dùng ảnh này cho tập?</string>
     <string name="player_sheets_more_screenshot">Ảnh chụp màn hình</string>
+    <string name="pref_player_look">Giao diện trình phát</string>
+    <string name="player_look_classic">Cổ điển</string>
+    <string name="player_look_floating">Thanh nổi</string>
+    <string name="player_look_panel">Một bảng</string>
+    <string name="player_look_wave">Gọn gàng với sóng</string>
+    <string name="player_look_classic_summary">Nút nằm ngay trên video, không có thanh</string>
+    <string name="player_look_floating_summary">Thanh tròn phía sau mỗi nhóm nút</string>
+    <string name="player_look_panel_summary">Thanh tối hơn, góc ít bo tròn hơn ở phía dưới</string>
+    <string name="player_look_wave_summary">Không có thanh, phần đã xem hiện dạng sóng</string>
 </resources>

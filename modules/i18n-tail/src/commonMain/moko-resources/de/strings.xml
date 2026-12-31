@@ -1134,4 +1134,8 @@
     <string name="screenshot_confirm_cover">Dieses Bild als Cover benutzen?</string>
     <string name="screenshot_confirm_background">Dieses Bild als Hintergrund benutzen?</string>
     <string name="screenshot_confirm_thumbnail">Dieses Bild für die Folge benutzen?</string>
+    <string name="player_look_classic_summary">Tasten direkt auf dem Video, ohne Leisten</string>
+    <string name="player_look_floating_summary">Runde Leisten hinter jeder Tastengruppe</string>
+    <string name="player_look_panel_summary">Dunklere, weniger runde Leisten am unteren Rand</string>
+    <string name="player_look_wave_summary">Keine Leisten, und eine Welle für den gesehenen Teil</string>
 </resources>

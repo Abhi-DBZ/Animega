@@ -1214,4 +1214,8 @@
     <string name="screenshot_confirm_cover">Use this picture as the cover?</string>
     <string name="screenshot_confirm_background">Use this picture as the background?</string>
     <string name="screenshot_confirm_thumbnail">Use this picture for the episode?</string>
+    <string name="player_look_classic_summary">Buttons right on the video, without bars</string>
+    <string name="player_look_floating_summary">Round bars behind every group of buttons</string>
+    <string name="player_look_panel_summary">Darker bars with less round corners at the bottom</string>
+    <string name="player_look_wave_summary">No bars, and a wave for the part you watched</string>
 </resources>

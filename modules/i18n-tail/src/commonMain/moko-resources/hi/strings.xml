@@ -1109,4 +1109,8 @@
     <string name="screenshot_confirm_cover">क्या इस तस्वीर को कवर बनाएँ?</string>
     <string name="screenshot_confirm_background">क्या इस तस्वीर को बैकग्राउंड बनाएँ?</string>
     <string name="screenshot_confirm_thumbnail">क्या इस तस्वीर को एपिसोड के लिए लगाएँ?</string>
+    <string name="player_look_classic_summary">बटन सीधे वीडियो पर, बिना पट्टियों के</string>
+    <string name="player_look_floating_summary">बटनों के हर समूह के पीछे गोल पट्टी</string>
+    <string name="player_look_panel_summary">नीचे गहरी पट्टियाँ, कम गोल कोनों के साथ</string>
+    <string name="player_look_wave_summary">कोई पट्टी नहीं, और देखे गए हिस्से के लिए लहर</string>
 </resources>

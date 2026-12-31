@@ -58,18 +58,18 @@ enum class VideoAspect(val titleRes: StringResource) {
 /**
  * How the controls of the player look.
  */
-enum class PlayerLook(val titleRes: StringResource) {
+enum class PlayerLook(val titleRes: StringResource, val summaryRes: StringResource) {
     /** The controls lie right on the video. */
-    Classic(TLMR.strings.player_look_classic),
+    Classic(TLMR.strings.player_look_classic, TLMR.strings.player_look_classic_summary),
 
     /** Groups of buttons in rounded bars. */
-    Floating(TLMR.strings.player_look_floating),
+    Floating(TLMR.strings.player_look_floating, TLMR.strings.player_look_floating_summary),
 
     /** Darker bars with less round corners. */
-    Panel(TLMR.strings.player_look_panel),
+    Panel(TLMR.strings.player_look_panel, TLMR.strings.player_look_panel_summary),
 
     /** No bars, and a wave for what was watched. */
-    Wave(TLMR.strings.player_look_wave),
+    Wave(TLMR.strings.player_look_wave, TLMR.strings.player_look_wave_summary),
 }
 
 /**

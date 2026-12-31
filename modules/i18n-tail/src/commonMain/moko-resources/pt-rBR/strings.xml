@@ -1109,4 +1109,8 @@
     <string name="screenshot_confirm_cover">Usar esta imagem como capa?</string>
     <string name="screenshot_confirm_background">Usar esta imagem como fundo?</string>
     <string name="screenshot_confirm_thumbnail">Usar esta imagem para o episódio?</string>
+    <string name="player_look_classic_summary">Botões direto no vídeo, sem barras</string>
+    <string name="player_look_floating_summary">Barras redondas atrás de cada grupo de botões</string>
+    <string name="player_look_panel_summary">Barras mais escuras e menos arredondadas na parte de baixo</string>
+    <string name="player_look_wave_summary">Sem barras, e uma onda para a parte já assistida</string>
 </resources>

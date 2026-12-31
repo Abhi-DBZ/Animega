@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.21.34.0
+
+### Better
+
+- Player look has a page of its own, with a picture of every look instead of a list with names
+
+### Fixed
+
+- Clear glass: the usual bar no longer has a thin line at the sides and at the bottom, only at the top
+
 ## 0.21.33.0
 
 ### Better

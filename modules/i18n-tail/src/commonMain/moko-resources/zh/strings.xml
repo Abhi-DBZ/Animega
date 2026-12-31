@@ -451,4 +451,13 @@
     <string name="screenshot_confirm_background">将这张图片用作背景吗？</string>
     <string name="screenshot_confirm_thumbnail">将这张图片用于该剧集吗？</string>
     <string name="player_sheets_more_screenshot">截图</string>
+    <string name="pref_player_look">播放器外观</string>
+    <string name="player_look_classic">经典</string>
+    <string name="player_look_floating">悬浮栏</string>
+    <string name="player_look_panel">单面板</string>
+    <string name="player_look_wave">简洁波浪</string>
+    <string name="player_look_classic_summary">按钮直接显示在视频上，没有底栏</string>
+    <string name="player_look_floating_summary">每组按钮后面都有圆形底栏</string>
+    <string name="player_look_panel_summary">底部使用更深、圆角更小的底栏</string>
+    <string name="player_look_wave_summary">没有底栏，已观看部分显示为波浪</string>
 </resources>

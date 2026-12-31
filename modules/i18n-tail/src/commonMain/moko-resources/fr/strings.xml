@@ -1134,4 +1134,8 @@
     <string name="screenshot_confirm_cover">Utiliser cette image comme couverture ?</string>
     <string name="screenshot_confirm_background">Utiliser cette image comme fond ?</string>
     <string name="screenshot_confirm_thumbnail">Utiliser cette image pour l\'épisode ?</string>
+    <string name="player_look_classic_summary">Boutons directement sur la vidéo, sans barres</string>
+    <string name="player_look_floating_summary">Barres rondes derrière chaque groupe de boutons</string>
+    <string name="player_look_panel_summary">Barres plus sombres et moins arrondies en bas</string>
+    <string name="player_look_wave_summary">Sans barres, avec une vague pour la partie déjà vue</string>
 </resources>

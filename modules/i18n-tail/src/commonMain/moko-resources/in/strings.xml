@@ -1109,4 +1109,8 @@
     <string name="screenshot_confirm_cover">Jadikan gambar ini sampul?</string>
     <string name="screenshot_confirm_background">Jadikan gambar ini latar belakang?</string>
     <string name="screenshot_confirm_thumbnail">Pakai gambar ini untuk episode?</string>
+    <string name="player_look_classic_summary">Tombol langsung di atas video, tanpa bilah</string>
+    <string name="player_look_floating_summary">Bilah bulat di belakang setiap kelompok tombol</string>
+    <string name="player_look_panel_summary">Bilah lebih gelap dengan sudut kurang bulat di bagian bawah</string>
+    <string name="player_look_wave_summary">Tanpa bilah, dan gelombang untuk bagian yang sudah ditonton</string>
 </resources>

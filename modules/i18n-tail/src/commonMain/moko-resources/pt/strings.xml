@@ -452,4 +452,13 @@
     <string name="screenshot_confirm_background">Usar esta imagem como fundo?</string>
     <string name="screenshot_confirm_thumbnail">Usar esta imagem para o episódio?</string>
     <string name="player_sheets_more_screenshot">Captura de ecrã</string>
+    <string name="pref_player_look">Aspeto do leitor</string>
+    <string name="player_look_classic">Clássico</string>
+    <string name="player_look_floating">Barras flutuantes</string>
+    <string name="player_look_panel">Um painel</string>
+    <string name="player_look_wave">Limpo com onda</string>
+    <string name="player_look_classic_summary">Botões diretamente no vídeo, sem barras</string>
+    <string name="player_look_floating_summary">Barras redondas atrás de cada grupo de botões</string>
+    <string name="player_look_panel_summary">Barras mais escuras e menos arredondadas em baixo</string>
+    <string name="player_look_wave_summary">Sem barras, e uma onda para a parte já vista</string>
 </resources>

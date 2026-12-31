@@ -274,7 +274,11 @@ private class BarSketch(
     private fun drawPanel(area: Rect, radius: Float = area.height / 2, color: Color = barColor) {
         val size = Size(area.width, area.height)
         scope.drawRoundRect(color, topLeft = area.topLeft, size = size, cornerRadius = CornerRadius(radius))
-        if (hasGlass && color == barColor) {
+        if (!hasGlass || color != barColor) return
+        if (radius == 0f) {
+            // From side to side, with an edge only at the top
+            drawLine(area.topLeft, area.topRight, edgeColor, thickness = 0.6f)
+        } else {
             scope.drawRoundRect(
                 color = edgeColor,
                 topLeft = area.topLeft,

@@ -456,4 +456,13 @@
     <string name="screenshot_confirm_background">هل تريد استخدام هذه الصورة كخلفية؟</string>
     <string name="screenshot_confirm_thumbnail">هل تريد استخدام هذه الصورة للحلقة؟</string>
     <string name="player_sheets_more_screenshot">لقطة شاشة</string>
+    <string name="pref_player_look">شكل المشغل</string>
+    <string name="player_look_classic">كلاسيكي</string>
+    <string name="player_look_floating">أشرطة عائمة</string>
+    <string name="player_look_panel">لوحة واحدة</string>
+    <string name="player_look_wave">بسيط مع موجة</string>
+    <string name="player_look_classic_summary">أزرار على الفيديو مباشرة، بدون أشرطة</string>
+    <string name="player_look_floating_summary">أشرطة مستديرة خلف كل مجموعة أزرار</string>
+    <string name="player_look_panel_summary">أشرطة أغمق وأقل استدارة في الأسفل</string>
+    <string name="player_look_wave_summary">بدون أشرطة، وموجة للجزء الذي شاهدته</string>
 </resources>

@@ -454,4 +454,13 @@
     <string name="screenshot_confirm_background">Сделать эту картинку фоном?</string>
     <string name="screenshot_confirm_thumbnail">Поставить эту картинку для серии?</string>
     <string name="player_sheets_more_screenshot">Снимок экрана</string>
+    <string name="pref_player_look">Вид плеера</string>
+    <string name="player_look_classic">Классический</string>
+    <string name="player_look_floating">Плавающие панели</string>
+    <string name="player_look_panel">Одна панель</string>
+    <string name="player_look_wave">Чистый с волной</string>
+    <string name="player_look_classic_summary">Кнопки прямо на видео, без панелей</string>
+    <string name="player_look_floating_summary">Круглые панели за каждой группой кнопок</string>
+    <string name="player_look_panel_summary">Более тёмные и менее круглые панели внизу</string>
+    <string name="player_look_wave_summary">Без панелей, а просмотренная часть показана волной</string>
 </resources>

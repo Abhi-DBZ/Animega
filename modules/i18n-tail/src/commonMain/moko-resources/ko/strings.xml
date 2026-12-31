@@ -451,4 +451,13 @@
     <string name="screenshot_confirm_background">이 그림을 배경으로 사용할까요?</string>
     <string name="screenshot_confirm_thumbnail">이 그림을 에피소드에 사용할까요?</string>
     <string name="player_sheets_more_screenshot">스크린샷</string>
+    <string name="pref_player_look">플레이어 모양</string>
+    <string name="player_look_classic">클래식</string>
+    <string name="player_look_floating">떠 있는 막대</string>
+    <string name="player_look_panel">하나의 패널</string>
+    <string name="player_look_wave">깔끔한 물결</string>
+    <string name="player_look_classic_summary">막대 없이 영상 위에 바로 버튼 표시</string>
+    <string name="player_look_floating_summary">버튼 묶음마다 둥근 막대</string>
+    <string name="player_look_panel_summary">아래쪽에 덜 둥근 더 어두운 막대</string>
+    <string name="player_look_wave_summary">막대 없이, 본 부분은 물결로 표시</string>
 </resources>

@@ -452,4 +452,13 @@
     <string name="screenshot_confirm_background">Bu resim arka plan yapılsın mı?</string>
     <string name="screenshot_confirm_thumbnail">Bu resim bölüm için kullanılsın mı?</string>
     <string name="player_sheets_more_screenshot">Ekran görüntüsü</string>
+    <string name="pref_player_look">Oynatıcı görünümü</string>
+    <string name="player_look_classic">Klasik</string>
+    <string name="player_look_floating">Yüzen çubuklar</string>
+    <string name="player_look_panel">Tek panel</string>
+    <string name="player_look_wave">Dalgalı ve sade</string>
+    <string name="player_look_classic_summary">Düğmeler doğrudan videonun üzerinde, çubuksuz</string>
+    <string name="player_look_floating_summary">Her düğme grubunun arkasında yuvarlak çubuk</string>
+    <string name="player_look_panel_summary">Altta daha koyu ve daha az yuvarlak çubuklar</string>
+    <string name="player_look_wave_summary">Çubuk yok, izlenen kısım için dalga var</string>
 </resources>

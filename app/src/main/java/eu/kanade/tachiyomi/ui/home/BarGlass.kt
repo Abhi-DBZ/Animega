@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.translate
@@ -125,7 +126,7 @@ internal fun BarSurface(
             modifier = modifier
                 .clip(shape)
                 .glass(backdrop, tint = colors.background.copy(alpha = GLASS_TINT_ALPHA))
-                .border(width = 1.dp, color = colors.onSurface.copy(alpha = GLASS_RIM_ALPHA), shape = shape)
+                .rim(shape = shape, color = colors.onSurface.copy(alpha = GLASS_RIM_ALPHA))
                 // Keeps touches off the page below, like a surface does
                 .pointerInput(Unit) {},
             propagateMinConstraints = true,
@@ -155,6 +156,16 @@ private fun Modifier.glass(backdrop: BarBackdrop, tint: Color): Modifier {
         }
 }
 
+/** The edge of the glass. A bar from side to side only has one at the top, as its other sides are off the screen. */
+private fun Modifier.rim(shape: Shape, color: Color): Modifier {
+    if (shape != RectangleShape) return border(width = RimWidth, color = color, shape = shape)
+    return drawWithContent {
+        drawContent()
+        drawRect(color, size = size.copy(height = RimWidth.toPx()))
+    }
+}
+
 private val GlassBlur = 14.dp
+private val RimWidth = 1.dp
 private const val GLASS_TINT_ALPHA = 0.62f
 private const val GLASS_RIM_ALPHA = 0.16f

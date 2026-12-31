@@ -56,6 +56,7 @@ import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsCastMore
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsCastScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsDecoderScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsGesturesScreen
+import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsLookScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsMainScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsMoreScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsPlayerScreen
@@ -505,6 +506,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<PlayerSettingsPlayerScreen> {
         PlayerSettingsPlayerScreen.Content()
+    }
+    entry<PlayerSettingsLookScreen> {
+        PlayerSettingsLookScreen.Content()
     }
     entry<PlayerSettingsCastScreen> {
         PlayerSettingsCastScreen.Content()

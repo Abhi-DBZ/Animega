@@ -451,4 +451,13 @@
     <string name="screenshot_confirm_background">この画像を背景にしますか?</string>
     <string name="screenshot_confirm_thumbnail">この画像をエピソードに使いますか?</string>
     <string name="player_sheets_more_screenshot">スクリーンショット</string>
+    <string name="pref_player_look">プレーヤーの外観</string>
+    <string name="player_look_classic">クラシック</string>
+    <string name="player_look_floating">フローティングバー</string>
+    <string name="player_look_panel">一枚パネル</string>
+    <string name="player_look_wave">すっきり波線</string>
+    <string name="player_look_classic_summary">ボタンを動画の上に直接表示、バーなし</string>
+    <string name="player_look_floating_summary">ボタンのまとまりごとに丸いバー</string>
+    <string name="player_look_panel_summary">下部に、角の丸みが少ない濃いバー</string>
+    <string name="player_look_wave_summary">バーなし。見た部分は波線で表示</string>
 </resources>
