@@ -75,6 +75,11 @@ class SourcePreferences(
         false,
     )
 
+    val cloudstreamWarningAccepted: Preference<Boolean> = preferenceStore.getBoolean(
+        Preference.appStateKey("cloudstream_warning_accepted"),
+        false,
+    )
+
     // Mixture sources
 
     val animeExtensionRepos = preferenceStore.getStringSet("anime_extension_repos", emptySet())

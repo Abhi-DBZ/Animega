@@ -19,7 +19,10 @@ class GetAnimeExtensionLanguages(
             extensionManager.availableExtensionsFlow,
             extensionManager.loadedExtensionsFlow,
         ) { enabledLanguage, availableExtensions, installedExtensions ->
-            val availableLanguages = availableExtensions.flatMap { ext -> ext.sources.map { it.lang } }
+            val availableLanguages = availableExtensions.flatMap { ext ->
+                // Those of Cloudstream don't say which sources they have
+                ext.sources.map { it.lang }.ifEmpty { listOf(ext.lang) }
+            }
             val installedLanguages = installedExtensions.flatMap { ext -> ext.sources.map { it.lang } }
             (availableLanguages + installedLanguages)
                 .distinct()

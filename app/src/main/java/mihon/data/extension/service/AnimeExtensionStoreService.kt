@@ -3,6 +3,7 @@ package mihon.data.extension.service
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.extension.anime.cloudstream.CloudstreamRepo
 import eu.kanade.tachiyomi.extension.anime.model.AnimeExtension
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
@@ -32,7 +33,7 @@ class AnimeExtensionStoreService(
 ) {
     suspend fun fetch(indexUrl: String): Result<ExtensionStore> {
         // A store can list hundreds of extensions, too much to decode on the caller's thread.
-        return withIOContext { fetch(indexUrl, forceV2 = false) }
+        return withIOContext { fetch(CloudstreamRepo.toWebUrl(indexUrl), forceV2 = false) }
     }
 
     private suspend fun fetch(indexUrl: String, forceV2: Boolean): Result<ExtensionStore> {
@@ -41,6 +42,11 @@ class AnimeExtensionStoreService(
             val response = network.client.newCall(GET(indexUrl)).awaitSuccess()
             val store = response.body.source().decompressIfGzipped().use { source ->
                 source.stripBom()
+                if (source.peek().readByte() in JSON_STARTS) {
+                    CloudstreamRepo.parseStore(indexUrl, source.peek().readUtf8())?.let {
+                        return Result.success(it)
+                    }
+                }
                 val networkStore = when (source.peek().readByte()) {
                     // "[..."
                     0x5B.toByte() -> run {
@@ -88,7 +94,9 @@ class AnimeExtensionStoreService(
 
     suspend fun getExtensions(store: ExtensionStore): Result<List<AnimeExtension.Available>> {
         return try {
-            val extensions = if (store.extensionListUrl != null) {
+            val extensions = if (CloudstreamRepo.isStore(store)) {
+                getCloudstreamExtensions(store)
+            } else if (store.extensionListUrl != null) {
                 val response = network.client.newCall(GET(store.extensionListUrl!!)).awaitSuccess()
                 response.body.source().decompressIfGzipped().use { source ->
                     source.stripBom()
@@ -135,6 +143,27 @@ class AnimeExtensionStoreService(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    private suspend fun getCloudstreamExtensions(store: ExtensionStore): List<AnimeExtension.Available> {
+        suspend fun read(url: String) = network.client.newCall(GET(url)).awaitSuccess().use { it.body.string() }
+
+        val index = read(store.indexUrl)
+        val lists = CloudstreamRepo.parseLists(index)
+            ?: return CloudstreamRepo.parseExtensions(store, index)
+        val results = lists.map { url ->
+            try {
+                Result.success(CloudstreamRepo.parseExtensions(store, read(url)))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Failed to read the list '$url' of '${store.name}'" }
+                Result.failure(e)
+            }
+        }
+        // Only when none of them could be read, as the ones that were are still good
+        if (results.isNotEmpty() && results.all { it.isFailure }) results.first().getOrThrow()
+        return results.flatMap { it.getOrDefault(emptyList()) }.distinctBy { it.pkgName }
     }
 
     private fun toAvailableExtensions(
@@ -226,6 +255,11 @@ class AnimeExtensionStoreService(
 
     private fun isAnimePackage(pkgName: String): Boolean {
         return pkgName.contains("animeextension") || pkgName.contains(".anime.")
+    }
+
+    private companion object {
+        /** "[" and "{" */
+        val JSON_STARTS = listOf<Byte>(0x5B, 0x7B)
     }
 }
 

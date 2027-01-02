@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.21.35.0
+
+### New
+
+- Movies and series from Cloudstream extensions: add the link of a Cloudstream repository where you add the other anime extension repositories, then install what you want. Their sources are in Browse like any other. Languages other than yours have to be turned on in the filter of the extension list
+- Before the first one, the app says what these extensions can do
+
+### Good to know
+
+- Not every Cloudstream extension works: protected (DRM) videos and a few that need more of the Cloudstream app don't
+- Animega is now under the GNU General Public License 3.0
+
 ## 0.21.34.0
 
 ### Better

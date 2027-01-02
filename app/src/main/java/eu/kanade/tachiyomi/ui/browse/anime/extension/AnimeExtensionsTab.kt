@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.ui.browse.anime.extension
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -99,6 +102,25 @@ fun animeExtensionsTab(
                 onUpdateExtension = extensionsViewModel::updateExtension,
                 onRefresh = extensionsViewModel::findAvailableExtensions,
             )
+
+            val cloudstreamToConfirm by extensionsViewModel.cloudstreamToConfirm.collectAsStateWithLifecycle()
+            cloudstreamToConfirm?.let { extension ->
+                AlertDialog(
+                    title = { Text(text = extension.name) },
+                    text = { Text(text = stringResource(TLMR.strings.cloudstream_install_warning)) },
+                    confirmButton = {
+                        TextButton(onClick = { extensionsViewModel.confirmCloudstream(isAccepted = true) }) {
+                            Text(text = stringResource(MR.strings.ext_install))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { extensionsViewModel.confirmCloudstream(isAccepted = false) }) {
+                            Text(text = stringResource(MR.strings.action_cancel))
+                        }
+                    },
+                    onDismissRequest = { extensionsViewModel.confirmCloudstream(isAccepted = false) },
+                )
+            }
 
             privateExtensionToUninstall?.let { extension ->
                 PrivateAnimeExtensionUninstallDialog(

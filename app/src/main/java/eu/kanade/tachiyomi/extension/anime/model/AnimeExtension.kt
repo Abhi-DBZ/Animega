@@ -22,6 +22,10 @@ sealed interface AnimeExtension {
     val repoName: String?
     // KMK <--
 
+    /** Whether it comes from a Cloudstream repository. Those are files the app loads, not apks. */
+    val isCloudstream: Boolean
+        get() = pkgName.startsWith(CLOUDSTREAM_PREFIX)
+
     /**
      * An extension whose apk is on the device, whether or not it ended up being loaded.
      */
@@ -73,6 +77,8 @@ sealed interface AnimeExtension {
         val apkUrl: String,
         val iconUrl: String,
         val store: ExtensionStore,
+        /** SHA-256 digest of the file, if the store names it. */
+        val fileHash: String? = null,
     ) : AnimeExtension {
 
         /** What the same store lists now for this extension, or null if it's still this apk or an older one. */
@@ -171,5 +177,9 @@ sealed interface AnimeExtension {
             /** Threw while its classes or sources were being instantiated. */
             data class Failed(val message: String, val stackTrace: String) : Reason
         }
+    }
+
+    companion object {
+        const val CLOUDSTREAM_PREFIX = "cloudstream."
     }
 }

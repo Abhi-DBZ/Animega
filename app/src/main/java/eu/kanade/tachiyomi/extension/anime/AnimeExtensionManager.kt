@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.extension.anime
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import androidx.core.graphics.drawable.toDrawable
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -9,6 +10,7 @@ import eu.kanade.domain.extension.anime.interactor.TrustAnimeExtension
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionUpdateNotifier
 import eu.kanade.tachiyomi.extension.InstallStep
+import eu.kanade.tachiyomi.extension.anime.cloudstream.CloudstreamExtensions
 import eu.kanade.tachiyomi.extension.anime.model.AnimeExtension
 import eu.kanade.tachiyomi.extension.anime.util.AnimeExtensionInstallReceiver
 import eu.kanade.tachiyomi.extension.anime.util.AnimeExtensionInstaller
@@ -66,6 +68,7 @@ class AnimeExtensionManager(
     private val extensionStoreRepository: AnimeExtensionStoreRepository,
     private val updateExtensionStores: UpdateAnimeExtensionStores,
     private val extensionUpdateNotifier: ExtensionUpdateNotifier,
+    private val cloudstreamExtensions: CloudstreamExtensions,
 ) {
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -176,6 +179,9 @@ class AnimeExtensionManager(
 
     suspend fun getAppIconForSource(sourceId: Long): Drawable? {
         val pkgName = getExtensionPackage(sourceId) ?: return null
+        if (pkgName.startsWith(AnimeExtension.CLOUDSTREAM_PREFIX)) {
+            return CloudstreamExtensions.getIcon(context, pkgName)?.toDrawable(context.resources)
+        }
 
         return iconMap[pkgName] ?: iconMap.getOrPut(pkgName) {
             AnimeExtensionLoader.getAnimeExtensionPackageInfoFromPkgName(context, pkgName)!!
@@ -204,7 +210,9 @@ class AnimeExtensionManager(
      */
     private suspend fun loadAnimeExtensions() {
         try {
-            val extensions = AnimeExtensionLoader.loadExtensions(context, loadedExtensionsMapFlow.value)
+            val alreadyLoaded = loadedExtensionsMapFlow.value
+            val extensions = AnimeExtensionLoader.loadExtensions(context, alreadyLoaded) +
+                cloudstreamExtensions.loadExtensions(alreadyLoaded)
 
             loadedExtensionsMapFlow.value = extensions
                 .filterIsInstance<AnimeExtension.Loaded>()
@@ -303,13 +311,23 @@ class AnimeExtensionManager(
     }
 
     fun installExtension(extension: AnimeExtension.Available): Flow<InstallStep> {
+        if (extension.isCloudstream) return cloudstreamExtensions.install(extension, ::onCloudstreamInstalled)
         return installer.downloadAndInstall(extension, findReplacement = ::findReplacement)
     }
 
     fun updateExtension(extension: AnimeExtension.Installed): Flow<InstallStep> {
         val update = extension.findUpdate(availableExtensionListFlow.value) ?: return emptyFlow()
+        if (update.isCloudstream) return cloudstreamExtensions.install(update, ::onCloudstreamInstalled)
         val isUpdateForPrivatelyInstalled = !extension.isShared
         return installer.downloadAndInstall(update, isUpdateForPrivatelyInstalled, ::findReplacement)
+    }
+
+    private fun onCloudstreamInstalled(extension: AnimeExtension.Installed) {
+        val listener = AnimeInstallationListener()
+        when (extension) {
+            is AnimeExtension.Loaded -> listener.onExtensionLoaded(extension)
+            is AnimeExtension.NotLoaded -> listener.onExtensionNotLoaded(extension)
+        }
     }
 
     // Updating everything can find many apks gone at once: the first one refreshes the list for the rest
@@ -322,7 +340,11 @@ class AnimeExtensionManager(
     }
 
     fun cancelInstallUpdateExtension(extension: AnimeExtension) {
-        installer.cancelInstall(extension.pkgName)
+        if (extension.isCloudstream) {
+            cloudstreamExtensions.cancelInstall(extension.pkgName)
+        } else {
+            installer.cancelInstall(extension.pkgName)
+        }
     }
 
     fun cancelInstallerQueue(downloadId: Long) {
@@ -338,7 +360,16 @@ class AnimeExtensionManager(
     }
 
     fun uninstallExtension(extension: AnimeExtension.Installed) {
-        installer.uninstallApk(extension.pkgName)
+        if (!extension.isCloudstream) {
+            installer.uninstallApk(extension.pkgName)
+            return
+        }
+        scope.launch {
+            // Out of the lists first, so that nothing asks for a source whose code is gone
+            unregisterAnimeExtension(extension.pkgName)
+            updatePendingUpdatesCount()
+            cloudstreamExtensions.uninstall(extension.pkgName)
+        }
     }
 
     fun trust(extension: AnimeExtension.NotLoaded) {

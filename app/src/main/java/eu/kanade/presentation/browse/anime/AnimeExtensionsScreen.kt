@@ -71,6 +71,7 @@ import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.VerifiedUser
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.components.material.PullRefresh
@@ -482,8 +483,11 @@ private fun AnimeExtensionItemMetadata(
             extension.contentWarning.label
                 ?.takeIf { extension.contentWarning != ContentWarning.MIXED }
                 ?.let { it.title to it.color },
+            TLMR.strings.ext_cloudstream
+                .takeIf { extension.isCloudstream }
+                ?.let { it to MaterialTheme.colorScheme.onSurfaceVariant },
             (extension as? AnimeExtension.Loaded)
-                ?.takeIf { !it.isShared }
+                ?.takeIf { !it.isShared && !it.isCloudstream }
                 ?.let { MR.strings.ext_installer_private to MaterialTheme.colorScheme.onSurfaceVariant },
         )
         notable.forEach { (label, color) ->

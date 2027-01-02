@@ -28,8 +28,8 @@ android {
     defaultConfig {
         applicationId = "com.abhidbz.animega"
 
-        versionCode = 180
-        versionName = "0.21.34.0"
+        versionCode = 181
+        versionName = "0.21.35.0"
 
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
 
@@ -351,6 +351,12 @@ dependencies {
     implementation(libs.bundles.cast)
     // nanohttpd server
     implementation(libs.nanohttpd)
+
+    // Cloudstream extensions. The last two are only for them, the app itself doesn't use them
+    implementation(libs.cloudstream)
+    implementation(libs.niceHttp)
+    implementation(libs.jackson.kotlin)
+    implementation(libs.gson)
 
     // GraphQL generation
     implementation(libs.apollo)

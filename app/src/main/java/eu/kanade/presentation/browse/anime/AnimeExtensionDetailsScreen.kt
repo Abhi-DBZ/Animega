@@ -42,6 +42,7 @@ import eu.kanade.tachiyomi.util.system.copyToClipboard
 import kotlinx.collections.immutable.ImmutableList
 import mihon.icons.materialsymbols.rounded.Settings
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
@@ -257,7 +258,9 @@ private fun DetailsHeader(
                     onClick = onClickContentWarning,
                 )
             }
-            if ((extension as? AnimeExtension.Loaded)?.isShared == false) {
+            if (extension.isCloudstream) {
+                ExtensionInfoChip(text = stringResource(TLMR.strings.ext_cloudstream))
+            } else if ((extension as? AnimeExtension.Loaded)?.isShared == false) {
                 ExtensionInfoChip(text = stringResource(MR.strings.ext_installer_private))
             }
         }

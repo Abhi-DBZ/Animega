@@ -25,6 +25,7 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.allowRgb565
 import coil3.request.crossfade
 import coil3.util.DebugLogger
+import com.lagradost.cloudstream3.CommonActivity
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraphFactory
 import eu.kanade.domain.base.BasePreferences
@@ -321,6 +322,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     @Suppress("LongMethod")
     override fun onCreate() {
         super<Application>.onCreate()
+        CommonActivity.track(this)
 
         // Must run before the graph is built, since injecting dependencies initializes WebView and the
         // suffix can't be set once a provider exists in the process. Secondary processes die otherwise.

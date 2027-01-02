@@ -12,6 +12,8 @@ import coil3.fetch.ImageFetchResult
 import coil3.key.Keyer
 import coil3.request.Options
 import eu.kanade.tachiyomi.extension.anime.AnimeExtensionManager
+import eu.kanade.tachiyomi.extension.anime.cloudstream.CloudstreamExtensions
+import eu.kanade.tachiyomi.extension.anime.model.AnimeExtension
 import eu.kanade.tachiyomi.extension.anime.util.AnimeExtensionLoader
 import eu.kanade.tachiyomi.extension.manga.MangaExtensionManager
 import eu.kanade.tachiyomi.extension.manga.util.MangaExtensionLoader
@@ -38,6 +40,10 @@ class ExtensionIconFetcher(
 
     override suspend fun fetch(): FetchResult {
         val pkgName = getPkgName() ?: error("No installed extension")
+        if (pkgName.startsWith(AnimeExtension.CLOUDSTREAM_PREFIX)) {
+            val icon = CloudstreamExtensions.getIcon(context, pkgName) ?: error("Extension $pkgName has no icon")
+            return ImageFetchResult(image = icon.asImage(), isSampled = false, dataSource = DataSource.DISK)
+        }
         val appInfo = MangaExtensionLoader.getMangaExtensionPackageInfoFromPkgName(context, pkgName)?.applicationInfo
             ?: AnimeExtensionLoader.getAnimeExtensionPackageInfoFromPkgName(context, pkgName)?.applicationInfo
             ?: error("Extension $pkgName isn't installed")

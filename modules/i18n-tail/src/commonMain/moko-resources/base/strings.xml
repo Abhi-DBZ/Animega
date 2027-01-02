@@ -1218,4 +1218,6 @@
     <string name="player_look_floating_summary">Round bars behind every group of buttons</string>
     <string name="player_look_panel_summary">Darker bars with less round corners at the bottom</string>
     <string name="player_look_wave_summary">No bars, and a wave for the part you watched</string>
+    <string name="ext_cloudstream">Cloudstream</string>
+    <string name="cloudstream_install_warning">Extensions from Cloudstream repositories are not checked by anyone, and run inside Animega with everything it may do. Only install them from people you trust.</string>
 </resources>

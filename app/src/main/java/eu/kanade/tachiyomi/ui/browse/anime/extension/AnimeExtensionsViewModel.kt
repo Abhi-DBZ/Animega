@@ -67,6 +67,10 @@ class AnimeExtensionsViewModel(
 
     private val isRefreshing = MutableStateFlow(false)
 
+    /** The extension to install once the user accepted what Cloudstream's can do. */
+    val cloudstreamToConfirm: StateFlow<AnimeExtension.Available?>
+        field = MutableStateFlow(null)
+
     private fun extensionMapper(map: Map<String, InstallStep>): (AnimeExtension) -> AnimeExtensionUiModel.Item = {
         AnimeExtensionUiModel.Item(it, map[it.pkgName] ?: InstallStep.Idle)
     }
@@ -177,7 +181,19 @@ class AnimeExtensionsViewModel(
         }
     }
 
+    fun confirmCloudstream(isAccepted: Boolean) {
+        val extension = cloudstreamToConfirm.value ?: return
+        cloudstreamToConfirm.value = null
+        if (!isAccepted) return
+        preferences.cloudstreamWarningAccepted.set(true)
+        installExtension(extension)
+    }
+
     fun installExtension(extension: AnimeExtension.Available) {
+        if (extension.isCloudstream && !preferences.cloudstreamWarningAccepted.get()) {
+            cloudstreamToConfirm.value = extension
+            return
+        }
         viewModelScope.launchIO {
             extensionManager.installExtension(extension).collectToInstallUpdate(extension)
         }

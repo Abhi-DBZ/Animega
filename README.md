@@ -71,7 +71,7 @@ The app comes without any content or extensions; you choose what to add.
 1. Open the [latest release](../../releases/latest) and download the APK for your phone. Most phones need **`arm64-v8a`**.
 2. Open the file and allow the installation if Android asks.
 3. In the app, add the extension repositories you want to use under **Settings > Browse**, then install
-   extensions from the **Browse** tab.
+   extensions from the **Browse** tab. For anime, repositories of Cloudstream extensions work too.
 
 | File | For |
 |---|---|
@@ -148,8 +148,12 @@ The developers of this app have no affiliation with the content providers. The a
 ## Credits
 
 Animega is based on [Aniyomi](https://github.com/aniyomiorg/aniyomi) and [Animetail](https://github.com/Animetailapp/Animetail).
+Support for Cloudstream extensions uses the library of [Cloudstream](https://github.com/recloudstream/cloudstream).
 Thanks to everyone who worked on them.
 
 ## License
 
-[Apache License 2.0](LICENSE)
+Animega is free software under the [GNU General Public License 3.0](LICENSE).
+
+The parts that come from the projects it is based on were published under the
+[Apache License 2.0](licenses/Apache-2.0.txt), which still applies to them.
