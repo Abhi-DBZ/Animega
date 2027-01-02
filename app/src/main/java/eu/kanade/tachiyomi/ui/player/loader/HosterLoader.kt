@@ -168,9 +168,9 @@ class HosterLoader {
             hosterList: List<Hoster>,
             useCache: Boolean = true,
             stepTimeout: Duration? = null,
-            isExcluded: (Hoster, Video) -> Boolean = { _, _ -> false },
             rank: (Video) -> Int = { if (it.preferred) 1 else 0 },
             loadsLazy: (Hoster) -> Boolean = { false },
+            isExcluded: (Hoster, Video) -> Boolean = { _, _ -> false },
         ): Pair<Hoster, Video>? {
             // A server that doesn't answer in time is skipped, so one stuck server doesn't use up the
             // time the others need.
