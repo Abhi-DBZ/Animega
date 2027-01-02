@@ -11,8 +11,11 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.extension.manga.interactor.GetMangaExtensionLanguages
 import eu.kanade.domain.extension.manga.interactor.GetMangaExtensionsByType
+import eu.kanade.domain.source.interactor.ToggleLanguage
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.presentation.browse.components.ExtensionFilters
 import eu.kanade.tachiyomi.extension.InstallStep
 import eu.kanade.tachiyomi.extension.manga.MangaExtensionManager
 import eu.kanade.tachiyomi.extension.manga.model.MangaExtension
@@ -48,6 +51,8 @@ class MangaExtensionsViewModel(
     basePreferences: BasePreferences,
     private val extensionManager: MangaExtensionManager,
     private val getExtensions: GetMangaExtensionsByType,
+    getLanguages: GetMangaExtensionLanguages,
+    private val toggleLanguage: ToggleLanguage,
 ) : ViewModel() {
 
     private val currentDownloads = MutableStateFlow<Map<String, InstallStep>>(hashMapOf())
@@ -67,19 +72,42 @@ class MangaExtensionsViewModel(
 
     private val isRefreshing = MutableStateFlow(false)
 
+    /** The addresses of the stores to show the extensions of, empty for all. */
+    private val selectedStores = MutableStateFlow(emptySet<String>())
+
+    val filters: StateFlow<ExtensionFilters> = combine(
+        getExtensions.subscribe(),
+        getLanguages.subscribe(),
+        preferences.enabledLanguages.changes(),
+        selectedStores,
+    ) { extensions, languages, enabledLanguages, selectedStores ->
+        val shown = extensions.ofStores(selectedStores)
+        ExtensionFilters(
+            stores = extensions.stores.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }),
+            selectedStores = selectedStores,
+            languages = languages,
+            enabledLanguages = enabledLanguages,
+            languageCounts = (shown.available + shown.otherLanguages).groupingBy { it.lang }.eachCount(),
+        )
+    }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), ExtensionFilters())
+
     private fun extensionMapper(map: Map<String, InstallStep>): (MangaExtension) -> MangaExtensionUiModel.Item = {
         MangaExtensionUiModel.Item(it, map[it.pkgName] ?: InstallStep.Idle)
     }
 
     @Suppress("LocalVariableName")
-    private val items = combine(
+    private val listing = combine(
         searchQuery
             .debounce(0.25.seconds)
             .map { searchQueryPredicate(it ?: "") },
         currentDownloads,
         getExtensions.subscribe(),
-    ) { predicate, downloads, (_updates, _loaded, _available, _notLoaded) ->
-        buildMap {
+        selectedStores,
+    ) { predicate, downloads, extensions, selectedStores ->
+        val (_updates, _loaded, _available, _notLoaded, _otherLanguages) = extensions.ofStores(selectedStores)
+        val items = buildMap {
             val updates = _updates.filter(predicate).map(extensionMapper(downloads))
             if (updates.isNotEmpty()) {
                 put(MangaExtensionUiModel.Header.Resource(MR.strings.ext_updates_pending), updates)
@@ -107,21 +135,26 @@ class MangaExtensionsViewModel(
                 putAll(languagesWithExtensions)
             }
         }
+        Listing(
+            items = items,
+            hiddenLanguages = _otherLanguages.filter(predicate).groupingBy { it.lang }.eachCount(),
+        )
     }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
     val state: StateFlow<State> = combine(
-        items,
+        listing,
         searchQuery,
         isRefreshing,
         preferences.extensionUpdatesCount.changes(),
         basePreferences.extensionInstaller.changes(),
-    ) { items, searchQuery, isRefreshing, updates, installer ->
+    ) { listing, searchQuery, isRefreshing, updates, installer ->
         State(
-            isLoading = items == null,
+            isLoading = listing == null,
             isRefreshing = isRefreshing,
-            items = items.orEmpty(),
+            items = listing?.items.orEmpty(),
+            hiddenLanguages = listing?.hiddenLanguages.orEmpty(),
             updates = updates,
             installer = installer,
             searchQuery = searchQuery,
@@ -165,6 +198,18 @@ class MangaExtensionsViewModel(
 
     fun search(query: String?) {
         searchQuery.update { query }
+    }
+
+    fun toggleStore(indexUrl: String) {
+        selectedStores.update { if (indexUrl in it) it - indexUrl else it + indexUrl }
+    }
+
+    fun clearStores() {
+        selectedStores.update { emptySet() }
+    }
+
+    fun toggleLanguage(language: String) {
+        toggleLanguage.await(language)
     }
 
     fun updateAllExtensions() {
@@ -230,16 +275,20 @@ class MangaExtensionsViewModel(
         extensionManager.trust(extension)
     }
 
+    private class Listing(val items: ItemGroups, val hiddenLanguages: Map<String, Int>)
+
     @Immutable
     data class State(
         val isLoading: Boolean = true,
         val isRefreshing: Boolean = false,
         val items: ItemGroups = mutableMapOf(),
+        /** How many more there are in each language that is turned off. */
+        val hiddenLanguages: Map<String, Int> = emptyMap(),
         val updates: Int = 0,
         val installer: BasePreferences.ExtensionInstaller? = null,
         val searchQuery: String? = null,
     ) {
-        val isEmpty = items.isEmpty()
+        val isEmpty = items.isEmpty() && hiddenLanguages.isEmpty()
     }
 }
 

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FilterListOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -47,6 +49,7 @@ import androidx.compose.ui.window.DialogProperties
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.browse.BaseBrowseItem
 import eu.kanade.presentation.browse.components.ExtensionPill
+import eu.kanade.presentation.browse.components.HiddenLanguagesRow
 import eu.kanade.presentation.browse.components.extensionDisplayName
 import eu.kanade.presentation.browse.components.label
 import eu.kanade.presentation.browse.manga.components.MangaExtensionIcon
@@ -76,6 +79,7 @@ import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.VerifiedUser
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.TextButton
 import tachiyomi.presentation.core.components.material.PullRefresh
@@ -93,6 +97,10 @@ fun MangaExtensionScreen(
     state: MangaExtensionsViewModel.State,
     contentPadding: PaddingValues,
     searchQuery: String?,
+    hasStoreFilter: Boolean,
+    onClearStoreFilter: () -> Unit,
+    onShowLanguage: (String) -> Unit,
+    onOpenFilter: () -> Unit,
     onLongClickItem: (MangaExtension) -> Unit,
     onClickItemCancel: (MangaExtension) -> Unit,
     onOpenWebView: (MangaExtension.Available) -> Unit,
@@ -115,20 +123,28 @@ fun MangaExtensionScreen(
             state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
 
             state.isEmpty -> {
-                val msg = if (!searchQuery.isNullOrEmpty()) {
-                    MR.strings.no_results_found
-                } else {
-                    MR.strings.empty_screen
+                val msg = when {
+                    !searchQuery.isNullOrEmpty() -> MR.strings.no_results_found
+                    hasStoreFilter -> TLMR.strings.filters_no_match
+                    else -> MR.strings.empty_screen
                 }
                 EmptyScreen(
                     stringRes = msg,
                     modifier = Modifier.padding(contentPadding),
                     actions = listOf(
-                        EmptyScreenAction(
-                            stringRes = MR.strings.extensionStores,
-                            icon = MaterialSymbols.Rounded.Settings,
-                            onClick = { navigator.push(ExtensionStoresRoute(isManga = true)) },
-                        ),
+                        if (hasStoreFilter) {
+                            EmptyScreenAction(
+                                stringRes = TLMR.strings.downloads_clear_filters,
+                                icon = Icons.Outlined.FilterListOff,
+                                onClick = onClearStoreFilter,
+                            )
+                        } else {
+                            EmptyScreenAction(
+                                stringRes = MR.strings.extensionStores,
+                                icon = MaterialSymbols.Rounded.Settings,
+                                onClick = { navigator.push(ExtensionStoresRoute(isManga = true)) },
+                            )
+                        },
                     ),
                 )
             }
@@ -137,6 +153,8 @@ fun MangaExtensionScreen(
                 ExtensionContent(
                     state = state,
                     contentPadding = contentPadding,
+                    onShowLanguage = onShowLanguage,
+                    onOpenFilter = onOpenFilter,
                     onLongClickItem = onLongClickItem,
                     onClickItemCancel = onClickItemCancel,
                     onOpenWebView = onOpenWebView,
@@ -156,6 +174,8 @@ fun MangaExtensionScreen(
 private fun ExtensionContent(
     state: MangaExtensionsViewModel.State,
     contentPadding: PaddingValues,
+    onShowLanguage: (String) -> Unit,
+    onOpenFilter: () -> Unit,
     onLongClickItem: (MangaExtension) -> Unit,
     onOpenWebView: (MangaExtension.Available) -> Unit,
     onClickItemCancel: (MangaExtension) -> Unit,
@@ -284,6 +304,17 @@ private fun ExtensionContent(
                             }
                         }
                     },
+                )
+            }
+        }
+
+        if (state.hiddenLanguages.isNotEmpty()) {
+            item(key = "extension-hidden-languages") {
+                HiddenLanguagesRow(
+                    hiddenLanguages = state.hiddenLanguages,
+                    onShowLanguage = onShowLanguage,
+                    onOpenFilter = onOpenFilter,
+                    modifier = Modifier.animateItem(),
                 )
             }
         }

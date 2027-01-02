@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.21.36.0
+
+### New
+
+- Extensions: show only the ones from the stores you pick
+
+### Better
+
+- Extensions: search and filter float at the bottom, like in the library. Stores and languages are in one sheet, and the stores have a button at the top
+- The list of extensions says how many more there are in languages that are off, also while you search, and turns them on from there
+
 ## 0.21.35.0
 
 ### New

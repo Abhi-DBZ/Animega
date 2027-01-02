@@ -74,7 +74,6 @@ import eu.kanade.presentation.more.settings.screen.reader.SettingsReaderPagedScr
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.ExtensionsScreen
 import eu.kanade.tachiyomi.ui.browse.MigrationSourcesScreen
-import eu.kanade.tachiyomi.ui.browse.anime.extension.AnimeExtensionFilterScreen
 import eu.kanade.tachiyomi.ui.browse.anime.extension.details.AnimeExtensionDetailsScreen
 import eu.kanade.tachiyomi.ui.browse.anime.extension.details.AnimeSourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.browse.anime.migration.anime.MigrateAnimeScreen
@@ -84,7 +83,6 @@ import eu.kanade.tachiyomi.ui.browse.anime.migration.search.MigrateAnimeSearchSc
 import eu.kanade.tachiyomi.ui.browse.anime.source.AnimeSourcesFilterScreen
 import eu.kanade.tachiyomi.ui.browse.anime.source.browse.BrowseAnimeSourceScreen
 import eu.kanade.tachiyomi.ui.browse.anime.source.globalsearch.GlobalAnimeSearchScreen
-import eu.kanade.tachiyomi.ui.browse.manga.extension.MangaExtensionFilterScreen
 import eu.kanade.tachiyomi.ui.browse.manga.extension.details.MangaExtensionDetailsScreen
 import eu.kanade.tachiyomi.ui.browse.manga.extension.details.MangaSourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.browse.manga.migration.manga.MigrateMangaScreen
@@ -193,9 +191,6 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<MangaExtensionDetailsRoute> { route ->
         MangaExtensionDetailsScreen(route.pkgName)
     }
-    entry<MangaExtensionFilterRoute> {
-        MangaExtensionFilterScreen()
-    }
     entry<MigrateMangaRoute> { route ->
         MigrateMangaScreen(route.sourceId)
     }
@@ -271,9 +266,6 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<AnimeExtensionDetailsRoute> { route ->
         AnimeExtensionDetailsScreen(route.pkgName)
-    }
-    entry<AnimeExtensionFilterRoute> {
-        AnimeExtensionFilterScreen()
     }
     entry<MigrateAnimeRoute> { route ->
         MigrateAnimeScreen(route.sourceId)

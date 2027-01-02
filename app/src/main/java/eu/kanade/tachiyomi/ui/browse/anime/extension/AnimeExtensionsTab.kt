@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.browse.anime.extension
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,7 +22,6 @@ import eu.kanade.tachiyomi.extension.anime.model.AnimeExtension
 import eu.kanade.tachiyomi.util.system.isPackageInstalled
 import kotlinx.collections.immutable.persistentListOf
 import mihon.core.navigation.AnimeExtensionDetailsRoute
-import mihon.core.navigation.AnimeExtensionFilterRoute
 import mihon.core.navigation.ExtensionStoresRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.WebViewRoute
@@ -33,6 +34,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun animeExtensionsTab(
     extensionsViewModel: AnimeExtensionsViewModel,
+    onOpenFilter: () -> Unit,
 ): TabContent {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
@@ -55,21 +57,16 @@ fun animeExtensionsTab(
         } else {
             pluralStringResource(TLMR.plurals.extensions_installed_count, installedCount, installedCount)
         },
-        searchEnabled = true,
         actions = persistentListOf(
-            AppBar.OverflowAction(
-                title = stringResource(MR.strings.action_filter),
-                onClick = {
-                    navigator.push(AnimeExtensionFilterRoute)
-                },
-            ),
-            AppBar.OverflowAction(
+            AppBar.Action(
                 title = stringResource(MR.strings.extensionStores),
+                icon = Icons.Outlined.Storefront,
                 onClick = { navigator.push(ExtensionStoresRoute(isManga = false)) },
             ),
         ),
         content = { contentPadding, _ ->
             val state by extensionsViewModel.state.collectAsStateWithLifecycle()
+            val filters by extensionsViewModel.filters.collectAsStateWithLifecycle()
 
             BackHandler(enabled = state.searchQuery != null) {
                 extensionsViewModel.search(null)
@@ -79,6 +76,10 @@ fun animeExtensionsTab(
                 state = state,
                 contentPadding = contentPadding,
                 searchQuery = state.searchQuery,
+                hasStoreFilter = filters.activeCount > 0,
+                onClearStoreFilter = extensionsViewModel::clearStores,
+                onShowLanguage = extensionsViewModel::toggleLanguage,
+                onOpenFilter = onOpenFilter,
                 onLongClickItem = { extension ->
                     when (extension) {
                         is AnimeExtension.Available -> openWebsite(extension)

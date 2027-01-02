@@ -120,9 +120,6 @@ data class BrowseMangaSourceRoute(
 data class MangaExtensionDetailsRoute(val pkgName: String) : NavKey
 
 @Serializable
-data object MangaExtensionFilterRoute : NavKey
-
-@Serializable
 data object MangaSourcesFilterRoute : NavKey
 
 @Serializable
@@ -205,9 +202,6 @@ data class BrowseAnimeSourceRoute(
 
 @Serializable
 data class AnimeExtensionDetailsRoute(val pkgName: String) : NavKey
-
-@Serializable
-data object AnimeExtensionFilterRoute : NavKey
 
 @Serializable
 data object AnimeSourcesFilterRoute : NavKey

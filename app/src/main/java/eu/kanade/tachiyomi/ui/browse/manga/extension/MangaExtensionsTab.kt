@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.browse.manga.extension
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,7 +20,6 @@ import eu.kanade.tachiyomi.util.system.isPackageInstalled
 import mihon.core.navigation.ExtensionStoresRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaExtensionDetailsRoute
-import mihon.core.navigation.MangaExtensionFilterRoute
 import mihon.core.navigation.WebViewRoute
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
@@ -29,6 +30,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun mangaExtensionsTab(
     extensionsViewModel: MangaExtensionsViewModel,
+    onOpenFilter: () -> Unit,
 ): TabContent {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
@@ -51,19 +53,16 @@ fun mangaExtensionsTab(
         } else {
             pluralStringResource(TLMR.plurals.extensions_installed_count, installedCount, installedCount)
         },
-        searchEnabled = true,
         actions = listOf(
-            AppBar.OverflowAction(
-                title = stringResource(MR.strings.action_filter),
-                onClick = { navigator.push(MangaExtensionFilterRoute) },
-            ),
-            AppBar.OverflowAction(
+            AppBar.Action(
                 title = stringResource(MR.strings.extensionStores),
+                icon = Icons.Outlined.Storefront,
                 onClick = { navigator.push(ExtensionStoresRoute(isManga = true)) },
             ),
         ),
         content = { contentPadding, _ ->
             val state by extensionsViewModel.state.collectAsStateWithLifecycle()
+            val filters by extensionsViewModel.filters.collectAsStateWithLifecycle()
 
             BackHandler(enabled = state.searchQuery != null) {
                 extensionsViewModel.search(null)
@@ -73,6 +72,10 @@ fun mangaExtensionsTab(
                 state = state,
                 contentPadding = contentPadding,
                 searchQuery = state.searchQuery,
+                hasStoreFilter = filters.activeCount > 0,
+                onClearStoreFilter = extensionsViewModel::clearStores,
+                onShowLanguage = extensionsViewModel::toggleLanguage,
+                onOpenFilter = onOpenFilter,
                 onLongClickItem = { extension ->
                     when (extension) {
                         is MangaExtension.Available -> openWebsite(extension)

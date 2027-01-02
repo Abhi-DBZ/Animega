@@ -1220,4 +1220,9 @@
     <string name="player_look_wave_summary">No bars, and a wave for the part you watched</string>
     <string name="ext_cloudstream">Cloudstream</string>
     <string name="cloudstream_install_warning">Extensions from Cloudstream repositories are not checked by anyone, and run inside Animega with everything it may do. Only install them from people you trust.</string>
+    <string name="extensions_filter_languages">Languages</string>
+    <string name="extensions_more_in_language">%1$d more in %2$s</string>
+    <string name="extensions_more_in_languages">%1$d more in %2$d other languages</string>
+    <string name="extensions_show_language">Show</string>
+    <string name="extensions_choose_languages">Choose</string>
 </resources>

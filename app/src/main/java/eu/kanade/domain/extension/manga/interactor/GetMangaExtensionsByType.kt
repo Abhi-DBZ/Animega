@@ -34,7 +34,7 @@ class GetMangaExtensionsByType(
 
             val updates = (loadedUpdates + notLoadedUpdates).sortedWith(byName)
 
-            val available = _available
+            val (available, otherLanguages) = _available
                 .filter { extension ->
                     extension.store.indexUrl !in disabledRepos &&
                         (_loaded + _notLoaded).none {
@@ -43,29 +43,28 @@ class GetMangaExtensionsByType(
                         extension.contentWarning in enabledContentWarnings
                 }
                 .flatMap { ext ->
-                    if (ext.sources.isEmpty()) {
-                        return@flatMap if (ext.lang in enabledLanguages) listOf(ext) else emptyList()
+                    if (ext.sources.isEmpty()) return@flatMap listOf(ext)
+                    ext.sources.map {
+                        ext.copy(
+                            name = it.name,
+                            lang = it.lang,
+                            pkgName = "${ext.pkgName}-${it.id}",
+                            sources = listOf(it),
+                        )
                     }
-                    ext.sources.filter { it.lang in enabledLanguages }
-                        .map {
-                            ext.copy(
-                                name = it.name,
-                                lang = it.lang,
-                                pkgName = "${ext.pkgName}-${it.id}",
-                                sources = listOf(it),
-                            )
-                        }
                 }
                 .sortedWith(
                     compareBy<MangaExtension.Available, String>(String.CASE_INSENSITIVE_ORDER) { it.name }
                         .thenBy { it.store.signingKey },
                 )
+                .partition { it.lang in enabledLanguages }
 
             MangaExtensions(
                 updates = updates,
                 loaded = loaded.sortedWith(compareBy<MangaExtension.Loaded> { !it.isObsolete }.then(byName)),
                 available = available,
                 notLoaded = notLoaded.sortedWith(byName),
+                otherLanguages = otherLanguages,
             )
         }
     }

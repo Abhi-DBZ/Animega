@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -52,6 +53,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * header.
  * @param scrollPageToTop sends a page back to its top when its already selected tab is tapped again in that mode;
  * switching to another tab keeps that page where it was.
+ * @param floatingActionButton floats over the bottom of every page, in the middle.
  * @param pageScrollState the list a vertical drag on the tabs scrolls in that mode, since they sit above the pager.
  */
 @Composable
@@ -74,6 +76,7 @@ fun TabbedScreen(
     overlayTabsDrop: () -> Float = { 0f },
     scrollPageToTop: suspend (page: Int) -> Unit = {},
     pageScrollState: (page: Int) -> ScrollableState? = { null },
+    floatingActionButton: @Composable () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -131,6 +134,8 @@ fun TabbedScreen(
             }
         },
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
+        floatingActionButton = floatingActionButton,
+        floatingActionButtonPosition = FabPosition.Center,
     ) { contentPadding ->
         val layoutDirection = LocalLayoutDirection.current
         val sidePadding = Modifier.padding(
