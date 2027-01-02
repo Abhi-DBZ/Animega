@@ -90,7 +90,7 @@ class AnimeUpdatesViewModel(
     private val getEpisode: GetEpisode,
     private val libraryPreferences: LibraryPreferences,
     val updatesPreferences: UpdatesPreferences,
-    downloadPreferences: DownloadPreferences,
+    private val downloadPreferences: DownloadPreferences,
 ) : ViewModel() {
 
     val snackbarHostState: SnackbarHostState = SnackbarHostState()
@@ -281,7 +281,12 @@ class AnimeUpdatesViewModel(
                     val (failed, notQueued) = items.partition {
                         it.downloadStateProvider() == AnimeDownload.State.ERROR
                     }
-                    if (notQueued.isNotEmpty()) downloadEpisodes(notQueued)
+                    val single = items.singleOrNull()?.takeIf { failed.isEmpty() }?.update
+                    if (single != null && downloadPreferences.asksForVideo(single.animeId)) {
+                        showQualitiesDialog(single)
+                    } else if (notQueued.isNotEmpty()) {
+                        downloadEpisodes(notQueued)
+                    }
                     if (failed.isNotEmpty()) downloadManager.retryEpisodeDownloads(failed.map { it.update.episodeId })
                 }
 
@@ -301,7 +306,12 @@ class AnimeUpdatesViewModel(
 
                 EpisodeDownloadAction.SHOW_QUALITIES -> {
                     val update = items.singleOrNull()?.update ?: return@launch
-                    showQualitiesDialog(update)
+                    // Holding the button does what a tap doesn't
+                    if (downloadPreferences.asksForVideo(update.animeId)) {
+                        downloadEpisodes(items)
+                    } else {
+                        showQualitiesDialog(update)
+                    }
                 }
             }
             toggleAllSelection(false)

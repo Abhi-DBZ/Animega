@@ -28,8 +28,8 @@ android {
     defaultConfig {
         applicationId = "com.abhidbz.animega"
 
-        versionCode = 183
-        versionName = "0.21.37.0"
+        versionCode = 184
+        versionName = "0.21.38.0"
 
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
 

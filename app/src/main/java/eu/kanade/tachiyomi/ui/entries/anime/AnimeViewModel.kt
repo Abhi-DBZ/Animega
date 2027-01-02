@@ -1068,6 +1068,11 @@ class AnimeViewModel(
         when (action) {
             EpisodeDownloadAction.START -> {
                 val (failed, notQueued) = items.partition { it.downloadState == AnimeDownload.State.ERROR }
+                val single = items.singleOrNull()?.takeIf { failed.isEmpty() }?.episode
+                if (single != null && downloadPreferences.asksForVideo(single.animeId)) {
+                    showQualitiesDialog(single)
+                    return
+                }
                 if (notQueued.isNotEmpty()) startDownload(notQueued.map { it.episode }, false)
                 if (failed.isNotEmpty()) downloadManager.retryEpisodeDownloads(failed.map { it.id })
             }
@@ -1088,7 +1093,12 @@ class AnimeViewModel(
 
             EpisodeDownloadAction.SHOW_QUALITIES -> {
                 val episode = items.singleOrNull()?.episode ?: return
-                showQualitiesDialog(episode)
+                // Holding the button does what a tap doesn't
+                if (downloadPreferences.asksForVideo(episode.animeId)) {
+                    startDownload(listOf(episode), false)
+                } else {
+                    showQualitiesDialog(episode)
+                }
             }
         }
     }

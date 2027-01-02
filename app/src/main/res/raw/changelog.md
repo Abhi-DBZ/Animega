@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.21.38.0
+
+### New
+
+- Choose the server and quality before an episode downloads. Turn on "Ask for quality before downloading" in Settings > Downloads, then tap download. Holding the button starts right away
+- Use your choice for every episode of an anime: its next downloads start right away with the same server and quality, or the closest one. That goes for several episodes at once and automatic downloads too
+
+### Better
+
+- The list that opens when you hold download shows all servers and qualities at once. Copy link, other players and cast are in its menu
+
 ## 0.21.37.0
 
 ### Fixed

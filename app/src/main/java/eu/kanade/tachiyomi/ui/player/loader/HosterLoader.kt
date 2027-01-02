@@ -159,6 +159,8 @@ class HosterLoader {
          * @param useCache whether cached video lists can be reused.
          * @param isExcluded skips videos that already failed, e.g. in a previous download attempt.
          * It receives the video before it's resolved.
+         * @param rank the videos of a hoster with the highest rank are tried first.
+         * @param loadsLazy whether to load a hoster that otherwise waits for the user to open it.
          */
         suspend fun getBestHosterVideo(
             context: Context,
@@ -167,6 +169,8 @@ class HosterLoader {
             useCache: Boolean = true,
             stepTimeout: Duration? = null,
             isExcluded: (Hoster, Video) -> Boolean = { _, _ -> false },
+            rank: (Video) -> Int = { if (it.preferred) 1 else 0 },
+            loadsLazy: (Hoster) -> Boolean = { false },
         ): Pair<Hoster, Video>? {
             // A server that doesn't answer in time is skipped, so one stuck server doesn't use up the
             // time the others need.
@@ -180,13 +184,14 @@ class HosterLoader {
             }
 
             hosterList.forEach { hoster ->
-                val hosterState = step { EpisodeLoader.loadHosterVideos(context, source, hoster, useCache = useCache) }
-                    ?.markExcluded { isExcluded(hoster, it) }
+                val hosterState = step {
+                    EpisodeLoader.loadHosterVideos(context, source, hoster, loadsLazy(hoster), useCache)
+                }?.markExcluded { isExcluded(hoster, it) }
                 if (hosterState !is HosterState.Ready) return@forEach
 
                 val candidates = hosterState.videoList.indices
                     .filter { hosterState.videoState[it] == Video.State.QUEUE }
-                    .sortedByDescending { hosterState.videoList[it].preferred }
+                    .sortedByDescending { rank(hosterState.videoList[it]) }
                 candidates.forEach { videoIdx ->
                     val resolvedVideo = step { getResolvedVideo(source, hosterState.videoList[videoIdx]) }
                     if (resolvedVideo?.videoUrl?.isNotEmpty() == true) return hoster to resolvedVideo

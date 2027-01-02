@@ -847,7 +847,8 @@ class AnimeDownloader(
     /**
      * @param useCache whether the cached hoster and video lists can be reused.
      * @param skipVideo whether a video, not resolved yet, already failed.
-     * @return the best video that isn't skipped and its hoster, or null if none is left.
+     * @return the video picked for this anime, see [DownloadVideoChoice], or else the best video
+     * that isn't skipped, and its hoster, or null if none is left.
      */
     private suspend fun pickBestVideo(
         download: AnimeDownload,
@@ -858,11 +859,27 @@ class AnimeDownloader(
         val hosters = withLinkTimeout(LINK_TIMEOUT) {
             EpisodeLoader.getHosters(context, download.episode, download.anime, download.source, useCache = useCache)
         }
-        return HosterLoader.getBestHosterVideo(
+        val choice = DownloadVideoChoice.parse(preferences.videoChoice(download.anime.id).get())
+        val ordered = choice?.let { hosters.sortedByDescending { hoster -> it.isServer(hoster.hosterName) } } ?: hosters
+        // The quality the user picked for this anime, on any server if theirs doesn't have it, before anything else
+        val picked = choice?.let {
+            HosterLoader.getBestHosterVideo(
+                context,
+                download.source,
+                ordered,
+                useCache,
+                stepTimeout = LINK_TIMEOUT,
+                isExcluded = { hoster, video -> skipVideo(hoster, video) || !it.hasQuality(video.videoTitle) },
+                rank = { video -> it.similarity(video.videoTitle) },
+                loadsLazy = { hoster -> it.isServer(hoster.hosterName) },
+            )
+        }
+        return picked ?: HosterLoader.getBestHosterVideo(
             context,
             download.source,
-            hosters,
-            useCache,
+            ordered,
+            // The lists were just loaded again for the choice
+            useCache = useCache || choice != null,
             stepTimeout = LINK_TIMEOUT,
             isExcluded = skipVideo,
         )

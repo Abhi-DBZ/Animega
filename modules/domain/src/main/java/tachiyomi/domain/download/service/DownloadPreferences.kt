@@ -170,6 +170,18 @@ class DownloadPreferences(
         false,
     )
 
+    /** Whether tapping download on a single episode asks for the server and quality first. */
+    val askForVideo: Preference<Boolean> = preferenceStore.getBoolean("download_ask_for_video", true)
+
+    /** The server and video every download of this anime uses, if the user picked one for all its episodes. */
+    fun videoChoice(animeId: Long): Preference<String> = preferenceStore.getString(
+        // The ids of the anime change when a backup is restored
+        Preference.appStateKey("download_video_choice_$animeId"),
+        "",
+    )
+
+    fun asksForVideo(animeId: Long): Boolean = askForVideo.get() && !videoChoice(animeId).isSet()
+
     /** Whether the episodes downloaded by earlier versions were moved out of their own folders. */
     val episodesMovedOutOfFolders: Preference<Boolean> = preferenceStore.getBoolean(
         Preference.appStateKey("episodes_moved_out_of_folders"),

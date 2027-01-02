@@ -1225,4 +1225,9 @@
     <string name="extensions_more_in_languages">%1$d more in %2$d other languages</string>
     <string name="extensions_show_language">Show</string>
     <string name="extensions_choose_languages">Choose</string>
+    <string name="pref_download_ask_for_video">Ask for quality before downloading</string>
+    <string name="pref_download_ask_for_video_summary">Choose the server and quality when you tap download on an episode. Hold it to start right away. Several episodes at once start without asking</string>
+    <string name="download_video_title">Download %s</string>
+    <string name="download_video_remember">Use this for every episode of this anime</string>
+    <string name="download_video_remember_summary">The next downloads start right away. Hold the download button to change it</string>
 </resources>

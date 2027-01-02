@@ -103,6 +103,11 @@ data object SettingsDownloadScreen : SearchableSettings {
                         true
                     },
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = downloadPreferences.askForVideo,
+                    title = stringResource(TLMR.strings.pref_download_ask_for_video),
+                    subtitle = stringResource(TLMR.strings.pref_download_ask_for_video_summary),
+                ),
                 Preference.PreferenceItem.ListPreference(
                     preference = downloadPreferences.numberOfDownloads,
                     entries = (1..5).associateWith { it.toString() }.toMap(),
