@@ -46,6 +46,7 @@ import mihon.icons.simpleicons.SimpleIcons
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun ExtensionStoresContent(
@@ -65,7 +66,7 @@ fun ExtensionStoresContent(
 ) {
     LazyColumn(
         state = lazyListState,
-        contentPadding = paddingValues,
+        contentPadding = paddingValues + PaddingValues(bottom = 16.dp),
         modifier = modifier,
     ) {
         itemsIndexed(repos) { index, store ->

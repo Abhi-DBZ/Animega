@@ -26,6 +26,7 @@ import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.util.plus
 import kotlin.random.Random
 
 @Composable
@@ -132,7 +133,7 @@ private fun StorageList(
     header: @Composable (() -> Unit)? = null,
 ) {
     val largestSize = remember(state.items) { state.items.maxOfOrNull { it.size } ?: 0L }
-    LazyColumn(modifier = modifier, contentPadding = contentPadding) {
+    LazyColumn(modifier = modifier, contentPadding = contentPadding + PaddingValues(bottom = 16.dp)) {
         if (header != null) item { header() }
         if (state.items.isEmpty() && !state.isLoading) {
             item { StorageNote(text = stringResource(TLMR.strings.storage_empty_title)) }

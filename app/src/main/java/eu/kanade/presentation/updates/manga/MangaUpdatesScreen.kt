@@ -151,7 +151,7 @@ fun MangaUpdateScreen(
                             end = MaterialTheme.padding.medium,
                             // The parent TabbedScreen already sits below the status bar and tabs.
                             top = 0.dp,
-                            bottom = contentPadding.calculateBottomPadding(),
+                            bottom = contentPadding.calculateBottomPadding() + MaterialTheme.padding.medium,
                         ),
                         verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
                         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),

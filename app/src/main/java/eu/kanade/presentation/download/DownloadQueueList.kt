@@ -69,6 +69,7 @@ import tachiyomi.presentation.core.components.ListGroupHeader
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.accent
+import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun DownloadQueueList(
@@ -159,7 +160,7 @@ fun DownloadQueueList(
             .fillMaxSize()
             .onGloballyPositioned { listCoordinates.value = it },
         state = lazyListState,
-        contentPadding = contentPadding,
+        contentPadding = contentPadding + PaddingValues(bottom = 16.dp),
     ) {
         sectionsState.forEach { section ->
             item(key = section.key) {

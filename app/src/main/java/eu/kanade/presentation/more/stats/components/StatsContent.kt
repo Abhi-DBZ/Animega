@@ -42,6 +42,7 @@ import eu.kanade.presentation.util.toDurationString
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.accent
+import tachiyomi.presentation.core.util.plus
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.time.DurationUnit
@@ -80,7 +81,7 @@ internal fun StatsContent(
     onClickTitle: (Long) -> Unit,
 ) {
     LazyColumn(
-        contentPadding = contentPadding,
+        contentPadding = contentPadding + PaddingValues(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item { DurationCard(durationMillis = numbers.durationMillis, label = labels.duration) }

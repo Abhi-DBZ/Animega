@@ -48,7 +48,6 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.TextButton
-import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
@@ -94,7 +93,7 @@ internal fun SourceList(
         return
     }
     val (pinned, others) = sources.partition { it.isPinned }
-    ScrollbarLazyColumn(contentPadding = contentPadding + topSmallPaddingValues) {
+    ScrollbarLazyColumn(contentPadding = contentPadding + PaddingValues(top = 8.dp, bottom = 16.dp)) {
         if (pinned.isNotEmpty()) {
             sectionTitle(MR.strings.pinned_sources)
             items(

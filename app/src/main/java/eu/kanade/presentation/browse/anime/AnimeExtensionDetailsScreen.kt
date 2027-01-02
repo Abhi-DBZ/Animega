@@ -47,6 +47,7 @@ import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun AnimeExtensionDetailsScreen(
@@ -143,7 +144,7 @@ private fun AnimeExtensionDetails(
     val contentWarning = extension.contentWarning.label
 
     ScrollbarLazyColumn(
-        contentPadding = contentPadding,
+        contentPadding = contentPadding + PaddingValues(bottom = 16.dp),
     ) {
         if (extension.isObsolete) {
             item {

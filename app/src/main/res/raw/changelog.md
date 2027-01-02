@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.37.0
+
+### Fixed
+
+- Browse and Updates: the last cards no longer touch the line above the tabs. Settings, Statistics, Storage, Migrate, the download queue and the pages of extensions and their stores have the same space at the end
+
 ## 0.21.36.0
 
 ### New

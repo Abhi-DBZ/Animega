@@ -37,7 +37,6 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.tail.TLMR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.PopupMenu
-import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.accent
@@ -69,7 +68,7 @@ internal fun MigrateSourceList(
     onSort: (SetMigrateSorting.Mode, SetMigrateSorting.Direction) -> Unit,
     contentPadding: PaddingValues,
 ) {
-    ScrollbarLazyColumn(contentPadding = contentPadding + topSmallPaddingValues) {
+    ScrollbarLazyColumn(contentPadding = contentPadding + PaddingValues(top = 8.dp, bottom = 16.dp)) {
         item(key = "header", contentType = "header") {
             Row(
                 modifier = Modifier.padding(start = 20.dp, top = 4.dp, end = 16.dp, bottom = 4.dp),
